@@ -241,7 +241,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Planned_Finish | Date | No | Validate against Planned_Start |
 | Actual_Start | Date | No | Validate against Actual_Finish |
 | Actual_Finish | Date | No | Validate against Actual_Start |
-| Weight | Decimal | Yes | Positive sibling-relative progress weight when used in a parent roll-up |
+| Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | Progress | Decimal | Conditional | Current/display result from the selected method; calculated results are server-generated and may be Not calculable |
 | Status | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
