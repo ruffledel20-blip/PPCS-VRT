@@ -1,0 +1,87 @@
+# External Google Sign-In — Security Proof-of-Concept Plan
+
+**Status:** Required before architecture approval  
+**Work package:** WP-01 dependency / WP-02 implementation input  
+**Production use:** Prohibited
+
+## 1. Objective
+
+Prove that a user with an external Google account can sign in to PPCS and that the server can reliably identify that user and enforce project-specific permissions without relying on a user-entered email address.
+
+## 2. Required proof
+
+The proof-of-concept must demonstrate:
+
+1. A Google account can authenticate through the selected Google identity flow.
+2. The server validates the identity credential using Google's recommended verification approach.
+3. The server checks the token's signature, issuer, audience, expiry and relevant identity claims.
+4. The stable identity subject is matched to an active PPCS user record.
+5. An unregistered, suspended or disabled user is denied.
+6. A registered user without project membership is denied access to that project.
+7. A Client can access only explicitly permitted project content and actions.
+8. Tampered, expired, replayed or otherwise invalid credentials are rejected.
+9. Sensitive tokens and credentials are never written to logs or Sheets.
+10. Authentication and authorization failures are logged safely.
+
+## 3. Deployment model evaluation
+
+Evaluate both Apps Script web-app execution models:
+
+- Execute as the deploying owner.
+- Execute as the accessing user.
+
+For each model, record:
+- Whether the user's identity can be established reliably.
+- What permissions the application receives.
+- What OAuth consent the user sees.
+- Whether external Google accounts can access the deployed app.
+- Whether spreadsheet and Drive resources can be isolated by project.
+- Any quotas, policy restrictions or cost implications.
+
+Do not assume that active-user email is always available. Do not treat a browser-supplied email address as verified identity.
+
+## 4. Safe test cases
+
+Use synthetic accounts and non-sensitive test records only.
+
+| Test | Expected result |
+|---|---|
+| Valid registered user | Authentication succeeds |
+| Valid but unregistered user | Access denied or controlled registration flow |
+| Suspended user | Access denied |
+| Expired token | Access denied |
+| Wrong audience token | Access denied |
+| Invalid signature | Access denied |
+| User changes a Project_ID in a request | Server denies access if not a member |
+| Client requests an internal-only record | Server denies access |
+| Client attempts an administrative action | Server denies access |
+| User loses project membership | Subsequent requests are denied |
+| Token or credential appears in logs | Test fails; remove logging exposure |
+
+## 5. Acceptance evidence
+
+Capture:
+- Deployment configuration (without secrets).
+- Test account types, anonymized.
+- Test results and timestamps.
+- Server-side authorization evidence.
+- Denied-access evidence.
+- Known limitations.
+- Quota and cost review.
+- Decision on whether the architecture is feasible.
+
+## 6. Stop conditions
+
+Stop and report before proceeding if:
+- Secure identity verification cannot be implemented.
+- External Google accounts are blocked by the deployment arrangement.
+- The design requires a paid service or chargeable API.
+- Client data cannot be isolated.
+- Credentials would need to be stored insecurely.
+- The only workaround is trusting browser-provided identity or role information.
+
+## 7. Security boundaries
+
+The proof-of-concept is not production security certification. It does not authorize public deployment, real client data, or production Drive/Sheets access.
+
+No secrets, credentials, real client names, or production records may be committed to the public repository.
