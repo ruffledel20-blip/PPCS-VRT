@@ -149,14 +149,17 @@ Input and child snapshots must preserve enough information to reproduce the resu
 
 These are illustrative design examples, not live test evidence.
 
-## 9. Open WP-01 questions
+## 9. Recommended initial policy (proposed; not yet user-approved)
 
-- Confirm whether direct manual override is allowed on parent items that have children, or whether parent progress must always be derived.
-- Confirm which weighting bases are enabled in the first release; the proposed list is duration, quantity, approved baseline budget and explicitly selected equal weighting.
-- Confirm whether quantity-based progress requires review/acceptance of completed quantities for all projects or only where configured.
-- Define whether a duration-based percentage is displayed as schedule/time progress only or can be selected as the physical-progress basis for EV with an explicit warning.
-- Validate formulas and history structure with synthetic, non-live examples before WP-01 exit.
+To keep the first release understandable while retaining flexibility, the following defaults are recommended:
 
+1. **Parent manual override:** Permit a direct manual percentage on a parent with children only when an authorized user explicitly selects the Manual Override method, supplies a reason, and the system preserves the child-derived result separately. Show a visible Override label. A direct override must not erase or modify child progress history.
+2. **Initial automatic weighting bases:** Enable planned working duration, comparable planned quantity, approved baseline budget and explicitly selected equal weighting. Require the basis to be selected; never fall back automatically. Budget weighting requires one currency and an approved baseline. Quantity weighting requires comparable units.
+3. **Quantity review:** Require a review/approval step by default before submitted completed quantities become accepted progress. An authorized project configuration may disable this requirement for a project where the work measurement is objectively captured and the Administrator accepts that control choice. Preserve submitter and reviewer history.
+4. **Duration progress:** Treat duration progress as schedule/time-consumption information only in the initial release. Do not use it to calculate EV. Physical EV uses an eligible physical-progress method at a leaf cost account.
+5. **Cancelled and incomplete children:** Exclude cancelled scope only after an approved scope change. Until then, retain it in scope and flag the cancellation. If an included child lacks a valid result or required weight, the parent is Not calculable with the missing item identified; do not silently omit it or substitute a value.
+
+These are design recommendations to be reviewed during WP-01. They are not user-confirmed decisions and must not be implemented as final policy until accepted.
 
 ## 10. Synthetic verification cases
 
