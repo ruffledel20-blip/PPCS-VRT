@@ -44,3 +44,8 @@
 - Final database columns, validation rules and backup approach.
 
 Decisions marked Proposed must not be treated as approved implementation requirements until validated and accepted.
+
+
+## WP-01 calendar and scheduling proposals (2026-12-21)
+
+The following proposals are documented in `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` and are not yet approved: one active project calendar version for new planning; whole working-day duration counted inclusively; date-only schedule fields with project IANA time zone; reject non-working planned dates rather than shift them; support FS/SS/FF/SF dependencies; non-negative whole-working-day lag only; defer negative lead and critical-path calculation; derive parent summary dates from immediate children; require confirmed rescheduling after calendar changes; snapshot calendar and dependency versions in approved baselines. User review is required before these become implementation rules.
