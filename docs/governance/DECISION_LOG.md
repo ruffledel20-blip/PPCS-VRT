@@ -27,6 +27,8 @@
 | DEC-020 | Project Lead, Management and Team Member authority model | Confirmed | Project Lead manages assigned projects and authorized records; Management has global read-only view by default; Team Members can log/submit and edit unapproved records. Exact matrix is WP-02 work. |
 | DEC-021 | Configurable project working days and holidays | Confirmed | Calendar versions used by approved baselines must be retained. |
 | DEC-022 | Manual backup and recovery initiation | Confirmed | User initiates backup and restore; restoration first goes to a separate test location. Production restore requires explicit authorization. |
+| DEC-023 | Support selectable progress calculation methods | Confirmed | Required methods include duration-based, quantity-based, manual percentage, manually weighted and automatically weighted progress. Methods may vary by project/work item; formulas, applicability and history are documented in the progress framework. |
+| DEC-024 | Administrator configures each user's feature access and actions | Confirmed | Administrator assigns visible features/tabs and separate actions per user, using role templates plus scoped user-level Allow/Deny overrides. Server-side enforcement and audit are mandatory. |
 
 ## Open decisions
 
