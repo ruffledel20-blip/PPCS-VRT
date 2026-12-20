@@ -41,9 +41,9 @@
 - Document access isolation for external Clients must be designed and tested.
 - Expected data volume and concurrency need to be established before finalizing Google Sheets suitability.
 - Confirmed user direction: one organization with multiple portfolios and projects; finalize the one-project-to-one-portfolio relationship and ownership rules.
-- Finalize the permission matrix, including Project Lead authority, Management global read-only access, Team Member pre-approval edits, Administrator role/user feature controls and Client view-only access.
+- Detailed permission model drafted in `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`: Administrator assigns per-user feature visibility and actions, using role templates and scoped user Allow/Deny overrides. Final feature/action catalogue, conflict rules and server-side evidence remain outstanding.
 - The proposed straight-line working-day Planned Value method and project-calendar boundary rules must be confirmed as suitable for the intended project types.
-- Design selectable progress methods (duration, quantity, manual percentage, manual/automatic weights and other approved methods), their formulas, mixed-method roll-ups and history. Missing required weights must not trigger assumed equal weighting.
+- Selectable progress method framework drafted in `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`, with method-specific formulas, input/history entities and mixed-method rules. Synthetic non-live examples and initial method catalogue validation remain outstanding. Missing required weights must not trigger assumed equal weighting.
 - Actual Cost adjustment rules (signed, linked, approved adjustments; commitments excluded) and Project Lead/Administrator approval permissions require detailed server-side design and non-live evidence.
 - User-directed manual backup/recovery workflow, storage capacity, verification steps and safe restore evidence require definition; user initiates each operation.
 - Final WP-01 exit audit and user acceptance remain outstanding.
