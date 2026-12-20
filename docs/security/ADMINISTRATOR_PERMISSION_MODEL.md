@@ -87,7 +87,9 @@ Roles remain useful as starting templates, not as immutable permission bundles. 
 - Configure action permissions independently from feature visibility.
 - Review a user's effective access before saving changes.
 
-The user-level screen should show the source of each effective permission (role template or direct assignment) and clearly identify denied permissions. This avoids hidden or confusing inherited access.\n\nFor the same user and permission, the most specific applicable scope is evaluated first (record/Own_Record, then Project, then Portfolio, then Global). Within that scope, an explicit user Deny wins; otherwise an explicit user Allow wins; otherwise an applicable role-template Allow applies. If no applicable Allow exists, access is denied. A project-scoped role assignment requires active membership in that project.
+The user-level screen should show the source of each effective permission (role template or direct assignment) and clearly identify denied permissions. This avoids hidden or confusing inherited access.
+
+For the same user and permission, the most specific applicable scope is evaluated first (record/Own_Record, then Project, then Portfolio, then Global). Within that scope, an explicit user Deny wins; otherwise an explicit user Allow wins; otherwise an applicable role-template Allow applies. If no applicable Allow exists, access is denied. A project-scoped role assignment requires active membership in that project.
 
 ## 6. Required guardrails
 
