@@ -62,15 +62,15 @@ Do not assume that Apps Script's active-user email is available in every deploym
 
 If the proof-of-concept cannot meet the requirements using a verified zero-additional-cost approach, stop and present alternatives before implementation.
 
-## 6. Proposed application roles
+## 6. User-confirmed roles and access direction
 
-- **Administrator:** system configuration, user administration and authorized system-wide maintenance.
-- **Management:** global view.
-- **Project Lead:** specifically assigned management approvals, management of assigned projects and their project controls.
-- **Team Member:** access to assigned project work and permitted updates.
-- **Client:** view only on selected tabs.
+- **Administrator:** configures roles, feature/tab availability and user-level access. All permissions remain subject to server-side checks and audit history.
+- **Management:** global view across portfolios and projects; read-only by default.
+- **Project Team Lead:** manages assigned projects and may create, add, edit, delete, archive, review and approve records within explicitly granted authority.
+- **Project Team Member:** may log and submit permitted updates and edit submitted records only while they remain unapproved. Approved records require a controlled correction/revision process.
+- **Client:** view-only access to features/tabs and records explicitly selected by the Administrator.
 
-Roles provide default permissions only. Project membership and record-level rules must further restrict access. A role must never grant access to every project by default unless that access is explicitly intended.
+Users may hold multiple roles if conflict handling is safe. Effective access must account for role permissions, individual-user settings, project membership and record-level restrictions. Explicit denial takes precedence. Hiding a tab is never sufficient security; every server operation must enforce authorization. Project Lead authority is limited to assigned projects, not global by default.
 
 ## 7. Core application capabilities
 
@@ -93,18 +93,9 @@ Detailed scope and acceptance criteria are to be baselined in the relevant work 
 
 ## 8. Calculations and controls
 
-Calculations must have documented definitions, input requirements and treatment of missing or zero values.
+The system must support selectable progress calculation methods rather than force one method on every project. Required candidates include duration-based, quantity-based, manually entered percentage, manually assigned weighted percentage and automatically weighted roll-up. Each method must define its inputs, formula, applicability, rounding, missing-data handling and history. Mixed methods across hierarchy levels require an explicit roll-up rule. Parent/child work must never be double-counted; missing required weights must result in Not calculable, not assumed equal weights.
 
-Initial candidates include:
-
-- Weighted progress, calculated from immediate children only to avoid double counting.
-- Schedule variance against an approved baseline.
-- Earned Value measures: PV, EV, AC, SV, CV, SPI, CPI, EAC, ETC and VAC, where sufficient data exists.
-- Risk exposure from configurable probability and impact scales.
-- Budget, actual cost, commitments and forecast shown as distinct concepts.
-- Capacity utilization based on recorded available and assigned effort.
-
-No calculated value should silently replace an approved baseline or a manually recorded source value.
+Core financial controls should distinguish approved budget/baseline, actual expenditure, committed expenditure and forecast final expenditure. Show cost variance and performance indicators only when the necessary inputs are valid. PV, EV, AC, SV, CV, SPI and CPI remain candidates subject to confirmation of method suitability. Currency must be consistent and explicit. No calculated value silently replaces an approved baseline or source value.
 
 ## 9. Technical constraints to validate
 
