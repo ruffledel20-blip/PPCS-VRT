@@ -40,7 +40,11 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | AC-11 | Baseline approval transitions and approver separation are defined and authorized | Approved workflow and WP-02 permission design | Pending |
 | AC-12 | PV, EV, AC, SV, CV, SPI and CPI rules are defined and suitable for intended project use | Approved calculation specification and non-live examples | Pending |
 | AC-13 | Progress entry and weighted roll-up avoid double counting and define missing-weight/status treatment | Approved progress rules and non-live calculation examples | Pending |
-| AC-14 | Actual Cost includes only eligible actual transactions and approved linked adjustments | Approved finance rule and non-live transaction examples | Pending |
+| AC-14 | Actual Cost includes only eligible actual transactions and approved linked adjustments, with Project Lead/Administrator approval authority | Approved finance rule, permission design and non-live transaction examples | Pending |
+| AC-15 | Multiple selectable progress methods are defined, including duration, quantity, manual percentage, manually assigned weights and automatic weighted roll-up | Method definitions, input rules, mixed-method roll-up rules and non-live examples | Pending |
+| AC-16 | Role and user-level access model reflects Project Lead, Management, Team Member, Administrator and Client requirements | Permission matrix, conflict rules and server-side authorization design | Pending |
+| AC-17 | Configurable project calendars preserve historical versions used by approved baselines | Calendar/holiday schema and version-retention review | Pending |
+| AC-18 | Manual backup and recovery workflow is documented with safe restore safeguards | User-initiated backup/restore procedure and separate test-restore evidence | Pending |
 
 ## 4. Defects and unresolved matters
 
@@ -54,13 +58,17 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | WP01-OPEN-06 | Proposed approval roles and status transitions require user/permissions approval | Medium | User/Design | Open |
 | WP01-OPEN-07 | Straight-line PV allocation needs confirmation against project types and financial planning needs | Medium | User/Design | Open |
 | WP01-OPEN-08 | Weighted progress roll-up and cancelled-scope treatment are proposed but not approved or demonstrated | Medium | User/Design | Open |
-| WP01-OPEN-09 | Signed actual-cost adjustment workflow and approver permission are proposed but not approved or demonstrated | Medium | User/Design | Open |
+| WP01-OPEN-09 | Signed actual-cost adjustment workflow and Project Lead/Administrator approver permission require detailed design and evidence | Medium | User/Design | Open |
+| WP01-OPEN-10 | Selectable progress methods, formulas, mixed-method roll-ups and method-change history are not yet fully specified or demonstrated | High | Development/Design | Open |
+| WP01-OPEN-11 | Detailed role/user permission matrix and conflict handling are not yet designed or verified | High | Development/Design | Open |
+| WP01-OPEN-12 | Personal Google account ownership model requires identity, continuity and recovery feasibility checks | High | Development | Open |
+| WP01-OPEN-13 | Manual backup/restore procedure and storage capacity require safe verification | Medium | Development/User | Open |
 
 ## 5. Audit conclusion
 
 **Current conclusion: NOT READY FOR EXIT.**
 
-The baseline snapshot, approval-event structure, proposed approval transitions, EVM rules, progress roll-up rules and actual-cost adjustment treatment have been documented. These remain draft proposals and have not been accepted or verified. The security, capacity, document isolation and recovery evidence is also outstanding.
+The baseline snapshot, approval-event structure, proposed approval transitions, EVM rules, progress roll-up rules and actual-cost adjustment treatment have been documented. User requirements for selectable progress methods, access roles, configurable calendars and manual backup/recovery have now been recorded. Their detailed specifications and feasibility evidence remain incomplete. The security, capacity, document isolation and recovery evidence is also outstanding.
 
 WP-01 must remain open. WP-02 must not be treated as started until this audit is completed and accepted, except for explicitly approved preparatory analysis that does not bypass the gate.
 
