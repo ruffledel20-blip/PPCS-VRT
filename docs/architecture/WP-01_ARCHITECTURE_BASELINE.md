@@ -1,0 +1,162 @@
+# WP-01 — Architecture and Database Foundation
+
+**Status:** Draft for design validation  
+**Work package:** WP-01  
+**Repository branch:** development  
+**Production authorization:** Not granted
+
+## 1. Purpose
+
+Define a secure, maintainable and practical foundation for the Project Portfolio & Controls System (PPCS). The application should support project portfolio oversight, project delivery controls and controlled client visibility without unnecessary complexity.
+
+## 2. Binding design principles
+
+1. Zero additional operating cost. Use only services and tools confirmed to be usable without additional charges. Pause for user approval if a proposed service or action may incur a cost or its cost is unclear.
+2. Do not deploy to production or change production data without the user's explicit authorization.
+3. Preserve existing historical information and stable identifiers when importing or changing data. Do not silently correct or guess mappings.
+4. Enforce identity and authorization on the server. Hiding a button or page is not security.
+5. Keep development, testing and production data separate.
+6. Keep the system understandable and avoid features that do not support the agreed project-management scope.
+7. Record material decisions, changes, evidence and outstanding risks in the repository.
+8. Complete a documented Work Package Exit Audit before advancing to the next work package.
+
+## 3. Target work breakdown structure
+
+The target hierarchy is:
+
+**Project → Module → Activity → Task → Sub-Task**
+
+Every child record must belong to its correct parent. Legacy naming encountered in any future source material is migration context only and must not redefine the target hierarchy.
+
+## 4. Proposed application architecture
+
+| Layer | Proposed technology | Responsibility |
+|---|---|---|
+| User interface | HTML, CSS and JavaScript | Pages, forms, tables, dashboards and visual feedback |
+| Application services | Google Apps Script | Business rules, validation, authorization and calculations |
+| Data access | Google Apps Script services | Controlled reading and writing of application records |
+| Initial data store | Google Sheets | Structured records and reference data |
+| Document storage | Google Drive | Project files, subject to separately validated access controls |
+| Source control | GitHub | Versioned source code, design records and change history |
+
+This is a proposed architecture, not a completed security or capacity validation.
+
+## 5. Authentication and access model
+
+The user has confirmed that internal and external Clients may use their own Google accounts.
+
+Proposed access flow:
+
+1. A user signs in using a Google identity flow.
+2. The server verifies the identity credential using Google's documented verification requirements.
+3. PPCS resolves the verified account to an active user record.
+4. PPCS checks the user's role and project-specific membership.
+5. Each server operation checks permission for the requested action and record.
+6. Denied access is logged where appropriate without exposing protected data.
+
+### Mandatory security proof-of-concept
+
+Before accepting this architecture, demonstrate that the chosen Apps Script deployment arrangement can securely identify external Google-account users and enforce project-specific authorization.
+
+Do not assume that Apps Script's active-user email is available in every deployment arrangement. Do not trust a user-supplied email address as identity proof. Do not create a homemade password system or store plaintext passwords.
+
+If the proof-of-concept cannot meet the requirements using a verified zero-additional-cost approach, stop and present alternatives before implementation.
+
+## 6. Proposed application roles
+
+- **Administrator:** system configuration, user administration and authorized system-wide maintenance.
+- **Management:** portfolio-level visibility and specifically assigned management approvals.
+- **Project Lead:** management of assigned projects and their project controls.
+- **Team Member:** access to assigned project work and permitted updates.
+- **Client:** restricted access to explicitly shared project information, deliverables and review or approval actions.
+
+Roles provide default permissions only. Project membership and record-level rules must further restrict access. A role must never grant access to every project by default unless that access is explicitly intended.
+
+## 7. Core application capabilities
+
+The first implementation should focus on:
+
+- Portfolio and project registers
+- Project setup and project membership
+- WBS hierarchy and task ownership
+- Schedule dates, dependencies and milestones
+- Progress updates and history
+- Baselines and schedule variance
+- Risks, issues and actions
+- Deliverables and review status
+- Budget and actual-cost tracking, where enabled
+- Project reporting and dashboards
+- Document references and controlled client visibility
+- Audit history and role-based access
+
+Detailed scope and acceptance criteria are to be baselined in the relevant work package records.
+
+## 8. Calculations and controls
+
+Calculations must have documented definitions, input requirements and treatment of missing or zero values.
+
+Initial candidates include:
+
+- Weighted progress, calculated from immediate children only to avoid double counting.
+- Schedule variance against an approved baseline.
+- Earned Value measures: PV, EV, AC, SV, CV, SPI, CPI, EAC, ETC and VAC, where sufficient data exists.
+- Risk exposure from configurable probability and impact scales.
+- Budget, actual cost, commitments and forecast shown as distinct concepts.
+- Capacity utilization based on recorded available and assigned effort.
+
+No calculated value should silently replace an approved baseline or a manually recorded source value.
+
+## 9. Technical constraints to validate
+
+- Apps Script execution quotas and execution-time limits.
+- Spreadsheet size, concurrent access, locking and performance.
+- Identity verification for external Google accounts.
+- OAuth consent and authorization requirements.
+- Document access isolation for external Clients.
+- Backup and recovery procedures.
+- Browser compatibility and accessibility.
+- Whether every dependency and service can be used without additional cost.
+
+Avoid loading a large third-party library from a public CDN as a mandatory runtime dependency unless availability, security and zero-cost use are confirmed. Prefer a small, maintainable interface and locally controlled dependencies where feasible.
+
+## 10. Work package sequence
+
+WP-01 Architecture and database foundation  
+WP-02 Security and user permissions  
+WP-03 Portfolio and project management  
+WP-04 WBS and scheduling  
+WP-05 Gantt, progress and milestones  
+WP-06 Project controls  
+WP-07 Administration and finance  
+WP-08 Governance and reporting  
+WP-09 Final integrated testing, verification and acceptance
+
+Component-level checks may occur during development. Final integrated testing and acceptance remain in WP-09.
+
+## 11. WP-01 exit requirements
+
+WP-01 cannot be closed until the following are evidenced and audited:
+
+- Architecture and technology decisions documented.
+- Database schema and relationship rules documented.
+- Identity and authorization approach proven feasible for external Google accounts.
+- Zero-cost feasibility and quota constraints reviewed.
+- Data integrity, backup and recovery approach documented.
+- WP-01 deliverables and acceptance criteria reviewed.
+- Defects, risks and dependencies recorded with dispositions.
+- User approval recorded where required.
+- Formal WP-01 Exit Audit documented.
+
+## 12. Current open risks
+
+| ID | Risk | Required response |
+|---|---|---|
+| R-01 | External Google identity may not be available through the selected Apps Script execution mode | Complete a security proof-of-concept before finalizing the authentication design |
+| R-02 | Google Sheets may become a performance or concurrency bottleneck | Define expected data volume and test access patterns before production use |
+| R-03 | Drive file permissions may expose documents beyond the intended project audience | Design and test document access separately from spreadsheet permissions |
+| R-04 | Quotas or third-party dependencies may constrain features | Maintain a zero-cost and quota register; avoid unverified dependencies |
+| R-05 | Public repository visibility exposes source code and documentation publicly | Never commit credentials, tokens, private client data or production records |
+
+## 13. Approval state
+
+This document is an initial design baseline for review. It does not authorize production deployment, paid services, or irreversible changes. Open security and feasibility items must be resolved before the relevant design decisions are marked approved.
