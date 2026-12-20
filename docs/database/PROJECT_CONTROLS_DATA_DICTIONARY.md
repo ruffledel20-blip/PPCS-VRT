@@ -135,11 +135,17 @@ Changes to approved baselines must only occur through an approved change process
 | Amount | Decimal | Yes | Actual and Commitment amounts are non-negative; Adjustment amounts are signed and may be positive or negative |
 | Currency_Code | Text | Yes | Must match the approved project currency or have an approved conversion record |
 | Description | Text | Yes | Transaction explanation |
-| Source_Reference | Text | No | Reference to source evidence |\n| Adjustment_Of_Transaction_ID | Text ID | Conditional | Required for Adjustment; must reference an Actual transaction in the same project and currency |\n| Adjustment_Status | Enum | Conditional | Draft, Submitted, Approved, Rejected; required for Adjustment |\n| Approved_By | Text ID | Conditional | Verified authorized approver; required when an adjustment is approved |\n| Approved_At | Timestamp | Conditional | Server-generated; required when an adjustment is approved |
+| Source_Reference | Text | No | Reference to source evidence |
+| Adjustment_Of_Transaction_ID | Text ID | Conditional | Required for Adjustment; must reference an Actual transaction in the same project and currency |
+| Adjustment_Status | Enum | Conditional | Draft, Submitted, Approved, Rejected; required for Adjustment |
+| Approved_By | Text ID | Conditional | Verified authorized approver; required when an adjustment is approved |
+| Approved_At | Timestamp | Conditional | Server-generated; required when an adjustment is approved |
 | Entered_By | Text ID | Yes | Verified actor |
 | Entered_At | Timestamp | Yes | Server-generated |
 
-Actual expenditure, commitments and forecasts must be displayed separately. Do not add commitments to actual cost or treat a forecast as a transaction.\n\n**Proposed AC treatment:** AC includes all eligible `Actual` transactions through the reporting date plus `Adjustment` transactions only after approval. An adjustment must link to the original Actual transaction, use the same project and currency, and carry a signed amount so a correction can increase or decrease the recorded actual cost. Unapproved or rejected adjustments do not affect AC. `Commitment` transactions never affect AC and are reported separately. The adjustment approver must be a verified user with an explicitly granted finance-adjustment approval permission; the exact role assignment is deferred to the permission design. An adjustment must not overwrite or delete the original transaction.
+Actual expenditure, commitments and forecasts must be displayed separately. Do not add commitments to actual cost or treat a forecast as a transaction.
+
+**Proposed AC treatment:** AC includes all eligible `Actual` transactions through the reporting date plus `Adjustment` transactions only after approval. An adjustment must link to the original Actual transaction, use the same project and currency, and carry a signed amount so a correction can increase or decrease the recorded actual cost. Unapproved or rejected adjustments do not affect AC. `Commitment` transactions never affect AC and are reported separately. The adjustment approver must be a verified user with an explicitly granted finance-adjustment approval permission; the exact role assignment is deferred to the permission design. An adjustment must not overwrite or delete the original transaction.
 
 ## 6. Project reports
 
