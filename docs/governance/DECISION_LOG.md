@@ -37,7 +37,7 @@
 - Final project-to-portfolio cardinality and project lifecycle rules (current design: one project belongs to one portfolio).
 - Detailed role and project permission matrix, multi-role conflict handling and user-level overrides. The Administrator-configurable per-user feature/action model is documented; final catalogue and safeguards remain to be specified.
 - Whether straight-line PV time-phasing is acceptable for the initial version or projects require non-linear cost profiles.
-- Non-live verification and approval of formulas, inputs, mixed-method roll-up rules and versioning for selectable progress methods; approval of weighted progress rules including cancelled scope.
+- Review and approval of proposed initial progress policy: parent manual override, enabled automatic weighting bases, quantity approval default, duration-only treatment and cancelled/incomplete child handling.
 - Detailed signed actual-cost adjustment workflow, audit controls and Project Lead/Administrator permission boundaries.
 - Baseline-specific approval authority and self-approval/separation-of-duties rule, considering the user's Project Lead approval authority.
 - Expected user, project and record volumes.
