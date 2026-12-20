@@ -350,3 +350,182 @@ These rules are intended to make calculations repeatable. They remain draft unti
 - Sensitive fields must not be included in client-facing list responses.
 - Approved baseline snapshots and approval events must be protected from ordinary update/delete operations.
 - Any new field must have a documented purpose and validation rule.
+
+
+## 8. Selectable progress methods (proposed WP-01 design)
+
+The detailed design is in `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`. The following logical tables are added to support method selection, inputs and reproducible calculation history.
+
+### Progress_Method_Catalog
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Method_Code | Text | Yes | Unique controlled method identifier |
+| Method_Name | Text | Yes | Human-readable method name |
+| Method_Category | Enum | Yes | Leaf or Rollup |
+| Formula_Version | Text | Yes | Identifies the formula definition |
+| Required_Inputs | Text | Yes | Documented input requirements |
+| Description | Text | Yes | Plain-language explanation |
+| Is_Active | Boolean | Yes | Inactive methods cannot be newly assigned |
+
+### Progress_Method_Assignments
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Assignment_ID | Text ID | Yes | Unique immutable ID |
+| Project_ID | Text ID | Yes | Parent project |
+| Target_Type | Enum | Yes | Project, Module, Activity, Task, Sub_Task |
+| Target_ID | Text ID | Conditional | Blank only for Project-level default |
+| Method_Code | Text | Yes | Must reference an active method |
+| Weight_Basis | Enum | Conditional | Manual, Duration, Quantity, Baseline_Budget, Explicit_Equal |
+| Effective_From | Date | Yes | Configuration start date |
+| Effective_To | Date | No | Must not precede Effective_From |
+| Configuration_Version | Integer | Yes | Sequential per target |
+| Status | Enum | Yes | Draft, Active, Superseded, Inactive |
+| Configured_By | Text ID | Yes | Authorized user |
+| Configured_At | Timestamp | Yes | Server-generated |
+| Change_Reason | Text | No | Required for material method changes |
+
+### Progress_Observations
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Observation_ID | Text ID | Yes | Unique immutable ID |
+| Project_ID | Text ID | Yes | Parent project |
+| Entity_Type | Enum | Yes | Module, Activity, Task, Sub_Task |
+| Entity_ID | Text ID | Yes | Must resolve to the entity and project |
+| Reporting_Date | Date | Yes | Date the observation represents |
+| Observation_Status | Enum | Yes | Draft, Submitted, Approved, Rejected, Superseded |
+| Manual_Percentage | Decimal | Conditional | 0 to 100 for manual-percentage method |
+| Planned_Quantity | Decimal | Conditional | Greater than zero for quantity method |
+| Completed_Quantity | Decimal | Conditional | Non-negative and same unit basis |
+| Quantity_Unit | Text | Conditional | Required for quantity method |
+| Actual_Start_Date | Date | Conditional | Required for duration method when work has started |
+| Actual_Finish_Date | Date | No | Must not precede Actual_Start_Date |
+| Evidence_Reference | Text | No | Reference to authorized supporting evidence |
+| Entered_By | Text ID | Yes | Verified user |
+| Entered_At | Timestamp | Yes | Server-generated |
+| Reviewed_By | Text ID | No | Verified reviewer |
+| Reviewed_At | Timestamp | No | Server-generated |
+| Supersedes_Observation_ID | Text ID | No | Prior observation corrected by this record |
+| Note | Text | No | Explanation |
+
+Only fields required by the selected method are populated. A calculated result from the browser is never trusted as an input.
+
+### Progress_Calculation_History
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Calculation_ID | Text ID | Yes | Unique immutable ID |
+| Project_ID | Text ID | Yes | Parent project |
+| Entity_Type | Enum | Yes | Project, Module, Activity, Task, Sub_Task |
+| Entity_ID | Text ID | Yes | Calculated entity |
+| Reporting_Date | Date | Yes | As-of date |
+| Method_Code | Text | Yes | Method used |
+| Formula_Version | Text | Yes | Formula version used |
+| Configuration_Version | Integer | Yes | Selected configuration version |
+| Result_Percentage | Decimal | Conditional | 0 to 100 when calculable |
+| Calculation_Status | Enum | Yes | Calculated, Not_Calculable, Overridden |
+| Weight_Basis | Enum | No | Basis used for roll-up |
+| Input_Snapshot | Text | No | Reproducible input snapshot; no secrets |
+| Child_Result_Snapshot | Text | No | Immediate-child result and weight snapshot |
+| Calculated_At | Timestamp | Yes | Server-generated |
+| Source_Observation_ID | Text ID | No | Source observation, where applicable |
+| Explanation | Text | No | Plain-language result or failure reason |
+
+Calculation history is append-only. A method or input correction creates a new observation/configuration/calculation event; it does not rewrite earlier approved results.
+
+## 9. Administrator-configurable permissions (proposed)
+
+See `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` for the full design. The data model is extended as follows.
+
+### Feature_Catalog
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Feature_ID | Text ID | Yes | Unique |
+| Parent_Feature_ID | Text ID | No | Parent navigation feature |
+| Feature_Code | Text | Yes | Stable unique code |
+| Feature_Name | Text | Yes | Display name |
+| Navigation_Key | Text | No | UI navigation identifier, not a security control |
+| Is_Client_Selectable | Boolean | Yes | Whether Administrator may expose it to Clients |
+| Status | Enum | Yes | Active, Inactive |
+| Sort_Order | Integer | Yes | Non-negative order |
+
+### Action_Catalog
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Action_ID | Text ID | Yes | Unique |
+| Action_Code | Text | Yes | Stable action identifier |
+| Action_Name | Text | Yes | View, Create, Edit, Submit, Review, Approve, Archive, Restore, Delete, Configure, Export as applicable |
+| Is_Sensitive_Action | Boolean | Yes | Flags actions requiring stronger safeguards |
+| Status | Enum | Yes | Active, Inactive |
+
+### Permission_Catalog
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Permission_ID | Text ID | Yes | Unique feature/action combination |
+| Feature_ID | Text ID | Yes | Must reference Feature_Catalog |
+| Action_ID | Text ID | Yes | Must reference Action_Catalog |
+| Description | Text | Yes | Meaning and applicable scope |
+| Status | Enum | Yes | Active, Inactive |
+
+### User_Roles
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| User_Role_ID | Text ID | Yes | Unique |
+| User_ID | Text ID | Yes | Assigned user |
+| Role_ID | Text ID | Yes | Role template |
+| Scope_Type | Enum | Yes | Global, Portfolio, Project |
+| Scope_ID | Text ID | Conditional | Required for Portfolio or Project |
+| Status | Enum | Yes | Active, Inactive |
+| Assigned_By | Text ID | Yes | Authorized Administrator |
+| Assigned_At | Timestamp | Yes | Server-generated |
+| Effective_From | Date | Yes | Start date |
+| Effective_To | Date | No | Optional end date |
+
+### User_Permission_Overrides
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Override_ID | Text ID | Yes | Unique |
+| User_ID | Text ID | Yes | Target user |
+| Permission_ID | Text ID | Yes | Feature/action permission |
+| Scope_Type | Enum | Yes | Global, Portfolio, Project, Own_Record |
+| Scope_ID | Text ID | Conditional | Required for Portfolio or Project |
+| Effect | Enum | Yes | Allow, Deny |
+| Status | Enum | Yes | Active, Inactive |
+| Effective_From | Date | Yes | Start date |
+| Effective_To | Date | No | Optional end date |
+| Reason | Text | Yes | Administrative justification |
+| Assigned_By | Text ID | Yes | Authorized Administrator |
+| Assigned_At | Timestamp | Yes | Server-generated |
+
+### Access_Audit
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Access_Event_ID | Text ID | Yes | Unique append-only event |
+| Target_User_ID | Text ID | Yes | User whose access changed |
+| Actor_User_ID | Text ID | Yes | Administrator who changed access |
+| Change_Type | Text | Yes | Role/permission grant, deny, revocation or scope change |
+| Permission_or_Role_Reference | Text ID | Yes | Affected permission or role |
+| Scope_Type | Enum | Yes | Global, Portfolio, Project, Own_Record |
+| Scope_ID | Text ID | No | Affected scope |
+| Previous_Value | Text | No | Prior setting |
+| New_Value | Text | Yes | New setting |
+| Reason | Text | Yes | Reason for change |
+| Event_At | Timestamp | Yes | Server-generated |
+| Result | Enum | Yes | Success, Denied, Failed |
+
+Role permissions remain reusable templates. Direct user overrides let the Administrator configure each user's feature/action access. Direct Deny takes precedence over inherited Allow; no Allow means Deny. Mandatory Client, project-membership, workflow and record-state safeguards cannot be bypassed by a user override. Every change is audited.
+
+## 10. Schema consistency notes
+
+- Existing Weight fields are used only when the selected manual-weighted method requires them. They are not mandatory for every progress method.
+- Existing Progress fields should be treated as the current/display result, not the sole source of truth. Progress_Observations and Progress_Calculation_History preserve the inputs, method and calculation provenance.
+- Duration-based progress is a time-consumption proxy and must be labelled separately from physical completion. It is not automatically eligible for Earned Value.
+- Administrator-configured permissions are enforced by server-side checks on every feature/action/record request. Feature visibility alone is not security.
