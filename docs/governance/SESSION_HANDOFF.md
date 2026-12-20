@@ -53,7 +53,13 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 - Backup and recovery are manually initiated by the user; production restoration still requires explicit authorization.
 - Full details: `docs/governance/USER_DESIGN_DECISIONS_2026-12-21.md`.
 
-## 5. WP-01 progress in this session
+## 5. Current continuation work — selectable progress and permissions
+
+- Added `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` covering duration, quantity, manual percentage, manually weighted and automatically weighted methods; selection scope, formulas, mixed-method roll-ups, input validation, history and Earned Value limitations.
+- Added `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` covering Administrator-configurable per-user feature/action permissions, reusable role templates, scoped overrides, deny precedence, Client view-only safeguards, project boundaries and access audit.
+- Extended the data dictionary and logical schema with progress-method assignment, observation and calculation-history entities, plus feature/action/permission catalogues, user roles, per-user overrides and access audit.
+
+## 6. WP-01 progress in this session
 
 1. Rechecked the repository and confirmed the programme branch head and current branch list.
 2. Defined proposed baseline status transitions: Draft → Submitted → Approved/Rejected, with Submitted → Withdrawn; rejected and withdrawn versions are terminal.
@@ -67,7 +73,7 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 10. Added project calendar and holiday data definitions, and documented non-live weighted-progress and Actual Cost adjustment examples.
 11. Updated the decision log, WP-01 exit audit and work package register. Proposed rules remain unapproved.
 
-## 6. Remaining WP-01 work
+## 7. Remaining WP-01 work
 
 1. Obtain user/design confirmation of baseline approval authority and transition rules.
 2. Confirm whether straight-line PV is appropriate for the intended project types or whether non-linear time-phased profiles are required.
@@ -76,17 +82,18 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 5. Validate Apps Script quotas, Sheets capacity and concurrent writes through non-live feasibility checks.
 6. Resolve Drive document access isolation for external Clients.
 7. Define the manual backup/restore process, verification checklist and storage safeguards; the user initiates backup and recovery.
-8. Define formulas and mixed-method roll-ups for selectable progress methods; refine the Project Lead/Administrator adjustment approval permission and audit controls.
+8. Validate the newly documented progress method formulas and mixed-method roll-ups with synthetic, non-live examples; define the initial enabled method catalogue.
+9. Finalize the detailed feature/action catalogue, scope rules, multi-role conflicts, user-level override rules and administrative safeguards; prepare WP-02 implementation after WP-01 exit.
 9. Complete and obtain acceptance of the formal WP-01 Exit Audit.
 
-## 7. Security and implementation caution
+## 8. Security and implementation caution
 
 The external Google sign-in approach remains unproven. Do not implement a production authentication flow based only on an assumed Apps Script active-user email value. Do not trust browser-supplied email, role or project access. Do not store passwords or identity tokens in Sheets or repository files.
 
-## 8. Next recommended activity
+## 9. Next recommended activity
 
 Continue WP-01 by checking schema consistency, documenting non-live progress/PV/AC examples, and resolving remaining portfolio, identity, capacity, document-isolation and backup questions. Do not start WP-02 before the WP-01 exit audit is completed and accepted. Do not conduct live testing or final validation before WP-09.
 
-## 9. Source code delivery
+## 10. Source code delivery
 
 No application source files have been generated yet. Begin source-code work when the foundational schema and security design are sufficiently stable. Deliver complete functional files with plain-language setup instructions and synthetic test data.
