@@ -25,6 +25,8 @@ The proof-of-concept must demonstrate:
 
 ## 3. Deployment model evaluation
 
+**Ownership direction:** The user intends to own the application through a personal Google account. The proof-of-concept must therefore test this actual ownership context, including external Google-account access, account recovery/continuity, resource permissions and whether the arrangement can remain within the zero-additional-cost rule. Do not assume that a personal account can securely or reliably serve every required role until tested.
+
 Evaluate both Apps Script web-app execution models:
 
 - Execute as the deploying owner.
