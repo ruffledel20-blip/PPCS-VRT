@@ -233,3 +233,8 @@ Logical entities:
 - Access_Audit — append-only history of administrative access changes.
 
 Effective access is calculated on the server. Direct Deny overrides inherited Allow; absent Allow means Deny. User overrides cannot bypass mandatory Client view-only restrictions, project membership, record state, approval separation or identity checks. Administrator feature visibility settings do not replace server-side authorization.
+
+
+## WP-01 calendar and scheduling design addendum (proposed)
+
+The detailed calendar and scheduling rules are maintained in `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`. This addendum supplements the initial schema: calendar versions require an IANA `Time_Zone` and controlled effective/activation history; planned durations use whole working days, inclusive of start and finish; planned dates on non-working days are rejected rather than silently shifted; dependency lag is a non-negative whole number of working days; negative lead is deferred; dependencies must remain within one project and must not connect a parent to its descendant or create a cycle. Approved baselines must snapshot the calendar version, time zone, planned dates/durations and dependency relationship/lag values. Parent dates are derived from immediate children. All these rules remain proposed pending review.
