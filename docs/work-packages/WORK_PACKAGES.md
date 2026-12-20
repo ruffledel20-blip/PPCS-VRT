@@ -42,7 +42,9 @@
 - Expected data volume and concurrency need to be established before finalizing Google Sheets suitability.
 - Portfolio/project cardinality and ownership rules require approval.
 - Baseline approval roles and the proposed separation of duties require a final permission design and user approval.
-- The proposed straight-line working-day Planned Value method and project-calendar boundary rules must be confirmed as suitable for the intended project types.\n- Leaf-only progress entry, weighted immediate-child roll-ups, missing-weight handling and cancelled-scope treatment require approval and non-live calculation examples.\n- Actual Cost adjustment rules (signed, linked, approved adjustments; commitments excluded) and the authorized approver permission require approval.
+- The proposed straight-line working-day Planned Value method and project-calendar boundary rules must be confirmed as suitable for the intended project types.
+- Leaf-only progress entry, weighted immediate-child roll-ups, missing-weight handling and cancelled-scope treatment require approval and non-live calculation examples.
+- Actual Cost adjustment rules (signed, linked, approved adjustments; commitments excluded) and the authorized approver permission require approval.
 - Backup frequency, retention and recovery objectives require confirmation and safe test evidence.
 - Final WP-01 exit audit and user acceptance remain outstanding.
 
