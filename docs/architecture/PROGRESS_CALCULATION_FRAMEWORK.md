@@ -69,7 +69,7 @@ Permitted proposed weighting bases:
 - Approved baseline budget, where a valid baseline and consistent currency exist;
 - Equal weighting, but only when an authorized user explicitly selects it.
 
-The system must not silently choose a basis. The selected basis, source values and resulting weights must be saved with the calculation snapshot. If the chosen basis is missing, invalid or incomparable, show Not calculable and explain why. Equal weighting is not a fallback.
+The system must not silently choose a basis. The selected basis, source values and resulting weights must be saved with the calculation snapshot. For duration weighting, convert child planned working durations to sibling-relative weights. For quantity weighting, all included child quantities must share a comparable unit and measurement basis. For baseline-budget weighting, require an approved baseline and one consistent currency. If the chosen basis is missing, invalid or incomparable, show Not calculable and explain why. Equal weighting is not a fallback.
 
 ## 3. Where methods can be applied
 
