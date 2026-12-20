@@ -147,6 +147,10 @@ Actual expenditure, commitments and forecasts must be displayed separately. Do n
 
 **Proposed AC treatment:** AC includes all eligible `Actual` transactions through the reporting date plus `Adjustment` transactions only after approval. An adjustment must link to the original Actual transaction, use the same project and currency, and carry a signed amount so a correction can increase or decrease the recorded actual cost. Unapproved or rejected adjustments do not affect AC. `Commitment` transactions never affect AC and are reported separately. The adjustment approver must be a verified user with an explicitly granted finance-adjustment approval permission; the exact role assignment is deferred to the permission design. An adjustment must not overwrite or delete the original transaction.
 
+### Non-live Actual Cost adjustment example
+
+Assume the reporting period contains two eligible Actual transactions of 1,200 and 300. An approved linked adjustment of −100 corrects an over-recorded amount. AC is 1,200 + 300 − 100 = 1,400. A Commitment of 500 and an unapproved adjustment of +50 are excluded from AC and shown separately. This is an arithmetic example only, not a live transaction.
+
 ## 6. Project reports
 
 ### Project_Reports
