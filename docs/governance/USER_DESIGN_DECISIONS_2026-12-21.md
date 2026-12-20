@@ -1,0 +1,70 @@
+# User Design Decisions and Recommendations — 2026-12-21
+
+**Work package:** WP-01 — Architecture and Database Foundation  
+**Status:** User requirements recorded; implementation details remain subject to WP-01 feasibility and WP-02 permission design.  
+**Branch:** development only
+
+## 1. User-confirmed requirements
+
+1. **Organization and portfolio structure:** One organization will manage multiple portfolios, and each portfolio may contain multiple projects. The current design assumes each project belongs to one portfolio.
+2. **Progress calculation flexibility:** The application must support multiple progress calculation methods and let an authorized user choose the method appropriate to a project or work item. Required methods include:
+   - Duration-based progress (elapsed working duration compared with planned duration, with clear handling of actual dates and status);
+   - Quantity-based progress (completed quantity divided by total planned quantity, with unit and quantity validation);
+   - Manually entered percentage;
+   - Manually assigned weighted percentage for Activities, Tasks or Sub-Tasks, as applicable;
+   - Automatically calculated weighted percentage from child items;
+   - Other methods only when their formula, inputs, applicability and limitations are documented and approved.
+   
+   The design must not force one method onto every project. It must record the selected method and calculation inputs so historical results are explainable. Avoid double-counting parent and child work. A method must not silently substitute missing inputs or weights.
+3. **Financial controls:** The user delegated the initial scope recommendation. Recommended core scope is approved budget/baseline, actual expenditure, committed expenditure, forecast final expenditure, and cost variance/performance indicators where sufficient data exists. Show these as distinct measures; never mix commitments or forecasts into actual expenditure. Advanced financial functions should be added only when justified and feasible at zero additional cost.
+4. **Client access:** Clients have view-only access. The Administrator can select which tabs/features are visible to the Client role and can configure access at both role and individual-user level. Client access is limited to explicitly selected information; no create, edit, submit, approve or delete permissions are implied.
+5. **Application ownership:** The intended owner is the user's personal Google account. This is subject to proving secure external Google identity, ownership continuity, account recovery, Drive/Sheets isolation and zero-additional-cost feasibility. No credentials or tokens may be stored in the repository or Sheets.
+6. **Roles and permissions:**
+   - Project Team Lead: manages assigned project(s), including creating, adding, editing, deleting, archiving, reviewing and approving project records within explicitly assigned authority.
+   - Management: global view across portfolios and projects; read-only by default unless a separately approved permission is assigned.
+   - Project Team Members: can log and submit permitted project updates and can edit their own submitted records while those records have not yet been approved. After approval, changes require a controlled correction/revision workflow.
+   - Administrator: configures roles, features/tabs and user-level access. Administrator permissions must still be enforced server-side and audited.
+   - Client: view-only access to Administrator-selected features/tabs and explicitly authorized records.
+   
+   Users may hold more than one role if the permission model can resolve conflicts safely. Effective access is the intersection of role permissions, individual-user settings, project membership and record-level rules, with explicit deny taking precedence. The UI visibility setting is not a substitute for server-side authorization.
+7. **Project calendar:** Support configurable working weekdays, working hours and project holidays. Preserve calendar versions used by approved baselines; later changes must not rewrite historical calculations.
+8. **Progress weights:** Adopt the documented recommendation: no silent equal-weight assumptions. If a selected weighted method requires a weight and it is missing, zero or invalid, report the result as Not calculable and explain what must be corrected.
+9. **Actual-cost adjustments:** Project Leads and Administrators may approve eligible actual-cost adjustments, subject to server-verified permission, audit history and separation from the original transaction. This replaces the earlier proposal that assigned approval to Management. A submitter must not approve their own adjustment unless a later explicit policy authorizes it.
+10. **Backup and recovery:** The user will initiate backups and recovery manually. The application should provide a clear manual backup/restore process and confirmation checks. No automatic scheduled backup is required by this decision. Restore must first be performed in a separate test location; production restoration still requires explicit user authorization.
+
+## 2. Recommended financial scope
+
+Include:
+- Approved project budget and approved baseline budget;
+- Actual expenditure, with approved linked adjustments separately traceable;
+- Committed expenditure shown separately from actuals;
+- Forecast final expenditure, identifying whether it is user-entered or formula-derived;
+- Budget variance and, where valid inputs exist, earned-value indicators such as PV, EV, AC, SV, CV, SPI and CPI.
+
+Do not display a ratio as meaningful where its denominator is zero or required source data is missing. Currency must be explicit and calculations must not combine unlike currencies without an approved conversion rule. The initial financial design should remain practical and understandable.
+
+## 3. Important implementation safeguards
+
+- Project Lead authority is limited to assigned projects and explicitly granted actions; it is not global by default.
+- Management global view is read-only by default.
+- Team Member edits stop once an item is approved; approved records are not silently overwritten.
+- Administrator feature/tab toggles are presentation controls backed by matching server-side permissions.
+- User-specific permissions must not accidentally broaden access beyond the user's project membership or the Client's view-only boundary.
+- Deletion should normally be implemented as controlled archival/soft deletion so history, IDs, approvals and audit records are preserved. Permanent erasure is a separately governed operation.
+- A personal-account ownership model creates continuity and recovery risks. Document account recovery and future ownership transfer options without requiring a paid service.
+- Any security or identity limitation that cannot be solved with a verified zero-cost approach is a stop condition.
+
+## 4. Still open for WP-01/WP-02
+
+- Prove external Google sign-in and server-side authorization for the personal-account deployment model.
+- Prove that Google Sheets and Drive can isolate Client-visible and internal information.
+- Finalize the exact permission matrix, approval scope, multi-role conflict handling and user-level override rules.
+- Define the precise formula and inputs for each supported progress method, including mixed-method roll-ups and how method changes are versioned.
+- Confirm whether each project must belong to exactly one portfolio (current recommendation: yes).
+- Establish expected user, project and record volumes and validate free-tier quotas/capacity.
+- Define manual backup file format, location, verification steps and restore safeguards; the user chooses when to run it.
+- Confirm the straight-line PV method remains suitable for projects using different progress methods and cost profiles.
+
+## 5. Status
+
+These requirements have been recorded from the user's direction on 2026-12-21. The financial scope and technical safeguards above are recommendations, not claims of completed implementation or successful security validation. WP-01 remains open; WP-02 must not begin until the WP-01 exit audit is completed and accepted. Final integrated/live testing remains reserved for WP-09.
