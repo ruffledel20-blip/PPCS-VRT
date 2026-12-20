@@ -12,16 +12,17 @@
 | WP-06 | Project controls | Not started | Risks, issues, deliverables and change controls accepted |
 | WP-07 | Administration and finance | Not started | Documents, reports, budgets and cost controls accepted |
 | WP-08 | Governance and reporting | Not started | Audit, dashboards, exports and governance functions accepted |
-| WP-09 | Final integrated testing, verification and acceptance | Reserved | End-to-end testing and user acceptance completed |
+| WP-09 | Final integrated testing, live validation and acceptance | Reserved — final stage only | End-to-end live testing, validation, verification and user acceptance completed |
 
 ## Work package control rules
 
 1. Do not start the next WP until the current WP exit audit is documented and accepted, unless an exception is explicitly recorded.
 2. Every WP must have scope, deliverables, acceptance criteria, dependencies, test evidence and known defects/risks.
-3. Component-level checks may be carried out during implementation.
-4. WP-09 remains the final integrated testing, verification and acceptance stage.
-5. Do not deploy to production or modify production data without explicit user authorization.
-6. Do not introduce costs. If cost is unclear, pause and ask.
+3. Design reviews, code reviews and isolated non-live checks may be carried out during earlier WPs; these do not constitute live testing or final validation.
+4. **Live testing and validation must happen at the end, in WP-09 only**, after WP-01 through WP-08 have been completed and their exit audits accepted. WP-09 is reserved for final integrated/live testing, verification and user acceptance.
+5. **Use only one programme branch: `development`.** All programme documents and source-code work must be made on this branch. Do not create, use or maintain parallel branches. The existing `main` branch is inactive and must not be used for programme work.
+6. Do not deploy to production or modify production data without explicit user authorization.
+7. Do not introduce costs. If cost is unclear, pause and ask.
 
 ## WP-01 deliverables
 
