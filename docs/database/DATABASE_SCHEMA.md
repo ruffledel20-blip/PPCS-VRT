@@ -205,3 +205,31 @@ Potential later additions include meeting management, quality inspections, permi
 ## 10. Approval state
 
 This is a logical draft. It is not yet a final Google Sheets column specification or a migration plan. Finalization depends on resolving access-control, workflow, capacity and baseline calculation requirements.
+
+
+## 11. Selectable progress method extension (proposed)
+
+PPCS supports project-level defaults and more specific work-item progress method assignments. Supported method categories include duration-based, quantity-based, manual percentage, manually weighted roll-up and automatically weighted roll-up. A detailed formula and applicability specification is maintained in `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`.
+
+Logical data entities:
+- Progress_Method_Catalog — active method and formula versions.
+- Progress_Method_Assignments — project or work-item method, weighting basis, effective dates and configuration version.
+- Progress_Observations — method-specific dated user inputs and approval state.
+- Progress_Calculation_History — append-only result, method/formula/configuration version, input snapshot, immediate-child snapshot and explanation.
+
+The selected method is recorded for every result. Method changes create a new configuration version. Mixed methods are allowed in different branches; each parent uses only its immediate children. Duration-based progress is labelled as time-consumption proxy and is not automatically used for EV. Missing required inputs produce Not calculable. Equal weighting is allowed only when explicitly selected; it is never an automatic fallback.
+
+## 12. Administrator-configurable permissions extension (proposed)
+
+The Administrator can assign feature visibility and actions per user, in addition to reusable role templates. See `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`.
+
+Logical entities:
+- Feature_Catalog — tabs, features and parent navigation.
+- Action_Catalog — View, Create, Edit, Submit, Review, Approve, Archive, Restore, Delete, Configure and Export where applicable.
+- Permission_Catalog — feature/action combinations.
+- User_Roles — user role assignments at global, portfolio or project scope.
+- Role_Permissions — reusable role defaults.
+- User_Permission_Overrides — per-user Allow or Deny at defined scope.
+- Access_Audit — append-only history of administrative access changes.
+
+Effective access is calculated on the server. Direct Deny overrides inherited Allow; absent Allow means Deny. User overrides cannot bypass mandatory Client view-only restrictions, project membership, record state, approval separation or identity checks. Administrator feature visibility settings do not replace server-side authorization.
