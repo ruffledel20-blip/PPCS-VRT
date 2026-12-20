@@ -195,8 +195,8 @@ Potential later additions include meeting management, quality inspections, permi
 ## 9. Open design questions
 
 1. Should each Project be required to belong to exactly one Portfolio? Current draft relationship: yes.
-2. Should users be allowed to hold different roles on different Projects? Current proposal: yes, through Project_Members.
-3. What exact client-visible records and actions should be supported?
+2. Should users be allowed to hold different roles on different Projects? Current proposal: yes, through User_Roles, with each project-scoped assignment requiring active Project_Members membership.
+3. What exact initial feature/action catalogue should be offered to Administrators for per-user configuration?
 4. What baseline approval workflow and authorized approvers are required?
 5. What currencies and financial reporting rules are required?
 6. What are the expected number of projects, users and records?
