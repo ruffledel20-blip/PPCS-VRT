@@ -50,7 +50,7 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 7. Defined proposed progress entry at leaf work items, weighted roll-ups through immediate children, and explicit handling for missing weights, blocked work and approved cancellations.
 8. Clarified proposed project-calendar boundaries for PV, including inclusive working days, same-day activities and rejection of invalid non-working-day dates.
 9. Defined proposed actual-cost adjustments as signed, linked to an original Actual transaction, and included in AC only after approval; commitments and unapproved adjustments remain excluded.
-10. Updated the decision log, WP-01 exit audit and work package register. Proposed rules remain unapproved.
+10. Added project calendar and holiday data definitions, and documented non-live weighted-progress and Actual Cost adjustment examples.\n11. Updated the decision log, WP-01 exit audit and work package register. Proposed rules remain unapproved.
 
 ## 5. Remaining WP-01 work
 
