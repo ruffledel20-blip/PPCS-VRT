@@ -40,7 +40,9 @@
 - External Google account identity verification must be proven with the selected Apps Script deployment model.
 - Document access isolation for external Clients must be designed and tested.
 - Expected data volume and concurrency need to be established before finalizing Google Sheets suitability.
-- Portfolio/project cardinality and baseline snapshot structure require final design decisions.
+- Portfolio/project cardinality and ownership rules require approval.
+- Baseline approval roles and the proposed separation of duties require a final permission design and user approval.
+- The proposed straight-line working-day Planned Value method must be confirmed as suitable for the intended project types.
 - Backup frequency, retention and recovery objectives require confirmation and safe test evidence.
 - Final WP-01 exit audit and user acceptance remain outstanding.
 
