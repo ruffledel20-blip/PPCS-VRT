@@ -1,7 +1,7 @@
 # PPCS Session Handoff
 
 **Last updated:** 2026-12-21  
-**Active branch:** development  
+**Only programme branch:** development  
 **Current work package:** WP-01 — Architecture and Database Foundation  
 **Overall status:** Design in progress; no exit approval
 
@@ -9,8 +9,8 @@
 
 Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 
-- `main`: initial repository README.
-- `development`: active design and documentation branch.
+- `development`: the only branch to be used for all programme documents and source-code work.
+- `main`: existing inactive branch; do not use it for programme work or create parallel branches.
 - Application deployment: none.
 - Production data access or changes: none.
 - Paid services activated: none.
@@ -35,7 +35,8 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 - No production deployment or data changes without explicit user authorization.
 - Preserve stable IDs and historical records.
 - Document a Work Package Exit Audit before advancing to the next WP.
-- Reserve WP-09 for final integrated testing, verification and acceptance.
+- Live testing and validation take place only at the end in WP-09, after WP-01 through WP-08 have passed their exit gates. Earlier isolated non-live checks are permitted.
+- Use only the `development` branch; do not create or use parallel branches.
 
 ## 4. WP-01 outstanding work
 
@@ -53,7 +54,7 @@ The external Google sign-in approach remains unproven. Do not implement a produc
 
 ## 6. Next recommended activity
 
-Continue WP-01 by resolving the remaining schema and baseline rules, then validate the technology, security and recovery design. Do not start WP-02 before the WP-01 exit audit is completed and accepted.
+Continue WP-01 by resolving the remaining schema and baseline rules, then validate the technology, security and recovery design. Do not start WP-02 before the WP-01 exit audit is completed and accepted. Do not conduct live testing or final validation before WP-09.
 
 ## 7. Source code delivery
 
