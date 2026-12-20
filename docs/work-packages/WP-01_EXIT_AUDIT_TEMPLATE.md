@@ -38,7 +38,9 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | AC-09 | User approval is recorded for required design decisions | Explicit user approval | Pending |
 | AC-10 | Baseline versions preserve frozen work-item planning values and append-only approval history | Review of Baseline_Items, Baseline_Approvals and approved-version protection rules; later non-live verification evidence | Pending |
 | AC-11 | Baseline approval transitions and approver separation are defined and authorized | Approved workflow and WP-02 permission design | Pending |
-| AC-12 | PV, EV, AC, SV, CV, SPI and CPI rules are defined and suitable for intended project use | Approved calculation specification and non-live examples | Pending |\n| AC-13 | Progress entry and weighted roll-up avoid double counting and define missing-weight/status treatment | Approved progress rules and non-live calculation examples | Pending |\n| AC-14 | Actual Cost includes only eligible actual transactions and approved linked adjustments | Approved finance rule and non-live transaction examples | Pending |
+| AC-12 | PV, EV, AC, SV, CV, SPI and CPI rules are defined and suitable for intended project use | Approved calculation specification and non-live examples | Pending |
+| AC-13 | Progress entry and weighted roll-up avoid double counting and define missing-weight/status treatment | Approved progress rules and non-live calculation examples | Pending |
+| AC-14 | Actual Cost includes only eligible actual transactions and approved linked adjustments | Approved finance rule and non-live transaction examples | Pending |
 
 ## 4. Defects and unresolved matters
 
@@ -50,7 +52,9 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | WP01-OPEN-04 | Backup frequency, retention and recovery objectives not agreed | Medium | User/Design | Open |
 | WP01-OPEN-05 | Final portfolio/project cardinality not approved | Medium | User/Design | Open |
 | WP01-OPEN-06 | Proposed approval roles and status transitions require user/permissions approval | Medium | User/Design | Open |
-| WP01-OPEN-07 | Straight-line PV allocation needs confirmation against project types and financial planning needs | Medium | User/Design | Open |\n| WP01-OPEN-08 | Weighted progress roll-up and cancelled-scope treatment are proposed but not approved or demonstrated | Medium | User/Design | Open |\n| WP01-OPEN-09 | Signed actual-cost adjustment workflow and approver permission are proposed but not approved or demonstrated | Medium | User/Design | Open |
+| WP01-OPEN-07 | Straight-line PV allocation needs confirmation against project types and financial planning needs | Medium | User/Design | Open |
+| WP01-OPEN-08 | Weighted progress roll-up and cancelled-scope treatment are proposed but not approved or demonstrated | Medium | User/Design | Open |
+| WP01-OPEN-09 | Signed actual-cost adjustment workflow and approver permission are proposed but not approved or demonstrated | Medium | User/Design | Open |
 
 ## 5. Audit conclusion
 
