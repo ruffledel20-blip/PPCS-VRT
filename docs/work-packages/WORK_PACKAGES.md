@@ -28,7 +28,9 @@
 
 - Architecture baseline draft: `docs/architecture/WP-01_ARCHITECTURE_BASELINE.md`.
 - Logical database schema draft: `docs/database/DATABASE_SCHEMA.md`.
-- Core data dictionary: `docs/database/DATA_DICTIONARY.md`.
+- Core data dictionary: `docs/database/DATA_DICTIONARY.md`, including progress-method and access-control entities.
+- Selectable progress method framework: `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`.
+- Administrator-configurable permission model: `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`.
 - Project controls and finance data dictionary: `docs/database/PROJECT_CONTROLS_DATA_DICTIONARY.md`.
 - External Google sign-in proof-of-concept plan: `docs/security/SECURITY_POC_PLAN.md`.
 - Zero-cost and resource register: `docs/governance/COST_AND_RESOURCE_REGISTER.md`.
