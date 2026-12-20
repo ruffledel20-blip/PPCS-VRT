@@ -84,7 +84,7 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 5. Validate Apps Script quotas, Sheets capacity and concurrent writes through non-live feasibility checks.
 6. Resolve Drive document access isolation for external Clients.
 7. Define the manual backup/restore process, verification checklist and storage safeguards; the user initiates backup and recovery.
-8. Review the synthetic progress calculation cases and settle remaining method applicability/roll-up decisions; define the initial enabled method catalogue. Execute the cases against application code later as non-live checks before WP-01 exit.
+8. Review the proposed initial progress policy (parent manual override, weighting bases, quantity approval, duration-only treatment, cancelled/incomplete children) and settle the method catalogue. Execute the synthetic cases against application code later as non-live checks before WP-01 exit.
 9. Finalize the detailed feature/action catalogue, scope rules, multi-role conflicts, user-level override rules and administrative safeguards; prepare WP-02 implementation after WP-01 exit.
 10. Resolve the baseline approval authority and self-approval/separation-of-duties rule against the user's Project Lead approval direction.
 11. Complete and obtain acceptance of the formal WP-01 Exit Audit.
