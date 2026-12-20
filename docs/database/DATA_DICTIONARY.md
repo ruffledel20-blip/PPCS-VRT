@@ -210,7 +210,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Module_ID | Text ID | Yes | Parent module |
 | Activity_Name | Text | Yes | Non-empty |
 | Sequence_No | Integer | Yes | Non-negative ordering value |
-| Weight | Decimal | Yes | Positive sibling-relative progress weight |
+| Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
 ### Tasks
@@ -242,7 +242,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Actual_Start | Date | No | Validate against Actual_Finish |
 | Actual_Finish | Date | No | Validate against Actual_Start |
 | Weight | Decimal | Yes | Positive sibling-relative progress weight when used in a parent roll-up |
-| Progress | Decimal | Yes | 0 to 100 |
+| Progress | Decimal | Conditional | Current/display result from the selected method; calculated results are server-generated and may be Not calculable |
 | Status | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
 ### Dependencies
@@ -273,7 +273,9 @@ Reject self-dependencies and any dependency that creates a circular path.
 | Changed_At | Timestamp | Yes | Server-generated |
 | Note | Text | No | Reason or explanation |
 
-Progress is not an independent manually editable source field when the selected method derives it. The current/display value is populated from validated observations and calculation history.\n\n### Progress ownership and roll-up rules (proposed)
+Progress is not an independent manually editable source field when the selected method derives it. The current/display value is populated from validated observations and calculation history.
+
+### Progress ownership and roll-up rules (proposed)
 
 - Progress is entered manually only at leaf work items: a Task with no Sub-Tasks, or its Sub-Tasks when present.
 - A Task with Sub-Tasks, an Activity, a Module and the Project derive progress from their immediate children. Never aggregate all descendants directly; that would count the same work more than once.
@@ -432,7 +434,9 @@ Only fields required by the selected method are populated. A calculated result f
 | Source_Observation_ID | Text ID | No | Source observation, where applicable |
 | Explanation | Text | No | Plain-language result or failure reason |
 
-Calculation history is append-only. A method or input correction creates a new observation/configuration/calculation event; it does not rewrite earlier approved results.\n\nFor access control, Project_Members records project membership only. User_Roles separately records one or more global, portfolio or project-scoped role assignments; every project-scoped role assignment must be backed by active project membership.
+Calculation history is append-only. A method or input correction creates a new observation/configuration/calculation event; it does not rewrite earlier approved results.
+
+For access control, Project_Members records project membership only. User_Roles separately records one or more global, portfolio or project-scoped role assignments; every project-scoped role assignment must be backed by active project membership.
 
 ## 9. Administrator-configurable permissions (proposed)
 
