@@ -100,3 +100,19 @@ Continue WP-01 by validating the selectable progress formulas with synthetic non
 ## 10. Source code delivery
 
 No application source files have been generated yet. Begin source-code work when the foundational schema and security design are sufficiently stable. Deliver complete functional files with plain-language setup instructions and synthetic test data.
+
+
+## 11. WP-01 calendar and scheduling work completed in this session
+
+- Reverified `development` branch head before changes: `7105000814edc127b227b17de92d7481136e1aec`; the branch list remains `development` and inactive `main`.
+- Reviewed the existing calendar, holiday, dependency, baseline and work-item schema to avoid duplicate structures.
+- Added `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` covering calendar versioning, time zones, working-day and elapsed duration, date calculations, FS/SS/FF/SF dependency constraints, lag, cycle prevention, parent summary dates, baseline preservation and synthetic design cases.
+- Added WP-01 acceptance criterion AC-23 and updated the schema, data dictionary, architecture baseline, work package register and decision log references.
+- All new scheduling rules are proposed and await user review. Synthetic examples are design checks only, not executed application tests. No source code, live testing, deployment or production data changes occurred.
+
+## 12. Next WP-01 actions
+
+1. Obtain user review of the six open calendar/scheduling decisions in the design document.
+2. Reconcile calendar/dependency additions into final column-level schema and baseline snapshot definitions.
+3. Continue outstanding identity, Sheets capacity/concurrency, Drive isolation and backup feasibility design.
+4. Complete and obtain acceptance of the formal WP-01 Exit Audit before WP-02. Keep live testing and final validation in WP-09 only.
