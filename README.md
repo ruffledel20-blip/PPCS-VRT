@@ -27,6 +27,12 @@ This is the target application hierarchy. Legacy terminology, if encountered in 
 
 Technology choices remain subject to security, quota, feasibility, and zero-cost validation.
 
+## Key design specifications
+
+- `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` — selectable duration, quantity, manual-percentage, manually weighted and automatically weighted progress methods.
+- `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` — Administrator-configurable feature visibility and action permissions per user, with role templates and server-side enforcement.
+- `docs/database/DATA_DICTIONARY.md` and `docs/database/DATABASE_SCHEMA.md` — logical data structures for progress calculations and access control.
+
 ## Work package sequence
 
 - WP-01 — Architecture and database foundation
