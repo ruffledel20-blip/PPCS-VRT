@@ -71,7 +71,7 @@
 | Start_Date | Date | No | Must not be after End_Date |
 | End_Date | Date | No | Membership expiry/end date |
 
-A unique active membership rule must prevent duplicate active membership rows for the same Project_ID and User_ID. Role assignments are stored separately in User_Roles so a user may hold multiple roles without creating duplicate membership records.
+A unique active membership rule must prevent duplicate active membership rows for the same Project_ID and User_ID. Role assignments are stored separately in User_Roles so a user may hold multiple roles without creating duplicate membership records. Every active project-scoped User_Roles assignment must be supported by an active Project_Members row.
 
 ### Security_Audit
 
