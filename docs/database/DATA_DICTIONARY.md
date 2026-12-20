@@ -532,3 +532,8 @@ Role permissions remain reusable templates. Direct user overrides let the Admini
 - Existing Progress fields should be treated as the current/display result, not the sole source of truth. Progress_Observations and Progress_Calculation_History preserve the inputs, method and calculation provenance.
 - Duration-based progress is a time-consumption proxy and must be labelled separately from physical completion. It is not automatically eligible for Earned Value.
 - Administrator-configured permissions are enforced by server-side checks on every feature/action/record request. Feature visibility alone is not security.
+
+
+## 12. WP-01 calendar and scheduling design addendum (proposed)
+
+See `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` for the complete calculation conventions and synthetic cases. Add or confirm `Time_Zone`, effective/activation history and immutable version identity on Project_Calendars. Confirm `Planned_Duration` is a whole working-day count in the initial release. Confirm baseline snapshots preserve dependency relationship type and lag. Dependency lag is a non-negative integer working-day count; negative lag is deferred. Dates on non-working days are rejected, not shifted. These are proposed rules and are not yet approved.
