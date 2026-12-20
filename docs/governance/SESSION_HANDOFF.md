@@ -47,7 +47,7 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 4. Defined a proposed straight-line working-day PV allocation method using the approved project calendar.
 5. Defined initial EVM formulas: EV = baseline cost × validated physical progress; AC = eligible actual-cost transactions; SV = EV − PV; CV = EV − AC; SPI = EV/PV; CPI = EV/AC, with zero-denominator handling.
 6. Added a rule to budget only leaf-level cost accounts, avoiding parent/child double counting.
-7. Updated the decision log, WP-01 exit audit and work package register. Proposed rules remain unapproved.
+7. Defined proposed progress entry at leaf work items, weighted roll-ups through immediate children, and explicit handling for missing weights, blocked work and approved cancellations.\n8. Clarified proposed project-calendar boundaries for PV, including inclusive working days, same-day activities and rejection of invalid non-working-day dates.\n9. Defined proposed actual-cost adjustments as signed, linked to an original Actual transaction, and included in AC only after approval; commitments and unapproved adjustments remain excluded.\n10. Updated the decision log, WP-01 exit audit and work package register. Proposed rules remain unapproved.
 
 ## 5. Remaining WP-01 work
 
@@ -58,7 +58,7 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 5. Validate Apps Script quotas, Sheets capacity and concurrent writes through non-live feasibility checks.
 6. Resolve Drive document access isolation for external Clients.
 7. Confirm backup frequency, retention and recovery objectives; prepare safe recovery evidence.
-8. Complete and obtain acceptance of the formal WP-01 Exit Audit.
+8. Approve the proposed progress roll-up and actual-cost adjustment rules; define the finance-adjustment approver permission.\n9. Complete and obtain acceptance of the formal WP-01 Exit Audit.
 
 ## 6. Security and implementation caution
 
@@ -66,7 +66,7 @@ The external Google sign-in approach remains unproven. Do not implement a produc
 
 ## 7. Next recommended activity
 
-Continue WP-01 by checking the proposed baseline and EVM rules against the project control data dictionary and documenting a small set of non-live calculation examples. Do not start WP-02 before the WP-01 exit audit is completed and accepted. Do not conduct live testing or final validation before WP-09.
+Continue WP-01 by checking schema consistency, documenting non-live progress/PV/AC examples, and resolving remaining portfolio, identity, capacity, document-isolation and backup questions. Do not start WP-02 before the WP-01 exit audit is completed and accepted. Do not conduct live testing or final validation before WP-09.
 
 ## 8. Source code delivery
 
