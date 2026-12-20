@@ -50,6 +50,7 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | AC-19 | Selectable progress methods and mixed-method roll-ups are defined and reproducible | Progress framework, method-specific non-live examples and calculation-history review | Pending |
 | AC-20 | Administrator can configure per-user feature visibility and actions with scoped server-side enforcement | Permission model, feature/action catalogue, effective-access rules and non-live authorization evidence | Pending |
 | AC-21 | Progress method arithmetic, boundary cases, mixed-method roll-ups and invalid-input behavior are specified consistently | `docs/architecture/WP-01_PROGRESS_CALCULATION_VERIFICATION_CASES.md`; design review and later non-live code evidence | Pending |
+| AC-22 | Initial progress policy decisions are reviewed, approved and reflected consistently in the framework, schema and tracking records | User/design approval of parent override, automatic weighting bases, quantity review, duration/EV and cancelled/incomplete child rules | Pending |
 
 ## 4. Defects and unresolved matters
 
