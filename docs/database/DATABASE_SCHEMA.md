@@ -55,27 +55,27 @@ The Google identity subject should be treated as the stable external identity ke
 |---|---|---|
 | Portfolios | Portfolio_ID, Portfolio_Name, Owner_User_ID, Status | Group and oversee projects |
 | Projects | Project_ID, Portfolio_ID, Project_Name, Client_Reference, Start_Date, Finish_Date, Status | Main project register |
-| Project_Baselines | Baseline_ID, Project_ID, Baseline_Version, Baseline_Status, Created_At, Created_By | Preserve baseline version headers and their lifecycle |
+| Project_Baselines | Baseline_ID, Project_ID, Baseline_Version, Baseline_Status, Project_Calendar_ID, Project_Calendar_Version, Created_At, Created_By | Preserve baseline version headers, lifecycle and the calendar version used for PV |
 | Baseline_Items | Baseline_Item_ID, Baseline_ID, Entity_Type, Entity_ID, Parent_Entity_ID, Planned_Start, Planned_Finish, Planned_Duration, Planned_Weight, Budgeted_Cost | Preserve the approved planned values for individual project work items |
 | Baseline_Approvals | Baseline_Approval_ID, Baseline_ID, Action, Actor_User_ID, Action_At, Comments | Preserve submission, approval, rejection and withdrawal events |
 | Project_Calendars | Calendar_ID, Project_ID, Calendar_Name, Working_Days, Hours_Per_Day | Define project working time |
 | Project_Holidays | Holiday_ID, Calendar_ID, Holiday_Date, Description | Record non-working dates |
 
-A baseline header identifies a version; its Baseline_Items hold the version's frozen planning values. Baseline_Approvals records the approval history as events. Once approved, a baseline and its items must not be silently overwritten. A change to an approved plan creates a new baseline version, leaving the earlier approved version intact.
+A baseline header identifies a version; its Baseline_Items hold the version's frozen planning values. The header also records the exact Project_Calendar_ID and Project_Calendar_Version used for time-phased calculations. Baseline_Approvals records the approval history as events. Once approved, a baseline and its items must not be silently overwritten. A change to an approved plan creates a new baseline version, leaving the earlier approved version intact.
 
 ### C. Work breakdown and schedule
 
 | Table | Key fields | Purpose |
 |---|---|---|
-| Modules | Module_ID, Project_ID, Module_Name, Sequence_No | First level below Project |
-| Activities | Activity_ID, Module_ID, Activity_Name, Sequence_No | Second level below Project |
+| Modules | Module_ID, Project_ID, Module_Name, Sequence_No, Weight | First level below Project; Weight supports project progress roll-up |
+| Activities | Activity_ID, Module_ID, Activity_Name, Sequence_No, Weight | Second level below Project; Weight supports module progress roll-up |
 | Tasks | Task_ID, Activity_ID, Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Progress | Task records |
-| Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Progress | Lowest required hierarchy level |
+| Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Weight, Progress | Lowest required hierarchy level |
 | Dependencies | Dependency_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag | Schedule logic between work items |
 | Progress_History | Progress_Event_ID, Entity_Type, Entity_ID, Previous_Progress, New_Progress, Changed_By, Changed_At, Note | Preserve progress changes |
 | Milestones | Milestone_ID, Project_ID, Milestone_Name, Baseline_Date, Forecast_Date, Actual_Date, Status | Track significant project events |
 
-The exact task and sub-task date and progress rules must be defined before implementation. Parent progress should be derived from immediate children using documented weights, rather than adding the same work repeatedly at multiple hierarchy levels.
+The exact task and sub-task date and progress rules must be defined before implementation. Parent progress should be derived from immediate children using positive sibling-relative weights, rather than adding the same work repeatedly at multiple hierarchy levels. Progress is entered only at leaf work items; parent progress is calculated.
 
 ### D. Project controls
 
