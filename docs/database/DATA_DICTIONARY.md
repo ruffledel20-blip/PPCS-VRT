@@ -248,6 +248,28 @@ Reject self-dependencies and any dependency that creates a circular path.
 | Changed_At | Timestamp | Yes | Server-generated |
 | Note | Text | No | Reason or explanation |
 
+### Progress ownership and roll-up rules (proposed)
+
+- Progress is entered manually only at leaf work items: a Task with no Sub-Tasks, or its Sub-Tasks when present.
+- A Task with Sub-Tasks, an Activity, a Module and the Project derive progress from their immediate children. Never aggregate all descendants directly; that would count the same work more than once.
+- Each child included in a roll-up must have a positive sibling-relative Weight. Normalize the included weights within that immediate parent:
+  `Parent Progress = SUM(child progress × child weight) ÷ SUM(included child weights)`.
+- Do not silently assign equal weights. If any required child weight is missing, zero, or invalid, report the parent progress as **Not calculable** until corrected through an authorized update.
+- A completed child contributes 100% progress. A blocked child retains its validated physical progress; blocked status does not automatically reset progress.
+- A cancelled child is excluded from the active roll-up only after the scope cancellation is approved and recorded through change control. Do not remove its historical progress or baseline record.
+- Progress values must remain between 0 and 100. A user cannot directly edit a derived parent percentage.
+- Work-item Weight is a progress-allocation weight, not a budget amount. Baseline Budgeted_Cost remains a separate value used for Earned Value.
+- For EVM, calculate EV at the leaf cost-account level using that leaf's validated physical progress. Parent progress is for display and management roll-up, not an additional EV amount.
+
+### Project calendar and PV boundary rules (proposed)
+
+- A cost account with a non-zero baseline budget must have both baseline planned start and finish dates.
+- Planned start and finish must both be working days in the applicable project calendar, and finish must not precede start. The calendar defines working weekdays and project holidays.
+- PV is spread evenly across all working days from start through finish, inclusive. A same-day start and finish allocates the full budget on that one working day.
+- Before start, cumulative PV is zero. On each working day in the planned interval, add one equal daily share. On non-working days, add nothing. On and after finish, cumulative PV is the full budget.
+- A cost account with zero budget contributes zero PV and EV. A non-zero budget with missing/invalid dates is an invalid baseline item and must be corrected before baseline submission; do not guess dates or silently shift them.
+- The project calendar version used for a baseline calculation must be identifiable and retained so later calendar edits do not rewrite historical PV results.
+
 ## 5. Validation and implementation notes
 
 - The schema above is a logical design and must be reconciled with the final workflows before code is written.
