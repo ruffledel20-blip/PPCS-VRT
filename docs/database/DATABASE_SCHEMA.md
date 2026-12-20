@@ -120,12 +120,16 @@ Document access must be independently enforced and tested. Storing a Drive file 
 2. The system copies the approved planning fields into Baseline_Items. It must not rely on the live task records remaining unchanged.
 3. Baseline_Items must identify the source item using Entity_Type and Entity_ID and retain the parent reference needed to reconstruct the hierarchy as it stood at baseline time.
 4. The minimum captured planning values are planned start, planned finish, planned duration, planned weight and budgeted cost where applicable. A field that does not apply to an entity may be blank, but its meaning must be documented.
-5. A baseline follows a controlled status path such as Draft → Submitted → Approved or Rejected. Withdrawal may be recorded as a separate event. The final allowed transitions must be defined before implementation.
-6. Approval and rejection are recorded as append-only Baseline_Approvals events, including actor, timestamp and comments.
-7. Approved baseline headers and items are read-only to ordinary application operations. Corrections require a traceable controlled process; a new approved plan creates a new version.
-8. Actual progress, actual dates and actual costs are not rewritten into the baseline snapshot.
-9. Schedule and cost variance calculations must identify which approved baseline version and reporting date they use.
-10. Time-phased Planned Value for Earned Value calculations requires a defined method for spreading budget over time. The current schema does not yet specify that allocation method; it remains an open design item and must not be guessed.
+5. Proposed status transitions are Draft → Submitted → Approved or Rejected; Submitted → Withdrawn is also allowed. Rejected and Withdrawn versions are terminal and cannot be edited back into an active submission. A revised proposal is created as a new version. An Approved version remains current until a later version is approved; at that point the earlier version is marked Superseded by a controlled event. The implementation must reject all other transitions.
+6. Approval and rejection are recorded as append-only Baseline_Approvals events, including actor, timestamp and comments. Each event must be checked against the permitted transition and the actor's server-verified permission.
+7. Proposed separation of duties: the Project Lead prepares and submits a baseline; a designated Management approver approves or rejects it. The submitter must not approve their own baseline. Administrator access alone must not imply approval authority. The final approver assignment is a WP-02 permissions design item and requires user approval.
+8. Approved baseline headers and items are read-only to ordinary application operations. A correction must be traceable; a changed plan is issued as a new version. No silent edits to approved values are allowed.
+9. Actual progress, actual dates and actual costs are not rewritten into the baseline snapshot.
+10. Schedule and cost variance calculations must identify the approved baseline version and reporting date used.
+11. Proposed time-phased Planned Value (PV) method: allocate each cost-account budget evenly across the working days from its baseline planned start through baseline planned finish, using the applicable project calendar. Before the start date, cumulative PV is zero; after the finish date, cumulative PV equals the full budget. On a reporting date within the planned period, PV is the budget multiplied by the proportion of planned working days elapsed, including the reporting date. Non-working days receive no planned allocation.
+12. To prevent double counting, budget is assigned only to the lowest-level cost account: a Task with no Sub-Tasks, or its Sub-Tasks when present. A Task that has Sub-Tasks must not also carry a separately counted budget. Module, Activity and Project budget totals are roll-ups, not additional cost. Milestones have zero budget unless explicitly designated as a cost account under a later approved rule.
+13. Earned Value (EV) is calculated for each cost account as its approved baseline budget multiplied by its validated physical progress percentage. Actual Cost (AC) is the sum of eligible actual-cost transactions through the reporting date. Project PV, EV and AC are the sums of their cost-account/transaction values. EVM measures are SV = EV − PV, CV = EV − AC, SPI = EV ÷ PV and CPI = EV ÷ AC; SPI or CPI is reported as not applicable when its denominator is zero. Currency must be consistent within a calculation.
+14. This straight-line time-phasing method is a simple initial proposal, not a universal rule. A project requiring non-linear planned expenditure must use an explicitly approved time-phased cost profile rather than silently changing the calculation.
 
 ## 6. Identifier conventions
 
@@ -175,7 +179,7 @@ Potential later additions include meeting management, quality inspections, permi
 4. What baseline approval workflow and authorized approvers are required?
 5. What currencies and financial reporting rules are required?
 6. What are the expected number of projects, users and records?
-7. What time-phasing method should allocate budget across periods for Planned Value calculations?
+7. Is the proposed straight-line working-day time-phasing method acceptable for the initial version, or do project types require an explicitly maintained time-phased cost profile?
 
 ## 10. Approval state
 
