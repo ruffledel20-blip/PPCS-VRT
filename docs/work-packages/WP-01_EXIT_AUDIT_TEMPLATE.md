@@ -22,6 +22,8 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | WP01-D06 | Zero-cost and resource register | `docs/governance/COST_AND_RESOURCE_REGISTER.md` | Draft |
 | WP01-D07 | Backup and recovery design | `docs/governance/BACKUP_AND_RECOVERY_DESIGN.md` | Draft |
 | WP01-D08 | WP-01 acceptance and audit record | This document | Pending |
+| WP01-D09 | Selectable progress calculation framework | `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` | Draft; non-live verification pending |
+| WP01-D10 | Administrator-configurable permission model | `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` | Draft; security/permission evidence pending |
 
 ## 3. Acceptance criteria
 
