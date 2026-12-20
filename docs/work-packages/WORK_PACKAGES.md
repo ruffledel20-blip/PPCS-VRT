@@ -4,7 +4,7 @@
 
 | WP | Scope | Current status | Exit condition |
 |---|---|---|---|
-| WP-01 | Architecture and database foundation | In progress | Architecture, schema, feasibility evidence and formal exit audit accepted |
+| WP-01 | Architecture and database foundation | In progress — design documents drafted; validation evidence outstanding | Architecture, schema, feasibility evidence and formal exit audit accepted |
 | WP-02 | Security and user permissions | Not started | Identity, roles, project access and security controls accepted |
 | WP-03 | Portfolio and project management | Not started | Portfolio/project functions and acceptance evidence complete |
 | WP-04 | WBS and scheduling | Not started | Project → Module → Activity → Task → Sub-Task and schedule rules accepted |
@@ -23,17 +23,24 @@
 5. Do not deploy to production or modify production data without explicit user authorization.
 6. Do not introduce costs. If cost is unclear, pause and ask.
 
-## WP-01 immediate deliverables
+## WP-01 deliverables
 
-- Architecture baseline draft.
-- Logical database schema draft.
-- Technology, identity, capacity and zero-cost feasibility assessment.
-- Security proof-of-concept plan and evidence.
-- Formal WP-01 Exit Audit.
+- Architecture baseline draft: `docs/architecture/WP-01_ARCHITECTURE_BASELINE.md`.
+- Logical database schema draft: `docs/database/DATABASE_SCHEMA.md`.
+- Core data dictionary: `docs/database/DATA_DICTIONARY.md`.
+- Project controls and finance data dictionary: `docs/database/PROJECT_CONTROLS_DATA_DICTIONARY.md`.
+- External Google sign-in proof-of-concept plan: `docs/security/SECURITY_POC_PLAN.md`.
+- Zero-cost and resource register: `docs/governance/COST_AND_RESOURCE_REGISTER.md`.
+- Backup and recovery design: `docs/governance/BACKUP_AND_RECOVERY_DESIGN.md`.
+- Formal WP-01 Exit Audit template: `docs/work-packages/WP-01_EXIT_AUDIT_TEMPLATE.md`.
 
-## Current blockers and dependencies
+## WP-01 outstanding work
 
 - External Google account identity verification must be proven with the selected Apps Script deployment model.
 - Document access isolation for external Clients must be designed and tested.
 - Expected data volume and concurrency need to be established before finalizing Google Sheets suitability.
-- The database schema remains a draft pending workflow and access-control decisions.
+- Portfolio/project cardinality and baseline snapshot structure require final design decisions.
+- Backup frequency, retention and recovery objectives require confirmation and safe test evidence.
+- Final WP-01 exit audit and user acceptance remain outstanding.
+
+**Gate:** WP-01 remains open. WP-02 must not be marked started until the WP-01 Exit Audit is completed and accepted, except for explicitly documented preparatory analysis that does not bypass the gate.
