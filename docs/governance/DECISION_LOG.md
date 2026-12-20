@@ -15,13 +15,16 @@
 | DEC-008 | Reserve WP-09 for final integrated testing, live validation, verification and acceptance | Confirmed | Live testing and validation occur at the end only, after WP-01 through WP-08; earlier isolated non-live checks are permitted |
 | DEC-009 | Complete a documented Work Package Exit Audit before advancing | Confirmed | Exceptions must be explicitly recorded |
 | DEC-010 | Use only the `development` branch for all programme work | Confirmed | No parallel branches are to be created or used. The existing `main` branch is inactive and is not to be used for programme work. |
+| DEC-011 | Use the proposed baseline approval transitions and separation of duties | Proposed | Draft: Project Lead submits; designated Management approver approves/rejects; submitter cannot approve own submission. Final authorization matrix requires WP-02 and user approval. |
+| DEC-012 | Use straight-line working-day time-phasing for initial Planned Value, with leaf-level cost accounts | Proposed | PV is spread across baseline working days; EV is baseline cost × validated physical progress; AC is eligible actual-cost transactions. Subject to user/design approval and project suitability. |
 
 ## Open decisions
 
 - Final external Google identity verification and Apps Script execution model.
 - Project and document access isolation for external Clients.
 - Final project-to-portfolio cardinality and project lifecycle rules.
-- Detailed role and project permission matrix.
+- Detailed role and project permission matrix, including baseline approver assignments.
+- Whether straight-line PV time-phasing is acceptable for the initial version or projects require non-linear cost profiles.
 - Expected user, project and record volumes.
 - Final database columns, validation rules and backup approach.
 
