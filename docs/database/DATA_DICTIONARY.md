@@ -124,7 +124,9 @@ A unique active membership rule must prevent duplicate active assignments for th
 | Baseline_Status | Enum | Yes | Draft, Submitted, Approved, Superseded, Rejected |
 | Created_At | Timestamp | Yes | Server-generated |
 | Created_By | Text ID | Yes | Verified user |
-| Baseline_Name | Text | No | Human-readable label |\n| Project_Calendar_ID | Text ID | Yes | Calendar used for this baseline's PV calculations |\n| Project_Calendar_Version | Text/Integer | Yes | Immutable calendar version captured for this baseline |
+| Baseline_Name | Text | No | Human-readable label |
+| Project_Calendar_ID | Text ID | Yes | Calendar used for this baseline's PV calculations |
+| Project_Calendar_Version | Text/Integer | Yes | Immutable calendar version captured for this baseline |
 | Approved_At | Timestamp | Conditional | Required when approved |
 | Approved_By | Text ID | Conditional | Required when approved |
 | Supersedes_Baseline_ID | Text ID | No | Must reference an earlier baseline in the same project |
@@ -148,7 +150,6 @@ A baseline header identifies one version. Its frozen work-item values are stored
 | Planned_Weight | Decimal | No | Non-negative; aggregation meaning must be defined |
 | Budgeted_Cost | Decimal | No | Non-negative approved budget for this cost account; assign only at the lowest-level cost account to avoid parent/child double counting |
 | Currency | Text | Conditional | ISO 4217 currency code required when Budgeted_Cost is populated |
-| Currency | Text | Conditional | ISO 4217 code when Budgeted_Cost is populated |
 | Snapshot_At | Timestamp | Yes | Server-generated capture time |
 
 A Baseline_Item is a snapshot record, not a live mirror. After approval, ordinary operations must not edit or delete it. The source entity ID is retained for traceability even if the live item is later archived. For initial Earned Value calculations, assign Budgeted_Cost only to leaf-level cost accounts: Tasks without Sub-Tasks or their Sub-Tasks. Do not budget both a parent Task and its Sub-Tasks. Parent totals are calculated by roll-up.
@@ -176,6 +177,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Project_ID | Text ID | Yes | Parent project |
 | Module_Name | Text | Yes | Non-empty |
 | Sequence_No | Integer | Yes | Non-negative ordering value |
+| Weight | Decimal | Yes | Positive sibling-relative progress weight |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
 ### Activities
@@ -185,7 +187,8 @@ Approval events are append-only. Current status is derived from valid events and
 | Activity_ID | Text ID | Yes | Unique |
 | Module_ID | Text ID | Yes | Parent module |
 | Activity_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value |\n| Weight | Decimal | Yes | Positive sibling-relative progress weight |
+| Sequence_No | Integer | Yes | Non-negative ordering value |
+| Weight | Decimal | Yes | Positive sibling-relative progress weight |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
 ### Tasks
