@@ -40,12 +40,12 @@
 - External Google account identity verification must be proven with the selected Apps Script deployment model.
 - Document access isolation for external Clients must be designed and tested.
 - Expected data volume and concurrency need to be established before finalizing Google Sheets suitability.
-- Portfolio/project cardinality and ownership rules require approval.
-- Baseline approval roles and the proposed separation of duties require a final permission design and user approval.
+- Confirmed user direction: one organization with multiple portfolios and projects; finalize the one-project-to-one-portfolio relationship and ownership rules.
+- Finalize the permission matrix, including Project Lead authority, Management global read-only access, Team Member pre-approval edits, Administrator role/user feature controls and Client view-only access.
 - The proposed straight-line working-day Planned Value method and project-calendar boundary rules must be confirmed as suitable for the intended project types.
-- Leaf-only progress entry, weighted immediate-child roll-ups, missing-weight handling and cancelled-scope treatment require approval; illustrative non-live calculation examples are now documented, but have not been independently verified.
-- Actual Cost adjustment rules (signed, linked, approved adjustments; commitments excluded) and the authorized approver permission require approval; an illustrative non-live arithmetic example is documented.
-- Backup frequency, retention and recovery objectives require confirmation and safe test evidence.
+- Design selectable progress methods (duration, quantity, manual percentage, manual/automatic weights and other approved methods), their formulas, mixed-method roll-ups and history. Missing required weights must not trigger assumed equal weighting.
+- Actual Cost adjustment rules (signed, linked, approved adjustments; commitments excluded) and Project Lead/Administrator approval permissions require detailed server-side design and non-live evidence.
+- User-directed manual backup/recovery workflow, storage capacity, verification steps and safe restore evidence require definition; user initiates each operation.
 - Final WP-01 exit audit and user acceptance remain outstanding.
 
 **Gate:** WP-01 remains open. WP-02 must not be marked started until the WP-01 Exit Audit is completed and accepted, except for explicitly documented preparatory analysis that does not bypass the gate.
