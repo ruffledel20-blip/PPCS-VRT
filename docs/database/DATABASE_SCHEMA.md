@@ -227,7 +227,7 @@ Logical entities:
 - Feature_Catalog — tabs, features and parent navigation.
 - Action_Catalog — View, Create, Edit, Submit, Review, Approve, Archive, Restore, Delete, Configure and Export where applicable.
 - Permission_Catalog — feature/action combinations.
-- User_Roles — user role assignments at global, portfolio or project scope.
+- User_Roles — user role assignments at global, portfolio or project scope. Project_Members represents membership only; each project-scoped role assignment must have active membership.
 - Role_Permissions — reusable role defaults.
 - User_Permission_Overrides — per-user Allow or Deny at defined scope.
 - Access_Audit — append-only history of administrative access changes.
