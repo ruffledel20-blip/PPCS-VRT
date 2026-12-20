@@ -124,7 +124,7 @@ A unique active membership rule must prevent duplicate active assignments for th
 | Baseline_Status | Enum | Yes | Draft, Submitted, Approved, Superseded, Rejected |
 | Created_At | Timestamp | Yes | Server-generated |
 | Created_By | Text ID | Yes | Verified user |
-| Baseline_Name | Text | No | Human-readable label |
+| Baseline_Name | Text | No | Human-readable label |\n| Project_Calendar_ID | Text ID | Yes | Calendar used for this baseline's PV calculations |\n| Project_Calendar_Version | Text/Integer | Yes | Immutable calendar version captured for this baseline |
 | Approved_At | Timestamp | Conditional | Required when approved |
 | Approved_By | Text ID | Conditional | Required when approved |
 | Supersedes_Baseline_ID | Text ID | No | Must reference an earlier baseline in the same project |
@@ -185,7 +185,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Activity_ID | Text ID | Yes | Unique |
 | Module_ID | Text ID | Yes | Parent module |
 | Activity_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value |
+| Sequence_No | Integer | Yes | Non-negative ordering value |\n| Weight | Decimal | Yes | Positive sibling-relative progress weight |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
 ### Tasks
@@ -200,7 +200,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Planned_Finish | Date | No | Validate against Planned_Start |
 | Actual_Start | Date | No | Cannot be after Actual_Finish |
 | Actual_Finish | Date | No | Cannot be before Actual_Start |
-| Weight | Decimal | No | Non-negative; unit and aggregation rule defined at project level |
+| Weight | Decimal | Yes | Positive sibling-relative progress weight when used in a parent roll-up |
 | Progress | Decimal | Yes | 0 to 100 |
 | Status | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
@@ -216,7 +216,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Planned_Finish | Date | No | Validate against Planned_Start |
 | Actual_Start | Date | No | Validate against Actual_Finish |
 | Actual_Finish | Date | No | Validate against Actual_Start |
-| Weight | Decimal | No | Non-negative |
+| Weight | Decimal | Yes | Positive sibling-relative progress weight when used in a parent roll-up |
 | Progress | Decimal | Yes | 0 to 100 |
 | Status | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
@@ -269,6 +269,15 @@ Reject self-dependencies and any dependency that creates a circular path.
 - Before start, cumulative PV is zero. On each working day in the planned interval, add one equal daily share. On non-working days, add nothing. On and after finish, cumulative PV is the full budget.
 - A cost account with zero budget contributes zero PV and EV. A non-zero budget with missing/invalid dates is an invalid baseline item and must be corrected before baseline submission; do not guess dates or silently shift them.
 - The project calendar version used for a baseline calculation must be identifiable and retained so later calendar edits do not rewrite historical PV results.
+
+## 4A. Progress entry and roll-up rules (proposed)
+
+- Users enter progress only on leaf work items: a Task without Sub-Tasks, or its Sub-Tasks. Parent progress is calculated and cannot be manually overwritten.
+- A Task with Sub-Tasks rolls up from those Sub-Tasks; an Activity from its Tasks; a Module from its Activities; and the Project from its Modules.
+- Each child must have a positive Weight relative to its siblings. Parent progress is the sum of each child's progress multiplied by its weight, divided by the sum of included child weights.
+- Do not assume equal weights. If a required weight is missing, zero or invalid, show Not calculable.
+- Completed items contribute 100%; blocked items retain their validated progress. Cancelled items leave the active roll-up only after an approved scope change; retain their history and baseline snapshot.
+- Weight is not budget. Earned Value is calculated at leaf cost-account level only.
 
 ## 5. Validation and implementation notes
 
