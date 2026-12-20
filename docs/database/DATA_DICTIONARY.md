@@ -120,13 +120,50 @@ A unique active membership rule must prevent duplicate active assignments for th
 |---|---|---:|---|
 | Baseline_ID | Text ID | Yes | Unique |
 | Project_ID | Text ID | Yes | Must reference a project |
-| Baseline_Version | Integer | Yes | Sequential within project |
+| Baseline_Version | Integer | Yes | Sequential within project; unique per project |
 | Baseline_Status | Enum | Yes | Draft, Submitted, Approved, Superseded, Rejected |
+| Created_At | Timestamp | Yes | Server-generated |
+| Created_By | Text ID | Yes | Verified user |
+| Baseline_Name | Text | No | Human-readable label |
 | Approved_At | Timestamp | Conditional | Required when approved |
 | Approved_By | Text ID | Conditional | Required when approved |
-| Snapshot_Reference | Text | Conditional | Identifies immutable snapshot data |
+| Supersedes_Baseline_ID | Text ID | No | Must reference an earlier baseline in the same project |
 
-Baseline details may require a separate snapshot table or structured version records. Do not assume that a single row is sufficient to preserve every task and cost baseline value.
+A baseline header identifies one version. Its frozen work-item values are stored in Baseline_Items. Do not use a mutable reference to live task rows as a substitute for a snapshot.
+
+### Baseline_Items
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Baseline_Item_ID | Text ID | Yes | Unique and immutable |
+| Baseline_ID | Text ID | Yes | Must reference one baseline |
+| Entity_Type | Enum | Yes | Project, Module, Activity, Task, Sub_Task, Milestone |
+| Entity_ID | Text ID | Yes | Source entity ID as it existed when the snapshot was taken |
+| Parent_Entity_Type | Enum | No | Parent entity type at snapshot time |
+| Parent_Entity_ID | Text ID | No | Parent entity ID at snapshot time |
+| Item_Name_Snapshot | Text | Yes | Name copied at snapshot time |
+| Planned_Start | Date | No | Frozen planned start date |
+| Planned_Finish | Date | No | Frozen planned finish date |
+| Planned_Duration | Decimal | No | Duration with the project's defined unit/calendar |
+| Planned_Weight | Decimal | No | Non-negative; aggregation meaning must be defined |
+| Budgeted_Cost | Decimal | No | Non-negative amount in the baseline currency, when applicable |
+| Currency | Text | Conditional | ISO 4217 code when Budgeted_Cost is populated |
+| Snapshot_At | Timestamp | Yes | Server-generated capture time |
+
+A Baseline_Item is a snapshot record, not a live mirror. After approval, ordinary operations must not edit or delete it. The source entity ID is retained for traceability even if the live item is later archived.
+
+### Baseline_Approvals
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Baseline_Approval_ID | Text ID | Yes | Unique event ID |
+| Baseline_ID | Text ID | Yes | Must reference a baseline |
+| Action | Enum | Yes | Submitted, Approved, Rejected, Withdrawn, Superseded |
+| Actor_User_ID | Text ID | Yes | Verified user authorized for this action |
+| Action_At | Timestamp | Yes | Server-generated |
+| Comments | Text | No | Reason or approval comments |
+
+Approval events are append-only. Current status is derived from valid events and controlled state transitions; an old event must never be rewritten to change history.
 
 ## 4. Work breakdown and schedule
 
@@ -219,4 +256,5 @@ Reject self-dependencies and any dependency that creates a circular path.
 - Do not allow clients to submit arbitrary Created_By, Updated_By, Approved_By or audit timestamps.
 - Never trust calculated progress, permissions or cost values sent by the browser without server-side validation.
 - Sensitive fields must not be included in client-facing list responses.
+- Approved baseline snapshots and approval events must be protected from ordinary update/delete operations.
 - Any new field must have a documented purpose and validation rule.
