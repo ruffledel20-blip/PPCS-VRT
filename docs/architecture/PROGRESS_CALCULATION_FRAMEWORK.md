@@ -1,0 +1,159 @@
+# Selectable Progress Calculation Framework
+
+**Work package:** WP-01 — Architecture and Database Foundation  
+**Status:** Design proposal based on user-confirmed requirements; formula and data-model details require WP-01 review and acceptance.  
+**Branch:** development
+
+## 1. Purpose
+
+PPCS must support more than one way to measure progress. The Administrator or another explicitly authorized project configuration user can select the appropriate method for a project or individual work item. A project must not be forced to use one universal calculation method.
+
+The selected method, its inputs, formula version, reporting date and result must be traceable. Changing a method must not silently rewrite previously reported progress.
+
+## 2. Supported methods
+
+### 2.1 Duration-based progress
+
+**Purpose:** Estimate progress from working time elapsed against the planned working duration.
+
+Proposed formula:
+
+`Duration Progress (%) = MIN(100, Elapsed Working Duration ÷ Planned Working Duration × 100)`
+
+- Use the applicable project calendar, including configured working weekdays and holidays.
+- A completed item is 100%; a not-started item is 0%.
+- The elapsed duration is measured from the recorded actual start date to the reporting date, using the project calendar. If the project has not started, elapsed duration is zero.
+- Planned working duration must be positive and available. Missing/invalid dates or calendar information make the result Not calculable.
+- If elapsed duration exceeds planned duration, cap the progress display at 100% and show the overrun separately. Do not imply that the work is physically complete.
+- This is a time-consumption proxy, not proof of physical work completed. It must be clearly labelled and must not silently replace quantity or physical progress for Earned Value.
+
+### 2.2 Quantity-based progress
+
+**Purpose:** Measure physical output.
+
+`Quantity Progress (%) = Accepted Completed Quantity ÷ Planned Total Quantity × 100`
+
+- Planned total quantity must be greater than zero.
+- Completed and planned quantities must use the same defined unit and compatible measurement basis.
+- Only accepted/verified completed quantity counts where the project requires review.
+- Completed quantity must be non-negative. If it exceeds the planned total, retain the actual quantity and flag an over-delivery variance; cap the progress percentage at 100% for roll-up unless an explicitly approved project rule says otherwise.
+- Missing total quantity, mismatched units or invalid inputs produce Not calculable.
+
+### 2.3 Manually entered percentage
+
+**Purpose:** Allow an authorized user to enter a direct progress estimate.
+
+- The value must be between 0 and 100.
+- Record who entered it, when, the reporting date and any explanatory note/evidence reference.
+- A submitted update may be edited only while its workflow status permits editing. Approved progress is not silently overwritten; a new correction/revision event is recorded.
+
+### 2.4 Manually weighted progress
+
+**Purpose:** Allow a user to assign weights to children and have their parent progress calculated using those weights.
+
+`Parent Progress (%) = SUM(Child Progress × Child Weight) ÷ SUM(Child Weights)`
+
+- Weights are positive values relative to siblings under the same parent; they need not total 100 because the formula normalizes them.
+- The authorized user assigns and maintains the weights.
+- The selected weighting basis and weight values are recorded.
+- If any required child weight or child progress is missing/invalid, the parent is Not calculable. Never silently substitute equal weights.
+- A manually weighted calculation may be selected at Activity, Task or other supported parent level where child items exist.
+
+### 2.5 Automatically weighted progress
+
+**Purpose:** Have PPCS derive child weights using a selected, documented basis, then calculate the weighted parent result.
+
+Permitted proposed weighting bases:
+- Planned working duration;
+- Planned quantity, where children use a common unit and comparable quantity basis;
+- Approved baseline budget, where a valid baseline and consistent currency exist;
+- Equal weighting, but only when an authorized user explicitly selects it.
+
+The system must not silently choose a basis. The selected basis, source values and resulting weights must be saved with the calculation snapshot. If the chosen basis is missing, invalid or incomparable, show Not calculable and explain why. Equal weighting is not a fallback.
+
+## 3. Where methods can be applied
+
+- A Project can define a default progress method and default roll-up policy for its work breakdown.
+- An authorized user may override the default for a Module, Activity, Task or Sub-Task when that method is applicable.
+- Leaf items may use duration, quantity or manual percentage.
+- Parent items with children may use manual-weighted or automatically weighted roll-up. A parent may also use a directly assigned manual percentage only if the authorized project configuration explicitly permits overriding child-derived progress; the display must identify that it is a direct manual override.
+- A Task with Sub-Tasks normally derives progress from those Sub-Tasks when a roll-up method is selected. A Task without Sub-Tasks is a leaf and can use a leaf method.
+- Mixed methods are allowed across different branches. Each parent must have a clearly defined rule for combining its immediate children. Do not aggregate all descendants directly or count the same work twice.
+
+## 4. Selection and precedence
+
+1. Project default applies when no more specific assignment exists.
+2. A valid assignment at the work-item level overrides the project default for that item.
+3. A parent roll-up uses its own selected aggregation method and immediate child results.
+4. A more specific assignment must not silently change the method or historical result of a parent already reported.
+5. Method changes create a new configuration version with effective date, author, reason and audit event. Existing progress history retains the method and formula version used at that time.
+6. Only users granted the relevant progress-configuration permission may change methods, weighting bases or weights. Ordinary progress entry permission does not automatically grant configuration authority.
+
+## 5. Proposed calculation data model
+
+### Progress_Method_Catalog
+A controlled catalogue of supported methods and versions.
+
+Fields: Method_Code, Method_Name, Method_Category (Leaf or Rollup), Formula_Version, Required_Inputs, Description, Is_Active.
+
+### Progress_Method_Assignments
+Stores the selected method and configuration for a project or work item.
+
+Fields: Assignment_ID, Project_ID, Target_Type (Project, Module, Activity, Task, Sub_Task), Target_ID (blank only for Project default), Method_Code, Weight_Basis (Manual, Duration, Quantity, Baseline_Budget, Explicit_Equal), Effective_From, Effective_To, Configuration_Version, Status, Configured_By, Configured_At, Change_Reason.
+
+### Progress_Observations
+Stores dated inputs supplied or confirmed by users.
+
+Fields: Observation_ID, Project_ID, Entity_Type, Entity_ID, Reporting_Date, Observation_Status (Draft, Submitted, Approved, Rejected, Superseded), Manual_Percentage, Planned_Quantity, Completed_Quantity, Quantity_Unit, Actual_Start_Date, Actual_Finish_Date, Evidence_Reference, Entered_By, Entered_At, Reviewed_By, Reviewed_At, Supersedes_Observation_ID, Note.
+
+Only the input fields relevant to the selected method are required. The server validates the method-specific inputs and does not trust browser-supplied calculated results.
+
+### Progress_Calculation_History
+Append-only record of each calculated or approved progress result.
+
+Fields: Calculation_ID, Project_ID, Entity_Type, Entity_ID, Reporting_Date, Method_Code, Formula_Version, Configuration_Version, Result_Percentage, Calculation_Status (Calculated, Not_Calculable, Overridden), Weight_Basis, Input_Snapshot, Child_Result_Snapshot, Calculated_By_or_System, Calculated_At, Source_Observation_ID, Explanation.
+
+Input and child snapshots must preserve enough information to reproduce the result later. Do not store credentials or sensitive identity tokens in these fields.
+
+## 6. Validation and display rules
+
+- Percentage results are displayed from 0 to 100. Store numeric values, not formatted text.
+- Display the selected method beside the result (for example, “68% — Quantity-based”).
+- Display Not calculable with a plain-language reason when required data is missing or invalid.
+- Distinguish physical progress from duration consumed and from financial performance.
+- Keep planned quantity, completed quantity, planned duration, elapsed duration, weights and budget as distinct measures.
+- Preserve original submitted/approved observations and calculation snapshots. Corrections create traceable new events.
+- Completed status produces 100% only when the completion transition is authorized and recorded; status cannot be used to bypass approval or evidence rules.
+- Blocked status does not automatically erase valid recorded progress.
+- Cancelled scope is excluded from active roll-up only after approved scope change; retain its history and baseline snapshot.
+- Round only for display; retain adequate precision internally.
+- Never calculate a parent by summing all descendants. Use immediate children once.
+
+## 7. Relationship to Earned Value
+
+- Earned Value (EV) requires a defensible physical-progress result for each leaf cost account.
+- Quantity-based and validated manual physical percentage are suitable candidates for EV.
+- Duration-based progress is a time-consumption proxy and must be visibly identified. Do not use it for EV by default unless the project explicitly selects it and accepts the limitation.
+- Parent weighted progress is a reporting roll-up. Do not add parent EV to child EV.
+- If a selected method is unsuitable for EV, report the progress result but mark EV as unavailable for that cost account rather than inventing a conversion.
+
+## 8. Non-live examples
+
+**Quantity:** 60 accepted units ÷ 100 planned units = 60% progress.
+
+**Manual weights:** Child A is 50% complete with weight 60; Child B is 25% complete with weight 40. Parent = (50 × 60 + 25 × 40) ÷ 100 = 40%.
+
+**Automatic duration weights:** Two children have valid planned working durations of 6 and 4 days. Their weights are derived as 60 and 40. If their progress is 50% and 25%, parent progress is 40%.
+
+**Not calculable:** If a selected automatic budget-weighted method has no approved baseline budget for one required child, the parent is Not calculable. The system must not substitute equal weights.
+
+These are illustrative design examples, not live test evidence.
+
+## 9. Open WP-01 questions
+
+- Confirm whether direct manual override is allowed on parent items that have children, or whether parent progress must always be derived.
+- Confirm which weighting bases are enabled in the first release; the proposed list is duration, quantity, approved baseline budget and explicitly selected equal weighting.
+- Confirm whether quantity-based progress requires review/acceptance of completed quantities for all projects or only where configured.
+- Define whether a duration-based percentage is displayed as schedule/time progress only or can be selected as the physical-progress basis for EV with an explicit warning.
+- Validate formulas and history structure with synthetic, non-live examples before WP-01 exit.
+
