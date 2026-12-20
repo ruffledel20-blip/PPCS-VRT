@@ -18,17 +18,25 @@
 | DEC-011 | Use the proposed baseline approval transitions and separation of duties | Proposed | Draft: Project Lead submits; designated Management approver approves/rejects; submitter cannot approve own submission. Final authorization matrix requires WP-02 and user approval. |
 | DEC-012 | Use straight-line working-day time-phasing for initial Planned Value, with leaf-level cost accounts | Proposed | PV is spread across inclusive baseline working days; EV is baseline cost × validated leaf physical progress; AC includes Actual transactions and approved linked signed adjustments. Subject to user/design approval and project suitability. |
 | DEC-013 | Use weighted progress entered at leaf work items and rolled up through immediate children only | Proposed | Positive sibling weights are required; missing/invalid weights produce Not calculable rather than an assumed equal weighting. Completed work is 100%; blocked work retains progress; approved cancellations are excluded from active roll-up. |
-| DEC-014 | Include only approved, linked signed adjustments in Actual Cost | Proposed | Adjustment must link to an Actual transaction in the same project/currency. Commitments and unapproved/rejected adjustments are excluded from AC. Finance approval permission remains to be defined. |
+| DEC-014 | Include only approved, linked signed adjustments in Actual Cost | Proposed | Adjustment must link to an Actual transaction in the same project/currency. Commitments and unapproved/rejected adjustments are excluded from AC. Project Lead and Administrator are the user-designated approver roles, subject to server-side permission and audit controls. |
+| DEC-015 | One organization with multiple portfolios and projects | Confirmed | Each project is currently designed to belong to one portfolio; confirm cardinality in schema review. |
+| DEC-016 | Support selectable progress calculation methods | Confirmed | Include duration-, quantity-, manual-percentage-, manually weighted- and automatically weighted methods, plus documented extensible methods. Exact formulas and mixed-method roll-ups remain WP-01 design work. |
+| DEC-017 | Provide comprehensive but practical core financial controls | Confirmed | Include approved budgets/baselines, actuals, commitments, forecast final expenditure and valid cost performance indicators. Keep measures distinct. |
+| DEC-018 | Client access is view-only and Administrator-configurable | Confirmed | Administrator selects Client-visible tabs/features and may configure role/user access; server-side authorization remains mandatory. |
+| DEC-019 | Personal Google account is intended application owner | Confirmed | Subject to identity, security, recovery, isolation and zero-cost feasibility. |
+| DEC-020 | Project Lead, Management and Team Member authority model | Confirmed | Project Lead manages assigned projects and authorized records; Management has global read-only view by default; Team Members can log/submit and edit unapproved records. Exact matrix is WP-02 work. |
+| DEC-021 | Configurable project working days and holidays | Confirmed | Calendar versions used by approved baselines must be retained. |
+| DEC-022 | Manual backup and recovery initiation | Confirmed | User initiates backup and restore; restoration first goes to a separate test location. Production restore requires explicit authorization. |
 
 ## Open decisions
 
 - Final external Google identity verification and Apps Script execution model.
 - Project and document access isolation for external Clients.
-- Final project-to-portfolio cardinality and project lifecycle rules.
-- Detailed role and project permission matrix, including baseline approver assignments.
+- Final project-to-portfolio cardinality and project lifecycle rules (current design: one project belongs to one portfolio).
+- Detailed role and project permission matrix, multi-role conflict handling and user-level overrides.
 - Whether straight-line PV time-phasing is acceptable for the initial version or projects require non-linear cost profiles.
-- Approval of leaf-entered weighted progress rules, including treatment of cancelled scope.
-- Approval of signed actual-cost adjustment workflow and the authorized approver.
+- Exact formulas, inputs, mixed-method roll-up rules and versioning for selectable progress methods; approval of weighted progress rules including cancelled scope.
+- Detailed signed actual-cost adjustment workflow, audit controls and Project Lead/Administrator permission boundaries.
 - Expected user, project and record volumes.
 - Final database columns, validation rules and backup approach.
 
