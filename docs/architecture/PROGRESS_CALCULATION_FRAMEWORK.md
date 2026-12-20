@@ -157,3 +157,7 @@ These are illustrative design examples, not live test evidence.
 - Define whether a duration-based percentage is displayed as schedule/time progress only or can be selected as the physical-progress basis for EV with an explicit warning.
 - Validate formulas and history structure with synthetic, non-live examples before WP-01 exit.
 
+
+## 10. Synthetic verification cases
+
+The companion document `docs/architecture/WP-01_PROGRESS_CALCULATION_VERIFICATION_CASES.md` contains positive arithmetic cases, invalid-input cases, calendar boundaries, mixed-method roll-ups and Earned Value safeguards. These are design-level expected results only, not executed application tests or live validation.
