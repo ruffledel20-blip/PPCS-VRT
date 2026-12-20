@@ -19,6 +19,8 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 ## 2. Design documents added or refined
 
 - Architecture baseline.
+- Selectable progress calculation framework (`docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`).
+- Administrator-configurable permission model (`docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`).
 - Logical database schema, including Baseline_Items and Baseline_Approvals, proposed approval transitions and proposed EVM rules.
 - Core data dictionary, including baseline snapshot fields and initial PV/EV/AC/SV/CV/SPI/CPI definitions.
 - Project controls and finance data dictionary.
