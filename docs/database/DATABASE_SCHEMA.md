@@ -128,8 +128,29 @@ Document access must be independently enforced and tested. Storing a Drive file 
 10. Schedule and cost variance calculations must identify the approved baseline version and reporting date used.
 11. Proposed time-phased Planned Value (PV) method: allocate each cost-account budget evenly across the working days from its baseline planned start through baseline planned finish, using the applicable project calendar. Before the start date, cumulative PV is zero; after the finish date, cumulative PV equals the full budget. On a reporting date within the planned period, PV is the budget multiplied by the proportion of planned working days elapsed, including the reporting date. Non-working days receive no planned allocation.
 12. To prevent double counting, budget is assigned only to the lowest-level cost account: a Task with no Sub-Tasks, or its Sub-Tasks when present. A Task that has Sub-Tasks must not also carry a separately counted budget. Module, Activity and Project budget totals are roll-ups, not additional cost. Milestones have zero budget unless explicitly designated as a cost account under a later approved rule.
-13. Earned Value (EV) is calculated for each cost account as its approved baseline budget multiplied by its validated physical progress percentage. Actual Cost (AC) is the sum of eligible actual-cost transactions through the reporting date. Project PV, EV and AC are the sums of their cost-account/transaction values. EVM measures are SV = EV − PV, CV = EV − AC, SPI = EV ÷ PV and CPI = EV ÷ AC; SPI or CPI is reported as not applicable when its denominator is zero. Currency must be consistent within a calculation.
+13. Earned Value (EV) is calculated for each cost account as its approved baseline budget multiplied by its validated leaf physical progress percentage. Actual Cost (AC) is the sum of eligible Actual transactions plus approved signed adjustments linked to those Actual transactions through the reporting date; commitments and unapproved adjustments are excluded. Project PV, EV and AC are the sums of their cost-account/transaction values. EVM measures are SV = EV − PV, CV = EV − AC, SPI = EV ÷ PV and CPI = EV ÷ AC; SPI or CPI is reported as not applicable when its denominator is zero. Currency must be consistent within a calculation.
 14. This straight-line time-phasing method is a simple initial proposal, not a universal rule. A project requiring non-linear planned expenditure must use an explicitly approved time-phased cost profile rather than silently changing the calculation.
+
+## 5A. Progress and project calendar rules (proposed)
+
+1. Progress is manually entered only for leaf work items: Tasks without Sub-Tasks, or Sub-Tasks where they exist.
+2. Task progress is derived from its immediate Sub-Tasks when present. Activity progress is derived from immediate Tasks; Module progress from immediate Activities; Project progress from immediate Modules.
+3. Parent progress is a weighted average of its immediate children only. Every included child must have a positive Weight. Normalize weights within that parent; do not assume equal weights or add weights from different parent groups.
+4. If any required child weight is missing, zero or invalid, the parent result is Not calculable. Do not substitute an unweighted average.
+5. Completed work contributes 100%. Blocked work retains its validated physical progress. Cancelled work is removed from the active roll-up only after an approved scope change; its history and baseline snapshot remain.
+6. Weight is a progress-allocation value, not a budget. EVM is calculated at leaf cost-account level only; derived parent progress must not create additional EV.
+7. A non-zero baseline cost account must have valid baseline start and finish dates, both working days in the applicable project calendar. Finish must be on or after start.
+8. PV is allocated evenly over working days from start through finish, inclusive. A same-day start/finish allocates the full budget on that working day. Non-working days receive no allocation. Before start PV is zero; on/after finish cumulative PV equals the full budget.
+9. A non-zero budget with missing or invalid dates blocks baseline submission; the system must not guess dates or silently move dates to working days.
+10. The project calendar version used for a baseline calculation must be identifiable and retained so later calendar changes do not alter historical PV calculations.
+
+## 5B. Actual-cost adjustment treatment (proposed)
+
+1. Actual and Commitment transactions have non-negative amounts. Adjustment transactions carry a signed amount and must reference the original Actual transaction.
+2. An adjustment must match the original transaction's project and currency. It must not overwrite or delete the original transaction.
+3. Only approved adjustments affect AC. AC through the reporting date equals eligible Actual transactions plus approved signed adjustments dated on or before that date.
+4. Commitments and unapproved/rejected adjustments are excluded from AC and displayed separately.
+5. Approval must be performed by a verified user with an explicit finance-adjustment approval permission. The final role assignment is deferred to the permission design.
 
 ## 6. Identifier conventions
 
