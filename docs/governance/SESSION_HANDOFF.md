@@ -39,7 +39,21 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 - Live testing and validation take place only at the end in WP-09, after WP-01 through WP-08 have passed their exit gates. Earlier isolated non-live checks are permitted.
 - Use only the `development` branch; do not create or use parallel branches.
 
-## 4. WP-01 progress in this session
+## 4. User design decisions recorded on 2026-12-21
+
+- One organization, multiple portfolios and projects.
+- Selectable progress methods: duration, quantity, manual percentage, manually assigned weights, automatic weighted calculation and other documented methods. Formula and mixed-method design remains open.
+- Recommended financial scope accepted as the programme direction: approved budgets/baselines, actuals, commitments, forecast final expenditure and valid cost performance indicators.
+- Client access is view-only and Administrator-configurable by feature/tab and user; server-side enforcement is mandatory.
+- Personal Google account is the intended application owner, subject to security and zero-cost feasibility.
+- Project Lead manages assigned projects and permitted create/add/edit/delete/archive/review/approve actions; Management has global read-only view by default; Team Members may log/submit and edit records before approval.
+- Project calendar supports configurable working days and holidays.
+- Missing/invalid required weights must not be replaced with assumed equal weights.
+- Project Leads and Administrators may approve actual-cost adjustments, subject to explicit server-side permission and audit controls.
+- Backup and recovery are manually initiated by the user; production restoration still requires explicit authorization.
+- Full details: `docs/governance/USER_DESIGN_DECISIONS_2026-12-21.md`.
+
+## 5. WP-01 progress in this session
 
 1. Rechecked the repository and confirmed the programme branch head and current branch list.
 2. Defined proposed baseline status transitions: Draft → Submitted → Approved/Rejected, with Submitted → Withdrawn; rejected and withdrawn versions are terminal.
@@ -53,26 +67,26 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 10. Added project calendar and holiday data definitions, and documented non-live weighted-progress and Actual Cost adjustment examples.
 11. Updated the decision log, WP-01 exit audit and work package register. Proposed rules remain unapproved.
 
-## 5. Remaining WP-01 work
+## 6. Remaining WP-01 work
 
 1. Obtain user/design confirmation of baseline approval authority and transition rules.
 2. Confirm whether straight-line PV is appropriate for the intended project types or whether non-linear time-phased profiles are required.
-3. Finalize portfolio/project ownership and cardinality.
+3. Finalize portfolio/project ownership and cardinality; current user direction is one organization with multiple portfolios and projects.
 4. Prove external Google identity verification and server-side project authorization with synthetic accounts.
 5. Validate Apps Script quotas, Sheets capacity and concurrent writes through non-live feasibility checks.
 6. Resolve Drive document access isolation for external Clients.
-7. Confirm backup frequency, retention and recovery objectives; prepare safe recovery evidence.
-8. Approve the proposed progress roll-up and actual-cost adjustment rules; define the finance-adjustment approver permission.
+7. Define the manual backup/restore process, verification checklist and storage safeguards; the user initiates backup and recovery.
+8. Define formulas and mixed-method roll-ups for selectable progress methods; refine the Project Lead/Administrator adjustment approval permission and audit controls.
 9. Complete and obtain acceptance of the formal WP-01 Exit Audit.
 
-## 6. Security and implementation caution
+## 7. Security and implementation caution
 
 The external Google sign-in approach remains unproven. Do not implement a production authentication flow based only on an assumed Apps Script active-user email value. Do not trust browser-supplied email, role or project access. Do not store passwords or identity tokens in Sheets or repository files.
 
-## 7. Next recommended activity
+## 8. Next recommended activity
 
 Continue WP-01 by checking schema consistency, documenting non-live progress/PV/AC examples, and resolving remaining portfolio, identity, capacity, document-isolation and backup questions. Do not start WP-02 before the WP-01 exit audit is completed and accepted. Do not conduct live testing or final validation before WP-09.
 
-## 8. Source code delivery
+## 9. Source code delivery
 
 No application source files have been generated yet. Begin source-code work when the foundational schema and security design are sufficiently stable. Deliver complete functional files with plain-language setup instructions and synthetic test data.
