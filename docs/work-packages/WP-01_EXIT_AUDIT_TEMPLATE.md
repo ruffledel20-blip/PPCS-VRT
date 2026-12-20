@@ -45,6 +45,8 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | AC-16 | Role and user-level access model reflects Project Lead, Management, Team Member, Administrator and Client requirements | Permission matrix, conflict rules and server-side authorization design | Pending |
 | AC-17 | Configurable project calendars preserve historical versions used by approved baselines | Calendar/holiday schema and version-retention review | Pending |
 | AC-18 | Manual backup and recovery workflow is documented with safe restore safeguards | User-initiated backup/restore procedure and separate test-restore evidence | Pending |
+| AC-19 | Selectable progress methods and mixed-method roll-ups are defined and reproducible | Progress framework, method-specific non-live examples and calculation-history review | Pending |
+| AC-20 | Administrator can configure per-user feature visibility and actions with scoped server-side enforcement | Permission model, feature/action catalogue, effective-access rules and non-live authorization evidence | Pending |
 
 ## 4. Defects and unresolved matters
 
@@ -63,6 +65,8 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | WP01-OPEN-11 | Detailed role/user permission matrix and conflict handling are not yet designed or verified | High | Development/Design | Open |
 | WP01-OPEN-12 | Personal Google account ownership model requires identity, continuity and recovery feasibility checks | High | Development | Open |
 | WP01-OPEN-13 | Manual backup/restore procedure and storage capacity require safe verification | Medium | Development/User | Open |
+| WP01-OPEN-14 | Progress method formulas, weighting bases and mixed-method rules require synthetic non-live validation | High | Development/Design | Open |
+| WP01-OPEN-15 | Full feature/action catalogue, user-level override conflict rules and server-side permission enforcement require detailed design and evidence | High | Development/Design | Open |
 
 ## 5. Audit conclusion
 
