@@ -43,10 +43,22 @@ Component-level development checks may occur during earlier work packages. WP-09
 
 ## Repository control
 
-- `main` is intended for approved baseline releases.
-- `development` is intended for ongoing implementation and design work.
-- Changes should be documented and reviewed before promotion to `main`.
+- Use only the existing `development` branch for all programme documentation and source-code work.
+- The existing `main` branch is inactive and must not be used for programme work. Do not create, use, merge into, rename or delete branches unless the user explicitly changes this instruction.
 - No deployment to a production environment is authorized by repository setup.
+
+## Confirmed design direction
+
+- One organization may contain multiple portfolios; portfolios may contain multiple projects.
+- Support selectable progress methods, including duration-based, quantity-based, manually entered percentage, manually assigned weighting and automatic weighted roll-up. Formula details and mixed-method rules are being finalized in WP-01.
+- Include practical financial controls: approved budgets/baselines, actual expenditure, commitments, forecast final expenditure and valid cost variance/performance indicators.
+- Clients are view-only and can see only tabs/features and records explicitly selected by the Administrator. Feature visibility must be backed by server-side authorization.
+- The intended application owner is a personal Google account, subject to security, recovery, isolation and zero-cost feasibility checks.
+- Project Leads manage assigned projects within granted authority; Management has global read-only view by default; Team Members can log/submit and edit records before approval; Administrators configure role and user-level access.
+- Project calendars support configurable working days and holidays, with historical versions retained for approved baselines.
+- The user initiates backup and recovery manually; restoration is first verified in a separate test location.
+
+See `docs/governance/USER_DESIGN_DECISIONS_2026-12-21.md` for the full decision record and safeguards.
 
 ## Current status
 
