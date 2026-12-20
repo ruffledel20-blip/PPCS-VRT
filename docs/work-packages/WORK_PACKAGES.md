@@ -51,3 +51,8 @@
 - Final WP-01 exit audit and user acceptance remain outstanding.
 
 **Gate:** WP-01 remains open. WP-02 must not be marked started until the WP-01 Exit Audit is completed and accepted, except for explicitly documented preparatory analysis that does not bypass the gate.
+
+
+## WP-01 calendar and scheduling progress
+
+Added `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` to close the missing detail in the existing calendar/dependency schema. It specifies working-day and elapsed-time distinctions, date counting, calendar versions and time zones, dependency constraints and lag, cycle checks, parent summary dates, baseline preservation and synthetic design cases. The rules remain proposed; user review and non-live implementation evidence are still outstanding. WP-01 remains in progress and WP-02 remains gated by the formal WP-01 Exit Audit.
