@@ -49,6 +49,7 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | AC-18 | Manual backup and recovery workflow is documented with safe restore safeguards | User-initiated backup/restore procedure and separate test-restore evidence | Pending |
 | AC-19 | Selectable progress methods and mixed-method roll-ups are defined and reproducible | Progress framework, method-specific non-live examples and calculation-history review | Pending |
 | AC-20 | Administrator can configure per-user feature visibility and actions with scoped server-side enforcement | Permission model, feature/action catalogue, effective-access rules and non-live authorization evidence | Pending |
+| AC-21 | Progress method arithmetic, boundary cases, mixed-method roll-ups and invalid-input behavior are specified consistently | `docs/architecture/WP-01_PROGRESS_CALCULATION_VERIFICATION_CASES.md`; design review and later non-live code evidence | Pending |
 
 ## 4. Defects and unresolved matters
 
@@ -67,14 +68,14 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | WP01-OPEN-11 | Detailed role/user permission matrix and conflict handling are not yet designed or verified | High | Development/Design | Open |
 | WP01-OPEN-12 | Personal Google account ownership model requires identity, continuity and recovery feasibility checks | High | Development | Open |
 | WP01-OPEN-13 | Manual backup/restore procedure and storage capacity require safe verification | Medium | Development/User | Open |
-| WP01-OPEN-14 | Progress method formulas, weighting bases and mixed-method rules require synthetic non-live validation | High | Development/Design | Open |
+| WP01-OPEN-14 | Progress method formulas, weighting bases and mixed-method rules have design-level synthetic cases; application-level non-live verification remains outstanding | High | Development/Design | Open |
 | WP01-OPEN-15 | Full feature/action catalogue, user-level override conflict rules and server-side permission enforcement require detailed design and evidence | High | Development/Design | Open |
 
 ## 5. Audit conclusion
 
 **Current conclusion: NOT READY FOR EXIT.**
 
-The baseline snapshot, approval-event structure, proposed approval transitions, EVM rules, progress roll-up rules and actual-cost adjustment treatment have been documented. User requirements for selectable progress methods, access roles, configurable calendars and manual backup/recovery have now been recorded. Their detailed specifications and feasibility evidence remain incomplete. The security, capacity, document isolation and recovery evidence is also outstanding.
+The baseline snapshot, approval-event structure, proposed approval transitions, EVM rules, progress roll-up rules and actual-cost adjustment treatment have been documented. User requirements for selectable progress methods, access roles, configurable calendars and manual backup/recovery have now been recorded. Their detailed specifications and feasibility evidence remain incomplete. Synthetic calculation cases are now documented, but no application code exists to execute them; arithmetic and edge-case behavior still require review and subsequent non-live code verification. The security, capacity, document isolation and recovery evidence is also outstanding.
 
 WP-01 must remain open. WP-02 must not be treated as started until this audit is completed and accepted, except for explicitly approved preparatory analysis that does not bypass the gate.
 
