@@ -52,7 +52,7 @@ Allows the Administrator to configure an individual user's access.
 
 Fields: Override_ID, User_ID, Permission_ID, Scope_Type (Global, Portfolio, Project, Own_Record), Scope_ID, Effect (Allow, Deny), Status, Effective_From, Effective_To, Reason, Assigned_By, Assigned_At.
 
-A direct user Deny takes precedence over an inherited role Allow. A direct user Allow may add a permission only where the global security guardrails, project membership and record-state rules permit it. The system must not let a user-level override bypass Client restrictions or another mandatory security boundary.
+A direct user Deny takes precedence over any inherited role Allow. A direct user Allow may add a permission where mandatory security guardrails, project membership and record-state rules permit it. At the same scope, a direct user override takes precedence over a role template. Where more than one active direct override exists for the same user, permission and scope, the system must reject the conflicting configuration rather than guess. A narrower scope does not grant access outside that scope. The system must not let a user-level override bypass Client restrictions or another mandatory security boundary.
 
 ### Access_Audit
 Records every permission and role change.
@@ -87,7 +87,7 @@ Roles remain useful as starting templates, not as immutable permission bundles. 
 - Configure action permissions independently from feature visibility.
 - Review a user's effective access before saving changes.
 
-The user-level screen should show the source of each effective permission (role template or direct assignment) and clearly identify denied permissions. This avoids hidden or confusing inherited access.
+The user-level screen should show the source of each effective permission (role template or direct assignment) and clearly identify denied permissions. This avoids hidden or confusing inherited access.\n\nFor the same user and permission, the most specific applicable scope is evaluated first (record/Own_Record, then Project, then Portfolio, then Global). Within that scope, an explicit user Deny wins; otherwise an explicit user Allow wins; otherwise an applicable role-template Allow applies. If no applicable Allow exists, access is denied. A project-scoped role assignment requires active membership in that project.
 
 ## 6. Required guardrails
 
@@ -95,7 +95,7 @@ The user-level screen should show the source of each effective permission (role 
 - **Project scope:** Project Lead authority is limited to assigned projects and explicitly granted actions. Management has global view and is read-only by default.
 - **Team Member workflow:** Team Members may log and submit permitted records and edit their own submitted records only before approval. Approved records require a controlled correction/revision action.
 - **Approvals:** Approval requires a separate Approve permission, appropriate project scope, an eligible workflow state and any required separation-of-duties check. A role name alone does not grant approval.
-- **Administrator:** The Administrator may configure other users' permissions. Do not allow ordinary administrators to grant themselves owner-level access or bypass immutable safeguards. Protect the last active Administrator and require confirmation for high-impact changes.
+- **Administrator:** The Administrator may configure other users' permissions. Do not allow an administrator to grant themselves owner-level access or bypass immutable safeguards. Protect the last active Administrator and require confirmation for high-impact changes. The owner-level account and authority to appoint another Administrator must be explicitly protected.
 - **Deletion:** Ordinary Delete should normally be soft deletion/archive to preserve IDs, audit history and references. Permanent destruction must be a separate, restricted operation and is not implied by ordinary Delete.
 - **Multi-role users:** Applicable permissions may be combined, but explicit Deny and mandatory security boundaries take precedence. Never allow a broad global role to defeat a narrower project or Client restriction.
 - **Document access:** Drive file links must be checked separately. Permission to view a document record does not itself prove permission to read the underlying Drive file.
