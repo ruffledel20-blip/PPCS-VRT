@@ -148,6 +148,14 @@ WP-01 cannot be closed until the following are evidenced and audited:
 | R-04 | Quotas or third-party dependencies may constrain features | Maintain a zero-cost and quota register; avoid unverified dependencies |
 | R-05 | Public repository visibility exposes source code and documentation publicly | Never commit credentials, tokens, private client data or production records |
 
-## 13. Approval state
+## 13. Selectable progress methods and configurable permissions
+
+WP-01 now has dedicated design specifications:
+- `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` defines duration, quantity, manual percentage, manually weighted and automatically weighted methods, mixed-method rules, method versioning and calculation history.
+- `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` defines Administrator-configurable feature/action access per user, reusable role templates, scoped overrides, deny precedence and mandatory server-side safeguards.
+
+The design direction is to let Administrators configure both feature visibility and individual actions for each user. The detailed feature/action catalogue and full permission matrix remain to be finalized and implemented in WP-02.
+
+## 14. Approval state
 
 This document is an initial design baseline for review. It does not authorize production deployment, paid services, or irreversible changes. Open security and feasibility items must be resolved before the relevant design decisions are marked approved.
