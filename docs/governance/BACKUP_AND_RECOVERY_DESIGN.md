@@ -21,16 +21,18 @@ Subject to the user's existing Google Drive storage allowance and account capabi
 
 No additional Drive storage is to be purchased. If available storage is insufficient, stop and ask before using any paid option.
 
-## 3. Backup types
+## 3. User-directed manual operation
 
-| Backup | Contents | Suggested timing |
+The user has selected manual initiation for backup and recovery. The application should provide an understandable manual backup action and a guided restore process, rather than require scheduled/automatic backups.
+
+| Operation | User action | Required safeguard |
 |---|---|---|
-| Full database copy | All PPCS database tabs and records | Daily or before major changes |
-| Schema/configuration export | Sheet headers, schema version, configuration | Before each schema upgrade |
-| Source-code backup | GitHub repository history | Every committed change |
-| Pre-change backup | Database copy before bulk update or migration | Before each material data change |
+| Full database backup | User initiates a dated copy/export | Confirm source, destination, completion and record counts where practical |
+| Schema/configuration export | User initiates before a schema upgrade | Include schema/version information and configuration without secrets |
+| Pre-change backup | User initiates before a material/bulk change | Do not proceed if the backup cannot be verified |
+| Recovery | User initiates restore | Restore to a separate test location first; verify IDs, relationships, history and counts |
 
-The final frequency must be selected based on data volume, account quotas and acceptable data loss.
+The interface must explain what will be copied/restored and ask for confirmation before a destructive or irreversible step. No production restoration occurs without explicit user authorization.
 
 ## 4. Restore principles
 
@@ -62,14 +64,12 @@ Required tests:
 - Do not include secrets, tokens or credentials in backups intended for source control.
 - Log backup and restore operations without exposing sensitive content.
 
-## 7. Open decisions
+## 7. Remaining design checks
 
-- Required recovery point objective (maximum acceptable data loss).
-- Required recovery time objective (maximum acceptable restoration time).
-- Backup frequency.
-- Backup retention period.
-- Who may initiate and approve restoration.
-- Whether the existing free Drive storage allowance is sufficient.
+- Confirm that the existing free Drive storage allowance is sufficient; do not purchase extra storage.
+- Define the manual backup file format, naming, destination and verification checklist.
+- Define restore authorization and safeguards, including separate test restoration before any production restore.
+- Explain the data-loss and recovery-time implications of user-initiated rather than scheduled backups.
 
 ## 8. Approval state
 
