@@ -30,6 +30,7 @@ Technology choices remain subject to security, quota, feasibility, and zero-cost
 ## Key design specifications
 
 - `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` — selectable duration, quantity, manual-percentage, manually weighted and automatically weighted progress methods.
+- `docs/architecture/WP-01_PROGRESS_CALCULATION_VERIFICATION_CASES.md` — synthetic expected results and edge cases for progress calculations (design-level, not application test evidence).
 - `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` — Administrator-configurable feature visibility and action permissions per user, with role templates and server-side enforcement.
 - `docs/database/DATA_DICTIONARY.md` and `docs/database/DATABASE_SCHEMA.md` — logical data structures for progress calculations and access control.
 
