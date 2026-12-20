@@ -70,3 +70,8 @@ See `docs/governance/USER_DESIGN_DECISIONS_2026-12-21.md` for the full decision 
 ## Current status
 
 The repository has been initialized. Architecture and database design are in progress. No application deployment or production data changes have been made.
+
+
+## Calendar and scheduling design
+
+`docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` records the proposed project calendar, working-day date calculations, dependency rules, calendar versioning and baseline preservation. These rules remain under WP-01 review and are not yet approved implementation requirements. Its synthetic examples are design checks, not executed application tests.
