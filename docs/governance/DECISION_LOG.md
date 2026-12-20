@@ -12,8 +12,9 @@
 | DEC-005 | Support Clients signing in with their own Google accounts, including external accounts | Confirmed | User confirmed this requirement on 2026-12-21 |
 | DEC-006 | Use Google Apps Script, HTML/CSS/JavaScript and Google Sheets as the proposed initial stack | Proposed | Subject to security, quota, capacity and cost validation |
 | DEC-007 | Use five initial roles: Administrator, Management, Project Lead, Team Member and Client | Proposed | Detailed permissions require WP-02 |
-| DEC-008 | Reserve WP-09 for final integrated testing, verification and acceptance | Confirmed | Component-level checks may occur in earlier WPs |
+| DEC-008 | Reserve WP-09 for final integrated testing, live validation, verification and acceptance | Confirmed | Live testing and validation occur at the end only, after WP-01 through WP-08; earlier isolated non-live checks are permitted |
 | DEC-009 | Complete a documented Work Package Exit Audit before advancing | Confirmed | Exceptions must be explicitly recorded |
+| DEC-010 | Use only the `development` branch for all programme work | Confirmed | No parallel branches are to be created or used. The existing `main` branch is inactive and is not to be used for programme work. |
 
 ## Open decisions
 
