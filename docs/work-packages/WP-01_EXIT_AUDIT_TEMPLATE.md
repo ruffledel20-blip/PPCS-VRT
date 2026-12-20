@@ -86,3 +86,10 @@ WP-01 must remain open. WP-02 must not be treated as started until this audit is
 - User acceptance: Pending
 - Date: Pending
 - Exceptions: None recorded
+
+
+## Additional WP-01 acceptance criterion
+
+| AC-23 | Project calendar, date arithmetic, dependency constraints, lag, cycle prevention, parent summary dates and calendar-version baseline retention are defined consistently | `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`; design review and later non-live code evidence | Pending |
+
+AC-23 is not passed by the existence of the design document alone. User review/approval and implementation evidence remain outstanding. The document's synthetic examples are not executed application tests.
