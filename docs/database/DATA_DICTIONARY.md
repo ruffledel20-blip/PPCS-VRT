@@ -146,11 +146,12 @@ A baseline header identifies one version. Its frozen work-item values are stored
 | Planned_Finish | Date | No | Frozen planned finish date |
 | Planned_Duration | Decimal | No | Duration with the project's defined unit/calendar |
 | Planned_Weight | Decimal | No | Non-negative; aggregation meaning must be defined |
-| Budgeted_Cost | Decimal | No | Non-negative amount in the baseline currency, when applicable |
+| Budgeted_Cost | Decimal | No | Non-negative approved budget for this cost account; assign only at the lowest-level cost account to avoid parent/child double counting |
+| Currency | Text | Conditional | ISO 4217 currency code required when Budgeted_Cost is populated |
 | Currency | Text | Conditional | ISO 4217 code when Budgeted_Cost is populated |
 | Snapshot_At | Timestamp | Yes | Server-generated capture time |
 
-A Baseline_Item is a snapshot record, not a live mirror. After approval, ordinary operations must not edit or delete it. The source entity ID is retained for traceability even if the live item is later archived.
+A Baseline_Item is a snapshot record, not a live mirror. After approval, ordinary operations must not edit or delete it. The source entity ID is retained for traceability even if the live item is later archived. For initial Earned Value calculations, assign Budgeted_Cost only to leaf-level cost accounts: Tasks without Sub-Tasks or their Sub-Tasks. Do not budget both a parent Task and its Sub-Tasks. Parent totals are calculated by roll-up.
 
 ### Baseline_Approvals
 
@@ -163,7 +164,7 @@ A Baseline_Item is a snapshot record, not a live mirror. After approval, ordinar
 | Action_At | Timestamp | Yes | Server-generated |
 | Comments | Text | No | Reason or approval comments |
 
-Approval events are append-only. Current status is derived from valid events and controlled state transitions; an old event must never be rewritten to change history.
+Approval events are append-only. Current status is derived from valid events and controlled state transitions; an old event must never be rewritten to change history. Proposed allowed transitions: Draft → Submitted; Submitted → Approved, Rejected or Withdrawn; Approved → Superseded only when a later version is approved. Rejected and Withdrawn are terminal. A revision after rejection or withdrawal creates a new baseline version. Enforce transitions and actor permissions on the server. Proposed separation of duties: Project Lead submits; designated Management approver approves or rejects; the submitter cannot approve their own version. Final role assignment is subject to WP-02 and user approval.
 
 ## 4. Work breakdown and schedule
 
@@ -248,6 +249,36 @@ Reject self-dependencies and any dependency that creates a circular path.
 | Note | Text | No | Reason or explanation |
 
 ## 5. Validation and implementation notes
+
+- The schema above is a logical design and must be reconciled with the final workflows before code is written.
+- Project membership must be checked on every server-side operation.
+- Child records must be validated through their parent chain to establish project scope.
+- Use server-generated IDs and concurrency-safe writes.
+- Do not allow clients to submit arbitrary Created_By, Updated_By, Approved_By or audit timestamps.
+- Never trust calculated progress, permissions or cost values sent by the browser without server-side validation.
+- Sensitive fields must not be included in client-facing list responses.
+- Approved baseline snapshots and approval events must be protected from ordinary update/delete operations.
+- Any new field must have a documented purpose and validation rule.
+
+
+## 6. Initial Earned Value calculation rules (proposed)
+
+These rules are intended to make calculations repeatable. They remain draft until approved.
+
+- **Budget placement:** assign the baseline budget only to leaf-level cost accounts: a Task with no Sub-Tasks, or its Sub-Tasks when present. Do not assign a counted budget to both a parent Task and its Sub-Tasks. Higher-level totals are roll-ups.
+- **Planned Value (PV):** spread each cost account's budget evenly across the working days from its baseline planned start through baseline planned finish, using the project's calendar. Cumulative PV is zero before the start and reaches the full budget at or after the finish. Non-working days receive no allocation.
+- **Earned Value (EV):** baseline budget for each cost account multiplied by its validated physical progress percentage.
+- **Actual Cost (AC):** eligible actual-cost transactions accumulated through the reporting date. Commitments and adjustments must be treated according to the separate finance rules and must not be silently mixed with actual cost.
+- **Project totals:** sum the PV and EV of cost accounts and the AC transactions within the project, in one consistent currency.
+- **Schedule variance:** EV − PV.
+- **Cost variance:** EV − AC.
+- **Schedule performance index:** EV ÷ PV; report as not applicable when PV is zero.
+- **Cost performance index:** EV ÷ AC; report as not applicable when AC is zero.
+- A non-linear expenditure plan is not represented accurately by straight-line spreading. If needed, a future approved design must define a time-phased cost profile.
+
+**Example:** A cost account has a baseline budget of 10,000 and is planned across 10 working days. Under straight-line spreading, each working day receives 1,000 of PV. At the end of the fifth working day, cumulative PV is 5,000. If validated physical progress is 40%, EV is 4,000. If actual cost to date is 4,500, then SV is −1,000, CV is −500, SPI is 0.80 and CPI is approximately 0.89. This example illustrates the proposed arithmetic; it is not a live project result.
+
+## 7. Validation and implementation notes
 
 - The schema above is a logical design and must be reconciled with the final workflows before code is written.
 - Project membership must be checked on every server-side operation.
