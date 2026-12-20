@@ -1,0 +1,27 @@
+# PPCS Decision Log
+
+**Status:** Active  
+**Last updated:** 2026-12-21
+
+| ID | Decision | Status | Notes |
+|---|---|---|---|
+| DEC-001 | Use PPCS-VRT as the designated development repository | Confirmed | Repository is public and under the user's control |
+| DEC-002 | Use the hierarchy Project → Module → Activity → Task → Sub-Task | Confirmed | Legacy terms must not become target architecture names |
+| DEC-003 | Apply a strict zero-additional-cost policy | Confirmed | Stop and ask if cost is unclear or a paid option is required |
+| DEC-004 | Do not deploy to production or change production data without explicit user authorization | Confirmed | Applies throughout development |
+| DEC-005 | Support Clients signing in with their own Google accounts, including external accounts | Confirmed | User confirmed this requirement on 2026-12-21 |
+| DEC-006 | Use Google Apps Script, HTML/CSS/JavaScript and Google Sheets as the proposed initial stack | Proposed | Subject to security, quota, capacity and cost validation |
+| DEC-007 | Use five initial roles: Administrator, Management, Project Lead, Team Member and Client | Proposed | Detailed permissions require WP-02 |
+| DEC-008 | Reserve WP-09 for final integrated testing, verification and acceptance | Confirmed | Component-level checks may occur in earlier WPs |
+| DEC-009 | Complete a documented Work Package Exit Audit before advancing | Confirmed | Exceptions must be explicitly recorded |
+
+## Open decisions
+
+- Final external Google identity verification and Apps Script execution model.
+- Project and document access isolation for external Clients.
+- Final project-to-portfolio cardinality and project lifecycle rules.
+- Detailed role and project permission matrix.
+- Expected user, project and record volumes.
+- Final database columns, validation rules and backup approach.
+
+Decisions marked Proposed must not be treated as approved implementation requirements until validated and accepted.
