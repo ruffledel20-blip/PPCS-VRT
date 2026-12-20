@@ -114,6 +114,29 @@ A unique active membership rule must prevent duplicate active assignments for th
 | Project_Manager_User_ID | Text ID | No | Must be an authorized project member |
 | Description | Text | No | Plain-language project description |
 
+### Project_Calendars
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Calendar_ID | Text ID | Yes | Unique immutable ID |
+| Project_ID | Text ID | Yes | Must reference one project |
+| Calendar_Name | Text | Yes | Non-empty |
+| Calendar_Version | Integer | Yes | Sequential version within the project |
+| Working_Days | Text/List | Yes | Explicit weekdays treated as working days |
+| Hours_Per_Day | Decimal | Yes | Positive working-day hours |
+| Status | Enum | Yes | Draft, Active, Superseded |
+
+### Project_Holidays
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Holiday_ID | Text ID | Yes | Unique |
+| Calendar_ID | Text ID | Yes | Must reference a project calendar |
+| Holiday_Date | Date | Yes | Non-working date within the calendar |
+| Description | Text | No | Holiday or closure explanation |
+
+Calendar versions used by approved baselines must be retained. Do not edit a historical calendar version in place; create a new version for future planning.
+
 ### Project_Baselines
 
 | Field | Type | Required | Rule |
@@ -281,6 +304,10 @@ Reject self-dependencies and any dependency that creates a circular path.
 - Do not assume equal weights. If a required weight is missing, zero or invalid, show Not calculable.
 - Completed items contribute 100%; blocked items retain their validated progress. Cancelled items leave the active roll-up only after an approved scope change; retain their history and baseline snapshot.
 - Weight is not budget. Earned Value is calculated at leaf cost-account level only.
+
+### Non-live progress example
+
+A Module has two Activities with weights 60 and 40. Activity A is 50% complete and Activity B is 25% complete. Module progress is (50 × 60 + 25 × 40) ÷ (60 + 40) = 40%. If Activity B's weight is missing, Module progress is Not calculable; the system must not assume equal weights. This example is illustrative only.
 
 ## 5. Validation and implementation notes
 
