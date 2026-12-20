@@ -65,10 +65,10 @@ If the proof-of-concept cannot meet the requirements using a verified zero-addit
 ## 6. Proposed application roles
 
 - **Administrator:** system configuration, user administration and authorized system-wide maintenance.
-- **Management:** portfolio-level visibility and specifically assigned management approvals.
-- **Project Lead:** management of assigned projects and their project controls.
+- **Management:** global view.
+- **Project Lead:** specifically assigned management approvals, management of assigned projects and their project controls.
 - **Team Member:** access to assigned project work and permitted updates.
-- **Client:** restricted access to explicitly shared project information, deliverables and review or approval actions.
+- **Client:** view only on selected tabs.
 
 Roles provide default permissions only. Project membership and record-level rules must further restrict access. A role must never grant access to every project by default unless that access is explicitly intended.
 
