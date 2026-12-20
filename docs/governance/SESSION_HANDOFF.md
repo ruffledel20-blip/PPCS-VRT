@@ -84,7 +84,8 @@ Repository: https://github.com/ruffledel20-blip/PPCS-VRT
 7. Define the manual backup/restore process, verification checklist and storage safeguards; the user initiates backup and recovery.
 8. Validate the newly documented progress method formulas and mixed-method roll-ups with synthetic, non-live examples; define the initial enabled method catalogue.
 9. Finalize the detailed feature/action catalogue, scope rules, multi-role conflicts, user-level override rules and administrative safeguards; prepare WP-02 implementation after WP-01 exit.
-9. Complete and obtain acceptance of the formal WP-01 Exit Audit.
+10. Resolve the baseline approval authority and self-approval/separation-of-duties rule against the user's Project Lead approval direction.
+11. Complete and obtain acceptance of the formal WP-01 Exit Audit.
 
 ## 8. Security and implementation caution
 
@@ -92,7 +93,7 @@ The external Google sign-in approach remains unproven. Do not implement a produc
 
 ## 9. Next recommended activity
 
-Continue WP-01 by checking schema consistency, documenting non-live progress/PV/AC examples, and resolving remaining portfolio, identity, capacity, document-isolation and backup questions. Do not start WP-02 before the WP-01 exit audit is completed and accepted. Do not conduct live testing or final validation before WP-09.
+Continue WP-01 by validating the selectable progress formulas with synthetic non-live examples, reconciling the permission model and role/membership schema, and resolving remaining identity, capacity, document-isolation and backup questions. Do not start WP-02 before the WP-01 exit audit is completed and accepted. Do not conduct live testing or final validation before WP-09.
 
 ## 10. Source code delivery
 
