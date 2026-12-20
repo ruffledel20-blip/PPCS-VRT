@@ -15,7 +15,7 @@
 | DEC-008 | Reserve WP-09 for final integrated testing, live validation, verification and acceptance | Confirmed | Live testing and validation occur at the end only, after WP-01 through WP-08; earlier isolated non-live checks are permitted |
 | DEC-009 | Complete a documented Work Package Exit Audit before advancing | Confirmed | Exceptions must be explicitly recorded |
 | DEC-010 | Use only the `development` branch for all programme work | Confirmed | No parallel branches are to be created or used. The existing `main` branch is inactive and is not to be used for programme work. |
-| DEC-011 | Use the proposed baseline approval transitions and separation of duties | Proposed | Draft: Project Lead submits; designated Management approver approves/rejects; submitter cannot approve own submission. Final authorization matrix requires WP-02 and user approval. |
+| DEC-011 | Define baseline approval transitions and separation of duties | Proposed | Earlier proposal assigned approval to Management. User has since confirmed that Project Leads can approve project records; the baseline-specific approver and self-approval rule must be reconciled with this direction before implementation. |
 | DEC-012 | Use straight-line working-day time-phasing for initial Planned Value, with leaf-level cost accounts | Proposed | PV is spread across inclusive baseline working days; EV is baseline cost × validated leaf physical progress; AC includes Actual transactions and approved linked signed adjustments. Subject to user/design approval and project suitability. |
 | DEC-013 | Use weighted progress entered at leaf work items and rolled up through immediate children only | Proposed | Positive sibling weights are required; missing/invalid weights produce Not calculable rather than an assumed equal weighting. Completed work is 100%; blocked work retains progress; approved cancellations are excluded from active roll-up. |
 | DEC-014 | Include only approved, linked signed adjustments in Actual Cost | Proposed | Adjustment must link to an Actual transaction in the same project/currency. Commitments and unapproved/rejected adjustments are excluded from AC. Project Lead and Administrator are the user-designated approver roles, subject to server-side permission and audit controls. |
@@ -35,10 +35,11 @@
 - Final external Google identity verification and Apps Script execution model.
 - Project and document access isolation for external Clients.
 - Final project-to-portfolio cardinality and project lifecycle rules (current design: one project belongs to one portfolio).
-- Detailed role and project permission matrix, multi-role conflict handling and user-level overrides.
+- Detailed role and project permission matrix, multi-role conflict handling and user-level overrides. The Administrator-configurable per-user feature/action model is documented; final catalogue and safeguards remain to be specified.
 - Whether straight-line PV time-phasing is acceptable for the initial version or projects require non-linear cost profiles.
-- Exact formulas, inputs, mixed-method roll-up rules and versioning for selectable progress methods; approval of weighted progress rules including cancelled scope.
+- Non-live verification and approval of formulas, inputs, mixed-method roll-up rules and versioning for selectable progress methods; approval of weighted progress rules including cancelled scope.
 - Detailed signed actual-cost adjustment workflow, audit controls and Project Lead/Administrator permission boundaries.
+- Baseline-specific approval authority and self-approval/separation-of-duties rule, considering the user's Project Lead approval authority.
 - Expected user, project and record volumes.
 - Final database columns, validation rules and backup approach.
 
