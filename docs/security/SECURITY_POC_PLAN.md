@@ -195,3 +195,20 @@ Official references:
 - https://developers.google.com/apps-script/guides/v8-runtime
 - https://developers.google.com/apps-script/reference/utilities/utilities
 - https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+
+
+## 15. Optional external verifier feasibility track — Cloudflare Workers Free (research only)
+
+Cloudflare Workers Free is a candidate verifier host because its published $0/month tier includes up to 100,000 requests/day and 10 ms CPU per request, and the Workers runtime exposes Web Crypto including RSASSA PKCS1 v1.5 signature verification. The paid tier starts at $5/month. This is not authorization to create an account or Worker.
+
+If the user later authorizes an isolated test, keep the Worker narrowly scoped to Google ID-token verification. It must not store PPCS user/project data or receive Sheets/Drive content. Apps Script must call it server-to-server and remain responsible for linking verified `sub`, account status, membership, permissions, session issuance/revocation and all data access. A minimal assertion must be cryptographically bound to a one-time challenge and protected against replay. A plain JSON response from a public endpoint is not trusted.
+
+Required cost controls:
+- Use Workers Free only; do not select Workers Paid, R2, paid add-ons, paid KV usage or paid services.
+- Do not enter or activate billing for PPCS.
+- Do not request limit increases.
+- Fail closed when the free quota or 10 ms CPU limit is reached; never automatically upgrade.
+- Do not assume free-tier capacity is enough; benchmark the verifier with synthetic tokens and monitor quotas.
+- If setup requires payment details, billing activation or an unclear commitment, stop and ask.
+
+No account or resource has been created. The existing Apps Script security probe remains separate and undeployed.
