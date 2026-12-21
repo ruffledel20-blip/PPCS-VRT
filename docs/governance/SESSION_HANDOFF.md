@@ -137,3 +137,15 @@ No application source files have been generated yet. Begin source-code work when
 4. Reconcile manual backup storage with the actual free storage remaining in the owner's account; do not purchase additional storage.
 5. Continue other WP-01 closure work and keep AC-24 to AC-26 pending until evidenced.
 6. Complete and obtain acceptance of the WP-01 Exit Audit before WP-02. WP-09 remains the only live/integrated testing stage.
+
+
+## 15. WP-01 document access isolation design update
+
+- Rechecked the existing `development` branch and inspected the existing schema, data dictionary, architecture, security POC, backup design, exit audit and tracking records before adding the document design.
+- Added `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`.
+- Proposed Project_Documents, Document_Versions and Document_Access_Events logical structures; defined private Drive storage, immutable revisions, explicit Client visibility and server-side authorization for every document operation.
+- Added synthetic design scenarios DOC-SEC-01 through DOC-SEC-15 and a POC evidence checklist. These are not executed tests.
+- Added WP-01 acceptance criterion AC-27. It remains Pending.
+- Blocking issues remain: secure external identity and server-mediated file delivery have not been proven under the proposed Apps Script deployment model. Do not expose Drive links, share central folders with Clients or use browser-supplied identity as a shortcut.
+- No application source code, POC, deployment, live test, production data operation or paid service was used.
+- WP-01 remains open; WP-02 must not start before the formal WP-01 Exit Audit is completed and accepted. WP-09 remains the final integrated/live validation stage.
