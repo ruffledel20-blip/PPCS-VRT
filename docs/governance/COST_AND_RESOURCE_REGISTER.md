@@ -152,3 +152,9 @@ The database bootstrap source now configures Anyone with the link — Editor on 
 - A repeatable test harness uses a mocked Drive file and makes no Google calls. Seven isolated synthetic cases passed.
 - No Apps Script project, spreadsheet, sharing permission change, deployment or production access was performed. No billing activation or paid service was used.
 - Actual Google account authorization, Drive policy, Apps Script quotas and runtime behavior must be verified before setup is run. Stop if Google requires billing activation, paid quota or any unclear charge.
+
+
+## 16. WP-01 physical schema consistency test (2026-12-21)
+
+- Added an offline test that compares SetupDatabase.gs against the canonical physical column register. It uses local source files only and makes no Google API calls.
+- The direct source comparison passed for 44 tables and 444 ordered columns. No spreadsheet, Apps Script project, deployment, sharing change or paid resource was created or used.
