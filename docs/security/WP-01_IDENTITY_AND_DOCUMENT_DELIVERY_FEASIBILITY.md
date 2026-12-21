@@ -143,3 +143,27 @@ This changes the access-design question but does not resolve the identity or aut
 - The preference applies to the Sheets database only; it does not permit public sharing of Drive document folders or files.
 
 **Current status:** preference recorded for design assessment only. No actual spreadsheet or Web App sharing settings were changed. The real database must not be used for a public-sharing experiment. If this option is evaluated, use a separate synthetic spreadsheet only, with no real or production data and no paid resources. The user has not yet explicitly accepted the direct-edit risk as a production control exception. AC-24, AC-25, AC-27 and AC-28 remain Pending.
+## 10. Apps Script public access settings and execution identity (official documentation review, 2026-12-21)
+
+Google's Apps Script Web App configuration separates **who can open the Web App** from **whose authority executes its code**. The official deployment API and manifest document these exact values:
+
+| Setting | Meaning | PPCS implication |
+|---|---|---|
+| `ANYONE` | Any logged-in Google user can access the Web App | A Google sign-in is required to open the entry point, but this is not proof of PPCS registration, project membership or permissions. |
+| `ANYONE_ANONYMOUS` | Any visitor, signed in or not, can access the Web App | The application shell may be publicly reachable without Google sign-in; PPCS must not return protected data until its own verified authentication and authorization succeed. |
+| `USER_DEPLOYING` | Script runs as the deploying user | The server may use the deployer's resource access, so every operation is a privileged boundary. Never trust browser-supplied identity, project scope or permission. |
+| `USER_ACCESSING` | Script runs as the accessing user | The visitor's authority applies; this does not automatically provide access to the owner's private central Sheets/Drive resources. |
+
+The access and execution settings are independent. The user's phrase "anyone with the link" does not, by itself, resolve whether the desired entry point allows any signed-in Google user (`ANYONE`) or also anonymous visitors (`ANYONE_ANONYMOUS`). Do not silently choose. Assess both options in the isolated feasibility plan, if available within existing free capabilities.
+
+Important constraints:
+- Neither public access value authenticates a PPCS account or grants access to a portfolio/project.
+- A signed-in Google account at the Apps Script access gate is not equivalent to a verified PPCS identity link, active user status or project membership.
+- For owner-executed deployment, `Session.getActiveUser().getEmail()` may be blank; `Session.getEffectiveUser()` identifies the deployer, not the visitor.
+- A public entry point must reveal only the application shell/sign-in path before authentication. All data operations remain server-authorized.
+- No real deployment or Google setting has been changed. Any feasibility deployment must use a separate synthetic project and be checked for cost/setup requirements first.
+
+Official references:
+- Apps Script Web Apps: https://developers.google.com/apps-script/guides/web
+- Apps Script deployment API access and execution enums: https://developers.google.com/apps-script/api/reference/rest/v1/projects.deployments
+- Apps Script manifest access and execution values: https://developers.google.com/apps-script/manifest/web-app-api-executable
