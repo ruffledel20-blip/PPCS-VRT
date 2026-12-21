@@ -87,3 +87,15 @@ Stop and report before proceeding if:
 The proof-of-concept is not production security certification. It does not authorize public deployment, real client data, or production Drive/Sheets access.
 
 No secrets, credentials, real client names, or production records may be committed to the public repository.
+
+
+
+## 8. Research update — execution identity and token verification (2026-12-21)
+
+Official Google documentation was reviewed and recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. The key findings are:
+- Owner-executed Apps Script web apps may not expose the visitor email through Session.getActiveUser().getEmail().
+- Accessing-user execution runs under the visitor's authority and does not automatically provide safe access to a centrally owned database or Drive files.
+- Google ID tokens require server-side verification of signature, issuer, audience and expiry. The stable sub claim, not email, should identify the account.
+- Google's tokeninfo endpoint is documented for debugging and must not be adopted as the production verification architecture without a separate supported design.
+
+**Result:** external identity and project/document isolation remain unresolved. Neither Apps Script execution mode is accepted. A synthetic, isolated, zero-cost proof-of-concept is still required. No deployment or test was performed in this research update.
