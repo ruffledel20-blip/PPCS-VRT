@@ -153,3 +153,10 @@ AC-32 remains Pending. The 20-million-cell Google Sheets ceiling is not a capaci
 
 
 **AC-32 evidence note:** A formal workload sizing and synthetic capacity test plan now exists at docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. However, workload assumptions, numeric thresholds, row/cell estimate, test environment and execution evidence are still outstanding. AC-32 remains Pending.
+
+
+## Additional WP-01 acceptance criterion — operation journal and interrupted-write recovery design
+
+| AC-33 | Multi-step write operations have a canonical journal/event schema, idempotency rules, controlled state transitions, partial-failure detection and safe recovery/compensation rules; the design explicitly does not claim multi-sheet transaction atomicity | Operation_Journal and Operation_Events definitions in DATABASE_SCHEMA.md and DATA_DICTIONARY.md; interrupted-write synthetic evidence required before AC-32 can pass | Pending |
+
+AC-33 remains Pending. A documented journal is not proof of correct recovery; isolated synthetic failure/retry testing is required.
