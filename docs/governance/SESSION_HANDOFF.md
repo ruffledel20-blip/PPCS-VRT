@@ -1637,3 +1637,33 @@ The user confirmed the previously supplied working Apps Script program opens wit
 Carry the reference implementation into WP-02 for adaptation and security verification; do not rebuild it. Reuse candidates include database-backed credentials, salted password derivation, hashed bearer-session storage, expiry/revocation, audit, central API dispatch and dual sign-in UI. Adapt to PPCS `User_ID`, explicit verified identity links, Administrator-controlled Client roles, PPCS project/feature/action permissions and the canonical database setup. Verify password KDF design, concurrent lockout/rate limits, session lifecycle, browser token/XSS risk, Google token verification and all API authorization paths. The reference's email-based Google lookup and custom PBKDF2-style implementation are not approved as drop-in PPCS controls.
 
 WP-01 remains OPEN pending the other gates and formal Exit Audit/user acceptance. WP-02 remains gated by that accepted audit. WP-09 remains final integrated/live testing and acceptance. No application code or Google resource was changed; no tests run; no cost incurred.
+
+
+## 70. Current handoff — WP-01 Exit Audit prepared for user acceptance (2026-12-22)
+
+### Fresh repository state before audit preparation
+- Repository: `ruffledel20-blip/PPCS-VRT`.
+- `development` at preparation start: `fd1f9008cbd5bcac62427e310276ccd6cedea923`.
+- `main` at preparation start: `1f521f5d96f33549e0cbb269734b4daf71d8539d`.
+- Only `development` was updated; `main` was not changed.
+
+### Controlling WP-01 gate positions
+- G01 PASS — 46 tables / 465 ordered columns, source/document reconciliation only.
+- G02 PASS — 138/138 isolated synthetic foundational helper cases only.
+- G03 PASS — bounded feasibility only, supported by the user's direct confirmation that the supplied working Apps Script program accepts database-registered username/password without Google sign-in, plus the separate signed-in Google-account POC. PPCS production implementation remains WP-02.
+- G04 PASS — documentary capacity/concurrency design only; maximum-density upper-bound exceeds Sheets ceiling; no runtime performance/concurrency certification.
+- G05 PASS — design/contract and dependency transfer only; manual backup service and synthetic restore rehearsal move to WP-02 after trusted security foundation, with separate no-cost test-resource authorization.
+- G06 PASS — source review and isolated synthetic setup/sharing checks only; no live Google setup.
+- G07 PASS — decision, accepted-risk, platform-limitation and dependency ownership/handover complete.
+- G08 PREPARED — one consolidated formal Exit Audit has been added to `docs/work-packages/WP-01_EXIT_AUDIT_TEMPLATE.md`; explicit user acceptance is pending.
+
+### Audit recommendation and boundary
+- Recommendation: PASS for the bounded WP-01 architecture/database foundation, source/schema reconciliation, foundational integrity, zero-cost feasibility/design and dependency-transfer scope, subject to explicit user acceptance.
+- WP-01 remains OPEN until acceptance. WP-02 remains GATED. WP-09 remains final integrated/live testing, verification and acceptance.
+- The audit records accepted direct-sheet-edit risk, unresolved Restricted-workbook RPC POC failure, opaque Apps Script quotas, maximum-density Sheets ceiling, reference-code security review, Drive destination permissions and backup/restore transfer. None is silently represented as implemented or tested.
+- Do not restart the already completed audits or repeat synthetic cases absent contradictory evidence. Next action is user review/acceptance of the single consolidated audit. No WP-02 start is implied by this preparation.
+
+### Repository and execution record
+- Updated: `WORK_PACKAGES.md`, `WP-01_EXIT_AUDIT_TEMPLATE.md`, `WP-01_ARCHITECTURE_BASELINE.md`, and this `SESSION_HANDOFF.md`.
+- No application source code changed. No tests were run in this session.
+- No Google account/resource, workbook, Drive folder, backup, restore, deployment, production data, billing or paid service was accessed or changed. No cost incurred.
