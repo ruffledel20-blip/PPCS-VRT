@@ -575,3 +575,15 @@ undefined
 - Official references checked: Apps Script identity token is for the effective user when openid is granted; Drive link-shared files may require a resource key in some API access cases; SpreadsheetApp.openById/openByUrl behavior must be confirmed in the synthetic test. No external verifier is introduced.
 - No Apps Script project, dummy spreadsheet, deployment, sharing-setting change, production data access, billing activation or paid service was created or used. No live testing occurred.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 49. DEC-040 — SetupDatabase automatically configures link-editor access (2026-12-21)
+
+- User clarified that `SetupDatabase.gs` must configure the database's approved Anyone with the link — Editor permission automatically; the user should not need to change sharing manually.
+- Rechecked the active repository branch before editing: work remains on `development`; inactive `main` remains untouched.
+- Updated root `SetupDatabase.gs`: the no-write preview reports intended/current sharing; setup applies `DriveApp.Access.ANYONE_WITH_LINK` plus `DriveApp.Permission.EDIT` and verifies the result before worksheet initialization. On rerun it checks the stored development workbook and ensures the setting.
+- The sharing helper rejects a spreadsheet whose name is not exactly `PPCS Database - Development`; it does not alter Drive document files/folders or deploy the Web App. If Google Drive/Workspace policy blocks link-editor sharing, setup stops with a clear error.
+- Added required Drive OAuth scope note for any explicit Apps Script manifest. Official Google documentation confirms `File.setSharing(accessType, permissionType)`, `getSharingAccess()` and `getSharingPermission()`; organization administrators may prohibit Anyone-with-the-link sharing.
+- Updated DECISION_LOG (DEC-040), WP-01 Exit Audit (AC-44), WORK_PACKAGES and COST_AND_RESOURCE_REGISTER.
+- Source has not been run in Apps Script. No Google spreadsheet, Apps Script project or deployment was created; no sharing setting or production data was changed; no paid service or billing activation was used.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
