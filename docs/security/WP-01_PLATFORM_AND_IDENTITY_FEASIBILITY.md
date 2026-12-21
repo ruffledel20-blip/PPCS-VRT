@@ -265,3 +265,30 @@ Official references:
 - Apps Script authorization: https://developers.google.com/apps-script/guides/services/authorization
 - SpreadsheetApp.openById: https://developers.google.com/apps-script/reference/spreadsheet/spreadsheet-app#openById(String)
 - Web App access/execution settings: https://developers.google.com/apps-script/manifest/web-app-api-executable
+
+
+
+## 16. Native Apps Script OpenID token as stable user identity (2026-12-21)
+
+A further official-documentation review identified a built-in Apps Script method that may resolve the stable-identity concern without an external verifier.
+
+Google documents ScriptApp.getIdentityToken() as returning an OpenID Connect identity token for the effective user when the openid scope is granted. The documentation's example decodes the payload to obtain the user's Google profile ID. Google's OpenID Connect reference defines sub as a stable identifier unique among Google Accounts and never reused; email may change and must not be the primary identity key.
+
+**Revised native candidate:**
+1. Deploy the Web App to execute as the accessing user (USER_ACCESSING), so the effective user is expected to be the visitor who authorized the app.
+2. Add the openid OAuth scope to the Apps Script manifest. Add userinfo.email only if the email claim is needed for contact/lookup.
+3. Call ScriptApp.getIdentityToken() on the server. Do not receive this token from the browser.
+4. Decode the token payload server-side using Apps Script-supported Utilities functions and obtain sub. Use sub as the external identity key; email remains a contact attribute.
+5. Never return or log the raw token. Do not store it in Sheets, Drive or GitHub.
+6. Fail closed if the token is null, malformed, missing sub, or the effective-user identity does not match the expected access context.
+
+**Why this differs from the earlier token-verification blocker:** the earlier concern was receiving an untrusted ID token from a browser and having to verify its signature in Apps Script V8. This candidate obtains the token directly from Google's Apps Script runtime for the effective user. It does not accept a user-supplied token and does not call tokeninfo or an external verifier. This trust premise must remain explicit; it does not authorize decoding arbitrary browser-supplied JWTs.
+
+**Required proof:** confirm that in a USER_ACCESSING Web App the effective user is the accessing external account, ScriptApp.getIdentityToken() returns that account's token, the sub claim is present and stable across sessions, and the shared dummy workbook can be accessed using the same user's Editor permission. Test a user without workbook permission and revoked authorization. Confirm exact scopes, consent experience, no billing activation and no paid/external service.
+
+This remains a candidate, not proven authentication. No test project, OAuth client, workbook, deployment or sharing change has been created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+Official references:
+- https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
+- https://developers.google.com/identity/openid-connect/reference
+- https://developers.google.com/apps-script/guides/web
