@@ -101,7 +101,7 @@ The exact task and sub-task date and progress rules must be defined before imple
 |---|---|---|
 | Budgets | Budget_ID, Project_ID, Budget_Version, Currency_Code, Approved_Budget, Status, Approved_By, Approved_At | Versioned project budget record |
 | Cost_Transactions | Transaction_ID, Project_ID, Transaction_Date, Cost_Type, Amount, Currency_Code, Description, Source_Reference, Adjustment_Of_Transaction_ID, Adjustment_Status, Approved_By, Approved_At, Entered_By, Entered_At | Actual, commitment and linked signed adjustment transactions |
-| Project_Reports | Report_ID, Project_ID, Reporting_Period_Start, Reporting_Period_End, Prepared_By, Executive_Summary, Report_Status | Periodic project reporting snapshots |
+| Project_Reports | Report_ID, Project_ID, Reporting_Period_Start, Reporting_Period_End, Prepared_By, Overall_Status, Executive_Summary, Progress_Percent, Schedule_Summary, Cost_Summary, Key_Risks, Decisions_Required, Report_Status, Created_At | Periodic project reporting snapshots |
 
 
 Document access must be independently enforced and tested. Storing a Drive file ID in this table does not itself secure the file.
