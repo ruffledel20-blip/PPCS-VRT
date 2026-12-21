@@ -29,6 +29,7 @@ function PPCS_validateSchedule_(s,c){
 }
 function PPCS_assessDependencyScheduleImpact_(dep,p,s,c){
  var x=PPCS_validateScheduleCalendar_(c);if(!x.valid)return x;if(!dep||!p||!s)return PPCS_scheduleFailure_('DEPENDENCY_CONTEXT_REQUIRED','Dependency and both schedules are required.');
+ if(dep.Project_ID!==c.Project_ID)return PPCS_scheduleFailure_('PROJECT_SCOPE_MISMATCH','Dependency Project_ID must match the selected calendar Project_ID.');
  var t=dep.Relationship_Type,l=dep.Lag_Days;if(['FS','SS','FF','SF'].indexOf(t)<0)return PPCS_scheduleFailure_('INVALID_RELATIONSHIP_TYPE','Relationship_Type must be FS, SS, FF or SF.');
  if(typeof l!=='number'||!isFinite(l)||Math.floor(l)!==l||l<0)return PPCS_scheduleFailure_('INVALID_LAG','Lag_Days must be a non-negative whole working-day count.');
  var pr=PPCS_validateSchedule_(p,c);if(!pr.valid)return PPCS_scheduleFailure_('INVALID_PREDECESSOR_SCHEDULE',pr.message);var su=PPCS_validateSchedule_(s,c);if(!su.valid)return PPCS_scheduleFailure_('INVALID_SUCCESSOR_SCHEDULE',su.message);
@@ -44,6 +45,7 @@ function PPCS_deriveParentSchedule_(children,c){
 }
 function PPCS_validateScheduleCalendar_(c){
  if(!c||typeof c!=='object'||!c.Calendar_ID||!c.Project_ID)return PPCS_scheduleFailure_('INVALID_CALENDAR','Trusted Project calendar with Calendar_ID and Project_ID is required.');
+ if(typeof c.Calendar_Version!=='number'||Math.floor(c.Calendar_Version)!==c.Calendar_Version||c.Calendar_Version<1)return PPCS_scheduleFailure_('INVALID_CALENDAR_VERSION','Calendar_Version must be a positive whole number.');
  if(!Array.isArray(c.Working_Weekdays)||!c.Working_Weekdays.length)return PPCS_scheduleFailure_('INVALID_WORKING_WEEK','Working_Weekdays must contain ISO weekday numbers 1 to 7.');
  var days={};for(var i=0;i<c.Working_Weekdays.length;i++){var d=c.Working_Weekdays[i];if(typeof d!=='number'||Math.floor(d)!==d||d<1||d>7||days[d])return PPCS_scheduleFailure_('INVALID_WORKING_WEEK','Working_Weekdays must contain unique ISO weekday numbers 1 to 7.');days[d]=true;}
  if(!Array.isArray(c.Holidays))return PPCS_scheduleFailure_('INVALID_HOLIDAYS','Holidays must be an array.');for(var h=0;h<c.Holidays.length;h++)if(!PPCS_isIsoDate_(c.Holidays[h]))return PPCS_scheduleFailure_('INVALID_HOLIDAY_DATE','Every holiday must be a real YYYY-MM-DD date.');
