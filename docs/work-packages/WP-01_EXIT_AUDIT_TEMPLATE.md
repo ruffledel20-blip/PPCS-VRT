@@ -729,3 +729,30 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 **Approvals:** This is source-only candidate design. No new business rule, Google resource creation, API activation, sharing change, deployment or production authorization is requested or implied.
 
 **Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resource, production data, paid service or billing activation was used.
+
+
+## WP-01 Exit Audit — D51 / AC-78 ambiguous atomic-batch outcome classification (2026-12-21)
+
+**Deliverable:** Pure outcome classifier for the candidate one-request Sheets final-state batch.
+
+**Evidence reviewed:**
+- Added ProgressConfigurationBatchRecoveryRules.gs and its offline synthetic harness.
+- Requires complete authoritative assignment and correlated-audit read envelopes.
+- ALREADY_COMMITTED requires exactly one valid PREPARED event, exactly one matching COMMITTED event, the exact new Active assignment, the prior assignment closed exactly as expected (if present), and no other overlapping Active assignment for the same configuration key.
+- NOT_APPLIED requires no new assignment or COMMITTED event and the prior row unchanged. It explicitly sets retryAllowed=false; it is not permission for automatic replay.
+- Duplicate/malformed/conflicting events, partial/mismatched assignment state, changed prior row fields, missing/duplicate prior rows, overlapping Active assignments and incomplete reads return MANUAL_REVIEW.
+- The classifier does not write, repair, retry or call Google APIs.
+- Synthetic suite: 21/21 passed in isolated JavaScript runtime. Candidate batch planner: 31/31; existing service suite: 39/39 (91/91 total).
+
+**Acceptance status:** **Partial — isolated synthetic tests passed.** No Node CLI, Apps Script, Google Sheets API request, real workbook, repository adapter, LockService, concurrency or live integration test was performed.
+
+**Defects / risks / dependencies remaining:**
+- Read completeness/freshness declarations remain adapter assertions, not independent proof.
+- A timeout or ambiguous API result still requires complete read-back; the classifier cannot prove a timed-out request will not complete later.
+- Direct spreadsheet Editors remain outside the script lock and can change or insert rows.
+- The candidate planner/classifier are not integrated into the existing service.
+- External-user identity and workbook data-access feasibility remain unresolved.
+
+**Approvals:** Source-only candidate design. No Google resource, API call, deployment, sharing change, production authorization or paid service was used or requested.
+
+**Exit decision:** WP-01 remains **OPEN**. No advancement to WP-02 is authorized. WP-09 remains the final integrated/live testing, verification and acceptance package.
