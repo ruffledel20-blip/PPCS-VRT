@@ -297,3 +297,15 @@ No application source files have been generated yet. Begin source-code work when
 - Status: source-level refinement only. No test was run; no Apps Script project, OAuth client, spreadsheet, Drive folder or deployment was created. No sharing settings changed; no production data accessed; no paid service or billing activation used.
 - All identity, CSRF, session, authorization, private-document delivery and capacity gates remain Pending. WP-01 remains open; WP-02 remains gated by formal WP-01 exit acceptance; WP-09 remains final integrated/live testing and acceptance.
 - Next: continue WP-01 design closure with source/schema reconciliation and safe feasibility preparation. Any actual Google resource creation/deployment requires a fresh free-cost check and explicit authorization where applicable.
+
+## 25. WP-01 database and architecture reconciliation (2026-12-21)
+
+- Reverified the `development` branch against the last recorded head before work; branch comparison was identical. Branches remain `development` and inactive `main`.
+- Reviewed the complete repository tree and compared `DATABASE_SCHEMA.md`, `DATA_DICTIONARY.md`, `PROJECT_CONTROLS_DATA_DICTIONARY.md`, `PROGRESS_CALCULATION_FRAMEWORK.md`, `PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` and the architecture baseline.
+- Found and corrected a fixed-five-role inconsistency: Roles now represents reusable role templates, with protected built-in defaults and Administrator-managed custom templates. The data dictionary Role_Name is now unique text rather than a fixed five-value enum. Feature/action permissions and user overrides remain separate controls.
+- Added `docs/database/WP-01_DATABASE_ARCHITECTURE_RECONCILIATION.md` and WP01-D12 in the exit audit/work-package register.
+- Open design questions recorded: whether Portfolio_ID is mandatory on every Project; whether calendar effective periods require Effective_To or are represented by immutable versions/status history; and who may approve baselines, including self-approval/separation-of-duties.
+- Confirmed conditional Weight fields are consistent with the progress framework; WBS rows must not gain a competing authoritative Progress field. Confirmed the legacy compact Project_Documents definition is superseded by the canonical document/version/access-event model.
+- This was a source-document review and correction only. No application source code, migration, tests, Google resources, deployment, production data or sharing settings were changed. No paid services or billing activation used.
+- WP-01 remains open. Identity, CSRF, session, authorization, document-delivery, capacity/concurrency and operation-recovery evidence remain pending. WP-02 remains gated by formal WP-01 exit audit and acceptance; WP-09 remains final integrated/live testing and acceptance.
+- Next: resolve the three open design questions and produce the final physical table/column specification before beginning application implementation.
