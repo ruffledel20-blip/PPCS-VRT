@@ -10,4 +10,4 @@ The pure helper validates DEC-031 sibling-scoped Sequence_No uniqueness for Modu
 
 The helper does not access Sheets, authorize actors, acquire locks, write rows or append audit events. Production integration must authenticate/authorize, load authoritative siblings, acquire a suitable server-side lock, re-read under the lock, validate, apply one bounded batch update and append an audit event. Do not accept sibling lists or parent IDs from the browser.
 
-The 30 cases use synthetic in-memory data under Node.js; they are not Apps Script, Sheets, concurrency, authorization, integration or live tests.
+The 31 cases use synthetic in-memory data under Node.js; they are not Apps Script, Sheets, concurrency, authorization, integration or live tests.
