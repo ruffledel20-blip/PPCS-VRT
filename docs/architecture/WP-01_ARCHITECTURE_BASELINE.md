@@ -251,3 +251,10 @@ Neither access choice grants PPCS record permissions. The application must authe
 The initial scheduling design is governed by DEC-033: inclusive whole-working-day durations; rejection of planned dates on non-working days without automatic shifting; one active Project calendar version for new planning; FS/SS/FF/SF dependencies with zero or positive whole-working-day lag; dependency changes never silently move successor dates and require an authorized explicit rescheduling confirmation after impact is shown; parent dates derived from immediate children with duration as the overall working-day span; and critical-path calculations deferred until the basic scheduling engine is implemented and verified.
 
 This is a confirmed business-design baseline, not evidence of working software. The application must enforce these rules server-side, retain calendar-version references and audit authorized rescheduling. Schedule-engine implementation and verification remain open; WP-09 remains the final integrated/live testing and acceptance stage.
+
+
+## Pure schedule helper preparation — DEC-033 (2026-12-21)
+
+`ScheduleRules.gs` provides pure helpers for schedule validation/date calculation, dependency constraint impact assessment and parent schedule roll-up. Its offline Node.js harness passed 29 synthetic cases. It is not connected to Sheets or a Web App and does not authenticate, authorize, persist, lock, audit or move dates. The trusted adapter must resolve the calendar version and derive Project_ID and schedule endpoints from authoritative server records.
+
+Before integration, reconcile the schema gap: Tasks/Sub_Tasks do not persist Planned_Duration; Modules/Activities do not persist planned dates. Do not add columns or persist derived parent values without schema reconciliation and approval. Apps Script compatibility and Google integration remain unverified; WP-09 remains the only live/integrated acceptance stage.
