@@ -1,0 +1,58 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const path=require('path');
+const vm=require('vm');
+const root=path.resolve(__dirname,'../..');
+['RecordValidationRules.gs','UserMembershipFieldRules.gs','UserMembershipReferenceRules.gs'].forEach(name=>{
+ const file=path.join(root,name);
+ vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file});
+});
+let passed=0,failed=0;
+function testCase(name,fn){try{fn();passed++;process.stdout.write('PASS '+name+'\n');}catch(e){failed++;process.stderr.write('FAIL '+name+': '+e.message+'\n');}}
+function valid(r){assert.strictEqual(r.valid,true,JSON.stringify(r));}
+function invalid(r,code){assert.strictEqual(r.valid,false,JSON.stringify(r));assert.strictEqual(r.code,code);}
+const user=(id='U1',status='Active')=>({User_ID:id,Display_Name:'User One',Account_Status:status,Created_At:'2026-12-21T09:00:00Z',Created_By:null,Updated_At:'2026-12-21T09:00:00Z',Updated_By:null});
+const member=(id='M1',project='P1',uid='U1',status='Active')=>({Project_Member_ID:id,Project_ID:project,User_ID:uid,Membership_Status:status});
+testCase('accepts a User matching the dictionary',()=>valid(PPCS_validateUserFieldShape_(user())));
+testCase('accepts omitted conditional Email',()=>valid(PPCS_validateUserFieldShape_(user())));
+testCase('accepts explicit null conditional Email',()=>valid(PPCS_validateUserFieldShape_(Object.assign(user(),{Email:null}))));
+testCase('accepts contact email as text, not identity proof',()=>valid(PPCS_validateUserFieldShape_(Object.assign(user(),{Email:'person@example.test'}))));
+testCase('rejects missing User_ID',()=>invalid(PPCS_validateUserFieldShape_(Object.assign(user(),{User_ID:undefined})),'RECORD_INVALID'));
+testCase('rejects blank Display_Name',()=>invalid(PPCS_validateUserFieldShape_(Object.assign(user(),{Display_Name:'  '})),'RECORD_INVALID'));
+testCase('rejects unsupported Account_Status',()=>invalid(PPCS_validateUserFieldShape_(Object.assign(user(),{Account_Status:'Archived'})),'RECORD_INVALID'));
+testCase('rejects invalid Created_At timestamp',()=>invalid(PPCS_validateUserFieldShape_(Object.assign(user(),{Created_At:'2026-12-21T09:00:00'})),'RECORD_INVALID'));
+testCase('rejects unknown User field',()=>invalid(PPCS_validateUserFieldShape_(Object.assign(user(),{Is_Admin:true})),'RECORD_INVALID'));
+testCase('accepts User create with unique ID',()=>valid(PPCS_validateUserCandidate_(user('U2'),[user()])));
+testCase('rejects duplicate User_ID on create',()=>invalid(PPCS_validateUserCandidate_(user(),[user()]),'USER_ID_CONFLICT'));
+testCase('accepts User update preserving server-resolved ID',()=>valid(PPCS_validateUserCandidate_(user(),[user()],'U1')));
+testCase('rejects User ID change on update',()=>invalid(PPCS_validateUserCandidate_(user('U2'),[user()],'U1'),'USER_ID_IMMUTABLE'));
+testCase('rejects duplicate existing User IDs',()=>invalid(PPCS_validateUserCandidate_(user('U2'),[user(),user()]),'DUPLICATE_EXISTING_USER_ID'));
+testCase('rejects missing authoritative Users context',()=>invalid(PPCS_validateUserCandidate_(user(),null),'INVALID_USERS_CONTEXT'));
+testCase('accepts Project_Member without optional dates',()=>valid(PPCS_validateProjectMemberFieldShape_(member())));
+testCase('accepts nullable optional dates',()=>valid(PPCS_validateProjectMemberFieldShape_(Object.assign(member(),{Start_Date:null,End_Date:null}))));
+testCase('accepts ordered membership dates',()=>valid(PPCS_validateProjectMemberFieldShape_(Object.assign(member(),{Start_Date:'2026-01-01',End_Date:'2026-12-31'}))));
+testCase('accepts equal membership dates',()=>valid(PPCS_validateProjectMemberFieldShape_(Object.assign(member(),{Start_Date:'2026-01-01',End_Date:'2026-01-01'}))));
+testCase('rejects reversed membership dates',()=>invalid(PPCS_validateProjectMemberFieldShape_(Object.assign(member(),{Start_Date:'2026-02-01',End_Date:'2026-01-01'})),'PROJECT_MEMBER_DATE_ORDER_INVALID'));
+testCase('rejects invalid membership calendar date',()=>invalid(PPCS_validateProjectMemberFieldShape_(Object.assign(member(),{Start_Date:'2026-02-30'})),'RECORD_INVALID'));
+testCase('rejects mixed date representations',()=>invalid(PPCS_validateProjectMemberFieldShape_(Object.assign(member(),{Start_Date:'2026-01-01',End_Date:new Date('2026-02-01T00:00:00Z')})),'PROJECT_MEMBER_DATE_REPRESENTATION_MISMATCH'));
+testCase('rejects unknown Project_Members field',()=>invalid(PPCS_validateProjectMemberFieldShape_(Object.assign(member(),{Role_ID:'R1'})),'RECORD_INVALID'));
+const users=[user()],projects=[{Project_ID:'P1'}];
+testCase('accepts active member with existing active user and project',()=>valid(PPCS_validateProjectMemberCandidate_(member(),users,projects,[])));
+testCase('rejects membership for unknown user',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M1','P1','U2'),users,projects,[]),'PROJECT_MEMBER_USER_NOT_FOUND'));
+testCase('rejects membership for inactive user',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M1','P1','U2'),[user('U2','Suspended')],projects,[]),'PROJECT_MEMBER_USER_NOT_ACTIVE'));
+testCase('rejects membership for unknown project',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M1','P2'),users,projects,[]),'PROJECT_MEMBER_PROJECT_NOT_FOUND'));
+testCase('rejects duplicate active membership',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M2'),users,projects,[member()]),'DUPLICATE_ACTIVE_PROJECT_MEMBERSHIP'));
+testCase('allows historical non-active membership alongside active membership',()=>valid(PPCS_validateProjectMemberCandidate_(member('M2','P1','U1','Ended'),users,projects,[member()])));
+testCase('rejects duplicate Project_Member_ID on create',()=>invalid(PPCS_validateProjectMemberCandidate_(member(),users,projects,[member()]),'PROJECT_MEMBER_ID_CONFLICT'));
+testCase('accepts membership update preserving server-resolved ID',()=>valid(PPCS_validateProjectMemberCandidate_(member(),users,projects,[member()],'M1')));
+testCase('rejects Project_Member ID change on update',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M2'),users,projects,[member()],'M1'),'PROJECT_MEMBER_ID_IMMUTABLE'));
+testCase('rejects update target not found',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M2'),users,projects,[],'M2'),'PROJECT_MEMBER_TO_UPDATE_NOT_FOUND'));
+testCase('allows update to resolve existing duplicate active pair',()=>valid(PPCS_validateProjectMemberCandidate_(member('M1','P1','U1','Suspended'),users,projects,[member('M1'),member('M2')],'M1')));
+testCase('rejects malformed existing membership rows',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M3'),users,projects,[{Project_Member_ID:'M1'}]),'INVALID_EXISTING_PROJECT_MEMBER'));
+testCase('rejects duplicate active membership already present',()=>invalid(PPCS_validateProjectMemberCandidate_(member('M3','P1','U1','Ended'),users,projects,[member('M1'),member('M2')]),'DUPLICATE_ACTIVE_PROJECT_MEMBERSHIP_DATA'));
+testCase('rejects duplicate project IDs in trusted rows',()=>invalid(PPCS_validateProjectMemberCandidate_(member(),users,[{Project_ID:'P1'},{Project_ID:'P1'}],[]),'DUPLICATE_PROJECT_ID'));
+testCase('rejects duplicate user IDs in trusted rows',()=>invalid(PPCS_validateProjectMemberCandidate_(member(),[user(),user()],projects,[]),'DUPLICATE_USER_ID'));
+testCase('rejects missing membership context',()=>invalid(PPCS_validateProjectMemberCandidate_(member(),users,null,[]),'INVALID_PROJECT_MEMBER_CONTEXT'));
+process.stdout.write('\n'+passed+'/'+(passed+failed)+' Users/Project_Members synthetic cases passed.\n');
+if(failed)process.exitCode=1;
