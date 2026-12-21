@@ -1695,3 +1695,25 @@ WP-01 remains OPEN pending the other gates and formal Exit Audit/user acceptance
 - `development` was `71a0910940f21fd3eceb5effa422bc60aaec768e`.
 - `main` was `1f521f5d96f33549e0cbb269734b4daf71d8539d` and was not changed.
 - The acceptance updates below are documentation-only; no application code or Google resource was changed. No tests were run and no cost incurred.
+
+
+## 72. Session handoff — WP-02 repository inventory and design assessment (2026-12-22)
+
+WP-01 Exit Audit has been accepted and WP-01 is closed. WP-02 is now IN PROGRESS for its bounded security/identity scope. The controlling plan is `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md`; the WP Register section 72 records its scope and inventory.
+
+### Inventory findings
+- Existing PPCS canonical tables in `SetupDatabase.gs` include Users, User_Identities, Auth_Sessions, User_Status_History, Roles, User_Roles, Role_Permissions, User_Permission_Overrides, Feature_Catalog, Action_Catalog, Permission_Catalog, Project_Members, Security_Audit and Access_Audit.
+- Existing permission design is in `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`.
+- `poc/native-identity-shared-database/` is a synthetic identity/shared-Sheets feasibility probe; `poc/security-identity/` is a request-shape probe only. Neither is the PPCS application security implementation.
+- The repository has no root-level PPCS `Security.gs`, `Code.gs` or `Index.html`. The user-supplied working reference is separate and must be adapted, not copied wholesale.
+- The canonical schema lacks `Auth_Credentials`; `Auth_Sessions` does not yet identify auth method or linked identity. The reference's email-only Google lookup, different role/module permission model, dynamic auth-table creation, custom 120,000-iteration PBKDF2 routine and browser `sessionStorage` bearer token are not approved drop-in controls.
+
+### Technical blockers to resolve before authentication implementation
+- OWASP recommends Argon2id, or PBKDF2-HMAC-SHA256 at 600,000 iterations where PBKDF2 is selected. Apps Script V8 does not expose Web Crypto `crypto`/`SubtleCrypto`; documented `Utilities` provides digest/HMAC operations but not a native PBKDF2/Argon2id KDF. Select and review a compatible no-cost implementation and establish its execution-time profile; do not weaken the KDF to fit an unverified assumption.
+- Google ID-token verification must validate cryptographic signature and claims. Decoding JWT fields or using the reference's tokeninfo debugging flow is not production verification.
+- No root application API/UI integration point exists in the repository yet; establish the security module contract against the actual application entry-point plan before wiring it into unrelated helpers.
+
+### Work performed and restrictions
+- Created `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md` and updated the WP Register to show WP-02 in progress.
+- No application source code or database schema changed. No tests were run. No Google resource, account, workbook, Drive folder, deployment, backup, restore, production data or billing was accessed/changed. No cost incurred.
+- Continue with schema design and security method evaluation. Do not create test resources or perform live Google testing without the applicable explicit authorization. WP-09 remains final integrated/live verification and acceptance.
