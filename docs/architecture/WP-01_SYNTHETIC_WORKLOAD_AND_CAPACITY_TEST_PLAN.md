@@ -429,7 +429,9 @@ This section maps all 45 canonical physical tables to the approved workload inpu
 | Project_Holidays | 4 | Holidays per calendar version/year; calendar period and holiday count not numerically approved. |
 | Milestones | 7 | 30 per project × 5 projects = 150 rows. |
 | Project_Baselines | 12 | 10 baseline versions per project × 5 projects = 50 rows. |
-| Baseline_Items | 14 | Entities captured per baseline × 50 baseline versions. Conditional full-density WBS snapshot = 8,422,550 rows; selected-entity/snapshot policy is not yet specified, so this is not an expected count. |
+| Baseline_Items | 14 | Every in-scope Project, Module, Activity, Task, Sub_Task and Milestone is captured in every baseline, even when optional planning fields are blank. 168,451 entities/project × 10 versions × 5 projects = 8,422,550 rows at full-density maxima. Conditional maximum-density scenario, not expected usage. |
+| Baseline_Dependencies | 10 | Every active dependency is captured in each baseline. Up to 100 dependencies/project × 5 projects × 10 versions = 5,000 rows under approved maxima. |
+| Baseline_Dependencies | 10 | Every active dependency is snapshotted for every baseline; 100/project × 5 projects × 10 versions = up to 5,000 rows. |
 | Baseline_Approvals | 6 | Approval events per baseline; Project Leads may approve their own submissions, but number of approval/revision events per baseline is unknown. |
 | Modules | 6 | 20 per project × 5 projects = 100 rows at approved maximum density. |
 | Activities | 6 | 20 per Module × 100 Modules = 2,000 rows at approved maximum density. |
@@ -476,10 +478,10 @@ This section maps all 45 canonical physical tables to the approved workload inpu
 
 Resolve only the material multipliers that change the architecture decision: (1) which WBS levels receive weekly progress observations and calculation snapshots; (2) what each baseline version captures; and (3) retention/volume rules for audit and operation-history tables. First inspect existing design documents and source for any already-defined rules before asking the user. No runtime test, Google resource creation, deployment or production change is authorized by this model.
 
-**Status:** all 45 physical tables have a documented row driver; expected-density workbook total and allocated-grid count remain pending; capacity tests remain not run; WP01-G04 remains OPEN.
+**Status:** all 46 physical tables have a documented row driver; expected-density workbook total and allocated-grid count remain pending; capacity tests remain not run; WP01-G04 remains OPEN.
 
 
-## 23. Existing progress, baseline and history rules — repository reconciliation (2026-12-21)
+## 23. Existing progress, baseline and history rules — repository reconciliation (2026-12-21; superseded where DEC-051 applies)
 
 A focused review of the existing progress framework, progress data dictionary, project-calendar/baseline design, and operation persistence contract clarifies several row drivers:
 
@@ -512,3 +514,16 @@ A focused review of the existing progress framework, progress data dictionary, p
 The repository now defines the *kind* of records and several immutability rules, but not the exact event rates or retention horizon for several high-growth tables. Do not multiply every WBS item by 260 unless the product explicitly adopts that capture policy. Do not truncate session, approval, progress, audit or operation history to fit a spreadsheet without an explicit user decision and impact assessment.
 
 **Remaining bounded design closures:** (1) observation/calculation capture trigger and granularity; (2) exact Baseline_Items inclusion rule and dependency snapshot representation; (3) numeric retention/archival rules for session, security/access, progress and operation histories. The repository has no existing approved numeric rule for these gaps. WP01-G04 remains OPEN.
+
+
+## 24. DEC-051 approved progress, baseline and history sizing rules (2026-12-21)
+
+- Progress_Observations are created from user-submitted progress updates; weekly reporting is cadence, not an automatic no-change record generator. Corrections are new traceable observations. Recalculate the changed item and affected ancestors when relevant inputs change, appending immutable Progress_Calculation_History results with their formula/configuration and input/child snapshots.
+- Each baseline captures every in-scope Project, Module, Activity, Task, Sub_Task and Milestone, including entities with blank optional planning fields. The 50 planned baseline headers remain 10 versions × 5 projects. Under full WBS density, Baseline_Items is 8,422,550 rows; this is a conditional maximum-density stress case.
+- Each baseline also captures every active dependency in Baseline_Dependencies. At the approved 100 dependencies/project, 5 projects and 10 baseline versions, this adds up to 5,000 rows × 10 columns = 50,000 data cells (plus one header row). The source table is now 10 columns.
+- Five-year active history horizon applies to Security_Audit, Access_Audit, Operation_Journal, Operation_Events, Cost_Transactions and Project_Reports. Existing five-year Progress_Observations/Progress_Calculation_History and Document_Access_Events horizons remain. Auth_Sessions are retained indefinitely. Twelve-week backup-copy retention remains separate.
+- Older records may be copied to existing free Drive storage only after actual free headroom is confirmed and archive integrity/retrievability is verified. No automatic deletion; any active-workbook cleanup requires a separately authorized controlled process. If storage is insufficient/unmeasurable, preserve source records and notify the Administrator. No paid storage or billing activation.
+- Numeric retention remains unassigned for User_Status_History, Baseline_Approvals, Deliverable_Reviews, User_Permission_Overrides and other unlisted history. Preserve existing history protections; do not infer retention.
+- Physical source inventory changes from 45 tables/455 columns to 46 tables/465 columns. This does not establish live capacity or Google Sheets suitability; the full-density Baseline_Items stress case still exceeds the Sheets cell ceiling.
+
+**Status:** DEC-051 resolves the three previously identified user decisions. WP01-G04 remains OPEN for the complete expected-density/grid model, no-cost feasibility, and implementation-ready safeguards. No runtime test, resource creation, deployment or production change was performed.
