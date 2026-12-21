@@ -185,3 +185,16 @@ Official Google references:
 - https://developers.google.com/apps-script/guides/web
 - https://developers.google.com/apps-script/api/reference/rest/v1/projects.deployments
 - https://developers.google.com/apps-script/manifest/web-app-api-executable
+
+
+## DEC-027 — Every project belongs to exactly one portfolio (2026-12-21)
+
+**Status: Confirmed by user.** Every Project must reference exactly one existing Portfolio. `Projects.Portfolio_ID` is mandatory and non-null. Unassigned and multi-portfolio projects are not supported in the initial design. Portfolio reassignment is controlled, authorized and audited. Reject missing, invalid or cross-organization portfolio references.
+
+## DEC-028 — Calendar versions have explicit schedule-aligned effective periods (2026-12-21)
+
+**Status: Confirmed by user; interpretation recorded.** Calendar versions include inclusive `Effective_From` and `Effective_To`. `Effective_To` may be blank only for the current open-ended version. Effective periods must not overlap. Each schedule calculation and baseline identifies the exact calendar version used; its effective period must cover the schedule dates governed by that version. A new version does not silently re-date existing schedule items or rewrite approved baselines. “Aligned with Project Schedule” is interpreted as the validity period matching the schedule dates governed by each version, not as deriving the end date from an individual task's finish date.
+
+## DEC-029 — Baseline submitter may also approve when authorized (2026-12-21)
+
+**Status: Confirmed by user.** Independent second-person approval is not mandatory. The same user who submitted a baseline may approve it, provided that user has the explicit server-enforced, project-scoped Approve Baseline permission and the baseline is in Submitted state. A Project Lead is not automatically granted approval solely by title. Record submitter, approver, timestamps, decision and baseline version, even when submitter and approver are the same user. This is not automatic approval; the explicit permission and workflow-state checks remain mandatory.
