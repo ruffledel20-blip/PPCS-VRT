@@ -631,3 +631,6 @@ WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains
 **AC-83 evidence boundary:** The finalizer now checks the spreadsheet ID, assignment and audit sheet IDs, header row, exact 15-column assignment and 9-column audit header order, physical mapping count, unique record IDs/row indices and mapping read IDs. The prior row index is derived from the same assignment read envelope. The fake repository constructs these fields; no real adapter has demonstrated that it reads and maps the actual workbook correctly. A direct Editor can still alter rows after preflight. No Node CLI, Apps Script, Sheets API, LockService or concurrent-edit test was performed.
 
 WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
+
+ 
+**AC-83 correction:** The physical mapping validator now rejects duplicate logical Assignment_ID values and mismatched logical/physical ID sets. The candidate finalizer suite is 18/18 and the combined isolated JavaScript total is 112/112 (service 39, planner 31, classifier 24, finalizer 18). AC-83 remains Partial because the actual Sheets adapter is not implemented or tested.
