@@ -119,3 +119,8 @@ Track AC-34 as Pending: distinguish public Web App availability from authenticat
 ## WP-01 deployment access clarification (2026-12-21)
 
 Official Google documentation distinguishes `ANYONE` (any logged-in Google user) from `ANYONE_ANONYMOUS` (any visitor, signed in or not). Execution identity is separately `USER_DEPLOYING` or `USER_ACCESSING`. The user's "anyone with the link" preference does not resolve whether anonymous visitors should be allowed to open the entry point. Added DEC-026 and AC-35; both access choices should be assessed using isolated synthetic resources where feasible. No deployment or setting change has been made. Regardless of entry setting, protected PPCS data requires verified identity and server-side permission checks. WP-01 remains open.
+
+
+## WP-01 repository-only security probe scaffold (2026-12-21)
+
+Prepared `poc/security-identity/README.md`, `Code.gs` and `Index.html` as a synthetic-only Apps Script request-surface probe. It serves a static shell and reports limited request-shape metadata; it has no Sheets/Drive access, authentication, authorization, session, token-verification or document-delivery implementation. It deliberately cannot verify the GIS double-submit-cookie check because it does not read incoming cookie headers. Added WP01-D11 and AC-36 to the exit-audit register. The files have not been deployed or executed; no Google test resources or OAuth client have been created, no sharing settings changed and no costs incurred. AC-36 and all identity/security acceptance gates remain Pending. WP-01 remains in progress; WP-02 remains gated by formal WP-01 exit acceptance.
