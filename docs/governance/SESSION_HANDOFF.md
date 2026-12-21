@@ -202,3 +202,15 @@ No application source files have been generated yet. Begin source-code work when
 - Explicitly documented Sheets foreign-key and multi-sheet transaction limitations; LockService alone is not transactional. Added AC-31, pending design and isolated synthetic platform evidence.
 - Recorded open decision on mandatory Portfolio_ID and Project_Code uniqueness scope. Recommended one portfolio per project and organization-wide unique project codes, but awaiting user confirmation.
 - No source code, POC, tests, live validation, deployment, production data operation, backup/restore execution or paid services used. WP-01 remains open; WP-09 remains final live testing/acceptance.
+
+
+## 21. WP-01 Google Sheets capacity and concurrency review
+
+- Rechecked branch list and current head before work; development matched the last verified commit and main remained inactive.
+- Reviewed current official Google limits: Sheets now has a 20-million-cell-per-spreadsheet hard ceiling; Sheets API per-minute quotas, payload guidance and request timeout apply; Apps Script execution and simultaneous-run limits apply; LockService serializes code sections but does not make multiple sheet writes transactional.
+- Updated COST_AND_RESOURCE_REGISTER.md, WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md and WP-01_ARCHITECTURE_BASELINE.md with current limits and candidate safeguards.
+- Candidate safeguards: batch operations, bounded ranges, server-side pagination, private owner-only data sheets, short critical-section locks, operation journal, idempotent retries, compensation/recovery for partial updates, bounded retry/backoff and operational thresholds below the hard ceiling.
+- Added AC-32 to WP-01 exit audit. Pending until expected workload is established and isolated synthetic capacity/interrupted-write tests provide evidence.
+- Corrected DATA_DICTIONARY.md stale Progress field note and consolidated duplicate Backup_Events definitions into one canonical proposed definition.
+- Open question remains expected users, concurrent sessions, portfolios/projects, WBS rows, history, transactions and document volumes. No capacity promise inferred from product limits.
+- No source code, POC, test deployment, live validation, production access, backup/restore execution, paid service or billing activation used. WP-01 remains open; WP-09 remains final live validation/acceptance.
