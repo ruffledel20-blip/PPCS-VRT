@@ -410,7 +410,57 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
             committed[0].Resource_ID !== preparedEvents[0].Resource_ID) {
           return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The commit event has no unique matching prepare event.');
         }
-        return _ppcsProgressServiceResult_('ALREADY_COMMITTED', 'The matching request was already committed; no duplicate assignment was created.', {
+        if (ports.commitStrategy === 'ATOMIC_BATCH') {
+          // An atomic COMMITTED event may coexist with a recovery marker when
+          // the batch applied but the first read-back was incomplete. Never
+          // infer success from audit history alone on an atomic-mode retry.
+          var committedDetails = _ppcsProgressServiceParseAuditDetails_(preparedEvents[0]);
+          var committedTx = committedDetails && committedDetails.Transaction;
+          var committedRows;
+          try {
+            committedRows = _ppcsProgressServiceReadRows_(
+              ports.repository.readAssignments(normalized.Project_ID),
+              'Atomic committed retry verification'
+            );
+          } catch (verificationError) {
+            return _ppcsProgressServiceResult_('INCOMPLETE',
+              'A prior COMMITTED event exists, but the current assignment state could not be verified. Do not replay the request.',
+              { Assignment_ID: committed[0].Resource_ID, recoveryRequired: true });
+          }
+          if (!committedTx || !committedTx.New_Assignment) {
+            return _ppcsProgressServiceResult_('MANUAL_REVIEW',
+              'The persisted PREPARED transaction does not contain the assignment needed to verify the commit.');
+          }
+          var committedAssignmentRows = committedRows.filter(function(row) {
+            return row && row.Assignment_ID === committed[0].Resource_ID;
+          });
+          if (committedAssignmentRows.length !== 1 ||
+              !_ppcsProgressServiceAssignmentMatches_(
+                committedAssignmentRows[0], committedTx.New_Assignment
+              )) {
+            return _ppcsProgressServiceResult_('MANUAL_REVIEW',
+              'The persisted COMMITTED event does not match exactly one current Active assignment.');
+          }
+          if (committedTx.Prior_Assignment_ID) {
+            var committedPriorRows = committedRows.filter(function(row) {
+              return row && row.Assignment_ID === committedTx.Prior_Assignment_ID;
+            });
+            if (committedPriorRows.length !== 1 ||
+                committedPriorRows[0].Status !== 'Active' ||
+                (committedPriorRows[0].Effective_To || '') !==
+                  (committedTx.Prior_Close_Effective_To || '')) {
+              return _ppcsProgressServiceResult_('MANUAL_REVIEW',
+                'The prior assignment does not match the recorded closure for this committed replacement.');
+            }
+          }
+          if (_ppcsProgressServiceHasOverlap_(committedRows.filter(function(row) {
+            return row && row.Assignment_ID !== committed[0].Resource_ID;
+          }), committedTx.New_Assignment)) {
+            return _ppcsProgressServiceResult_('MANUAL_REVIEW',
+              'Another overlapping Active assignment exists for the committed configuration key.');
+          }
+        }
+        return _ppcsProgressServiceResult_('ALREADY_COMMITTED', 'The matching request was already committed and its current assignment state was verified; no duplicate assignment was created.', {
           Assignment_ID: committed[0].Resource_ID
         });
       }
