@@ -744,6 +744,69 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(!f.state.released && !f.state.events.length && !f.state.batchCalls, 'no lock release or writes before authentication');
   });
 
+
+  test('atomic PREPARED append failure stops before batch and never stages', function() {
+    var f = _ppcsServiceTestPorts_({
+      atomicBatch: true,
+      failAuditEventType: 'PROGRESS_CONFIG_WRITE_PREPARED'
+    });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-PREPARE-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'failed PREPARED append must remain incomplete');
+    _ppcsServiceTestAssert_(!f.state.batchCalls && !f.state.assignments.length, 'no batch or assignment mutation');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
+    _ppcsServiceTestAssert_(f.state.released === true, 'lock must be released');
+  });
+
+  test('atomic ambiguous PREPARED append is terminal and cannot start batch', function() {
+    var f = _ppcsServiceTestPorts_({
+      atomicBatch: true,
+      throwAfterAuditEventType: 'PROGRESS_CONFIG_WRITE_PREPARED'
+    });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-PREPARE-AMBIGUOUS' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'ambiguous PREPARED append must not continue');
+    _ppcsServiceTestAssert_(retry.status === 'ALREADY_FAILED', 'persisted failure audit must prevent replay');
+    _ppcsServiceTestAssert_(!f.state.batchCalls && !f.state.assignments.length, 'no batch or assignment mutation');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
+  });
+
+  test('atomic preflight read failure preserves PREPARED and stops before batch', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, failReadAssignmentsAtCall: 2 });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-PREFLIGHT-READ' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'preflight read failure must be incomplete');
+    _ppcsServiceTestAssert_(!f.state.batchCalls && !f.state.assignments.length, 'no batch may be submitted');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'PREPARED evidence remains');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
+  });
+
+  test('atomic post-batch read-back failure never claims commit or replays', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, failReadAssignmentsAtCall: 3 });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-READBACK-FAIL' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'read-back failure must not claim commit');
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'recovery marker must prevent automatic replay');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'one batch only; assignment may have applied');
+    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'no unverified commit event');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
+  });
+
+  test('atomic recovery-marker append failure leaves PREPARED evidence and blocks retry', function() {
+    var f = _ppcsServiceTestPorts_({
+      atomicBatch: true,
+      failAtomicBatchBeforeApply: true,
+      failAuditEventType: 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'
+    });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-MARKER-FAIL' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'failed marker append must remain incomplete');
+    _ppcsServiceTestAssert_(retry.status === 'RECOVERY_REQUIRED', 'unresolved PREPARED must block another attempt');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && !f.state.assignments.length, 'no batch replay or assignment');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
+  });
+
   return { passed: passed, failed: 0 };
 }
 
