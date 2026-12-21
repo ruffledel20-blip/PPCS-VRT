@@ -102,3 +102,8 @@ The user prefers the PPCS Web App to be accessible to anyone with its link and i
 - Any synthetic test of the link-editable option requires a separate dummy spreadsheet and explicit user authorization before changing that test resource's sharing.
 - No paid service, billing activation, subscription or quota increase is authorized. If a required test or feature may incur a cost, stop and ask.
 - This spreadsheet preference does not apply to Drive document folders/files, which remain private pending separate validation.
+
+
+## 11. Repository-only security probe cost boundary (2026-12-21)
+
+The source scaffold under `poc/security-identity/` is stored in GitHub only. Preparing these text files did not create or deploy a Google resource and did not activate billing or paid services. The probe must remain disconnected from real Sheets/Drive data. Any later Apps Script project, OAuth client, deployment, spreadsheet or Drive test resource requires a fresh free-cost check before creation. If cost or billing requirements are unclear, stop and ask. No sharing-setting change is authorized by the scaffold.
