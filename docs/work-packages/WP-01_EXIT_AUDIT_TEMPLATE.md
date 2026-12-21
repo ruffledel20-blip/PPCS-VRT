@@ -150,3 +150,6 @@ AC-31 remains Pending. Documentation of a rule is not proof that the chosen plat
 | AC-32 | Current platform limits are accurately documented; the expected workload and operating thresholds are defined; isolated synthetic evidence demonstrates acceptable latency, quota headroom, concurrent-write integrity and recovery from interrupted multi-sheet operations without paid services | Updated platform feasibility assessment, cost register, workload definition and test evidence from a separate dummy Apps Script project and dummy spreadsheet | Pending |
 
 AC-32 remains Pending. The 20-million-cell Google Sheets ceiling is not a capacity guarantee. No test or production deployment has been performed.
+
+
+**AC-32 evidence note:** A formal workload sizing and synthetic capacity test plan now exists at docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. However, workload assumptions, numeric thresholds, row/cell estimate, test environment and execution evidence are still outstanding. AC-32 remains Pending.
