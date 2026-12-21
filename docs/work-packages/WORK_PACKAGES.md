@@ -434,3 +434,16 @@ Added `ProgressConfigurationRules.gs` and its offline synthetic harness. The res
 **AC-68 evidence boundary:** The migration plan is not authorization to inspect or modify a Google workbook. The original development workbook must remain unchanged; any later migration requires explicit approval, a separate candidate, free-quota confirmation, a full dry-run report and candidate verification. The revised initializer must not be run directly against an older workbook. No Google resources, sharing changes, deployments, production access, paid services or billing activation occurred.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+
+## WP-01 server-side progress configuration persistence contract (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D42 | Specify the server-side authorization, locking, staged persistence, recovery, idempotency and audit contract for progress configuration writes | `docs/architecture/PROGRESS_CONFIGURATION_PERSISTENCE_CONTRACT.md` | Complete — design specification |
+| AC-69 | Verify the contract defines trusted inputs, verified actor and project/target scope, dedicated configuration permission, lock + fresh-read ordering, safe staged writes, failure recovery, duplicate request handling, append-only audit and direct-editor limitations | Contract uses existing `Security_Audit` schema, explicit prepare/commit/fail events and `Correlation_ID`; defines Draft → close prior period → Active sequence and fail-closed recovery | Partial — design reviewed against current schema; no Apps Script service, runtime, lock/concurrency or Sheets integration evidence |
+
+**AC-69 evidence boundary:** The contract is not an implementation. The identity feasibility blocker remains unresolved; the exact progress-configuration permission catalogue entry remains to be finalized. No workbook, Apps Script project or Google resource was accessed or modified. No live test was performed.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
