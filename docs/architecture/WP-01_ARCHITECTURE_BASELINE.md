@@ -249,3 +249,15 @@ Before integration, reconcile the schema gap: Tasks/Sub_Tasks do not persist Pla
 
 
 **Schedule persistence recommendation:** Avoid expanding the live schema if possible. Derive Task/Sub_Task duration from the existing planned dates, calculate Module/Activity summaries from immediate children, and use the existing Baseline_Items.Planned_Duration for approved snapshots. No new fields are approved by this helper work; this remains a technical recommendation pending implementation review.
+
+
+## 22. Current WP-01 architecture decisions and superseding status (2026-12-21)
+
+This current-status note supersedes earlier proposed/open feasibility language in sections 18–21 where it conflicts with the following later decisions and evidence:
+
+- Fixed stack is Google Apps Script, Google Sheets, existing Google Drive and GitHub Free only. No alternative platform or paid service is authorized (DEC-052).
+- The database's Anyone-with-the-link Editor setting and Web App entry access for signed-in Google users under USER_ACCESSING are the selected feasibility model (DEC-038/DEC-039 and the user-run synthetic POC). The user accepts that anyone who obtains the Sheet URL can directly edit the database; the URL is not a security boundary. The real production database sharing setting has not been changed.
+- The POC supports runtime identity and allowlist feasibility for Google-account users; it does not prove Restricted workbook access, production sessions, revocation or the complete permission model. Session lifecycle and full authorization belong to WP-02.
+- PPCS may display an external repository/document link to a Client only after server-side authorization for that specific link; destination-side authentication and file permissions remain independently applicable (DEC-045). Private Drive file delivery and automatic destination ACL changes are not part of the selected design.
+- WP01-G02 foundational validation is PASS based on 138/138 isolated synthetic cases. WP01-G03 is recommended PASS for bounded identity/data-access feasibility. WP01-G06 is PASS for source-review and isolated setup-test scope. WP01-G04 capacity and WP01-G05 backup/recovery remain open; WP01-G01 architecture/schema remains partial pending final targeted reconciliation. WP-01 is not closed.
+- Final integrated/live validation remains WP-09. No production deployment, database migration, production sharing change or production data operation is authorized.
