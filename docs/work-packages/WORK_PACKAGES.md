@@ -1073,3 +1073,12 @@ Open inputs: average/upper-percentile attachment size, normal retained versions,
 ## WP-01 consolidated capacity and storage inputs pending — 2026-12-21
 
 A single consolidated decision request is recorded in section 29 of the capacity plan. It asks for expected/peak WBS density, weekly progress-observation coverage, typical retained document versions and average file size, actual shared Google Account free-storage headroom, daily operation volume, and permission for design-only Cloudflare Workers Free + D1 comparison. Each proposed value is explicitly a planning recommendation, not an approved requirement. No accepted maximum, retention period, 20-concurrent-user assumption or zero-cost boundary is changed.
+
+
+## WP-01 direction reaffirmed — Google-native stack and capacity stop (DEC-052, 2026-12-21)
+
+The user reaffirmed the MASTER PROMPT and fixed the stack to Google Apps Script backend, Google Sheets database, existing Google Drive storage and GitHub Free source control. Alternative-platform screening is withdrawn as an active workstream; do not evaluate or propose Cloudflare, Supabase, Firebase or other platform substitutions. If actual free Google capacity is insufficient, PPCS must stop normal operations rather than migrate or incur cost.
+
+DEC-050 warning levels remain 70%, 80%, 90%, 95% and 100%. At an applicable hard limit, CAPACITY STOP rejects all normal business operations and state-changing/background work, returns a clear stop notification and fails closed. Only a minimal static status message and safe read-only Administrator diagnostics/recovery may remain available where technically possible without the exhausted resource. No automatic deletion, retention reduction or scope change is allowed. Where a quota cannot be pre-measured, mark it unavailable and stop on the first actual quota-exceeded response.
+
+WP01-G04 remains OPEN for implementation-ready measurement/stop design and bounded evidence within Google-native free capabilities. This direction does not authorize any live Google resource, deployment, production change or test. WP-01 exit audit and user acceptance remain mandatory before WP-02; WP-09 remains final integrated live testing and acceptance.
