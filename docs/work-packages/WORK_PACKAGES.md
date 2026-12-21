@@ -1175,3 +1175,12 @@ This register assigns current open dependencies and risks without pretending the
 - The former requirement to submit separate owner identity/storage screenshots before design closure is withdrawn. Actual capacity is checked or confirmed when the user explicitly requests a backup; if insufficient or uncertain, reject before copying. DriveApp usage alone is not total Google Account usage.
 - No automatic retention cleanup. Any deletion is separately user-initiated, exact-package selection, and requires a newer independently verified backup.
 - The backup-owner identity/destination dependency is resolved at design level. WP01-G05 remains OPEN because the manual backup service is not implemented and a separately authorized synthetic restore rehearsal has not occurred. No account, Drive resource, backup or restore was accessed/created. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01-G05 technical dependency clarification — 2026-12-21
+
+A fresh source inventory confirms that `Backup_Events` exists as a ten-column schema definition in `SetupDatabase.gs`, but no executable backup/restore service exists. The repository also has no production Web App entry point/API adapter or trusted production session/security layer. The current setup script is a development-only database initializer, not an application backup function.
+
+**Implementation boundary:** the manual backup action must consume a trusted server-side identity/session and permission context. It must not trust a browser-supplied email or client-side Administrator flag. It must remain user-initiated, use the user's own private free Drive, preflight storage at request time, independently verify the copied package, and never create scheduled/background backups or automatic retention deletion. The complete implementation contract is in `docs/governance/BACKUP_AND_RECOVERY_DESIGN.md` section 18.
+
+**Gate status:** DEC-053's owner/destination and point-of-action storage rules are resolved. G05 remains OPEN because no executable service or separately authorized synthetic restore rehearsal exists. Do not add a parallel authentication mechanism or place backup logic in the development-only initializer. The dependency between G05 implementation and the trusted session/security foundation must be explicitly dispositioned before implementation; WP-02 remains gated until the WP-01 exit decision is accepted.

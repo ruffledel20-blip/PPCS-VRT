@@ -260,3 +260,30 @@ The existing 12-week retention, 7-day RPO and 2-business-day RTO remain policy t
 ### 17.4 Dependency disposition
 
 The user has now identified their own existing free Google Drive as the backup destination and confirmed manual/user-driven operation. The former dependency to identify a separate backup-owner account and obtain storage screenshots in advance is **RESOLVED at the design/ownership level**. Actual available storage is not measured by this repository decision and must be checked or confirmed only when the user requests a backup. The manual backup and restore service is not yet implemented, no backup/restore has been executed, and the separately authorized synthetic restore rehearsal remains outstanding. WP01-G05 therefore remains OPEN for implementation feasibility and non-live recovery evidence, not because the user must now submit account storage figures before design can proceed.
+
+
+## 18. WP-01-G05 implementation boundary and dependency assessment (2026-12-21)
+
+A fresh repository-wide source inventory at development commit `c6dd8f7811047fa9520e9f0fd4e57d5bc0681b05` confirms that the current source defines the ten-column `Backup_Events` worksheet in `SetupDatabase.gs`, but contains no executable backup/restore service, no production Web App entry point/API adapter, and no production session/security layer. The initializer is explicitly development-only and is not a backup service.
+
+This is a material implementation dependency, not a reason to create a parallel platform or bypass the approved work-package sequence. A callable backup endpoint cannot safely authorize the action using a browser-supplied email, client-side Administrator flag, or an unverified identity. It must consume the trusted effective-user/session and server-side permission contract established by the application security work. No backup code is to be placed in `SetupDatabase.gs`, and no new standalone identity/session system is to be invented solely for backup.
+
+### 18.1 Required implementation contract
+
+When the trusted application execution context exists, the manual backup operation must:
+
+1. Run only after an explicit Administrator action and confirmation; no timer, installable trigger, scheduled job, background copy or automatic retry may invoke it.
+2. Verify the authenticated effective user is the designated backup owner, has the required server-side Administrator permission, and has Drive authority to create the private destination copy.
+3. Verify the source is the marked PPCS database and the destination is a private folder in the same owner's existing free Drive. Do not copy the source's Anyone-with-link Editor exposure to the backup package; verify the resulting package's actual access state before reporting success.
+4. Perform the point-of-action storage preflight using a no-cost aggregate Google-native measurement if available; otherwise obtain the owner's explicit confirmation of sufficient free storage. If storage or authority is uncertain, stop before copying.
+5. Acquire the PPCS script lock for cooperating application writes, record start/end metadata, and instruct the owner not to edit the Sheet directly during the backup window. ScriptLock cannot prevent direct edits by spreadsheet Editors.
+6. Copy the complete workbook and required manifest into the private destination, then independently verify sheet names, ordered headers, row counts, representative permanent IDs, parent-child references and required history/event sheets. Do not claim transactional point-in-time consistency or checksum verification unless actually proven/calculated.
+7. Record `Succeeded` only after verification. Use `Failed` or `Verification_Failed` otherwise. Do not automatically retry, delete older backups, or silently delete an incomplete copy. Never expose the private backup URL to Clients or ordinary users.
+8. Keep 12-week retention as an owner-review target only. Any deletion is a separate owner-initiated action naming exact package(s), after a newer independently verified backup.
+9. Restore only to a separate synthetic/test spreadsheet for the WP-01 rehearsal. Do not overwrite the source or any production workbook. Production restore remains blocked absent separate explicit authorization.
+
+The existing `Backup_Events` table is an event register, not a substitute for the manifest stored with each package. The manifest must identify the backup, source, timestamp, initiating user ID, schema version, contents, verification result and any failure without storing credentials, tokens or public links.
+
+### 18.2 Current gate disposition
+
+The owner/destination policy and storage-at-request rule are resolved by DEC-053. The repository does not yet contain the trusted application entry point/session contract required to enforce the manual action safely. No backup code, Google resource, Drive access, backup, restore, deployment or runtime test was performed in this review. WP01-G05 therefore remains OPEN. The remaining sequencing decision is recorded in the current session handoff; do not close G05 or bypass WP-02's security boundary by trusting client-supplied identity.
