@@ -388,3 +388,20 @@ The direct-edit exposure is an accepted residual risk for Sheets only. The real 
 **WP-01-G03 disposition:** The bounded feasibility requirement is met for the selected zero-cost model: runtime identity plus server-side allowlist can be exercised with an external account, and shared Sheets access works under the explicitly accepted Anyone-with-link Editor arrangement. External document links have a defined authorization/display boundary and destination-side access limitation. This is a WP-01 feasibility result, not production security certification. Session and full permission enforcement remain WP-02; final integrated/live testing remains WP-09.
 
 **No-cost/evidence boundary:** the user-run POC used a separate synthetic workbook and Apps Script test project. No paid service, billing activation, real database sharing change, production data or production deployment was used. The failed Restricted rerun remains recorded and must not be reported as successful.
+
+
+## 21. DEC-055 — Administrator-controlled Client identity options (2026-12-22)
+
+The user confirmed that the Administrator, not the Client's email domain or the mere existence of an account, determines which identity is registered to the Client and assigns the Client role and permissions.
+
+The required sign-in methods are:
+1. PPCS username/password managed by the application.
+2. Google account identity verified through the Google/Apps Script runtime and linked to the PPCS User_ID.
+
+A successful authentication must resolve to the exact active PPCS User_ID. The server then enforces Client classification, project membership, feature/action permissions, record scope and workflow state. Do not auto-assign Client role based on Gmail, email match, username or successful authentication. Do not merge identities by email alone.
+
+The existing three-account POC remains evidence only for the signed-in Google-account path and its POC allowlist. It does not test username/password authentication or prove that a username/password-only person can reach the deployed Web App. The POC's Restricted workbook failure remains a failed/unresolved result, not a pass.
+
+G03 must assess whether Apps Script Web App access and execution can safely support both methods without requiring every Client to have a Google account. In particular, determine the deployment access mode and trusted server-side database access model for username/password-only users. The fixed Google-native stack and zero-cost rule remain binding. If either required method is not feasible, return the exact constraint and choices for user decision; do not silently omit it.
+
+Username/password credentials require a vetted unique-salt, deliberately expensive password-hashing/KDF design and defined reset, throttling/lockout, session expiry, logout, revocation and audit controls. Plaintext, reversible storage and fast unsalted hashes are prohibited. This requirement is not implementation evidence.
