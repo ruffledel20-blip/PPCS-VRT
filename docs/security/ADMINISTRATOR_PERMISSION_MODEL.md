@@ -171,3 +171,12 @@ Progress method and weighting changes require a dedicated feature/action permiss
 - The permission controls progress configuration only; it does not grant ordinary access to project records, observations, approvals or reports.
 
 The catalogue pair is a design definition for implementation/verification in WP-02. No live catalogue records have been created.
+
+
+## 10. External Client and internal-user classification (DEC-044)
+
+- Client is an external-user classification; every other PPCS role is an internal organizational classification.
+- One person is not both by default. An Administrator may explicitly authorize the same person to hold both classifications under one PPCS account.
+- Dual classification must be an explicit, auditable action recording the Administrator and timestamp. It must not be inferred from matching email addresses, Google identity claims or project membership.
+- Dual classification does not bypass project/portfolio scope, membership, feature/action permissions, Client-facing restrictions or server-side authorization. Explicit Deny and mandatory security boundaries continue to take precedence.
+- This is a design rule for later implementation; it is not evidence that the control currently exists or has been tested.
