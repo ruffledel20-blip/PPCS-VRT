@@ -71,3 +71,8 @@ Added `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`, defining propos
 ## WP-01 user database clarification
 
 The user data model has been clarified in the schema and data dictionary: Users stores PPCS profile/account status; User_Identities stores verified external identity links; User_Status_History records account lifecycle changes; Project_Members records membership only; User_Roles and User_Permission_Overrides separately control scoped access. AC-28 has been added and remains Pending pending identity and authorization evidence. WP-01 remains in progress.
+
+
+## WP-01 backup and recovery design update
+
+Expanded the manual backup/recovery design with a backup package manifest, copy verification checks, restore-to-test workflow, production restore authorization gate, Backup_Events metadata and storage/retention safeguards. Added AC-29; it remains Pending until a non-live restore is demonstrated. No backup or restore has been performed.
