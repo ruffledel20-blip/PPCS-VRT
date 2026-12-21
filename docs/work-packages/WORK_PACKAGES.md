@@ -322,3 +322,15 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Revised the candidate to use USER_ACCESSING, obtain the token with ScriptApp.getIdentityToken(), decode only that runtime-issued token on the server, and use sub as the identity key. Never accept browser-supplied tokens or expose/log/persist the raw token.
 - Added WP01-D30 / AC-57. The effective-user mapping and shared dummy-workbook access remain untested; the identity gate is not passed.
 - No OAuth client, Apps Script project, test workbook, deployment, sharing change, paid service or external resource was created. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## 46. Native Google identity and shared database POC source preparation (2026-12-21)
+
+- Added source-only feasibility folder poc/native-identity-shared-database/ with Code.gs, Index.html, appsscript.json, README.md and EVIDENCE_LOG_TEMPLATE.md.
+- The server-side probe obtains the OpenID identity token directly from ScriptApp.getIdentityToken(), decodes it only within Apps Script, checks issuer/expiry/sub and compares token email with the effective-user email. It returns only a short subject fingerprint and non-secret flags; raw tokens, full sub and email are not returned, logged or persisted.
+- The workbook test uses a Script Property for the dummy workbook ID and enforces a workbook-name prefix, test-tab name and A1 marker. The only write target is B2:C2, after explicit UI confirmation and checks against unexpected cell contents/formulas.
+- Candidate manifest requests openid, userinfo.email and spreadsheets scopes and specifies USER_ACCESSING with ANYONE (signed-in Google accounts). This is a source candidate, not deployment approval; anonymous access is not selected.
+- Static JavaScript parsing passed for Code.gs and JSON parsing passed for appsscript.json. Manual source review found no external verifier, UrlFetch, Drive access, production resource ID, token logging/persistence/return or deployment action.
+- Added WP01-D31 / AC-58. Source-level checks are complete/partial only; Apps Script runtime, identity mapping, dummy workbook read/write, revocation and cost behavior remain untested.
+- No Apps Script project, dummy spreadsheet, synthetic account, deployment, sharing change, paid service or production access was created. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
