@@ -526,3 +526,21 @@ The repository now defines the *kind* of records and several immutability rules,
 - Physical source inventory changes from 45 tables/455 columns to 46 tables/465 columns. This does not establish live capacity or Google Sheets suitability; the full-density Baseline_Items stress case still exceeds the Sheets cell ceiling.
 
 **Status:** DEC-051 resolves the three previously identified user decisions. WP01-G04 remains OPEN for the complete expected-density/grid model, no-cost feasibility, and implementation-ready safeguards. No runtime test, resource creation, deployment or production change was performed.
+
+
+## 25. DEC-051 complete-baseline full-density capacity consequence (2026-12-21)
+
+DEC-051 closes the baseline inclusion rule: all in-scope Project/WBS entities and milestones are captured, including rows with blank optional fields, and all active dependencies are captured separately. Applying that rule to the approved maximum-density WBS assumptions produces the following conditional stress arithmetic:
+
+| Component | Data rows | Columns | Cells including one header |
+|---|---:|---:|---:|
+| Eight directly modelled live tables (Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones, Dependencies) | 842,756 | Mixed | 9,258,268 |
+| Baseline_Items: 168,451 entities/project × 10 versions × 5 projects | 8,422,550 | 14 | 117,915,711 |
+| Baseline_Dependencies: 100 dependencies/project × 10 versions × 5 projects | 5,000 | 10 | 50,010 |
+| **Subtotal across these ten tables only** | **9,270,306** | — | **127,223,989** |
+
+Even with only **one** baseline version per project at the same maximum WBS density, the eight live tables plus Baseline_Items and Baseline_Dependencies would require approximately **21,054,849 cells**, before the other 36 tables, allocated blank grid dimensions and retained history. This exceeds the current 20-million-cell Google Sheets file limit.
+
+**Capacity disposition:** Google Sheets is a **no-go for simultaneous maximum-density WBS records plus even one complete baseline per project** under these assumptions. Ten complete baseline versions at full density are further beyond the limit. This is a conditional maximum-density architecture finding, not a forecast that normal use will reach those maxima. It does not justify reducing approved functional scope, deleting history, omitting baseline items, or silently changing the approved workload inputs.
+
+The expected/typical-density case remains unquantified because the user approved maxima, not average actual occupancy. A viable zero-cost path must demonstrate how ordinary operating density and all other tables/history remain safely below the limit, or identify a genuinely free alternative storage design. Capacity alerts do not solve a structural over-capacity design. Do not purchase storage, activate billing, or move to a paid service. Do not start live tests or migrations. WP01-G04 remains OPEN and the storage-platform feasibility disposition is now an explicit exit prerequisite.
