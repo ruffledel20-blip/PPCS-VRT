@@ -86,7 +86,6 @@ The ordered physical column names and dictionary types/required rules for all 44
 - `Deliverables`: `Deliverable_Code` is unique within a project when supplied.
 
 ### Additional constraints to confirm before implementation
-- Confirm whether WBS sequence numbers must be unique within each parent. The dictionaries require non-negative ordering values but do not explicitly define uniqueness.
 - Confirm/accept the proposed duplicate dependency rule: reject an active duplicate directed endpoint pair + relationship type even if Lag_Days differs; a controlled update changes lag. Reverse direction is not treated as equivalent, but any resulting cycle is rejected.
 - Multiple different role templates may overlap at the same scope; their applicable Allows combine, while explicit user Deny, scope specificity and mandatory security restrictions retain precedence. Conflicting direct overrides for the same permission/scope/date are rejected.
 
