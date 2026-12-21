@@ -199,3 +199,13 @@ Recorded WP01-D17 / AC-44 in the exit audit. This is source preparation only: th
 ## DEC-031 — WBS sibling ordering uniqueness (2026-12-21)
 
 User approved a unique non-negative `Sequence_No` among siblings at every WBS level. Enforce composite keys (`Project_ID`, `Sequence_No`) for Modules, (`Module_ID`, `Sequence_No`) for Activities, (`Activity_ID`, `Sequence_No`) for Tasks, and (`Task_ID`, `Sequence_No`) for Sub_Tasks. Values can be reused under different parents. Reordering is a controlled server-side action and must preserve IDs and approved baseline snapshots. Updated the schema, data dictionary, physical specification, physical column register and WP-01 Exit Audit (WP01-D18 / AC-45). Business decision closed; implementation and synthetic concurrency/reorder verification remain pending. Dependency duplicate semantics and retention remain open. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 34. DEC-032 — Dependency duplicate and cycle rules (2026-12-21)
+
+- User approved a project-scoped dependency uniqueness key: directed predecessor type/ID + directed successor type/ID + Relationship_Type. Lag_Days is excluded; a second matching dependency is rejected even if its lag differs.
+- A lag change updates the existing dependency through a controlled, authorized and audited operation.
+- Reverse direction is a distinct directed edge, but it is rejected if it creates a scheduling cycle. Existing same-project, endpoint eligibility, self-link and ancestor/descendant checks remain.
+- Updated the Decision Log, scheduling design, Data Dictionary, Physical Database Specification, architecture reconciliation register and WP-01 Exit Audit (WP01-D19 / AC-46).
+- Business decision closed. Server-side enforcement, concurrency-safe duplicate/cycle checks and synthetic verification (DEP-07 to DEP-11) remain pending.
+- No application test, live test, Google resource, deployment, production data access, sharing-setting change or paid service was used. WP-01 remains in progress; WP-02 remains gated by the formal WP-01 Exit Audit and acceptance; WP-09 remains final integrated/live testing and acceptance.
