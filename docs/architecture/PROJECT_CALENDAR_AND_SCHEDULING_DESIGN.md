@@ -187,3 +187,26 @@ Until confirmed, all rules remain Proposed and must not be treated as approved i
 The user confirmed that calendar versions should align with the Project Schedule. Each calendar version therefore has an inclusive `Effective_From` and `Effective_To`. The end date may be blank only for the current open-ended version. Versions for one project must not have overlapping effective periods; do not leave an uncovered period for schedule dates that require a project calendar. When a successor version becomes effective, close the previous version at the agreed transition boundary. Each schedule calculation and baseline must retain the exact calendar-version ID used, and that version's effective period must cover the schedule dates it governs. Calendar changes never silently move live schedule dates or rewrite approved baselines.
 
 This resolves the effective-period representation decision only. Other proposed scheduling conventions in this document remain subject to their own design review.
+
+
+## 14. Confirmed dependency duplicate and direction rules (DEC-032, 2026-12-21)
+
+Within one Project, the dependency uniqueness key is the directed predecessor endpoint (type + ID), directed successor endpoint (type + ID), and Relationship_Type. Lag_Days is deliberately excluded from the key.
+
+- Reject a second active dependency with the same directed endpoints and relationship type, even when the proposed Lag_Days differs.
+- To change lag, update the existing dependency through an authorized server-side operation. Validate the new lag and resulting schedule constraints, then record the change in dependency audit/event history.
+- The reverse direction is a different directed edge and is not a duplicate of the forward edge.
+- Before accepting any new or updated edge, run cycle detection against the resulting project dependency graph. Reject self-links, cross-project links, invalid endpoint types, ancestor/descendant-invalid links and any edge that creates a cycle.
+- Concurrent creates must not bypass the duplicate check. The application must serialize or otherwise safely coordinate the uniqueness check and write, and must recheck the graph before commit. Google Sheets does not provide a native unique constraint or graph-cycle constraint.
+
+### Additional synthetic dependency checks (design expectations only; not executed)
+
+| ID | Setup | Expected result |
+|---|---|---|
+| DEP-07 | Same project, same directed predecessor/successor and relationship type, same lag | Reject second dependency as duplicate |
+| DEP-08 | Same project, same directed predecessor/successor and relationship type, different lag | Reject second dependency; change lag by updating the existing record |
+| DEP-09 | Reverse-direction edge with no resulting cycle | Treat as a distinct edge and allow only if all other validations pass |
+| DEP-10 | Reverse-direction or other edge that closes a path into a cycle | Reject the edge as circular |
+| DEP-11 | Two concurrent create requests for the same directed endpoints and relationship type | At most one active dependency is created; the other request receives a duplicate/conflict result |
+
+DEC-032 confirms the business rule only. These expected outcomes have not been executed against application code; server-side enforcement, concurrency handling and synthetic verification remain WP-01 work.
