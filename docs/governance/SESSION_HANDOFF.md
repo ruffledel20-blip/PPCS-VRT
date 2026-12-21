@@ -488,3 +488,14 @@ No application source files have been generated yet. Begin source-code work when
 - Added a research-only Cloudflare verifier option to platform/identity assessment and SECURITY_POC_PLAN. Potential boundary keeps all PPCS authorization, sessions and Sheets/Drive access in Apps Script; Worker sees only Google credential and returns a minimal cryptographically bound assertion. Requires replay/CSRF/key-rotation/secret controls and strict free-tier fail-closed behavior.
 - Added WP01-D26 / AC-53 to the WP-01 Exit Audit and Work Package Register. Candidate is not approved; no external account, Worker, API key, DNS or deployment created.
 - No payment, billing activation, production data access or sharing change. Explicit user authorization is required before any external resource setup. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 42. DEC-034 — User rejects external verifier; simplify security (2026-12-21)
+
+- Rechecked the live `development` branch before editing: `696aabb5020c863b620e153ca7850ef48625eae4`; branch list remains `development` and inactive `main`.
+- User explicitly declined Cloudflare Workers Free and directed that security should not be overcomplicated; basic security will suffice.
+- Recorded DEC-034. Cloudflare verifier research is historical only; no Cloudflare account, Worker, API key, DNS or external verifier is to be created.
+- Re-scoped the next work toward the simplest supported Google-native sign-in/access pattern, retaining minimum server-side account-status, project membership and feature/action permission checks, private central Sheets/Drive resources, input validation and important-change audit history.
+- The decision does not waive identity proof or project isolation. Browser-supplied email/role/project values are not trusted. The owner-executed Apps Script visitor-identity limitation remains to be resolved honestly.
+- Added WP01-D27 / AC-54 to WP-01 Exit Audit and Work Package Register. Decision recording complete; technical feasibility remains partial.
+- No external account/resource, deployment, production access, sharing change, billing activation or paid service used. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
