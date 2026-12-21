@@ -594,3 +594,16 @@ Supabase Free offers 500 MB PostgreSQL/project but may pause after seven days of
 The detailed limits, caveats and official references are in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 11 and docs/governance/COST_AND_RESOURCE_REGISTER.md section 17. No account, billing, resource, deployment, data transfer or test was created. No platform is selected. Any later synthetic proof requires explicit user authorization and must remain at $0; do not upgrade to a paid tier or link billing.
 
 **Gate:** WP01-G04 remains OPEN. The complete 46-table expected-density/byte model, identity and authorization feasibility, document access, backup/restore and bounded test evidence remain outstanding.
+
+
+## 28. Document version and Drive storage stress check (2026-12-21)
+
+The existing document design creates a new Drive file for each immutable revision. With 5 projects × 200 documents/project = 1,000 documents, 15 retained versions/document = 15,000 files. At the approved 15 MB maximum per attachment, the conditional maximum is **225,000 MB (approximately 225 GB)**. Even one 15 MB current file for each document would total approximately 15 GB.
+
+A standard personal Google Account has up to 15 GB shared across Drive, Gmail and Google Photos, not dedicated to PPCS. Actual free headroom is unknown. At 15,000 retained version files, an average of approximately 1 MB/version consumes the entire nominal 15 GB before existing account usage, backup copies and safe headroom. This is a conditional maximum-file-size stress case, not an expected usage forecast.
+
+Cloudflare R2's published Standard free tier is 10 GB-month, 1 million Class A operations and 10 million Class B operations; overage is billed. It is not a viable solution for the 225 GB maximum and is not approved for use under the no-charge boundary unless a hard no-billing safeguard is proven and separately authorized.
+
+The full issue and official references are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 12. Required inputs are typical/upper-percentile file size, retained version count in normal use, whether each revision requires a separate full file, actual Drive free headroom and interpretation of the 15 MB cap. Do not change the approved version retention or maximum attachment size without the user's decision. No account/storage resource was inspected or changed.
+
+**Gate:** Drive document storage feasibility remains OPEN and must be included in WP01-G03/G04 zero-cost architecture disposition.
