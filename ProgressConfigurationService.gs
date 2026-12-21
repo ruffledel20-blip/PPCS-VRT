@@ -4,7 +4,10 @@
  * PPCS progress-configuration orchestration service.
  *
  * This is an adapter-driven application service, not a Google Sheets adapter.
- * It performs no I/O unless explicitly supplied through ports. Missing identity,
+ * It performs no I/O unless explicitly supplied through ports. The trusted server
+ * may select STAGED (legacy candidate) or ATOMIC_BATCH; atomic mode requires the
+ * batch finalizer and trusted sheet configuration and never falls back to staged writes.
+ * Missing identity,
  * authorization, lock, repository, audit, clock or ID adapters fail closed.
  *
  * The service must be loaded with ProgressConfigurationWriteRules.gs,
