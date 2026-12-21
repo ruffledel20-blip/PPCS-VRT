@@ -311,3 +311,14 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - This decision does not authorize anonymous/unknown link-holders, real sharing-setting changes, public link editing, Drive document sharing, deployment or production access. The sharing method remains to be finalized.
 - Firebase Authentication remains unapproved; Cloudflare and other external identity verifiers remain excluded. No paid service, billing activation, Apps Script project, spreadsheet, OAuth client, deployment or live test was created.
 - Updated DECISION_LOG, platform/identity feasibility, identity/document-delivery feasibility, SECURITY_POC_PLAN, cost register, WP-01 Exit Audit and this Work Package Register. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## 45. DEC-037 — native Apps Script OpenID identity-token candidate (2026-12-21)
+
+- Reviewed current official Apps Script ScriptApp documentation. ScriptApp.getIdentityToken() returns an OpenID Connect identity token for the effective user when the openid scope is granted; Google's documentation demonstrates decoding the payload to obtain the Google profile ID.
+- Google's OpenID Connect reference confirms that sub is the stable, never-reused account identifier and email must not be the primary identity key.
+- This native capability may avoid Firebase, Cloudflare, external identity verification and custom JWT signature-verification code, provided the token is obtained directly server-side from Apps Script for the effective user.
+- Revised the candidate to use USER_ACCESSING, obtain the token with ScriptApp.getIdentityToken(), decode only that runtime-issued token on the server, and use sub as the identity key. Never accept browser-supplied tokens or expose/log/persist the raw token.
+- Added WP01-D30 / AC-57. The effective-user mapping and shared dummy-workbook access remain untested; the identity gate is not passed.
+- No OAuth client, Apps Script project, test workbook, deployment, sharing change, paid service or external resource was created. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
