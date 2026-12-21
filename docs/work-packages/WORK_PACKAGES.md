@@ -1215,3 +1215,16 @@ This section is the current controlling status reconciliation for the bounded WP
 **Current conclusion:** WP-01 remains OPEN. G04 and G05 are not current blockers within their approved bounded scopes. G03's external-Client Google sign-in confirmation remains outstanding. No formal WP-01 Exit Audit has been completed or accepted; WP-02 remains gated; WP-09 remains final integrated/live testing, verification and acceptance. Do not repeat completed evidence absent new contradictory material information.
 
 No source implementation, Google resource, workbook, Drive access, backup, restore, deployment, production data change, billing activation or paid service was performed by this reconciliation.
+
+
+## 68. DEC-055 — Client identity methods and G03 reassessment (2026-12-22)
+
+The user clarified that external Clients do not all need Google accounts. The Administrator identifies the sign-in identity registered to each Client PPCS account and assigns its Client role and permissions. Required identity/sign-in options are PPCS-managed username/password and a verified Google account identity.
+
+This is an authentication requirement, not automatic role assignment. Successful authentication must resolve to the exact active PPCS User_ID; the server separately enforces Client classification, project membership, role, feature/action permissions, scope and workflow state. No Gmail/email-only auto-linking or role inference is allowed.
+
+**WP01-G03 status: OPEN — feasibility reassessment required.** The existing POC is bounded evidence for signed-in Google-account access only. It does not prove username/password-only Web App entry, anonymous deployment access, or safe Sheets access for a user without a Google identity. Assess both methods under the fixed zero-cost Google-native stack. Do not remove username/password or Google sign-in without user approval. If a path is technically infeasible, record the exact Apps Script deployment/execution constraint and present the decision to the user; do not introduce another platform or cost.
+
+Username/password design must prohibit plaintext/reversible password storage and require a vetted salted, deliberately expensive password-hashing/KDF approach, plus reset, throttling/lockout, session expiry, logout, revocation and audit controls. No implementation or password algorithm is approved by this requirement alone.
+
+WP-01 remains OPEN; G08 formal Exit Audit is not ready to pass. WP-02 remains gated by the accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance. No code, live Google resource, deployment, production data, billing or paid service was changed or used.
