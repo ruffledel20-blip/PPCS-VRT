@@ -226,3 +226,15 @@ No application source files have been generated yet. Begin source-code work when
 - Defined measurements and pre-approved pass/fail thresholds; no numeric thresholds or user capacity assumptions were invented.
 - Reinforced zero-cost safeguards, dummy-only resources, no production access/deployment, and WP-09 reserved for final live testing/acceptance.
 - Workload assumptions remain unprovided; no row/cell estimate, test environment or capacity test has been completed. AC-32 remains Pending.
+
+
+## 23. WP-01 operation journal and interrupted-write design
+
+- Reviewed the workload/capacity plan against the actual schema inventory and found that the previously proposed operation journal was referenced conceptually but had no canonical table definitions.
+- Added Operation_Journal and append-only Operation_Events to DATABASE_SCHEMA.md and DATA_DICTIONARY.md.
+- Defined idempotency key, actor and project scope, allowlisted operation/step codes, controlled states, timestamps, schema version, safe diagnostic fields, affected internal record references and recovery flags.
+- Prohibited secrets, tokens, full request payloads and document contents in journal records.
+- Defined the critical limitation: the journal detects partial operations and supports controlled recovery; it does not make multiple Sheets writes atomic. Recovery must not overwrite newer unrelated changes.
+- Updated workload sizing and synthetic test coverage to include journal rows/events, retries, conflicting idempotency keys, interruptions after each step and recovery.
+- Added AC-33; Pending until isolated synthetic evidence demonstrates safe interruption/retry/recovery.
+- No source code, test environment, tests, production data access, deployment or paid service used. WP-01 remains open; WP-09 remains final live testing and acceptance.
