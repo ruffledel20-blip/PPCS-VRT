@@ -180,3 +180,18 @@ The catalogue pair is a design definition for implementation/verification in WP-
 - Dual classification must be an explicit, auditable action recording the Administrator and timestamp. It must not be inferred from matching email addresses, Google identity claims or project membership.
 - Dual classification does not bypass project/portfolio scope, membership, feature/action permissions, Client-facing restrictions or server-side authorization. Explicit Deny and mandatory security boundaries continue to take precedence.
 - This is a design rule for later implementation; it is not evidence that the control currently exists or has been tested.
+
+
+## 11. Administrator-controlled Client identity methods — DEC-055 (2026-12-22)
+
+The Administrator identifies the sign-in identity registered for each external Client PPCS account and explicitly assigns the Client role and applicable permissions to that PPCS User_ID. Supported design options are:
+- PPCS-managed username/password credentials.
+- A verified Google account identity linked to the PPCS user.
+
+These are authentication methods, not roles. A valid Google account, Gmail address or PPCS username/password does not itself grant Client classification or permission. Authentication must resolve to an active PPCS User_ID; the server separately evaluates Client classification, account status, project membership, role, feature/action permissions, scope and workflow state on every protected request.
+
+Identity linking/replacement must use a verified, authorized and audited process. Matching email addresses alone must never merge or link accounts. Do not create duplicate PPCS user profiles merely because a person uses a different permitted sign-in method.
+
+For username/password credentials, plaintext or reversibly encrypted passwords are prohibited. A vetted password-storage design using unique salts and a deliberately expensive password-hashing/KDF process is required; fast unsalted hashes are not acceptable. Password reset, rate limiting/lockout, session expiry, logout, revocation and audit behavior must be specified before implementation. No particular algorithm is approved by this requirement alone.
+
+The existing Google identity POC does not prove username/password-only Web App entry or deployment compatibility. WP-01 G03 must establish whether both methods can be supported with the fixed zero-cost Apps Script/Sheets stack. If not, document the exact limitation and return it to the user; do not silently remove a method or introduce a paid/external platform. This is a binding design requirement, not an implementation or test claim.
