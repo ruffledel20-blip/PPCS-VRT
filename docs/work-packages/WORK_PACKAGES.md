@@ -104,3 +104,8 @@ Updated official platform limits and design implications in the Cost and Resourc
 ## WP-01 synthetic workload and capacity test plan
 
 Added docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. It specifies the low/expected/peak workload inputs, row/cell estimation method, canonical table inventory, isolated synthetic test stages, measurement requirements, stop conditions and platform decision rules. No workload values or performance thresholds have been assumed. No synthetic environment has been created and no tests have run. AC-32 remains Pending; WP-01 remains open.
+
+
+## WP-01 multi-step operation journal
+
+Added Operation_Journal and Operation_Events to the schema and dictionary, including idempotency, event history, controlled status transitions and safe recovery requirements. The design explicitly does not claim transaction atomicity across Sheets requests. Added AC-33, Pending until isolated synthetic interrupted-write/retry/recovery evidence exists. The workload test plan includes journal row growth and recovery scenarios.
