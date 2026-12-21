@@ -641,7 +641,7 @@ function previewDatabaseSetup() {
 /**
  * Creates or safely resumes the PPCS development database.
  *
- * First run: creates a new spreadsheet and all 44 expected worksheets.
+ * First run: creates a new spreadsheet and all 46 expected worksheets.
  * Later runs: verifies existing headers and adds only missing worksheets.
  * Existing data rows are never cleared or overwritten.
  *
