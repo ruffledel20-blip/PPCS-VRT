@@ -216,3 +216,22 @@ The physical `Security_Audit.Result` column permits exactly `Success`, `Denied` 
 ## 13. Audit append failure behavior
 
 The service treats audit persistence as part of the staged write protocol. If the commit event cannot be appended after the assignment has become Active, the service must not return COMMITTED; it attempts a recovery-required event and leaves the prepared event as evidence. The resulting active assignment without a commit event requires reconciliation. If the recovery-required event itself cannot be appended, the service returns INCOMPLETE with an explicit manual-inspection warning; the original prepared event remains the only guaranteed audit evidence. A repository adapter must therefore surface append failures and must never report a successful append unless persistence is confirmed.
+
+## 14. Ambiguous repository outcomes and failure-injection requirements
+
+A repository method can persist a write and then return an error (for example, a network or confirmation failure). The service must treat this as an unknown outcome, not proof that the write did not happen. It must never blindly repeat the same append or update.
+
+The source-only service and fake-repository harness now define these boundaries:
+
+- **PREPARED audit append:** This occurs before any assignment mutation. If it persists and then throws, the service records a pre-write FAILED event where possible. A retry must classify that terminal failure before considering the PREPARED event; it must not create an assignment.
+- **Draft append, prior-period closure, or activation:** If the write may have persisted and then throws, the service returns INCOMPLETE, attempts a RECOVERY_REQUIRED audit event, and does not repeat the write. The prepared transaction and current rows must be inspected under the lock. Where a recovery-required event exists, this version requires manual review; it does not automatically execute a recovery action.
+- **Assignment read-back failure after a mutation:** The service cannot assume the mutation failed. It returns INCOMPLETE and preserves recovery evidence. No subsequent stage is attempted.
+- **COMMITTED audit append:** If the commit event persisted and then threw, the immediate response remains INCOMPLETE. A retry checks for the persisted matching commit event first and returns ALREADY_COMMITTED without writing again.
+- **RECOVERY_REQUIRED audit append:** If this event persisted and then threw, the immediate response remains INCOMPLETE. A retry sees the recovery marker and stops for manual review.
+- **Pre-write repository read failures:** Assignment, catalogue, correlated-audit or key-audit read failures stop before PREPARED and before assignment mutation. A best-effort FAILED event may be appended, but failure to append that event must not be interpreted as a successful log write.
+
+The repository adapter must provide exact-ID updates, expected-old-value checks, append-only writes, and sufficiently consistent read-back to distinguish persisted states. An adapter that cannot support those guarantees must not be connected. A thrown error after a write is never a safe reason to retry that write.
+
+The service now checks a matching terminal FAILED event before entering PREPARED recovery. This fixes the ambiguous-PREPARED case: the prepare append is before all assignment writes, so a recorded pre-write FAILED outcome is terminal and must not be mislabeled as an unresolved transaction.
+
+**Evidence boundary:** The in-memory harness now contains 31 synthetic cases, including persist-then-throw outcomes for assignment append, prior-period closure, activation, PREPARED/COMMITTED/RECOVERY_REQUIRED audit appends, and post-write read-back failures, plus pre-write repository read failures. These cases have been added but have not been executed in Node.js or Apps Script. No real repository adapter, Google resource, live data, concurrency or deployment was used.
