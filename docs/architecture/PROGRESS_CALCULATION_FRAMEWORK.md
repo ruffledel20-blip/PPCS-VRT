@@ -218,3 +218,14 @@ The user approved this schema correction. The physical column register and Setup
 ### Physical implementation status after DEC-041
 
 The canonical physical register and root `SetupDatabase.gs` now include `Assignment_Scope` and `Formula_Version` in `Progress_Method_Assignments`. The expected schema is 44 tables and 446 ordered columns. Existing workbooks created before this source change will not gain the two columns automatically merely because the source changed; a controlled development-only migration is required and must preserve all existing rows. Do not run the revised initializer against an older workbook until the migration/backup path is defined and explicitly selected.
+
+
+## 13. Progress configuration resolver source component
+
+`ProgressConfigurationRules.gs` resolves an effective assignment using the approved schema. The caller supplies a project ID, entity type/ID, reporting date normalized to `YYYY-MM-DD`, authoritative `hasChildren` value for WBS entities, and trusted server-loaded assignment/catalogue rows. Project results use the Project ROLLUP_DEFAULT. WBS items use an exact ENTITY_OVERRIDE first; otherwise a server-derived parent uses ROLLUP_DEFAULT and a leaf uses LEAF_DEFAULT. An override applies only to the exact item and never cascades.
+
+The resolver requires exactly one active assignment effective on the reporting date for the selected scope. It rejects overlapping candidates, malformed effective periods, missing assignments, missing/duplicate method-version catalogue keys, unsupported method families, formula-version gaps, invalid configuration version values and method-category/target-shape mismatches. Effective start/end dates are inclusive. Manual weighted roll-up requires `Weight_Basis=Manual`; automatic weighted roll-up requires an explicitly supported basis. Formula versions are returned in the resolved snapshot and are never inferred from the current catalogue version.
+
+The catalogue `Is_Active` flag controls whether a method/version may be newly assigned. An already-active assignment may continue to use its pinned formula version while that catalogue version remains present; deactivating a catalogue entry must not silently invalidate existing calculations or rewrite history. Assignment status must be Active and effective on the reporting date.
+
+The helper does not read/write Sheets, authorize users, create assignments, enforce sequential version writes, acquire locks, validate every cross-table relationship, persist audit/history, calculate progress, or migrate an existing workbook. The future service must perform those duties, derive WBS shape from trusted records, and re-read/validate under a lock before writes. Synthetic test source is `poc/progress-configuration/ProgressConfigurationRules.test.js`; 24/24 cases passed in an isolated JavaScript runtime. The Node CLI harness and Apps Script/Sheets integration have not been executed.
