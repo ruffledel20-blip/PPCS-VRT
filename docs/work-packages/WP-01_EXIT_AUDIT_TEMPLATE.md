@@ -208,3 +208,13 @@ AC-35 remains Pending. Google documents `ANYONE` as any logged-in Google user an
 | AC-39 | Independent second-person baseline approval is not mandatory; submitter may approve if explicitly granted project-scoped Approve Baseline permission | DEC-029; decision log and approval model | Design decision confirmed; field-level reconciliation pending |
 
 These decisions close DBR-02, DBR-04 and DBR-05 only. They do not pass application, security, capacity or recovery acceptance criteria. WP-01 remains in progress; WP-02 remains gated by the full formal exit audit and user acceptance.
+
+
+## Additional WP-01 physical database specification deliverable (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D13 | Initial physical sheet/table mapping covering the core and project-controls logical inventory | `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md` — 44 logical worksheet/table mappings, primary-key registry, uniqueness rules, lookup patterns, relationship/archive policy and known blockers | Draft prepared; field-level validation and design closure pending |
+| AC-40 | Physical mapping reconciles with the canonical dictionaries and does not misrepresent Google Sheets as a relational database | Physical specification v0.1; schema/dictionary references | Partial — mapping prepared; detailed types, constraints, workload and recovery remain unverified |
+
+WP01-D13 and AC-40 are not exit approvals. No spreadsheet workbook has been created, no schema migration or application code has been run, and no capacity/security test has passed.
