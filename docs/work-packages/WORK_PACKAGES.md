@@ -645,3 +645,14 @@ WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains
 **AC-84 evidence boundary:** New assignment and replacement flows use one candidate batch in the fake repository; lost-response read-back, identity/permission denial, lock contention/release, idempotency, missing adapter, rejected batch and invalid physical mapping are covered. The strategy and spreadsheet/sheet IDs are supplied through trusted server ports, not browser input. The existing staged mode remains for compatibility; ATOMIC_BATCH has no staged fallback. No real Sheets adapter, Node CLI, Apps Script, Sheets API, LockService or concurrent-editor test was performed. The direct spreadsheet Editor limitation remains under DEC-038.
 
 WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
+
+## WP-01 atomic retry and ambiguous recovery verification (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D59 | Require current-state verification before atomic-mode idempotent success when a COMMITTED event exists, including after ambiguous read-back/recovery marker | ProgressConfigurationService.gs; atomic service error/recovery synthetic tests; persistence contract section 25 | Complete — source correction and fake-repository tests |
+| AC-85 | In ATOMIC_BATCH mode, ALREADY_COMMITTED must require a fresh complete authoritative read proving the exact Active assignment, prior-period closure when applicable, and absence of overlapping Active assignments; read failures remain INCOMPLETE and conflicting state requires MANUAL_REVIEW, with no replay | Service/error-recovery 55/55; planner 31/31; classifier 24/24; finalizer 18/18 (128/128 combined isolated JavaScript cases) | Partial — synthetic fake-repository evidence; real adapter/runtime unverified |
+
+**AC-85 evidence boundary:** Tests prove that a transient read-back failure does not immediately claim success, that a later fresh exact read may safely confirm the commit, and that an altered assignment is sent to MANUAL_REVIEW. They also cover PREPARED and recovery-marker append failures. This is not evidence from a real Google Sheets adapter or Apps Script runtime. Direct spreadsheet Editors can still interfere after preflight.
+
+WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
