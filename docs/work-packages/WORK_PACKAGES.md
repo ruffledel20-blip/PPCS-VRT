@@ -191,7 +191,7 @@ Recorded WP01-D16 / AC-43 in the exit audit. Sibling Sequence_No uniqueness is c
 
 ## First principal source file — safe database initializer (2026-12-21)
 
-Added `SetupDatabase.gs` at the repository root, generated from the reconciled `PHYSICAL_COLUMN_REGISTER.md`. It defines the exact 44 worksheet names and 444 ordered headers, with `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` functions. The first manual setup creates a separate development spreadsheet; subsequent runs resume/verify without clearing rows or deleting unexpected tabs. Header mismatches stop processing rather than being silently corrected. It does not configure sharing, deploy the Web App, add sample records or access production data.
+Added `SetupDatabase.gs` at the repository root, generated from the reconciled `PHYSICAL_COLUMN_REGISTER.md`. It defines the exact 44 worksheet names and 444 ordered headers, with `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` functions. The first manual setup creates a separate development spreadsheet and automatically configures Anyone with the link — Editor; subsequent runs verify/restore that setting and resume schema setup without clearing rows or deleting unexpected tabs. The sharing helper refuses a workbook whose name differs from the exact development title, and header/sharing mismatches stop processing rather than being silently corrected. It does not deploy the Web App, change Drive document sharing, add sample records or access production data.
 
 Recorded WP01-D17 / AC-44 in the exit audit. This is source preparation only: the file has not been executed in Apps Script, and no spreadsheet, OAuth client, Drive folder or deployment has been created. Identity/security and document isolation remain unproven; this file does not implement those controls. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
@@ -355,4 +355,15 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Corrected the evidence log and README to record the direct-link behavior, including any resource-key requirement, separately from application authorization.
 - Added WP01-D33 / AC-60. Source preparation is complete; runtime evidence remains Pending.
 - No Apps Script project, dummy spreadsheet, deployment, sharing-setting change, production access, billing activation or paid service was created or used. Firebase and Cloudflare remain unapproved.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 49. DEC-040 — automatic database sharing in SetupDatabase.gs (2026-12-21)
+
+- User clarified that the approved Anyone with the link — Editor setting must be configured by `SetupDatabase.gs`; the user should not need to change it manually in Google Drive.
+- Updated `SetupDatabase.gs` to inspect and set the development spreadsheet's general access using `DriveApp.Access.ANYONE_WITH_LINK` and `DriveApp.Permission.EDIT`, then verify the resulting permission.
+- The helper only operates on the spreadsheet titled exactly `PPCS Database - Development`; a different title is rejected. It applies to the workbook ID stored in the setup script's `PPCS_DATABASE_ID` property.
+- Updated `previewDatabaseSetup()` to report intended/current sharing without changing it. Updated `setupDatabase()` to configure sharing before initializing worksheets and to stop if Google Drive refuses the setting.
+- Explicit-manifest deployments must include `https://www.googleapis.com/auth/drive`. Google Workspace administrators may prohibit anyone-with-link sharing; in that case setup must fail clearly rather than claim success.
+- No Google spreadsheet was created, no sharing permission was changed, and no deployment or paid service was used. Runtime verification remains pending.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
