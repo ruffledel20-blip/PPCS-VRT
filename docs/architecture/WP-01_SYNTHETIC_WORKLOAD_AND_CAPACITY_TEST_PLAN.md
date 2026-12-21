@@ -431,7 +431,6 @@ This section maps all 45 canonical physical tables to the approved workload inpu
 | Project_Baselines | 12 | 10 baseline versions per project × 5 projects = 50 rows. |
 | Baseline_Items | 14 | Every in-scope Project, Module, Activity, Task, Sub_Task and Milestone is captured in every baseline, even when optional planning fields are blank. 168,451 entities/project × 10 versions × 5 projects = 8,422,550 rows at full-density maxima. Conditional maximum-density scenario, not expected usage. |
 | Baseline_Dependencies | 10 | Every active dependency is captured in each baseline. Up to 100 dependencies/project × 5 projects × 10 versions = 5,000 rows under approved maxima. |
-| Baseline_Dependencies | 10 | Every active dependency is snapshotted for every baseline; 100/project × 5 projects × 10 versions = up to 5,000 rows. |
 | Baseline_Approvals | 6 | Approval events per baseline; Project Leads may approve their own submissions, but number of approval/revision events per baseline is unknown. |
 | Modules | 6 | 20 per project × 5 projects = 100 rows at approved maximum density. |
 | Activities | 6 | 20 per Module × 100 Modules = 2,000 rows at approved maximum density. |
