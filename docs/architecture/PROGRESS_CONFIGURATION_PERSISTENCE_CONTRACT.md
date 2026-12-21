@@ -211,3 +211,8 @@ The service's `updateAssignment(id, patch, expectedValues)` adapter must update 
 ## 12. Security_Audit result-enum alignment
 
 The physical `Security_Audit.Result` column permits exactly `Success`, `Denied` and `Failed`. The orchestration service must use one of those values for every event; the event type carries the more specific meaning. In particular, `PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED` uses `Result=Failed` and remains non-terminal for recovery classification. `ManualReview` is a recovery decision/status, not a valid `Security_Audit.Result` value. The source audit-event builder rejects any other value before appending an event.
+
+
+## 13. Audit append failure behavior
+
+The service treats audit persistence as part of the staged write protocol. If the commit event cannot be appended after the assignment has become Active, the service must not return COMMITTED; it attempts a recovery-required event and leaves the prepared event as evidence. The resulting active assignment without a commit event requires reconciliation. If the recovery-required event itself cannot be appended, the service returns INCOMPLETE with an explicit manual-inspection warning; the original prepared event remains the only guaranteed audit evidence. A repository adapter must therefore surface append failures and must never report a successful append unless persistence is confirmed.
