@@ -600,3 +600,27 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - Added a commit-audit failure case: the service must not report COMMITTED if the final commit event cannot be persisted; it attempts a recovery-required event and leaves the prepared event for reconciliation.
 - Added a recovery-audit failure case: if the recovery-required event also fails, the service returns INCOMPLETE with an explicit manual-inspection warning and retains the prepared event as the available evidence.
 - These cases are added to the harness but have not yet been executed in Node.js or Apps Script. No Google resources or live data are involved. WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing.
+
+## WP-01 Exit Audit — D46 / AC-73 progress configuration ambiguous-write review (2026-12-21)
+
+**Deliverable:** Source-level retry-classification correction and failure-injection cases for ambiguous repository outcomes.
+
+**Evidence reviewed:**
+- ProgressConfigurationService.gs now classifies a matching terminal FAILED event before entering PREPARED recovery. This prevents an ambiguous PREPARED append (which occurs before assignment mutations) from being incorrectly reported as an unresolved write.
+- ProgressConfigurationService.test.js now contains 31 synthetic test cases.
+- Added persist-then-throw cases for assignment append, prior-period closure, activation, PREPARED audit append, COMMITTED audit append and RECOVERY_REQUIRED audit append.
+- Added post-write assignment read-back failure cases and pre-write correlated-audit, key-audit and catalogue read failure cases.
+- Tests assert that ambiguous assignment mutations do not claim success, are not blindly replayed, and remain blocked for manual review; a persisted commit is recognized idempotently.
+
+**Acceptance status:** **Partial — not passed.** The cases are present in the harness but have not been executed after the additions. Node CLI, Apps Script, Sheets, real repository adapter, LockService, concurrency and live integration remain untested.
+
+**Defects / risks / dependencies remaining:**
+- No production or development Google Sheets adapter exists.
+- Native external-user identity and workbook data-access feasibility remain unresolved.
+- Recovery-required cases still require manual inspection; no automated repair is implemented.
+- Read-after-write consistency and exact append/update behavior must be proven for any future adapter.
+- Broad spreadsheet Editor access remains an accepted direct-edit limitation.
+
+**Approvals:** No new business rule or production authorization is requested or implied by this source-only work.
+
+**Exit decision:** WP-01 remains **OPEN**. This audit entry does not approve WP-01 closure or advancement to WP-02. WP-09 remains the final live testing, verification and acceptance package. No Google resources, sharing changes, deployment, production data access or paid service was used.
