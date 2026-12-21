@@ -97,7 +97,7 @@ The former generic `Permissions` table is superseded by `Feature_Catalog`, `Acti
 | Start_Date | Date | No | Must not be after End_Date |
 | End_Date | Date | No | Membership expiry/end date |
 
-A unique active membership rule must prevent duplicate active membership rows for the same Project_ID and User_ID. Role assignments are stored separately in User_Roles so a user may hold multiple roles without creating duplicate membership records. Every active project-scoped User_Roles assignment must be supported by an active Project_Members row.
+A unique active membership rule must prevent duplicate active membership rows for the same Project_ID and User_ID. A project member is not automatically a role holder or permission grant. Role assignments are stored separately in User_Roles so a user may hold multiple roles without creating duplicate membership records. Every active project-scoped User_Roles assignment must be supported by an active Project_Members row.
 
 ### Security_Audit
 
@@ -271,7 +271,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Actual_Start | Date | No | Cannot be after Actual_Finish |
 | Actual_Finish | Date | No | Cannot be before Actual_Start |
 | Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight |
-| Progress | Decimal | Conditional | Current/display result from the selected method; calculated results are server-generated and may be Not calculable |
+
 | Status | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
 ### Sub_Tasks
@@ -287,7 +287,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Actual_Start | Date | No | Validate against Actual_Finish |
 | Actual_Finish | Date | No | Validate against Actual_Start |
 | Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
-| Progress | Decimal | Conditional | Current/display result from the selected method; calculated results are server-generated and may be Not calculable |
+
 | Status | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
 ### Dependencies
@@ -295,6 +295,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Field | Type | Required | Rule |
 |---|---|---:|---|
 | Dependency_ID | Text ID | Yes | Unique |
+| Project_ID | Text ID | Yes | Owning project; both endpoints must resolve to this same project |
 | Predecessor_Type | Enum | Yes | Activity, Task, Sub_Task, Milestone |
 | Predecessor_ID | Text ID | Yes | Must exist in matching entity table |
 | Successor_Type | Enum | Yes | Activity, Task, Sub_Task, Milestone |
@@ -667,3 +668,37 @@ The backup manifest must also be stored alongside the private backup package. Do
 | Error_Code | Text | No | Safe non-secret failure classification |
 
 A successful copy operation is not a valid recovery point until verification succeeds. Production_Restore is blocked unless the user separately authorizes that specific production operation immediately beforehand. Backup and restore are manually initiated; no automatic retention/deletion is implied.
+
+
+## 11. Cross-table relationship and integrity rules (proposed)
+
+The following constraints apply to every server-side create, update, archive, restore and approval operation. A valid-looking ID is not sufficient: the server must load the referenced record and verify its parent chain and owning project.
+
+| Relationship | Required integrity rule |
+|---|---|
+| Portfolio → Project | Every project must reference one existing portfolio if the one-project/one-portfolio policy is approved. The Portfolio_ID mandatory/optional decision remains open; do not implement inconsistent null handling. |
+| Project → Module → Activity → Task → Sub_Task | Each child must reference exactly one existing immediate parent. The complete parent chain must resolve to the same Project_ID. Reparenting is a controlled change and must not rewrite approved baseline snapshots. |
+| Project → Project_Members | Membership Project_ID and User_ID must reference existing records. Active membership is unique per project/user pair. Membership does not itself grant access. |
+| User_Roles → Roles / scope | Role_ID and User_ID must exist. Global scope has no Scope_ID; Portfolio and Project scopes must reference an existing entity of the declared type. Project-scoped role assignments require active membership in that exact project. Effective_To cannot precede Effective_From. |
+| Role_Permissions / User_Permission_Overrides → Permission_Catalog | Permission_ID must exist and be active. Overrides must reference an existing user; Portfolio/Project scope must resolve to the matching scope entity. Own_Record scope must be enforced against the server-resolved record owner, not a client-supplied owner ID. |
+| Project_Calendars → Project_Holidays | Calendar_ID must resolve to a calendar version. A holiday must be unique per calendar version/date. Approved baseline calendar references must resolve to a retained immutable version. |
+| Project_Baselines → Baseline_Items / Baseline_Approvals | Every child record must reference one baseline. The baseline, calendar version and all snapshot source entities must belong to the same project. Baseline version is unique within project. Baseline item Entity_Type/Entity_ID and parent pair must resolve to a valid source chain at snapshot time; historical snapshot remains valid after source archival. |
+| Dependencies → schedule endpoints | Both typed endpoint IDs must exist, be eligible schedule entities, belong to the same Project_ID, and differ. Reject ancestor/descendant-invalid links and cycles. Endpoint type must match the table containing the referenced ID. |
+| Progress_Method_Assignments → target | Project_ID must own the target. A Project target has no Target_ID; every other Target_Type requires an ID whose actual entity type and project match. Only one effective active assignment may apply to a target at a given date after precedence rules are resolved. |
+| Progress_Observations / Progress_Calculation_History → target | Project_ID, Entity_Type and Entity_ID must resolve to the same work item and project. Source_Observation_ID must reference an observation for the same entity/project/reporting date where applicable. Calculation snapshots are immutable. |
+| Project_Documents → Document_Versions → Drive | Every version belongs to one document; Current_Version_ID must belong to that document. Document and version must share the owning project. Drive_File_ID is a private locator only, never an access grant. |
+| Budget / Cost_Transactions → Project | Every transaction belongs to exactly one project and uses the project's approved currency or a separately approved conversion record. Adjustment_Of_Transaction_ID must point to an Actual transaction in the same project and currency; reject adjustment chains/cycles unless a later explicit design allows them. |
+| Deliverables → Deliverable_Reviews | Every review belongs to one deliverable; review version must refer to the deliverable version being reviewed. Reviews are append-only. |
+| Audit/history records → actor and target | Retain the actor and target IDs as historical references even if the account or source record is later disabled/archived. Do not cascade-delete audit, approval, observation, calculation or access-event history. |
+
+### General enforcement rules
+
+1. Use server-generated immutable primary keys; enforce uniqueness for IDs and declared business keys.
+2. Use composite uniqueness where the business key is scoped, such as Project_Code within the organization (or within a portfolio only if that policy is explicitly selected), Calendar_Version within Project_ID, Baseline_Version within Project_ID, Revision_No within Document_ID, and active membership within Project_ID + User_ID.
+3. Use explicit foreign-key validation in the application because Google Sheets does not provide relational database foreign-key enforcement. A failed lookup or ambiguous polymorphic reference must reject the write; never accept an unverified ID.
+4. For polymorphic references (Entity_Type + Entity_ID, Scope_Type + Scope_ID, Predecessor_Type + Predecessor_ID), validate that the type maps to exactly one permitted table and that the record exists in the expected scope. Never use a free-form table name from the browser.
+5. Archive is not physical deletion. Preserve immutable IDs and history; permanent deletion is a separate restricted process and is not part of the initial design.
+6. Multi-row changes must use a controlled server-side operation with locking, validation before write, and a recoverable failure strategy. A lock alone does not make a multi-sheet update transactional; use an operation log/staging or compensating recovery design where atomicity cannot be guaranteed.
+7. On restore, re-run uniqueness, relationship, scope and schema-version checks before the restored copy can be considered usable.
+
+These rules are design constraints, not evidence that Google Sheets can safely enforce the required workload. Capacity, concurrent-write behavior and consistency must be validated with synthetic data in the isolated feasibility stage before selecting Sheets as the production store.
