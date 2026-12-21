@@ -2,7 +2,7 @@
 
 **Status:** Source prepared only. Not deployed, not executed, and not proof of authentication.  
 **Work package:** WP-01  
-**Related decisions:** DEC-034, DEC-036, DEC-037, DEC-038  
+**Related decisions:** DEC-034, DEC-036, DEC-037, DEC-038, DEC-039  
 **Acceptance criteria:** AC-56 and AC-57
 
 ## Purpose
@@ -22,7 +22,7 @@ This is not the PPCS application and does not connect to the real PPCS database 
 - Never configure the real PPCS spreadsheet ID in the script property.
 - Do not enter passwords, tokens, secrets, real client information or production identifiers.
 - The raw identity token is never returned to the browser, logged or stored.
-- The returned subject fingerprint is a short SHA-256 diagnostic hash for comparing synthetic test accounts. It is not a login credential or a replacement identity key.
+- The returned subject fingerprint is a full SHA-256 diagnostic hash of the stable subject, used only to compare synthetic accounts and populate the POC allowlist. It is not a login credential or a production identity key.
 - The write test changes only cells B2:C2 in a tab named PPCS_POC_TEST, after checking the workbook title prefix and A1 marker.
 - The test must not be deployed until the user explicitly authorizes the test resource/deployment and the exact Google setup is confirmed to be free.
 - No Firebase, Cloudflare, external identity verifier, paid API, billing activation or paid quota is used.
@@ -52,8 +52,9 @@ Only after a separate test workbook is explicitly authorized and created:
 2. Create a tab named PPCS_POC_TEST.
 3. Put this exact text in cell A1: PPCS POC ONLY - SYNTHETIC DATA.
 4. Leave cells B2:C2 empty. The probe writes only to these two cells.
-5. Share the dummy workbook with synthetic test accounts as needed to test Editor access and denied access. Do not share the production workbook.
-6. In the separate Apps Script project's Script Properties, set PPCS_POC_SPREADSHEET_ID to the dummy workbook ID. Do not expose this property in the browser.
+5. Set the dummy workbook to **Anyone with the link — Editor**. Do not send its URL to test users during the normal Web App scenario.
+6. In the separate Apps Script project's Script Properties, set `PPCS_POC_SPREADSHEET_ID` to the dummy workbook ID. Do not expose this property in the browser.
+7. After test accounts A and B run the identity check, copy only their full subject fingerprints into `PPCS_POC_ALLOWED_SUBJECT_FINGERPRINTS`, one fingerprint per line. Do not add the control account's fingerprint. This POC-only allowlist demonstrates server-side application access control; it does not replace the production permission model.
 
 ## Test sequence
 
@@ -72,8 +73,9 @@ Only after a separate test workbook is explicitly authorized and created:
 
 - A passing identity check establishes only that Apps Script returned a token for the effective user and that the expected claims were present. The test must separately establish that the effective user is the external visitor, not the deployer.
 - A matching subject fingerprint across sessions and a different fingerprint for a second account is evidence that sub is stable and account-specific.
-- A passing workbook check establishes only that the accessing user can access that dummy workbook.
-- A passing write check establishes only that the user's own Editor permission works through this POC.
+- A passing workbook check establishes that the allowed user can open the dummy workbook in this execution context.
+- The control-account denial must come from the server-side POC allowlist. Anyone-with-the-link sharing itself does not restrict access to selected accounts.
+- A passing write check establishes only that the POC's server-side allowlist and guarded dummy write work; it is not the full PPCS feature/action permission engine.
 - The POC does not prove project-level application permissions, client document isolation, production security, capacity or WP-09 acceptance.
 - Direct spreadsheet Editors can bypass Web App permissions and edit workbook data directly. This is an accepted design trade-off under DEC-036 and must be disclosed to PPCS users.
 
