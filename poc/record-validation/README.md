@@ -18,3 +18,13 @@ node poc/record-validation/PortfolioProjectFieldRules.test.js
 ```
 
 This second harness loads `RecordValidationRules.gs` and `PortfolioProjectFieldRules.gs` and checks the dictionary-derived field rules and Project date ordering. It is also synthetic and does not validate references, permissions, persistence or Google services.
+
+
+Trusted-reference and composed candidate tests:
+
+```sh
+node poc/record-validation/PortfolioProjectReferenceRules.test.js
+node poc/record-validation/PortfolioProjectValidationRules.test.js
+```
+
+The reference harness checks active Portfolio owners and active same-project Project Manager membership. The composed harness also loads `ProjectRules.gs` and verifies Portfolio existence, portfolio-scoped Project_Code uniqueness, and create/update ID integrity. Membership is not an action permission. All arrays passed to these pure functions must be loaded by the server and re-read under the eventual service lock.
