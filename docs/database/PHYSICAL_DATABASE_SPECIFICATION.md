@@ -31,7 +31,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Project_Members` | `Project_Member_ID` | One active row per Project_ID + User_ID | Project_ID + User_ID + Membership_Status |
 | `Security_Audit` | `Event_ID` | Primary key only; additional business uniqueness not yet approved | Actor_User_ID + Event_At; Resource_Type + Resource_ID |
 | `Portfolios` | `Portfolio_ID` | Primary key only; additional business uniqueness not yet approved | Status + Portfolio_Name |
-| `Projects` | `Project_ID` | Project_Code | Portfolio_ID + Status; Project_Code |
+| `Projects` | `Project_ID` | Project_Code uniqueness scope unresolved; do not enforce until approved | Portfolio_ID + Status; Project_Code lookup |
 | `Project_Calendars` | `Calendar_ID` | Project_ID + Calendar_Version | Project_ID + Calendar_Status; effective period |
 | `Project_Holidays` | `Holiday_ID` | Calendar_ID + Holiday_Date | Calendar_ID + Holiday_Date |
 | `Milestones` | `Milestone_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status; Forecast_Date |
