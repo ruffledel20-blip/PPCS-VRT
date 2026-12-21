@@ -42,7 +42,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Activities` | `Activity_ID` | Confirmed: Module_ID + Sequence_No among siblings (DEC-031) | Module_ID + Sequence_No |
 | `Tasks` | `Task_ID` | Confirmed: Activity_ID + Sequence_No among siblings (DEC-031) | Activity_ID + Sequence_No; Status; Owner_User_ID |
 | `Sub_Tasks` | `Sub_Task_ID` | Confirmed: Task_ID + Sequence_No among siblings (DEC-031) | Task_ID + Sequence_No; Status; Owner_User_ID |
-| `Dependencies` | `Dependency_ID` | Proposed: Project_ID + directed predecessor + directed successor + Relationship_Type among Active rows | Project_ID + predecessor endpoint; successor endpoint |
+| `Dependencies` | `Dependency_ID` | Confirmed by DEC-032: Project_ID + directed predecessor type/ID + directed successor type/ID + Relationship_Type; Lag_Days excluded | Project_ID + predecessor endpoint; successor endpoint; Relationship_Type; Status |
 | `Progress_Method_Catalog` | `Method_Code` | Primary key only; additional business uniqueness not yet approved | Method_Category + Is_Active |
 | `Progress_Method_Assignments` | `Assignment_ID` | No overlapping active periods for same Project_ID + Target_Type + normalized Target_ID | Project_ID + Target_Type + Target_ID + effective period |
 | `Progress_Observations` | `Observation_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Entity_Type + Entity_ID + Reporting_Date |
@@ -86,7 +86,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 - `Deliverables`: `Deliverable_Code` is unique within a project when supplied.
 
 ### Additional constraints to confirm before implementation
-- Confirm/accept the proposed duplicate dependency rule: reject an active duplicate directed endpoint pair + relationship type even if Lag_Days differs; a controlled update changes lag. Reverse direction is not treated as equivalent, but any resulting cycle is rejected.
+- Dependency duplicate semantics are confirmed by DEC-032: reject an active duplicate directed endpoint pair + relationship type even if Lag_Days differs; a controlled update changes lag. Reverse direction is distinct, but any resulting cycle is rejected. Implementation and concurrency-safe synthetic verification remain pending.
 - Multiple different role templates may overlap at the same scope; their applicable Allows combine, while explicit user Deny, scope specificity and mandatory security restrictions retain precedence. Conflicting direct overrides for the same permission/scope/date are rejected.
 
 ## 4. Relationship and deletion policy
