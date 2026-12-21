@@ -271,3 +271,19 @@ Binding consequences:
 **Important limitation:** This decision rejects extra identity infrastructure; it does not prove that the current Apps Script + Sheets architecture can securely identify external Google users while keeping the central database private. The simplest viable native Google sign-in and execution model must still be assessed. If the basic platform setup cannot meet the minimum protections above at zero cost, stop and explain the specific limitation and simplest safe alternatives. Do not silently bypass authentication.
 
 This decision does not authorize a deployment, sharing-setting change, production access or live testing. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-035 — Native Apps Script identity/data-access feasibility hold (2026-12-21)
+
+Status: Technical finding; no new user business decision.
+
+Official Google documentation confirms that Apps Script's two Web App execution modes create a material trade-off for PPCS external users:
+
+- Execute as deploying owner: owner-private Sheets/Drive access is available to the script, but the accessing user's email may be blank. A signed-in Google access gate does not itself establish the visitor's PPCS identity.
+- Execute as accessing user: the visitor's Google identity is available after authorization, but the script runs under that visitor's permissions; the owner's private central database is not automatically accessible.
+- Sharing the central workbook with all users as Editor would expose direct data access and allow bypass of PPCS application permissions. Hiding the spreadsheet URL is not a security control.
+- An opaque temporary user key is not accepted as verified or permanent PPCS identity.
+
+Binding disposition: do not implement protected PPCS endpoints using either mode until the identity/data-access boundary is resolved. Do not trust browser identity fields, make the central database public/editor-accessible, or add an external verifier without a new explicit user decision. The synthetic probe remains unexecuted and cannot close this gate.
+
+The next user decision is whether PPCS may be restricted to a single Google Workspace domain (only if zero-cost eligibility is confirmed), or whether the architecture must be reconsidered while preserving private data and server-side authorization. This finding does not authorize a resource, deployment, sharing change, production access or paid service. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
