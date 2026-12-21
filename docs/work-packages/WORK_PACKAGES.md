@@ -994,3 +994,12 @@ The user approved Administrator notifications at 70% (early warning), 80% (warni
 Alert on first threshold crossing, suppress duplicate alerts within the same band, retain alert history and alert again at the next higher threshold. Recovery notices may be sent after utilization falls below a crossed threshold. At 100%, block affected operations where necessary to prevent limit-related failure or data loss, preserving safe reads and recovery/admin access where possible. Do not silently delete data or reduce retention. No paid monitoring, paid quota, storage purchase or billing activation.
 
 This is approved design, not implemented/tested behavior. WP-01/G04 must document zero-cost measurement feasibility and capacity safeguards; notification implementation is assigned to a later work package after the accepted WP-01 Exit Audit. WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01-G04 progress update — complete physical-table row-driver map (2026-12-21)
+
+A source-only row-driver map now covers all 45 physical tables and their verified column counts in section 22 of the capacity plan. It separates approved direct counts from unknown multipliers and conditional stress arithmetic. Directly countable quantities include 100 Modules, 2,000 Activities, 40,000 Tasks, 800,000 Sub_Tasks, 150 Milestones, 500 Dependencies, 1,000 project documents, 15,000 document versions, 300,000 document-access events, 30,000 cost transactions and 1,300 project reports under approved assumptions.
+
+Material open drivers are weekly progress-observation/calculation granularity, baseline snapshot selection, audit/identity/session/operation-history retention, calendar/holiday versions, deliverable review cycles, budget versions and archived projects. Conditional calculations show 208.0m weekly observations if all Sub_Tasks are observed for 260 weeks, 218.4m if Tasks and Sub_Tasks are observed, and 8,422,550 Baseline_Items if every retained baseline captures the full-density WBS. These are not forecasts; do not use them as expected usage.
+
+DEC-050 notification thresholds are approved, but synthetic-test performance stop criteria remain a separate pending design item. No capacity test has run. WP01-G04 remains OPEN pending resolution of the material multipliers, complete expected-density/grid model and bounded zero-cost feasibility. Do not proceed to WP-01 exit or WP-02.
