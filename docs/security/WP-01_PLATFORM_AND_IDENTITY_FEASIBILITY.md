@@ -351,3 +351,20 @@ Official references:
 ## 13. DEC-052 Google-native capacity stop boundary (2026-12-21)
 
 Use only Google Apps Script, Google Sheets and existing Google Drive capacity, plus GitHub Free for source control. The application must provide advance warnings at DEC-050 thresholds and enter CAPACITY STOP at an applicable hard limit. In CAPACITY STOP, reject all normal writes and business actions, uploads, baseline/progress submissions and background jobs; fail closed with a clear notification. Retain only a minimal static status message and safe read-only Administrator diagnostics/recovery if technically possible without the exhausted resource. Do not retry after a quota error, automatically delete data, shorten retention or migrate to another platform. If a quota cannot be pre-measured, identify it as unavailable and stop immediately on the service's quota-exceeded response. No cost, billing, resource setup or implementation test is authorized by this design decision.
+
+## 19. User-run native identity and shared Sheets feasibility result (2026-12-21)
+
+The earlier research-only conclusion is superseded for the bounded WP-01 feasibility question by the user-run synthetic evidence in docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md section 20.
+
+The POC exercised three Google accounts:
+- Account A (owner/allowlisted) completed the identity and guarded dummy-write checks.
+- Account B passed the runtime-issued identity diagnostic, was added to the POC-only server-side subject allowlist, opened the dummy workbook and verified the guarded B2:C2 write while the workbook was Anyone with the link — Editor.
+- Account C was denied by the POC allowlist before workbook access.
+- The sharing panel showed only A individually listed; B's successful workbook access therefore depended on general link-Editor access.
+- After the user changed the dummy workbook to Restricted, B's rerun returned server-call-failed and write-call-failed (writeVerified=false). This is not a pass and does not establish access to a Restricted workbook. The RPC failure cause was not established.
+
+The selected architecture is the user's accepted DEC-038/DEC-039 model: Apps Script executes as the accessing user; the Sheets database is Anyone with the link — Editor; only the Web App URL is intentionally distributed. The direct-edit bypass risk for anyone who obtains the spreadsheet URL is accepted and must remain explicitly disclosed. The POC-only allowlist is not the production permission catalogue. Production session lifecycle, per-request authorization and project/feature/action enforcement belong to WP-02.
+
+DEC-045 defines the document-link model: PPCS authorizes a specific external repository/document link before showing it to a Client; the Client opens the destination directly, and the destination's own login/file permissions continue to apply. This does not require PPCS to expose its private central Drive or make destination links public.
+
+**WP-01-G03 feasibility disposition: PASS recommended.** The synthetic evidence supports the selected zero-cost identity + link-editable Sheets access path and the external-link authorization/display boundary. It is not a production security certification, does not prove Restricted-workbook access, and does not close WP-02 or WP-09. The real database sharing settings remain unchanged. No production data, paid service or billing activation was used.
