@@ -86,3 +86,7 @@ The proposed Apps Script/Sheets/Drive architecture remains subject to external i
 ## Document access isolation design
 
 `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` defines the proposed document metadata and revision model, explicit Client visibility, server-side authorization for every document operation, private Drive storage and synthetic security scenarios. Secure external identity and authenticated file delivery remain unproven; the design is not approved for implementation and WP-01 remains open.
+
+## User and permission database
+
+The proposed database separates PPCS user profiles, verified external identity links, account status history, project membership, role assignments and per-user feature/action overrides. Email is contact information, not the permanent identity key. Project membership is separate from role assignment. The detailed model is documented in `docs/database/DATABASE_SCHEMA.md` and `docs/database/DATA_DICTIONARY.md`; secure external identity and session revocation remain unproven.
