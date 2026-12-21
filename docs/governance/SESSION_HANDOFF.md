@@ -168,3 +168,14 @@ No application source files have been generated yet. Begin source-code work when
 - Added proposed Backup_Events metadata to the schema and data dictionary.
 - No automatic backup or deletion is proposed; the user initiates backup/recovery. Frequency, retention duration and recovery objectives remain open for user decision.
 - Added AC-29 to the WP-01 exit audit. It remains Pending until a non-live restore is demonstrated. No backup/restore has been performed.
+
+
+## 18. WP-01 canonical schema reconciliation update
+
+- Rechecked the existing development branch and compared the branch head with the previously verified session head before editing; the branch was unchanged.
+- Reviewed the logical schema, core data dictionary, project-controls dictionary, progress framework, scheduling design and WP-01 exit audit.
+- Found inconsistencies: duplicate Project_Documents definitions; dependency lag expressed as a potentially negative decimal in the dictionary despite the scheduling rule; version/time-zone fields missing from the compact calendar inventory; role/feature/action/override tables absent from the main inventory; and a legacy Progress_History concept overlapping the newer observation/calculation-history model.
+- Updated DATABASE_SCHEMA.md, DATA_DICTIONARY.md and PROJECT_CONTROLS_DATA_DICTIONARY.md to establish canonical structures and mark superseded definitions.
+- Added AC-30 for full canonical schema consistency. It remains Pending pending final review.
+- No application source code, POC, live testing, deployment, production data operation, backup/restore operation or paid service was used.
+- WP-01 remains open. WP-02 is gated by the formal accepted WP-01 Exit Audit; WP-09 remains the final integrated/live testing stage.
