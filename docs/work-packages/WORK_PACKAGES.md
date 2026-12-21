@@ -693,3 +693,19 @@ The native identity probe now requires exact match to a server-side expected OAu
 **Evidence boundary:** No Drive service exists in repository source; no Apps Script runtime, Drive API call, file permission, resource, deployment, production data or paid service was used. This review does not pass document-isolation acceptance or prove a delivery method. Keep Drive files private. Direct per-file sharing remains an unapproved product/security alternative requiring an explicit user decision.
 
 WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+## WP-01 capacity, concurrency and backup/recovery design reconciliation (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D62 | Reconcile published Apps Script/Sheets limits, LockService behavior, direct-editor race, free storage and manual backup/recovery constraints into WP-01 plans | docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md sections 12–13; docs/governance/BACKUP_AND_RECOVERY_DESIGN.md sections 12–13; official Google documentation | Complete — documentary/source review only |
+
+**Platform baseline recorded:** Google Sheets currently documents a limit of up to 20 million cells or 100 MB; Apps Script executions are limited to six minutes and simultaneous executions to 30 per user / 1,000 per script. Sheets API limits are separate: 300 read and 300 write requests per minute per project, and 60 per minute per user per project. Batch requests count as one API request; payloads around 2 MB are recommended; an API request taking more than 180 seconds times out. Apps Script LockService coordinates only cooperating executions and cannot prevent direct spreadsheet Editors from changing the workbook.
+
+**Backup/recovery finding:** Manual user initiation is confirmed; schedule-based backups are not required. Full copies consume the owner's existing Drive storage, shared with Gmail and Photos. Backup verification and a separate synthetic restore rehearsal remain mandatory. Direct spreadsheet Editors can interfere during a backup; the procedure now records this as a consistency limitation and requires a no-direct-edit backup window plus post-copy verification.
+
+**Unresolved user policy inputs:** Low/expected/peak workload, concurrent-user assumptions, numeric performance/stop thresholds, backup frequency beyond manual initiation, retention duration, Recovery Point Objective, Recovery Time Objective and minimum storage headroom. No estimates have been silently adopted.
+
+**Evidence boundary:** Documentation and official Google documentation review only. No Apps Script/Sheets/Drive runtime test, synthetic workload, backup, restore, Google resource, deployment, sharing change, production data or paid service was used. WP01-D62 does not pass AC-29, AC-32 or AC-33.
+
+WP-01 remains OPEN and not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
