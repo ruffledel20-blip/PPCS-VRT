@@ -456,7 +456,7 @@ No application source files have been generated yet. Begin source-code work when
 
 - Rechecked the current `development` branch before work; head at session start was `e5225532147970b8f739e4a3987a64d6bd8e1ffa`. Existing branch list remains `development` and inactive `main`; no branch created.
 - Branch-wide search and schema inspection found no existing WBS sequence validator. Added `WbsSequenceRules.gs` for create/update uniqueness validation at all four WBS levels and complete sibling reorder planning.
-- Added offline test source and README. **30/30** synthetic cases passed in an isolated JavaScript runtime using fetched repository source; this was not Node.js or Apps Script.
+- Added offline test source and README. **31/31** synthetic cases passed in an isolated JavaScript runtime using fetched repository source; this was not Node.js or Apps Script.
 - Updated DATA_DICTIONARY, WP-01 reconciliation, WP-01 Exit Audit and Work Package Register with WP01-D23 / AC-50 and explicit evidence limitations.
 - Reorder helper returns a plan only. It does not write; production integration must authorize, load/re-read all sibling rows under lock, use safe batch/recovery handling and append audit history. IDs and approved baseline snapshots must remain unchanged.
 - No Apps Script project, Google resource, deployment, production data access, sharing change or paid service used. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
