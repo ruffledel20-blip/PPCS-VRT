@@ -1,0 +1,179 @@
+# Progress configuration server-side persistence contract
+
+**Status:** WP-01 design specification only. No Apps Script persistence service is implemented or connected to a Google workbook.
+
+## 1. Purpose and scope
+
+Define how a future PPCS server service safely creates a new `Progress_Method_Assignments` version and, when required, closes the one prior active period. The contract applies to Project defaults and exact WBS item overrides under DEC-041.
+
+This contract does not solve the pending Google identity feasibility issue, authorize any Google resource creation, change database sharing, deploy the Web App, or authorize production access. The service must not be implemented against production until the identity and data-access architecture is resolved and explicitly approved.
+
+## 2. Trust boundary
+
+The browser may submit only the requested business inputs:
+
+- Project_ID, Target_Type, Target_ID and Assignment_Scope;
+- Method_Code, Formula_Version and Weight_Basis;
+- Effective_From and optional Effective_To;
+- Change_Reason;
+- explicit closeAssignmentId when replacing one overlapping active assignment;
+- a request/correlation ID used only for idempotency.
+
+The browser must not supply authoritative values for:
+
+- Actor_User_ID / Configured_By;
+- Configured_At;
+- Assignment_ID;
+- Configuration_Version;
+- Status;
+- method category, target child shape or catalogue rows;
+- existing assignments, project ownership, membership or permissions;
+- calculated results, audit events or transaction stage.
+
+The server derives these values from the verified identity, current database rows, authoritative WBS hierarchy and server clock. A request/correlation ID is not an identity credential or permission.
+
+## 3. Required authorization sequence
+
+Before reading or changing protected project data, the server must:
+
+1. Verify the signed-in Google identity using the approved identity design. The current identity POC is not production authentication; until a supported identity proof is approved and verified, protected writes remain disabled.
+2. Resolve the verified provider subject to exactly one active PPCS user. Never link by email equality alone.
+3. Reject Pending, Suspended or Disabled accounts and revoked/unlinked identities.
+4. Resolve the project from authoritative data and verify it belongs to the expected organization and exactly one portfolio.
+5. For a Project default, verify the actor has permission to configure progress for that project. For an item override, verify the exact Module/Activity/Task/Sub_Task exists, its full parent chain resolves to the same Project_ID, and the actor is authorized for that project and action.
+6. Evaluate the current Administrator-configured feature/action permissions and all mandatory scope restrictions. The permission catalogue must contain a dedicated progress-configuration action; the exact Permission_ID / Permission_Code remains to be finalized in the permission catalogue.
+7. Deny by default if identity, account state, project, target, membership, permission or scope cannot be verified.
+
+A role title, hidden button, browser route or user-supplied project ID is not sufficient authorization. Ordinary progress-entry permission does not imply progress-configuration permission.
+
+## 4. Serialized write sequence
+
+All progress configuration writes must pass through one server-side service in the same Apps Script project. The service uses a script-wide lock so two Web App executions cannot both calculate the same next version.
+
+1. Validate request shape and normalize dates to valid YYYY-MM-DD calendar dates. Reject unsupported types and unexpected fields.
+2. Verify identity and permission. Acquire `LockService.getScriptLock()` with a bounded wait (initial design: 30 seconds). If unavailable, return a safe busy response; do not proceed without a lock.
+3. Once locked, re-read identity/account status, permissions, project, target hierarchy, catalogue and all assignment rows for the exact configuration key. Do not rely on browser data, stale caches or pre-lock row snapshots.
+4. Check for unresolved write transactions for this request or the same configuration key. Recover or block them before planning another write.
+5. Call the pure `planPpcsProgressConfigurationWrite()` helper with only trusted server-loaded rows and server-derived target shape. Confirm the planner's expected prior `Effective_To` and target version are still current.
+6. Generate server-side Assignment_ID, actor ID and timestamp. Preserve the helper's exact version and effective-period instructions. The client cannot choose these fields.
+7. Persist using the staged sequence in Section 5.
+8. Re-read the affected rows and verify the final state. Append the committed audit event only after final-state verification.
+9. Return only a safe success response containing the new assignment ID, configuration version and effective date range. Do not return identity tokens, provider subject, private rows or internal security details.
+10. Release the lock in a `finally` path on success or failure.
+
+A script lock serializes executions of this Apps Script project only. It does not lock out a person directly editing the shared spreadsheet, another script project, or another external integration. Those paths remain a documented limitation of the chosen Sheets sharing model.
+
+## 5. Staged persistence and recovery
+
+Google Sheets does not provide a multi-row database transaction. A close-old + create-new operation must therefore be staged so an interruption cannot leave two active overlapping configurations. The resolver must continue to fail closed on overlaps.
+
+### 5.1 Before any assignment row changes
+
+Append a `Security_Audit` event with:
+
+- unique Event_ID;
+- Actor_User_ID;
+- Event_Type = `PROGRESS_CONFIG_WRITE_PREPARED`;
+- Resource_Type = `Progress_Method_Assignment`;
+- Resource_ID = new Assignment_ID;
+- Result = `Success` (the prepare record itself was written);
+- Event_At from the server clock;
+- Correlation_ID = request ID;
+- Safe_Details containing only the proposed configuration key, new assignment ID/version/method/formula/effective dates, optional prior assignment ID and its expected prior Effective_To, and the planned stages.
+
+Never include tokens, credentials, full identity claims, private user details or unrelated project data in Safe_Details.
+
+### 5.2 Write stages
+
+For a new assignment without a prior overlapping active row:
+
+1. Append the new assignment as `Status=Draft`.
+2. Re-read and verify the new row's ID, key, version, method/formula, date range and Draft status.
+3. Change the row to `Status=Active`.
+4. Re-read and verify the active row.
+5. Append `PROGRESS_CONFIG_WRITE_COMMITTED`.
+
+For a replacement with one explicitly identified overlapping prior active row:
+
+1. Append the new assignment as `Status=Draft`. Draft rows are not eligible for resolution.
+2. Re-read and verify the Draft row and re-check the prior row still has the exact expected Effective_To and remains Active.
+3. Set the prior row's Effective_To to the day before the new Effective_From. Preserve its ID, configuration version, method/formula, actor and original configuration timestamp. Its status remains Active for its earlier inclusive period.
+4. Re-read and verify the prior row's new end date and the new Draft row.
+5. Change the new row to `Status=Active`.
+6. Re-read and verify there is exactly one active assignment for the new period and no active-period overlap for the exact key.
+7. Append `PROGRESS_CONFIG_WRITE_COMMITTED`.
+
+The staged Draft row is not a new business configuration until it becomes Active. The pure planner's proposed final row may be staged as Draft by the persistence adapter; the adapter must not change the planned business fields or version.
+
+### 5.3 Failure and recovery
+
+- Never delete a partially written assignment row or erase an audit event as an automatic recovery action.
+- If failure occurs before a Draft row is written, append a `PROGRESS_CONFIG_WRITE_FAILED` event when possible. The prior configuration remains unchanged.
+- If failure occurs after Draft insertion but before prior closure, leave the Draft row inert and retain the prior Active row. Record failure and require recovery/reconciliation; the Draft's version remains consumed so versions are never reused.
+- If failure occurs after prior closure but before Draft activation, the resolver may report no applicable configuration for the new period. This is a deliberate fail-closed state; do not restore the old open-ended period automatically.
+- If failure occurs after activation but before the committed audit event, re-read the rows under the lock. If all planned final values match exactly, append the missing committed event; otherwise stop and require manual reconciliation.
+- A prepared event without a matching committed/failed outcome is an unresolved transaction. Subsequent writes for that key must stop until the service verifies and resolves it.
+- Recovery must compare exact IDs and expected prior values. It must never guess, overwrite unexpected direct edits or silently change a different assignment.
+- If audit append fails, do not return success. Keep the prepared record and report a safe incomplete result for later reconciliation.
+
+The append-only transaction events use the existing `Security_Audit` fields, with `Correlation_ID` tying stages together. The application must treat audit rows as append-only and must never update a prior event to rewrite history.
+
+## 6. Idempotency and duplicate submissions
+
+A user may double-click or retry after a timeout. The client should reuse the same request ID for retries of the same submission. Under the lock, the server checks existing audit events for that correlation ID:
+
+- If a matching committed event exists and its safe request details match, return the recorded result without creating another assignment.
+- If a prepared event exists without a terminal event, run the recovery checks and then return the recovered outcome or a safe pending/failure response.
+- If the same correlation ID is associated with a different actor or different request details, reject it and record a security event.
+- A new intentional change must use a new request ID.
+
+The request ID is an idempotency key only. It never authenticates the user or grants access.
+
+## 7. Audit requirements
+
+Use the existing `Security_Audit` table for all transaction stages:
+
+- `PROGRESS_CONFIG_WRITE_PREPARED`
+- `PROGRESS_CONFIG_WRITE_COMMITTED`
+- `PROGRESS_CONFIG_WRITE_FAILED`
+- `PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED` (when manual reconciliation is necessary)
+
+Use server-generated Event_ID and Event_At, authenticated Actor_User_ID, Resource_Type/Resource_ID, Result, Correlation_ID and concise Safe_Details. The details should preserve enough non-sensitive before/after values to explain which assignment version was created and which prior period was closed. Do not store raw authentication material.
+
+Successful creation and replacement must have a matching prepared and committed event. A denied attempt must not create or close an assignment; it may append a Denied security event if the actor identity is verified. Unauthenticated attempts may have a null actor as permitted by the schema.
+
+## 8. Concurrency, direct editing and limits
+
+- `LockService.getScriptLock()` protects only application writes routed through this script project.
+- The spreadsheet is configured by user decision as Anyone with the link — Editor. Anyone who obtains the workbook URL can edit the workbook directly and bypass application authorization, validation, locking and audit.
+- Direct edits may invalidate application assumptions or alter audit rows. The application cannot claim tamper-proof or database-grade audit integrity while broad Editor access exists.
+- Every write must therefore re-read and validate authoritative rows under the script lock, detect unexpected row changes, and fail closed.
+- Never describe a script lock as protection against direct spreadsheet editing.
+- If the direct-editor risk later becomes unacceptable, the data-sharing architecture must be revisited with the user's explicit approval; do not silently change sharing.
+
+## 9. Data integrity and acceptance checks
+
+Before the service may be considered ready for non-live integration, it must demonstrate in isolated tests:
+
+- unauthenticated, unlinked, inactive, suspended and disabled users are denied;
+- users without the exact configuration action or project scope are denied;
+- cross-project or invalid WBS target IDs are rejected;
+- browser-supplied actor, version, status, child shape, catalogue and existing rows are ignored/rejected;
+- next version is calculated only after acquiring the lock and re-reading rows;
+- two simultaneous application writes cannot create the same next version;
+- duplicate requests with the same correlation ID do not create duplicate assignments;
+- each staged failure point leaves no overlapping Active rows and produces a recoverable prepared/failed state;
+- replacement closes only the explicitly identified prior row and preserves historical IDs/values;
+- audit events are appended for prepare, commit, failure and recovery;
+- no token or credential appears in logs, audit details or responses.
+
+These are synthetic/isolated acceptance checks, not WP-09 live testing.
+
+## 10. Current blockers and evidence boundary
+
+- The native Google identity and private/shared workbook access model remains unproven for external Google accounts. The current identity POC is not production authentication.
+- The exact progress-configuration permission code/ID must be added to and approved within the feature/action permission catalogue.
+- The Apps Script service, lock sequence, staged write/recovery adapter and audit integration have not been implemented or run.
+- No Node CLI, Apps Script, Sheets, concurrent execution or resource-level test is claimed by this design document.
+- No workbook was inspected, created, copied or modified. No sharing setting, script property or deployment changed. No production data was accessed. No paid service or billing activation occurred.
+- This contract is a WP-01 design deliverable only. It does not close WP-01, authorize WP-02, or move live testing out of WP-09.
