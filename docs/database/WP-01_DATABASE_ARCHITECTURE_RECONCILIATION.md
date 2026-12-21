@@ -237,9 +237,9 @@ This inventory is source review only. It does not prove any helper is wired to t
 
 ## 20. WP01-D68 — database integrity and validator-to-test matrix (2026-12-21)
 
-Added `docs/database/WP-01_DATABASE_INTEGRITY_VALIDATION_MATRIX.md`, covering all 44 physical tables. The matrix records the documented record identifier, explicit relationships and composite uniqueness, conditional fields/workflows, current validator source and minimum synthetic positive/negative test cases. It distinguishes confirmed rules from unresolved design questions and does not infer unspecified keys, scales, enums or workflows.
+Added `docs/database/WP-01_DATABASE_INTEGRITY_VALIDATION_MATRIX.md`, initially covering the 44-table inventory at that point; the current inventory is 46 physical tables. The matrix records the documented record identifier, explicit relationships and composite uniqueness, conditional fields/workflows, current validator source and minimum synthetic positive/negative test cases. It distinguishes confirmed rules from unresolved design questions and does not infer unspecified keys, scales, enums or workflows.
 
-The matrix also defines cross-table enforcement requirements: typed references, server-derived project/portfolio context, membership/role separation, inclusive effective periods, append-only history, immutable snapshots, lock/re-read concurrency checks, idempotency and recovery. Existing pure helpers are mapped only to the scope they actually implement; no complete Sheets-backed 44-table service exists.
+The matrix also defines cross-table enforcement requirements: typed references, server-derived project/portfolio context, membership/role separation, inclusive effective periods, append-only history, immutable snapshots, lock/re-read concurrency checks, idempotency and recovery. Existing pure helpers are mapped only to the scope they actually implement; no complete Sheets-backed 46-table service exists.
 
 This is a source-derived design inventory, not implementation or test evidence. Maximum field lengths, numeric precision, some natural keys/catalogues and several business workflows remain open. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance. No Google resource, runtime, deployment, production data or paid service was used.
 
@@ -262,3 +262,12 @@ Strengthened `ProjectRules.gs`: every authoritative Project row must reference a
 Project Manager membership is not an action permission. The composed helper signals that separate permission authorization is required. Arrays and update IDs must be server-resolved. These remain pure helpers: no actor authorization, organization context, lock/re-read, Sheets persistence or audit.
 
 Synthetic evidence: reference 19/19, composed candidates 23/23, ProjectRules 28/28; generic shape 39/39 and table fields 18/18. Total 127/127 isolated V8 cases. No Apps Script/Sheets or live concurrency test.
+
+
+## 23. Current schema inventory and bounded validator evidence (2026-12-21)
+
+The current canonical physical inventory is 46 tables and 465 ordered columns, including Baseline_Dependencies. The current SetupDatabase.gs initializer, PHYSICAL_COLUMN_REGISTER.md and setup schema regression test agree on the 46/465 count. Earlier 44/444, 44/446 and 45/455 figures in this register and related historical notes refer to earlier schema snapshots and are superseded.
+
+The current integrity matrix covers the 46-table source inventory. The bounded foundational validation suites have 138/138 isolated synthetic cases passing: generic record shape 39, Portfolio/Project field 18, Portfolio/Project reference 19, composed Portfolio/Project validation 23, Users/Project_Members 39. This closes only the WP01-G02 foundational helper scope; the remaining table/workflow inventory transfers to WP-02 through WP-08 as defined by DEC-042.
+
+The current WP-01 target hierarchy remains Project → Module → Activity → Task → Sub-Task. The user-confirmed project/portfolio, calendar, baseline, progress, document-link, Google-only stack and zero-cost decisions remain controlling. This reconciliation is still a source/design review: no live workbook, production migration, application adapter or Apps Script runtime was used.
