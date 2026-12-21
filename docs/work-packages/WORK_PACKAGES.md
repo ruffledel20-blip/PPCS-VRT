@@ -155,3 +155,12 @@ The physical mapping is draft v0.1 only. It does not create a workbook or author
 Created `docs/database/PHYSICAL_COLUMN_REGISTER.md` from the canonical core and project-controls dictionaries. It contains 44 logical tables, 438 logical field rows and 442 separate physical columns after expanding grouped pairs such as Created_By/Created_At. Each column has an ordered header, source data type, required status and validation rule. The physical database specification now points to this register.
 
 This remains a documentary draft. Safe maximum lengths, precision, serialized snapshot limits, retention, polymorphic validation and source rules still marked Proposed require review. No Google Sheets workbook or migration was created; no implementation or live test was performed.
+
+
+## WP-01 relationship integrity reconciliation — 2026-12-21
+
+Completed a documentary consistency pass across DATABASE_SCHEMA.md, DATA_DICTIONARY.md, PHYSICAL_DATABASE_SPECIFICATION.md and the reconciliation register. Corrected stale reconciliation statements that still described DEC-027 (one mandatory Portfolio per Project), DEC-028 (non-overlapping inclusive calendar effective periods) and DEC-029 (permission-based baseline submitter self-approval) as open. Corrected a malformed escaped line break in the canonical relationship table.
+
+Recorded WP01-D15 / AC-42 in the WP-01 exit audit. The review confirms the documented relationship controls for the WBS parent chain, membership versus role assignment, polymorphic scope, calendar/baseline snapshots, same-project dependencies, progress history, document/review/finance/operation ownership and no-cascade history retention. It deliberately leaves unresolved rules open: Project_Code uniqueness scope, sibling Sequence_No uniqueness, role/override/method effective-period collision handling, dependency duplicate/reverse-edge policy, exact operation idempotency composite and retention periods.
+
+This is a documentary review only. No application code, workbook, migration, deployment, test or production data operation occurred. WP-01 remains in progress; WP-02 remains gated by formal WP-01 exit audit and user acceptance; WP-09 remains final integrated/live testing and acceptance.
