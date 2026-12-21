@@ -1456,3 +1456,16 @@ The proposed expected-density/alternative-platform questionnaire is withdrawn. A
 - Updated the identity/document-delivery feasibility assessment, platform/identity feasibility assessment, WP-01 Exit Audit evidence and Work Packages register. WP01-G03 is recommended PASS for bounded feasibility; this does not prove production session lifecycle or full permission enforcement (WP-02), nor final integration/live acceptance (WP-09).
 - No new POC, Google resource, sharing change, deployment, production access, billing or paid service was used. The POC evidence is user-reported and synthetic.
 - **Next bounded WP-01 work:** reconcile G04 capacity design acceptance and G05 backup/recovery feasibility. DEC-047 backup policy remains weekly manual initiation, 12-week retention, RPO 7 days, RTO 2 business days and existing free Drive only. No backup or restore has been run; actual owner Drive headroom remains unknown. Do not create a synthetic restore resource without explicit authorization. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 57. WP-01-G05 backup/recovery review and Google storage correction (2026-12-21)
+
+- Reverified development before this work at d5a8a21d94755876a30661c5814b341aa19f7980; main remained 1f521f5d96f33549e0cbb269734b4daf71d8539d. All changes were limited to development.
+- Reviewed BACKUP_AND_RECOVERY_DESIGN.md, DEC-047/DEC-051/DEC-052, the capacity plan, capacity-stop design, WP-01 exit audit and work-package register.
+- Corrected a material measurement limitation: DriveApp.getStorageUsed() is Drive-only usage, not total Google Account usage across Drive, Gmail and Photos. Drive API v3 about.get exposes storageQuota.usage (total), usageInDrive, usageInDriveTrash and limit. Use it only if the Apps Script Advanced Drive Service is available at no cost and the executing identity is the designated backup owner; otherwise total account headroom is UNAVAILABLE and requires owner confirmation.
+- DriveApp File.getSize() returns 0 for Google Workspace application files, while collaborative Google files created/edited after 1 June 2021 count toward account storage. It cannot be used to estimate native Sheets backup-copy size.
+- Reconciled the backup design with DEC-047: weekly manual initiation, 12-week retention, RPO 7 days, RTO 2 business days and existing free Google Drive only. No automatic backup deletion; expired packages require owner review and explicit deletion confirmation after a newer verified backup.
+- Backup folder must remain private to the designated owner; only that owner may initiate the central backup under USER_ACCESSING. ScriptLock does not block direct manual edits by spreadsheet Editors; backup consistency checks must detect and fail on observed drift.
+- Updated the capacity-stop design, capacity plan, backup/recovery design, WP-01 Exit Audit, Work Packages register, Decision Log and Cost/Resource Register.
+- **WP01-G05 remains OPEN:** no backup or restore rehearsal has run; actual total owner storage headroom is unknown; no synthetic restore spreadsheet has been authorized. No account storage was measured, no API enabled, no backup created, no deployment/production change, no billing or paid service used.
+- WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
