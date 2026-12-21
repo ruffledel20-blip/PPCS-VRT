@@ -28,7 +28,7 @@ function _ppcsProgressConfigNotResolved_(reason) {
 }
 
 function _ppcsProgressConfigIsDate_(value) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   var parts = value.split('-');
   var year = Number(parts[0]);
   var month = Number(parts[1]);
