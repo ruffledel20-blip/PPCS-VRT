@@ -1082,3 +1082,10 @@ Recorded as WP01-D66. Google Sheets does not enforce relational foreign keys, co
 
 
 The source-only database schema regression harness `poc/database-setup/SetupDatabaseSchema.test.js` was extended to assert that the canonical Progress_Method_Assignments dictionary fields and order match SetupDatabase.gs, including Assignment_Scope and Formula_Version. The test source was inspected after update; it was not executed, so no test pass is claimed.
+## 22. WP-01 validator coverage inventory — 2026-12-21
+
+Reviewed existing pure helper files and the canonical data dictionary. Confirmed source helper coverage for Project-to-Portfolio checks, WBS sibling sequence/reorder, dependency endpoint/duplicate/cycle checks, schedule/calendar date calculations and progress configuration scope/formula resolution/write planning. These components do not collectively form an integrated Sheets-backed application service; trusted data loading, authorization, lock/re-read, persistence and audit must be connected by server-side services.
+
+No dedicated validator/service found for identity/user lifecycle, roles/membership/permission scope, calendar/holiday version administration, milestone lifecycle, baseline snapshot/approval transitions, document/version access, project-controls/finance, backup/restore or general operation-journal recovery. Project date/status/manager membership and full WBS parent-chain checks also require explicit coverage.
+
+Recorded as WP01-D67. Source review only; no runtime, Google resources, production data, deployment or paid service. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
