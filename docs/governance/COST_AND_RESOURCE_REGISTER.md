@@ -108,3 +108,14 @@ The user has confirmed (DEC-036) that all intended PPCS users may have direct Ed
 ## 11. Repository-only security probe cost boundary (2026-12-21)
 
 The source scaffold under `poc/security-identity/` is stored in GitHub only. Preparing these text files did not create or deploy a Google resource and did not activate billing or paid services. The probe must remain disconnected from real Sheets/Drive data. Any later Apps Script project, OAuth client, deployment, spreadsheet or Drive test resource requires a fresh free-cost check before creation. If cost or billing requirements are unclear, stop and ask. No sharing-setting change is authorized by the scaffold.
+
+
+## 12. Native Apps Script OpenID identity capability (2026-12-21)
+
+Google documents ScriptApp.getIdentityToken() as a built-in Apps Script method that returns an OpenID Connect identity token for the effective user when the openid scope is granted. This is a native platform capability, not a separate identity provider or external verifier. No account or additional infrastructure is proposed by this finding.
+
+The candidate must still be checked against the user's existing free Apps Script account, required OAuth consent, execution mode and current quotas. Do not enable billing, create a Cloud project, add an external service or purchase quota. The raw identity token must not be logged, stored or sent to the browser. Use only the stable sub claim extracted server-side from the token returned directly by Apps Script.
+
+Official references:
+- https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
+- https://developers.google.com/identity/openid-connect/reference
