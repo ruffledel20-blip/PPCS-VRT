@@ -69,3 +69,8 @@ These are proposed rules, not approved implementation. AC-27 has been added and 
 ## WP-01 user database clarification (2026-12-21)
 
 The user database is confirmed as part of the PPCS design. The proposed model now separates: (1) Users for PPCS profile/account status; (2) User_Identities for verified external identity links, keyed by provider + stable provider subject; (3) User_Status_History for append-only account lifecycle events; (4) Project_Members for membership; and (5) User_Roles and User_Permission_Overrides for scoped access configuration. Project_Members must not duplicate Role_ID; membership and role assignments are separate. Email is contact/lookup information, never the permanent identity key or proof of sign-in. No passwords or identity/access tokens are stored. This is a schema clarification, not approval of an identity implementation; AC-24 remains Pending.
+
+
+## WP-01 backup/recovery procedure clarification (2026-12-21)
+
+The manual backup design now proposes a private backup package containing a full database copy, schema/configuration manifest and verification report. A package is not called verified until file existence/readability, sheet/header/row counts, representative IDs, relationships and history presence have been checked. Restore goes to a separate test location first; production restore requires separate explicit user authorization. No automatic deletion/retention policy is proposed. Backup frequency, retention duration and recovery objectives remain open. AC-29 is Pending; no backup or restore has been executed.
