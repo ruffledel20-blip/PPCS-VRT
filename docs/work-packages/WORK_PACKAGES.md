@@ -266,3 +266,13 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Do not use tokeninfo as the production verifier or write an unreviewed home-grown RSA implementation. Next work is source-review of maintained pure-JavaScript verifier options and assessment of any separate verifier only if its ongoing cost is demonstrably zero.
 - Added WP01-D25 / AC-52 to the WP-01 Exit Audit. Research finding recorded; **AC-52 not passed**. This is not an authentication proof or a user-approved business decision.
 - No OAuth client, Apps Script project, Google resource, deployment, production data access, sharing change or paid service used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 41. External identity verifier candidate research (2026-12-21)
+
+- Screened pure-JavaScript and hosted verifier options after identifying the Apps Script V8 crypto limitation.
+- Rejected `jsrsasign` for new production authentication use because the project announced end of support on 14 August 2026 and deprecated its npm packages.
+- Identified Cloudflare Workers Free as a possible narrowly scoped verifier host: published $0/month, 100,000 requests/day, 10 ms CPU/request, native Web Crypto including RSA signature verification. Paid Workers starts at $5/month; PPCS must never upgrade or activate billing.
+- Proposed boundary only: Worker verifies Google token and returns a cryptographically bound minimal assertion; Apps Script retains identity linking, authorization, sessions, Sheets and Drive access. No project/database/document data goes to Worker.
+- Added WP01-D26 / AC-53. Research complete; candidate not approved or deployed. No account, API key, Worker or external resource created. Explicit user authorization is required before setup.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
