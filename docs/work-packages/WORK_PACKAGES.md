@@ -62,3 +62,8 @@ Added `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` to close the
 ## WP-01 platform feasibility progress
 
 Added docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md after reviewing official Google documentation on Apps Script execution identity, ID token verification, quotas, Sheets API limits and personal-account storage. The research confirms material constraints but does not prove secure external authentication, Client document isolation or usable capacity. Added AC-24 through AC-26 to the WP-01 exit audit. All three remain Pending. WP-01 remains open; WP-02 must not start before the exit audit is completed and accepted.
+
+
+## WP-01 document access isolation progress
+
+Added `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`, defining proposed document metadata, immutable revisions, access audit events, per-operation server authorization, Client visibility rules, private Drive storage, synthetic cross-project and tampering cases, and a proof-of-concept gate for secure file delivery. Added AC-27 to the WP-01 exit audit. AC-27 is Pending because external identity and secure server-mediated file transfer remain unproven. WP-01 remains open; WP-02 must not start before the formal WP-01 Exit Audit is completed and accepted.
