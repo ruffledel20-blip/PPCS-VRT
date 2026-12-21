@@ -169,3 +169,12 @@ This is a documentary review only. No application code, workbook, migration, dep
 ## DEC-030 — Project Code uniqueness confirmed (2026-12-21)
 
 The user confirmed that Project_Code is unique within its assigned Portfolio; different Portfolios may reuse the same code. The business key is (`Portfolio_ID`, `Project_Code`). The physical database specification, canonical data dictionary, physical column register and relationship reconciliation were updated. Portfolio reassignment must validate that the destination Portfolio has no duplicate code and must be authorized/audited. The design question is closed; application enforcement and automated tests remain pending.
+
+
+## WP-01 effective-period and operation retry integrity — 2026-12-21
+
+Reconciled effective-date and idempotency rules across the core data dictionary, schema, physical database specification and physical column register. Active role assignments for the same user/role/exact scope may not overlap; different role templates may overlap. User permission overrides for the same user/permission/exact scope may not overlap regardless of Allow/Deny. Progress-method assignments for the same target may not overlap; more-specific work-item assignment takes precedence over the project default. Effective dates are inclusive and blank end dates mean no scheduled end.
+
+Specified Operation_Journal idempotency uniqueness as Actor_User_ID + Operation_Type + Idempotency_Key and added a server-computed 64-character SHA-256 Intent_Fingerprint so same-key/different-intent retries can be rejected without storing raw requests. Updated physical inventory to 44 tables, 439 logical field rows and 443 physical columns.
+
+Recorded WP01-D16 / AC-43 in the exit audit. Proposed sibling Sequence_No uniqueness and dependency duplicate policy are documented but remain subject to user acceptance. Retention/permanent deletion rules remain open. All changes are documentation-only; no application code, workbook, migration, POC, test, deployment or production operation occurred. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
