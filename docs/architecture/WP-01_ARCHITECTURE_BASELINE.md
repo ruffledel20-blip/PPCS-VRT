@@ -232,3 +232,16 @@ The design must distinguish:
 The spreadsheet URL must not be intentionally distributed to users or exposed in the UI, client-side source, responses or logs. However, URL secrecy is not a security boundary. The user preference is recorded for assessment; it is not an approval to change actual sharing settings or a production security acceptance. Keep the real database unchanged during WP-01. Any demonstration of the direct-edit consequence must use an isolated synthetic spreadsheet and must not incur cost.
 
 This preference does not apply to Drive project documents. Drive files and folders remain private unless a separate, explicit design and authorization decision is approved.
+## Apps Script Web App access level — technical distinction (research update, 2026-12-21)
+
+Google's deployment configuration defines separate access and execution settings. The access setting has two materially different public-facing choices:
+- `ANYONE`: any logged-in Google user may open/run the Web App.
+- `ANYONE_ANONYMOUS`: any visitor may open/run the Web App, whether signed in to Google or not.
+
+The execution setting is separate:
+- `USER_DEPLOYING`: code executes with the deploying user's authority.
+- `USER_ACCESSING`: code executes with the visitor's authority.
+
+Neither access choice grants PPCS record permissions. The application must authenticate the visitor using a verified mechanism and authorize every protected operation server-side. In particular, do not use the Apps Script owner's effective identity as the visitor's identity, and do not assume `Session.getActiveUser().getEmail()` is available in an owner-executed external-user web app.
+
+**Open design point:** The user's "anyone with the link" preference does not yet establish whether the desired Web App entry gate is any logged-in Google user or anonymous visitors too. Preserve both as options for isolated feasibility assessment; do not select or deploy one by assumption. Any proof must use synthetic resources and existing free capacity only. No production deployment or sharing change is authorized.
