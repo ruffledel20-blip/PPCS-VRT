@@ -609,7 +609,7 @@ The full issue and official references are recorded in docs/security/WP-01_PLATF
 **Gate:** Drive document storage feasibility remains OPEN and must be included in WP01-G03/G04 zero-cost architecture disposition.
 
 
-## WP-01 consolidated capacity and storage input request — pending user response (2026-12-21)
+## 29. WP-01 consolidated capacity and storage input request — pending user response (2026-12-21)
 
 The approved figures are maximum planning limits, not normal-use density. To finish a bounded expected-workload model without inventing averages, request one consolidated user response covering:
 1. WBS expected/peak occupancy by nested level; proposed starting profile: 25% expected, 50% peak, 100% stress.
