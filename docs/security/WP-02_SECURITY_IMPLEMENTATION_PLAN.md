@@ -1,7 +1,7 @@
 # WP-02 Security and User Permissions — Implementation Plan
 
 **Work package:** WP-02  
-**Status:** In progress — repository-wide inventory and bounded design assessment  
+**Status:** In progress — paused at session close after repository-wide inventory and initial security-method research (2026-12-22)  
 **Branch:** development  
 **Cost boundary:** Google Apps Script, Google Sheets, existing free Google Drive and GitHub Free only  
 **Production boundary:** No production deployment, production data changes or live Google resource changes are authorized.
@@ -172,3 +172,26 @@ WP-02 has started with repository-wide inventory and design assessment only. No 
 - **Google identity candidate:** evaluate Google Identity Services authorization-code flow. The backend receives a one-time code, exchanges it directly with Google's token endpoint over HTTPS using a server-held client secret, and validates state/nonce and the returned ID-token claims before mapping the stable `sub` to `User_Identities`. Google says a token received directly from Google over HTTPS with the client secret can be trusted as Google-issued; the tokeninfo endpoint is debugging-only. Apps Script callback/redirect compatibility and CSRF handling remain unverified.
 - **Rejected dependency candidate:** do not adopt `jsrsasign`; its maintainers ended support in August 2026.
 - No dependency has been installed, no OAuth client created/changed, and no live Google test performed. Reuse an existing credential only if its presence and intended purpose can be confirmed; otherwise pause for explicit authorization before creating or changing any Google credential/resource.
+
+
+## 14. Session pause and next-session resume point (2026-12-22)
+
+The user requested a pause at the end of the 2026-12-22 session. WP-02 remains **IN PROGRESS**, not complete, accepted or advanced to WP-03. Work completed in this session is limited to repository-wide inventory, bounded scope/exit-gate documentation and initial security-method research. No application source code or database schema was changed, no tests were run, and no live Google resource or production environment was accessed.
+
+### Resume sequence
+1. Recheck the live `development` and `main` branch heads and the current blob SHAs of every file to be changed. Use only `development`; leave `main` untouched.
+2. Re-read this plan, `docs/work-packages/WORK_PACKAGES.md` section 74 and `docs/governance/SESSION_HANDOFF.md` section 74.
+3. Continue with the smallest additive authentication schema design: credential record for the approved username/password method, plus the minimum session-to-auth-method/identity traceability needed. Reconcile against `SetupDatabase.gs`, the canonical physical column register and existing permission model before editing schema.
+4. Evaluate the pinned `@noble/hashes` PBKDF2-HMAC-SHA256 candidate offline: exact version/source/build, MIT license, transitive dependency/build output, published test vectors, Apps Script V8 compatibility, 600,000-iteration runtime and memory behavior. Do not adopt it until all evidence is reviewed; do not substitute the reference's 120,000-iteration routine.
+5. Evaluate Google Identity Services authorization-code flow against Apps Script Web App behavior, including callback/redirect compatibility, one-time code exchange, state/nonce/CSRF protection, server-held secret handling, token claim validation and explicit stable-`sub` link resolution. Do not create or alter OAuth credentials/resources without separate explicit authorization and confirmed zero cost.
+6. Only after the above contracts are defensible, begin bounded source implementation using the supplied working reference as reference material. Do not create live Google resources, run live integrated tests, deploy, or change production data.
+
+### Current blockers and controls
+- No canonical `Auth_Credentials` table exists yet; do not create it dynamically during login.
+- The existing `Auth_Sessions` schema lacks explicit auth-method/identity traceability; decide the minimal additive contract before implementation.
+- The reference's email-only Google mapping, old role/module matrix, dynamic auth-table creation, 120,000-iteration custom KDF and browser `sessionStorage` bearer token are not approved drop-in controls.
+- `jsrsasign` is not an approved candidate because it is end-of-support.
+- No root-level PPCS application `Security.gs`, `Code.gs` or `Index.html` exists in the current repository inventory. Do not invent integration points; establish the actual app entry-point contract first.
+- WP-09 remains the final integrated/live testing, verification and acceptance stage. Each WP still requires its own documented and user-accepted Exit Audit before the next WP.
+
+**Session close evidence:** documentation-only updates; no application code, database schema, Google account/resource/workbook/Drive folder, OAuth credential, deployment, backup, restore or production data changed/accessed. No tests run. No cost incurred.
