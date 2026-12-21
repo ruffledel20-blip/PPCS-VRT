@@ -1561,3 +1561,13 @@ This wording correction avoids implying that DriveApp alone can measure total Dr
 - No application source code changed. No runtime tests were run. No Google resource, deployment, production data, billing or paid service was used.
 - WP-01 remains OPEN; WP-02 remains gated by accepted formal WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
 - Next action: receive the designated backup-owner storage evidence; then assess it against the documented gate. Do not infer account capacity or mark G05 PASS from a policy document alone.
+
+
+## 64. User clarification — user-driven backup to personal free Drive (2026-12-21)
+
+- User confirmed all PPCS backups will be manually initiated by the user and stored in the user's own existing free Google Drive. No automatic/scheduled backup, time-driven trigger, background backup job, automatic copy or automatic deletion is permitted.
+- User is the designated backup owner. Backup destination is a private folder in that account; server must verify effective identity/Drive authority and enforce the authorized backup action.
+- DEC-047 weekly manual initiation remains a manual target/reminder only, not a scheduled job. Existing 12-week retention, 7-day RPO and 2-business-day RTO remain policy targets; missed manual backup may breach RPO.
+- The earlier request for the user to submit owner identity/storage screenshots before design closure is withdrawn. Actual aggregate storage is checked or confirmed only when the user explicitly requests a backup; if insufficient or uncertain, reject before copying. DriveApp.getStorageUsed() alone is not total Google Account usage.
+- No automatic deletion. Any cleanup is separately user-initiated, exact-package selection, and requires a newer independently verified backup.
+- Owner/destination identity dependency is resolved at design level. WP01-G05 remains OPEN for implementation and separately authorized synthetic restore rehearsal. No account, workbook, Drive folder, backup, restore, deployment, production data or billing was accessed/changed. WP-01 remains OPEN; WP-02 gated; WP-09 final.
