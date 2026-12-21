@@ -672,7 +672,8 @@ The following constraints apply to every server-side create, update, archive, re
 | Project_Documents → Document_Versions → Drive | Every version belongs to one document; Current_Version_ID must belong to that document. Document and version must share the owning project. Drive_File_ID is a private locator only, never an access grant. |
 | Budget / Cost_Transactions → Project | Every transaction belongs to exactly one project and uses the project's approved currency or a separately approved conversion record. Adjustment_Of_Transaction_ID must point to an Actual transaction in the same project and currency; reject adjustment chains/cycles unless a later explicit design allows them. |
 | Deliverables → Deliverable_Reviews | Every review belongs to one deliverable; review version must refer to the deliverable version being reviewed. Reviews are append-only. |
-| Operation_Events → Operation_Journal | Every event references one existing operation; event history is append-only. The operation actor, project scope and affected record references must match the server-resolved operation. |\n| Audit/history records → actor and target | Retain the actor and target IDs as historical references even if the account or source record is later disabled/archived. Do not cascade-delete audit, approval, observation, calculation or access-event history. |
+| Operation_Events → Operation_Journal | Every event references one existing operation; event history is append-only. The operation actor, project scope and affected record references must match the server-resolved operation. |
+| Audit/history records → actor and target | Retain the actor and target IDs as historical references even if the account or source record is later disabled/archived. Do not cascade-delete audit, approval, observation, calculation or access-event history. |
 
 ### General enforcement rules
 
