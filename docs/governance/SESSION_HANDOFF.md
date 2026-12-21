@@ -354,3 +354,13 @@ No application source files have been generated yet. Begin source-code work when
 - Evidence boundary: documentation-only review. No app source, workbook, schema migration, test, Apps Script project, OAuth client, Drive folder, deployment, production data access or sharing-setting change. No paid service or billing activation used.
 - WP-01 remains in progress; WP-02 has not started; WP-09 remains final integrated/live testing and acceptance. Identity, CSRF/session, authorization, private Drive delivery, capacity/concurrency and operation-recovery evidence remain pending.
 - Next: continue bounded field/constraint reconciliation and close only the business rules that can be grounded in confirmed decisions; ask the user only where a business choice is essential. Keep source-code preparation moving on non-security-dependent pieces without assuming an unproven identity or document-delivery model.
+
+
+## 30. DEC-030 — Project Code uniqueness confirmed (2026-12-21)
+
+- User decision: Project_Code is unique within its assigned Portfolio only. Different Portfolios may reuse the same code.
+- Canonical business key: (`Portfolio_ID`, `Project_Code`), consistent with DEC-027's mandatory one-Portfolio-per-Project rule.
+- Updated DECISION_LOG.md with DEC-030; updated DATA_DICTIONARY.md field validation and cross-table uniqueness rules; updated PHYSICAL_DATABASE_SPECIFICATION.md key registry and uniqueness section; updated PHYSICAL_COLUMN_REGISTER.md validation text; updated reconciliation register; and recorded the decision in WP-01 exit audit and work-package register.
+- Portfolio reassignment must check destination-Portfolio uniqueness before saving and must be authorized and audited.
+- Business-rule decision is closed; implementation and automated checks remain pending. WP-01 remains in progress. Do not begin WP-02 or live testing; WP-09 remains the final integrated/live testing and acceptance stage.
+- No application source, workbook, migration, Apps Script project, OAuth client, Drive folder, deployment, production data access or sharing-setting change. No paid service or billing activation used.
