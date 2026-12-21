@@ -669,6 +669,14 @@ Prioritize technologies and services that are available at no additional cost, i
 	• Free HTML, CSS, and JavaScript libraries.
 	• Free development and testing tools.
 	• Existing Google Account capabilities.
+1A. Fixed PPCS Technology Stack — No Platform Substitution
+The PPCS platform is fixed to the following Google-native and free tools:
+	• Google Apps Script — application backend and server-side processing.
+	• Google Sheets — primary application database.
+	• Existing Google Drive storage — document and backup files, subject to available account storage.
+	• GitHub Free — source control and repository collaboration.
+	• Google clasp and free local development/testing tools where suitable.
+Do not propose, evaluate, integrate, migrate to, or build PPCS on another database, hosting platform, cloud provider, external storage service, or alternative application platform. If the required workload or feature cannot fit within the available Google capabilities and quotas, stop normal application operations and explain the limitation. Do not change platforms or silently reduce approved scope/history.
 2. No Paid Services or Unexpected Charges
 Do not introduce, activate, subscribe to, purchase, or recommend implementing any component that could incur:
 	• Subscription fees.
@@ -708,6 +716,11 @@ Design the application to operate efficiently within available free quotas.
 	• Prevent excessive background processing.
 	• Provide warnings when approaching known service limits.
 Do not assume that free-tier resources are unlimited.
+	• At an applicable hard Google resource limit, cease normal PPCS operations, reject new business transactions and state-changing/background work, and fail closed with a clear capacity-stop notification.
+	• Preserve only a minimal static stop/status message and safe read-only Administrator diagnostics/recovery where technically possible without using the exhausted resource.
+	• Do not retry after quota-exceeded errors, automatically delete data, shorten retention, or continue partial multi-step operations.
+	• Resume only after the resource is verified below its safe operating threshold and the stop condition is cleared through an authorized process.
+
 6. Zero-Cost Development and Deployment
 The complete development workflow must prioritize:
 	• Free GitHub repository features.
