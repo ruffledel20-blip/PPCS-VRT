@@ -1072,3 +1072,10 @@ Recorded as WP01-D64 and in the WP-01 Exit Audit template. Source review only; n
 ## 20. WP-01 setup preview / partial-initialization review — 2026-12-21
 
 Reviewed `previewDatabaseSetup()`, `setupDatabase()`, `_initializePpcsWorksheets_()` and `verifyDatabaseSchema()` in SetupDatabase.gs. The preview is read-only. Actual initialization writes sequentially and is not atomic: a later header mismatch or service error can leave earlier missing tabs/headers created. Existing data rows are not cleared; corrected reruns are intended to resume. Setup must be followed by review of its result and `verifyDatabaseSchema()`. Record this as WP01-D65. A future migration runner needs full preflight before writes and explicit resumable recovery. Source review only; no workbook or runtime test. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+
+## 21. WP-01 field-level dictionary reconciliation — 2026-12-21
+
+Compared DATA_DICTIONARY.md and PROJECT_CONTROLS_DATA_DICTIONARY.md against PHYSICAL_COLUMN_REGISTER.md and SetupDatabase.gs. The only material field-set mismatch was Progress_Method_Assignments: the core dictionary had 13 fields while the physical register/initializer already had 15. Aligned the dictionary with DEC-041 by documenting Assignment_Scope and Formula_Version and the exact scope/precedence/versioning rules. Paired logical field labels (for example Created_By / Created_At) intentionally expand to separate physical columns.
+
+Recorded as WP01-D66. Google Sheets does not enforce relational foreign keys, conditional requirements, composite uniqueness or effective-period constraints; these must be validated in the trusted server-side service. Detailed type/length/precision and validator-to-synthetic-case mapping remain open. Source review only; no runtime, workbook, migration, deployment, production data or paid service. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live validation and acceptance.
