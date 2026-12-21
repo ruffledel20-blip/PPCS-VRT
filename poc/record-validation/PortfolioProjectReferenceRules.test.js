@@ -32,7 +32,8 @@ function invalid(result, code) {
 const users = [
   { User_ID: 'U-1', Account_Status: 'Active' },
   { User_ID: 'U-2', Account_Status: 'Suspended' },
-  { User_ID: 'U-3', Account_Status: 'Pending' }
+  { User_ID: 'U-3', Account_Status: 'Pending' },
+  { User_ID: 'U-4', Account_Status: 'Active' }
 ];
 const members = [
   { Project_Member_ID: 'PM-1', Project_ID: 'P-1', User_ID: 'U-1', Membership_Status: 'Active' },
@@ -57,7 +58,7 @@ testCase('rejects missing Project_ID', () => invalid(PPCS_validateProjectManager
 testCase('rejects assigned manager without authoritative arrays', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-1', Project_Manager_User_ID: 'U-1' }, null, null), 'INVALID_PROJECT_MANAGER_CONTEXT'));
 testCase('rejects unknown manager', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-1', Project_Manager_User_ID: 'U-X' }, users, members), 'PROJECT_MANAGER_NOT_FOUND'));
 testCase('rejects inactive manager', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-1', Project_Manager_User_ID: 'U-2' }, users, members), 'PROJECT_MANAGER_NOT_ACTIVE'));
-testCase('rejects manager without active membership', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-1', Project_Manager_User_ID: 'U-2' }, users, members), 'PROJECT_MANAGER_NOT_ACTIVE'));
+testCase('rejects active manager without active membership', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-1', Project_Manager_User_ID: 'U-4' }, users, members), 'PROJECT_MANAGER_NOT_ACTIVE_MEMBER'));
 testCase('rejects membership in a different project', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-3', Project_Manager_User_ID: 'U-1' }, users, members), 'PROJECT_MANAGER_NOT_ACTIVE_MEMBER'));
 testCase('rejects duplicate active membership for same project/user', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-1', Project_Manager_User_ID: 'U-1' }, users, [...members, { Project_Member_ID: 'PM-4', Project_ID: 'P-1', User_ID: 'U-1', Membership_Status: 'Active' }]), 'DUPLICATE_ACTIVE_PROJECT_MEMBERSHIP'));
 testCase('rejects duplicate Project_Member_ID in authoritative rows', () => invalid(PPCS_validateProjectManagerMembership_({ Project_ID: 'P-1', Project_Manager_User_ID: 'U-1' }, users, [...members, { Project_Member_ID: 'PM-1', Project_ID: 'P-1', User_ID: 'U-1', Membership_Status: 'Active' }]), 'DUPLICATE_PROJECT_MEMBER_ID'));
