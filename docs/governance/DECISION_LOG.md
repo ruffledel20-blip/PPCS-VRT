@@ -626,3 +626,8 @@ The user accepted all three recommendations for closing the material WP-01 capac
 ### Capacity and implementation disposition
 
 The 45-table/455-column physical inventory becomes 46 tables/465 columns after adding Baseline_Dependencies. The full-density Baseline_Items scenario remains far above the Google Sheets 20-million-cell file limit; the new dependency snapshot table does not change that conclusion. The approved thresholds in DEC-050 remain unchanged. WP-01/G04 must now use these rules for its expected-density model and bounded zero-cost feasibility assessment. This is a design decision, not implementation or test evidence. No Google resource, live test, deployment, production change, paid service or billing activation is authorized.
+
+
+### DEC-051 capacity consequence
+
+Applying the accepted complete-snapshot rule to maximum-density WBS records produces 127,223,989 cells across the eight directly modelled live tables, Baseline_Items and Baseline_Dependencies for ten baseline versions. Even one complete baseline per project at maximum WBS density produces approximately 21,054,849 cells before the remaining tables, blank grid allocation and history. Google Sheets is no-go for simultaneous maximum-density WBS plus even one complete baseline per project under these assumptions. This is not a typical-use forecast; expected density remains unquantified. Capacity notifications do not remove the structural limit. No functional scope/history reduction or paid service is authorized.
