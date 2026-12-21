@@ -162,6 +162,10 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
   var ports = suppliedPorts || _ppcsProgressServiceDefaultPorts_();
   var portError = _ppcsProgressServiceValidatePorts_(ports);
   if (portError) return _ppcsProgressServiceResult_('DENIED', portError);
+  if (typeof planPpcsProgressConfigurationWrite !== 'function' ||
+      typeof planPpcsProgressConfigurationRecovery !== 'function') {
+    return _ppcsProgressServiceResult_('DENIED', 'The required write and recovery planners are not loaded.');
+  }
 
   if (!request || typeof request.Correlation_ID !== 'string' ||
       !request.Correlation_ID.trim()) {
@@ -222,7 +226,8 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
           return details && details.Request_Descriptor;
         } catch (ignore) { return null; }
       }).filter(function(value) { return value !== undefined && value !== null; });
-      if (descriptors.some(function(value) { return value !== descriptor; })) {
+      if (descriptors.length !== correlated.length ||
+          descriptors.some(function(value) { return value !== descriptor; })) {
         return _ppcsProgressServiceResult_('REJECTED', 'This request ID was previously used for different configuration details.');
       }
       var committed = correlated.filter(function(event) {
