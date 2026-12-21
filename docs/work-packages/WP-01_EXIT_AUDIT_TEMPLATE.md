@@ -163,3 +163,10 @@ AC-33 remains Pending. A documented journal is not proof of correct recovery; is
 
 
 **AC-24 / AC-25 / AC-27 / AC-28 security evidence update (2026-12-21):** Added `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md` based on current official Google documentation. The review clarifies ID-token signature/key-rotation, issuer/audience/expiry, `sub`, GIS CSRF, Apps Script request-interface and RPC/content-response constraints. It defines a detailed isolated synthetic test matrix. It does not prove the implementation. AC-24, AC-25, AC-27 and AC-28 remain Pending; no POC or deployment has been performed.
+
+
+## Additional WP-01 acceptance criterion — Web App and database sharing boundary
+
+| AC-34 | Public Web App availability, authenticated PPCS access, database sharing and private Drive document delivery are distinguished; unauthenticated visitors cannot retrieve protected data; any link-editable database option has its direct-edit bypass risk explicitly documented and accepted or is excluded from production | DEC-025; architecture baseline; identity/document-delivery assessment; synthetic POC evidence; explicit user risk disposition | Pending |
+
+AC-34 remains Pending. The user preference for a Web App link accessible to anyone and a possible Anyone with the link — Editor spreadsheet setting is not production approval. The spreadsheet URL must not be intentionally distributed or exposed by the Web App, but anyone who obtains it can directly edit the spreadsheet and bypass application controls. No actual sharing setting has been changed. Any experiment must use synthetic resources only and must be explicitly authorized.
