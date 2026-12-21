@@ -244,7 +244,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Module_ID | Text ID | Yes | Unique |
 | Project_ID | Text ID | Yes | Parent project |
 | Module_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value |
+| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
 | Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -423,6 +423,8 @@ The detailed design is in `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`.
 | Configured_At | Timestamp | Yes | Server-generated |
 | Change_Reason | Text | No | Required for material method changes |
 
+For a given Project_ID + Target_Type + normalized Target_ID, active assignment effective periods must not overlap. The project-level default (Target_Type=Project, Target_ID blank) is a distinct target and may overlap with more-specific work-item assignments. At a given date, the most-specific valid work-item assignment overrides the project default. Method changes close/supersede the prior effective period and create a new Configuration_Version; do not edit historical calculation snapshots. Effective_From/Effective_To are inclusive; blank Effective_To means no scheduled end.
+
 ### Progress_Observations
 
 | Field | Type | Required | Rule |
@@ -523,8 +525,10 @@ See `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` for the full design. The d
 | Status | Enum | Yes | Active, Inactive |
 | Assigned_By | Text ID | Yes | Authorized Administrator |
 | Assigned_At | Timestamp | Yes | Server-generated |
-| Effective_From | Date | Yes | Start date |
-| Effective_To | Date | No | Optional end date |
+| Effective_From | Date | Yes | Inclusive start date |
+| Effective_To | Date | No | Inclusive end date; blank means no scheduled end |
+
+For the same User_ID + Role_ID + Scope_Type + normalized Scope_ID, active assignment periods must not overlap. Different Role_ID assignments may overlap intentionally; applicable role permissions combine, while direct user Deny and mandatory security restrictions retain precedence. Global scope uses a null Scope_ID; non-global scope requires the matching Portfolio_ID or Project_ID. End an existing assignment and create a new one to change its effective period; preserve the old row for audit.
 
 ### User_Permission_Overrides
 
@@ -537,9 +541,11 @@ See `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` for the full design. The d
 | Scope_ID | Text ID | Conditional | Required for Portfolio or Project |
 | Effect | Enum | Yes | Allow, Deny |
 | Status | Enum | Yes | Active, Inactive |
-| Effective_From | Date | Yes | Start date |
-| Effective_To | Date | No | Optional end date |
+| Effective_From | Date | Yes | Inclusive start date |
+| Effective_To | Date | No | Inclusive end date; blank means no scheduled end |
 | Reason | Text | Yes | Administrative justification |
+
+For the same User_ID + Permission_ID + Scope_Type + normalized Scope_ID, active override periods must not overlap, regardless of Allow or Deny. To change an override, end the previous period and create a new audited row. Different scopes may overlap; evaluate the most-specific applicable scope first as defined in the Administrator Permission Model. Conflicting overlapping overrides are rejected, never resolved by row order.
 | Assigned_By | Text ID | Yes | Authorized Administrator |
 | Assigned_At | Timestamp | Yes | Server-generated |
 
@@ -653,6 +659,14 @@ See `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` for operation-by-o
 A successful copy operation is not a valid recovery point until verification succeeds. Production_Restore is blocked unless the user separately authorizes that specific production operation immediately beforehand. Backup and restore are manually initiated; no automatic retention/deletion is implied.
 
 
+### Effective-period and ordering integrity rules (proposed WP-01 design)
+
+- All Effective_From/Effective_To intervals in User_Roles, User_Permission_Overrides and Progress_Method_Assignments are inclusive. Effective_To may be blank to mean no scheduled end; if present it must be on or after Effective_From.
+- User_Roles: prevent overlapping active periods for the same user, role template and exact scope. Different role templates may be active simultaneously; applicable role permissions combine. Direct user Deny, scope specificity and mandatory security guardrails remain governed by the Administrator Permission Model.
+- User_Permission_Overrides: prevent overlapping active periods for the same user, permission and exact scope, regardless of Effect. Close the previous interval before creating a replacement; never allow simultaneous Allow and Deny rows for the same permission/scope.
+- Progress_Method_Assignments: prevent overlapping active periods for the same target. Project default and more-specific work-item assignments are different targets; the most-specific applicable assignment wins. Configuration versions increase per target.
+- WBS Sequence_No: proposed unique value among siblings sharing the same immediate parent. Reordering is a controlled server-side operation and must not change record IDs or approved baseline snapshots. This remains a proposal pending user acceptance.
+
 ## 11. Cross-table relationship and integrity rules (proposed)
 
 The following constraints apply to every server-side create, update, archive, restore and approval operation. A valid-looking ID is not sufficient: the server must load the referenced record and verify its parent chain and owning project.
@@ -695,7 +709,8 @@ These rules are design constraints, not evidence that Google Sheets can safely e
 | Field | Type | Required | Rule |
 |---|---|---|---|
 | Operation_ID | Text ID | Yes | Server-generated immutable primary key |
-| Idempotency_Key | Text | Yes | Unique within the approved actor/operation scope; prevents duplicate application on retry |
+| Idempotency_Key | Text | Yes | Client-generated high-entropy key reused only for retries of the same user action; unique within Actor_User_ID + Operation_Type |
+| Intent_Fingerprint | Text (SHA-256 hex) | Yes | Server-computed digest of the canonical allowlisted operation intent; excludes credentials, tokens, secrets and sensitive document content; same key with a different fingerprint is rejected |
 | Operation_Type | Enum/Text | Yes | Server-allowlisted business operation code; never a browser-supplied function or table name |
 | Actor_User_ID | Text ID | Yes | Server-verified initiating PPCS user |
 | Project_ID | Text ID | Conditional | Required for project-scoped operation; must match every affected project record |
@@ -725,7 +740,7 @@ These rules are design constraints, not evidence that Google Sheets can safely e
 **Integrity and processing rules**
 
 1. One Operation_Journal record may have many Operation_Events. Events are append-only; corrections are new events.
-2. Operation_ID and Idempotency_Key must be unique according to the approved uniqueness scope. The same idempotency key with different operation intent is rejected.
+2. Operation_ID is unique. Enforce composite uniqueness of Actor_User_ID + Operation_Type + Idempotency_Key. The server computes Intent_Fingerprint from normalized, allowlisted operation intent; a retry with the same key and same fingerprint returns the known result/recovery state, while a different fingerprint is rejected. Project_ID and affected record references are part of the canonical intent where applicable.
 3. Every event must reference an existing operation. Actor and Project_ID must be consistent with the operation and affected records.
 4. The operation type and step codes are server allowlists. Browser input cannot select arbitrary tables, functions or write destinations.
 5. A completed operation is never silently applied again. A retry returns its known result; a partial operation returns its current recovery state.
