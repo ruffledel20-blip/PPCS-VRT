@@ -1,6 +1,6 @@
 # PPCS — Initial Database Schema Design
 
-**Status:** Draft for WP-01 design validation  
+**Status:** Logical design updated following approval of DEC-041; physical register and initializer aligned; implementation verification remains in WP-01  
 **Storage proposal:** Google Sheets  
 **Scope:** Minimum logical foundation; not yet a final sheet-by-sheet implementation specification.
 
@@ -217,17 +217,17 @@ Portfolio cardinality and baseline submitter self-approval are resolved by DEC-0
 This is a logical draft. It is not yet a final Google Sheets column specification or a migration plan. Finalization depends on resolving access-control, workflow, capacity and baseline calculation requirements.
 
 
-## 11. Selectable progress method extension (proposed)
+## 11. Selectable progress method extension
 
-PPCS supports project-level defaults and more specific work-item progress method assignments. Supported method categories include duration-based, quantity-based, manual percentage, manually weighted roll-up and automatically weighted roll-up. A detailed formula and applicability specification is maintained in `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`.
+PPCS supports independent Project defaults for leaf items and parent roll-ups, plus item-specific overrides. Supported methods include duration-based, quantity-based, manual percentage, manually weighted roll-up and automatically weighted roll-up. The detailed formula and applicability rules are maintained in `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`.
 
 Logical data entities:
-- Progress_Method_Catalog — active method and formula versions.
-- Progress_Method_Assignments — project or work-item method, weighting basis, effective dates and configuration version.
+- Progress_Method_Catalog — immutable formula versions, uniquely identified by (`Method_Code`, `Formula_Version`).
+- Progress_Method_Assignments — `Assignment_Scope` distinguishes `LEAF_DEFAULT`, `ROLLUP_DEFAULT` and `ENTITY_OVERRIDE`; each assignment pins `Formula_Version`, weighting basis, inclusive effective dates and a configuration version scoped to the exact project/target/scope key.
 - Progress_Observations — method-specific dated user inputs and approval state.
 - Progress_Calculation_History — append-only result, method/formula/configuration version, input snapshot, immediate-child snapshot and explanation.
 
-The selected method is recorded for every result. Method changes create a new configuration version. Mixed methods are allowed in different branches; each parent uses only its immediate children. Duration-based progress is labelled as time-consumption proxy and is not automatically used for EV. Missing required inputs produce Not calculable. Equal weighting is allowed only when explicitly selected; it is never an automatic fallback.
+Project defaults use a blank Target_ID and either LEAF_DEFAULT or ROLLUP_DEFAULT. An item override uses the exact WBS Target_Type and Target_ID and applies only to that item; it does not cascade. The resolver selects an item override first, otherwise the appropriate Project default based on the server-resolved WBS shape. Active effective-date ranges for the same project/target/scope must not overlap. Configuration versions increment within (`Project_ID`, `Target_Type`, `Target_ID`, `Assignment_Scope`). Formula versions are immutable; an assignment must reference an existing method/version pair. Missing, overlapping or unsupported configuration produces Not calculable rather than a guessed method. Mixed methods are allowed in different branches; each parent uses only its immediate children. Duration-based progress is labelled as a time-consumption proxy and is not automatically used for EV. Equal weighting is allowed only when explicitly selected; it is never an automatic fallback.
 
 ## 12. Administrator-configurable permissions extension (proposed)
 
@@ -324,3 +324,8 @@ The current logical `Progress_Method_Assignments` entity needs two additional fi
 The catalogue should allow multiple immutable versions of one method family, uniquely identified by (`Method_Code`, `Formula_Version`). Assignment configuration versions increment within the exact project/target/scope key. Active effective-date ranges are inclusive and must not overlap for the same key. An item-specific override applies only to that item; it does not cascade to descendants. The server resolves an override first, then the matching Project default based on the item's authoritative WBS shape.
 
 This is a logical proposal only. The physical column register and `SetupDatabase.gs` have not been changed. If accepted, the physical register, initializer, schema-consistency test and any migration plan must be updated together. See `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` section 12 for the full rules and required verification cases.
+
+
+## 11A. Approved progress configuration schema correction (DEC-041)
+
+The user approved adding `Assignment_Scope` and `Formula_Version` to `Progress_Method_Assignments`. The physical register and `SetupDatabase.gs` now contain these fields in the same order. `Progress_Method_Catalog` identifies a formula by the composite key (`Method_Code`, `Formula_Version`), not by Method_Code alone. This correction adds two physical columns and does not add a table. The schema consistency harness must verify 44 tables and 446 columns. This is a development-source schema change only; no existing Google workbook was migrated or modified. Any previously created development workbook must be backed up and migrated deliberately before the revised initializer is used against it.
