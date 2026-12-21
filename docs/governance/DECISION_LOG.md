@@ -239,3 +239,17 @@ The value remains a non-negative integer. The same sequence number may be reused
 The reverse direction is a distinct directed dependency, not a duplicate of the forward direction. However, every proposed edge must pass cycle detection; reject any dependency that would create a scheduling cycle. Existing same-project, eligible-endpoint, self-link and ancestor/descendant checks continue to apply. The application must enforce these rules server-side because Google Sheets has no native relational unique or cycle constraints.
 
 Business rule confirmed; application enforcement, concurrency handling and synthetic duplicate/update/reverse-edge/cycle verification remain pending. This decision does not constitute test evidence or close WP-01.
+
+## DEC-033 — Initial scheduling conventions (2026-12-21)
+
+**Status: Confirmed by user.** The following conventions govern the initial PPCS scheduling release:
+
+1. **Whole working-day duration and inclusive counting.** Planned durations use whole working days. Both the start and finish working dates count. A one-working-day item starts and finishes on the same working date.
+2. **Non-working planned dates are rejected.** A planned start or finish on a non-working date under the applicable project calendar is invalid. The system must not silently shift dates to another day.
+3. **One active project calendar for initial planning.** One active calendar version governs new planning for a Project at a time. Calendar versions remain preserved; existing schedules and approved baselines retain the exact version they used.
+4. **Dependency types and lag.** Initial release supports Finish-to-Start (FS), Start-to-Start (SS), Finish-to-Finish (FF) and Start-to-Finish (SF). Lag is zero or a positive whole number of working days. Negative lag/lead is excluded.
+5. **No automatic successor date movement.** Adding or changing a dependency must not silently move successor dates. The application must calculate/show the resulting constraint impact and require an authorized, explicit rescheduling confirmation before dates are changed.
+6. **Parent schedule summaries.** Parent start and finish dates are derived from their immediate children. Parent duration is the overall working-day span across those dates, counting the applicable project calendar once; it is not the sum of child durations.
+7. **Critical path deferred.** Critical-path calculations are excluded from the initial scheduling release and may be introduced only after a separate design and verification of the basic scheduling engine, including calendar, constraints, milestones and actual-progress treatment.
+
+These are approved design requirements, not evidence of implementation. Server-side validation, schedule calculations, impact preview, explicit rescheduling, calendar-version handling and automated verification remain WP-01 implementation/design work. No live testing is authorized before WP-09.
