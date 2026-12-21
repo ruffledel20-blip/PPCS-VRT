@@ -6,7 +6,7 @@
 
 **Physical rules:** Every field occupies one separate column. Paired labels in the dictionaries are expanded into separate columns. The first column is not assumed to be the primary key unless the table's primary key is explicitly identified in `PHYSICAL_DATABASE_SPECIFICATION.md`. Headers must match exactly; a mismatch stops writes.
 
-**Tables covered:** 44. **Logical field rows before expanding paired labels:** 439. **Physical columns after expansion:** 443.
+**Tables covered:** 44. **Logical field rows before expanding paired labels:** 441. **Physical columns after expansion:** 445.
 
 ## Users
 
@@ -208,7 +208,7 @@
 | 1 | `Module_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Parent project |
 | 3 | `Module_Name` | Text | Yes | Non-empty |
-| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Project_ID |
 | 5 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | 6 | `Status` | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -219,7 +219,7 @@
 | 1 | `Activity_ID` | Text ID | Yes | Unique |
 | 2 | `Module_ID` | Text ID | Yes | Parent module |
 | 3 | `Activity_Name` | Text | Yes | Non-empty |
-| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Module_ID |
 | 5 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | 6 | `Status` | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -230,13 +230,14 @@
 | 1 | `Task_ID` | Text ID | Yes | Unique |
 | 2 | `Activity_ID` | Text ID | Yes | Parent activity |
 | 3 | `Task_Name` | Text | Yes | Non-empty |
-| 4 | `Owner_User_ID` | Text ID | No | Must be an authorized project member |
-| 5 | `Planned_Start` | Date | No | Validate against Planned_Finish |
-| 6 | `Planned_Finish` | Date | No | Validate against Planned_Start |
-| 7 | `Actual_Start` | Date | No | Cannot be after Actual_Finish |
-| 8 | `Actual_Finish` | Date | No | Cannot be before Actual_Start |
-| 9 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight |
-| 10 | `Status` | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Activity_ID |
+| 5 | `Owner_User_ID` | Text ID | No | Must be an authorized project member |
+| 6 | `Planned_Start` | Date | No | Validate against Planned_Finish |
+| 7 | `Planned_Finish` | Date | No | Validate against Planned_Start |
+| 8 | `Actual_Start` | Date | No | Cannot be after Actual_Finish |
+| 9 | `Actual_Finish` | Date | No | Cannot be before Actual_Start |
+| 10 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight |
+| 11 | `Status` | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
 ## Sub_Tasks
 
@@ -245,13 +246,14 @@
 | 1 | `Sub_Task_ID` | Text ID | Yes | Unique |
 | 2 | `Task_ID` | Text ID | Yes | Parent task |
 | 3 | `Sub_Task_Name` | Text | Yes | Non-empty |
-| 4 | `Owner_User_ID` | Text ID | No | Must be an authorized project member |
-| 5 | `Planned_Start` | Date | No | Validate against Planned_Finish |
-| 6 | `Planned_Finish` | Date | No | Validate against Planned_Start |
-| 7 | `Actual_Start` | Date | No | Validate against Actual_Finish |
-| 8 | `Actual_Finish` | Date | No | Validate against Actual_Start |
-| 9 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
-| 10 | `Status` | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Task_ID |
+| 5 | `Owner_User_ID` | Text ID | No | Must be an authorized project member |
+| 6 | `Planned_Start` | Date | No | Validate against Planned_Finish |
+| 7 | `Planned_Finish` | Date | No | Validate against Planned_Start |
+| 8 | `Actual_Start` | Date | No | Validate against Actual_Finish |
+| 9 | `Actual_Finish` | Date | No | Validate against Actual_Start |
+| 10 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
+| 11 | `Status` | Enum | Yes | Not Started, In Progress, Blocked, Completed, Cancelled |
 
 ## Dependencies
 
@@ -493,7 +495,6 @@
 | 9 | `Status` | Enum | Yes | Pending, Running, Succeeded, Failed, Verification_Failed |
 | 10 | `Verification_Summary` | Text | No | Record the checks performed and their outcome |
 | 11 | `Error_Code` | Text | No | Safe non-secret failure classification |
-| 12 | `Operation_Events → Operation_Journal` | Every event references one existing operation; event history is append-only. The operation actor, project scope and affected record references must match the server-resolved operation. | \n | Audit/history records → actor and target |
 
 ## Operation_Journal
 
@@ -520,13 +521,13 @@
 |---:|---|---|---|---|
 | 1 | `Operation_Event_ID` | Text ID | Yes | Server-generated immutable primary key |
 | 2 | `Operation_ID` | Text ID | Yes | Must reference one Operation_Journal record |
-| 4 | `Step_Code` | Text | Yes | Server-allowlisted step identifier |
-| 5 | `Event_Type` | Enum | Yes | Prepared, Step_Started, Step_Applied, Step_Failed, Verification_Passed, Verification_Failed, Recovery_Started, Recovery_Completed, Recovery_Failed, Abandoned |
-| 6 | `Event_At` | Timestamp | Yes | Server timestamp |
-| 7 | `Outcome` | Enum | Yes | Controlled result code |
-| 8 | `Affected_Record_References` | Text | Conditional | Internal typed IDs only; no secrets, tokens or full request payload |
-| 9 | `Error_Code` | Text | Conditional | Safe diagnostic code |
-| 10 | `Notes` | Text | Conditional | Minimal operational note; must not contain credentials, tokens or sensitive document contents |
+| 3 | `Step_Code` | Text | Yes | Server-allowlisted step identifier |
+| 4 | `Event_Type` | Enum | Yes | Prepared, Step_Started, Step_Applied, Step_Failed, Verification_Passed, Verification_Failed, Recovery_Started, Recovery_Completed, Recovery_Failed, Abandoned |
+| 5 | `Event_At` | Timestamp | Yes | Server timestamp |
+| 6 | `Outcome` | Enum | Yes | Controlled result code |
+| 7 | `Affected_Record_References` | Text | Conditional | Internal typed IDs only; no secrets, tokens or full request payload |
+| 8 | `Error_Code` | Text | Conditional | Safe diagnostic code |
+| 9 | `Notes` | Text | Conditional | Minimal operational note; must not contain credentials, tokens or sensitive document contents |
 
 ## Risks
 
