@@ -164,3 +164,9 @@ This document is an initial design baseline for review. It does not authorize pr
 ## 16. Calendar and scheduling design extension (proposed)
 
 The detailed project calendar and scheduling specification is in `PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`. It defines explicit project calendars, version retention, time-zone/date-only conventions, whole working-day durations, FS/SS/FF/SF dependency constraints, non-negative working-day lag, cycle prevention, derived parent dates, controlled rescheduling after calendar changes, and baseline snapshots. Critical-path calculation and advanced scheduling are deferred until separately designed and verified. All additions remain proposed pending user review.
+
+
+
+## 17. Platform and identity feasibility gate (research update)
+
+See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. Official Google documentation confirms that owner-executed web apps may not expose active-user email and accessing-user execution operates under the visitor's authority. Google ID tokens require server-side signature, issuer, audience and expiry verification, and the stable sub claim is the account key. Therefore the proposed Apps Script execution mode and external-user authentication remain unapproved. Do not use tokeninfo as a production shortcut or share the central spreadsheet/Drive folder with Clients. A synthetic isolated proof is required before architecture approval.
