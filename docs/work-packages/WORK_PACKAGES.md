@@ -801,3 +801,16 @@ The helper validates against an explicit server-owned specification: required/op
 **Boundary:** this is a reusable field-shape layer only. It does not implement table-specific schemas, foreign keys, same-project/portfolio scope, composite uniqueness, date overlap, workflow transitions, authorization, locking, persistence, audit or a Google Sheets adapter. No table is considered fully validated by this helper alone.
 
 **Evidence:** exact committed helper and test harness executed in an isolated JavaScript V8 runtime with minimal Node built-in shims: 39/39 passed. No Apps Script, Google resources, live database, deployment, production data or paid service was used. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+
+## WP-01 Portfolio and Project field specifications (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D70 | Add server-owned field specifications for Portfolio and Project records and test documented field/date rules | `PortfolioProjectFieldRules.gs`, `poc/record-validation/PortfolioProjectFieldRules.test.js`, `docs/database/RECORD_VALIDATION_CONTRACT.md` | Complete — 18/18 isolated V8 synthetic cases passed |
+
+Portfolio specification covers its four canonical fields and exact status values. Project specification covers all ten canonical fields and exact status values, with Start_Date ≤ Finish_Date when both are present. No unapproved field limits or enum values were added.
+
+The generic shape helper is reused. Foreign keys, active owner/manager membership, Project_Code uniqueness, record-ID create/update semantics, authorization, lock/re-read, persistence and audit remain unimplemented service work. Date objects must be normalized consistently by the caller; mixed date representations fail closed.
+
+**Combined pure validation evidence:** 39/39 generic record-shape cases plus 18/18 Portfolio/Project cases = 57/57 passed in isolated JavaScript V8 execution with minimal Node built-in shims. No Apps Script/Sheets runtime test. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
