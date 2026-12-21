@@ -130,7 +130,7 @@ A unique active membership rule must prevent duplicate active membership rows fo
 |---|---|---:|---|
 | Project_ID | Text ID | Yes | Unique |
 | Portfolio_ID | Text ID | Yes | Mandatory; must reference exactly one existing Portfolio in the same organization. A project cannot be unassigned or assigned to multiple portfolios. |
-| Project_Code | Text | Yes | Unique business-facing code |
+| Project_Code | Text | Yes | Unique within Portfolio_ID; duplicate Project_Code is permitted in different portfolios (DEC-030) |
 | Project_Name | Text | Yes | Non-empty |
 | Client_Reference | Text | No | Non-sensitive client reference |
 | Start_Date | Date | No | Must not be after Finish_Date |
@@ -678,7 +678,7 @@ The following constraints apply to every server-side create, update, archive, re
 ### General enforcement rules
 
 1. Use server-generated immutable primary keys; enforce uniqueness for IDs and declared business keys.
-2. Use composite uniqueness only where the scope is defined: Calendar_Version within Project_ID, Baseline_Version within Project_ID, Revision_No within Document_ID, and active membership within Project_ID + User_ID. Project_Code is required, but its uniqueness scope (organization-wide or portfolio-wide) remains unapproved; do not enforce a business-key uniqueness rule until confirmed.
+2. Enforce composite uniqueness at the confirmed scope: Project_Code within Portfolio_ID (`DEC-030`); Calendar_Version within Project_ID; Baseline_Version within Project_ID; Revision_No within Document_ID; and active membership within Project_ID + User_ID. Different portfolios may reuse the same Project_Code.
 3. Use explicit foreign-key validation in the application because Google Sheets does not provide relational database foreign-key enforcement. A failed lookup or ambiguous polymorphic reference must reject the write; never accept an unverified ID.
 4. For polymorphic references (Entity_Type + Entity_ID, Scope_Type + Scope_ID, Predecessor_Type + Predecessor_ID), validate that the type maps to exactly one permitted table and that the record exists in the expected scope. Never use a free-form table name from the browser.
 5. Archive is not physical deletion. Preserve immutable IDs and history; permanent deletion is a separate restricted process and is not part of the initial design.
