@@ -177,3 +177,30 @@ Official references:
 - Google ID-token server verification requirements: https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
 
 This is a technical feasibility finding, not a new user-approved business decision. No source authentication code, deployment, OAuth client, Google resource or live test was created or run by this assessment.
+
+
+## 13. External zero-cost identity-verification candidate review (2026-12-21)
+
+A limited research pass identified Cloudflare Workers Free as a technically plausible *verification-only* companion to Apps Script, not as an approved PPCS platform choice.
+
+Official Cloudflare documentation states:
+- Workers Free is listed at **$0/month**, with 100,000 requests/day across the account and 10 ms CPU time per request.
+- The free-plan limits also include 128 MB memory and 50 subrequests per invocation.
+- Cloudflare Workers exposes `crypto.subtle` / Web Crypto and documents RSASSA-PKCS1-v1_5 verification support.
+- The free tier is limited; the documented paid Workers plan starts at $5/month. The PPCS design must never enable/upgrade to that plan. Exceeding free limits must result in a safe failure, not a paid fallback.
+
+A possible boundary is: the browser supplies a Google ID token to an Apps Script server function; Apps Script calls a narrowly scoped Worker verifier server-to-server; the Worker verifies Google's signature and claims using native Web Crypto and returns a minimal authenticated assertion. Apps Script must independently bind the verified `sub` to `User_Identities`, check account status, enforce all project/feature/action permissions and create/revoke PPCS sessions. The Worker must not receive project records, Sheets data, Drive file content or authorization rules. The assertion must be cryptographically bound to the server request/one-time challenge; a plain unsigned JSON response must never be trusted.
+
+This is only a design candidate. Before approval it requires a threat model, secure secret exchange/rotation, request-origin and replay protections, key rotation/cache handling, synthetic positive/negative token tests, CPU benchmarking, failure-mode tests, and proof that the account remains on the $0 Free plan with no billing activation or automatic paid upgrade. Do not store sessions in Workers KV for this candidate unless its free write/delete limits and consistency are separately justified; a stateless verifier avoids adding that storage dependency.
+
+**No Cloudflare account, Worker, DNS, API key, deployment or other external resource has been created.** This assessment is research only and does not authorize external account creation. The user must explicitly authorize any account/resource setup after the exact free-only controls are explained.
+
+Official references:
+- Cloudflare Workers pricing: https://www.cloudflare.com/plans/developer-platform-pricing/
+- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- Cloudflare Workers Web Crypto: https://developers.cloudflare.com/workers/runtime-apis/web-crypto/
+- Google ID-token verification: https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+
+### Library screening note
+
+The pure-JavaScript `jsrsasign` library is not a suitable new production dependency: its own project announcement states end of support on 14 August 2026 and that its npm packages are deprecated. The `jose` library documents support for Cloudflare Workers, but Apps Script V8 lacks the standard Web Crypto APIs it expects. Therefore, prefer a maintained runtime-native verifier over importing an unsupported cryptographic library into Apps Script.
