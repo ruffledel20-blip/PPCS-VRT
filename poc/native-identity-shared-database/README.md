@@ -23,6 +23,8 @@ This is not the PPCS application and does not connect to the real PPCS database 
 - Do not enter passwords, tokens, secrets, real client information or production identifiers.
 - The raw identity token is never returned to the browser, logged or stored.
 - The returned subject fingerprint is a full SHA-256 diagnostic hash of the stable subject, used only to compare synthetic accounts and populate the POC allowlist. It is not a login credential or a production identity key.
+- Identity is not confirmed unless the token audience exactly matches the expected OAuth client ID configured in the server-side Script Property `PPCS_POC_EXPECTED_ID_TOKEN_AUDIENCE`. An audience claim being merely present is not sufficient.
+- The token's `email_verified` claim must be true. If `Session.getActiveUser().getEmail()` is available, it must also match the token email; a blank active-user email is recorded as unavailable, not treated as a mismatch. The token email must match the effective-user email.
 - The write test changes only cells B2:C2 in a tab named PPCS_POC_TEST, after checking the workbook title prefix and A1 marker.
 - The test must not be deployed until the user explicitly authorizes the test resource/deployment and the exact Google setup is confirmed to be free.
 - No Firebase, Cloudflare, external identity verifier, paid API, billing activation or paid quota is used.
@@ -54,7 +56,8 @@ Only after a separate test workbook is explicitly authorized and created:
 4. Leave cells B2:C2 empty. The probe writes only to these two cells.
 5. Set the dummy workbook to **Anyone with the link — Editor**. Do not send its URL to test users during the normal Web App scenario.
 6. In the separate Apps Script project's Script Properties, set `PPCS_POC_SPREADSHEET_ID` to the dummy workbook ID. Do not expose this property in the browser.
-7. After test accounts A and B run the identity check, copy only their full subject fingerprints into `PPCS_POC_ALLOWED_SUBJECT_FINGERPRINTS`, one fingerprint per line. Do not add the control account's fingerprint. This POC-only allowlist demonstrates server-side application access control; it does not replace the production permission model.
+7. Configure `PPCS_POC_EXPECTED_ID_TOKEN_AUDIENCE` in the POC project's Script Properties to the exact OAuth client ID that is expected in the Apps Script-issued identity token's `aud` claim. Obtain this value from the Apps Script project's associated Google Cloud OAuth configuration; do not guess it. If the expected client ID cannot be established without enabling billing or creating a paid resource, stop and ask. The diagnostic fails closed while this property is absent or does not match.
+8. After test accounts A and B run the identity check, copy only their full subject fingerprints into `PPCS_POC_ALLOWED_SUBJECT_FINGERPRINTS`, one fingerprint per line. Do not add the control account's fingerprint. This POC-only allowlist demonstrates server-side application access control; it does not replace the production permission model.
 
 ## Test sequence
 
@@ -65,9 +68,9 @@ Only after a separate test workbook is explicitly authorized and created:
 5. Repeat with synthetic Google account A in a new session. The fingerprint should match.
 6. Repeat with synthetic Google account B. Its fingerprint should differ from account A.
 7. Give account A and account B only the Web App URL. Confirm both pass the server-side POC allowlist and can perform the bounded dummy write to B2:C2.
-8. Open the Web App with control account C. The identity diagnostic should work, but workbook access and write must be denied by the server-side POC allowlist. This is an application-level denial, not a Google Sheets permission denial: the anyone-with-link setting does not create a per-user deny list.
-9. Separately verify the direct-link consequence by opening the dummy workbook URL with a test account. Record whether Google allows direct Editor access and whether a resource key is required. Do not send this URL to ordinary test users.
-10. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
+9. Open the Web App with control account C. The identity diagnostic should work, but workbook access and write must be denied by the server-side POC allowlist. This is an application-level denial, not a Google Sheets permission denial: the anyone-with-link setting does not create a per-user deny list.
+10. Separately verify the direct-link consequence by opening the dummy workbook URL with a test account. Record whether Google allows direct Editor access and whether a resource key is required. Do not send this URL to ordinary test users.
+11. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
 11. Record exact settings, scopes, errors and results in the evidence template.
 
 ## Interpretation
