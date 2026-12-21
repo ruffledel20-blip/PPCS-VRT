@@ -59,3 +59,29 @@ Official Google documentation reviewed for WP-01:
 - A personal Google account has up to 15 GB shared across Drive, Gmail and Photos; PPCS does not receive a dedicated 15 GB allocation.
 
 No maximum PPCS users, projects or records has been approved. Capacity must be tested with synthetic data against expected workload. Do not request paid upgrades or quota increases as part of this programme.
+
+
+## 8. Updated platform limits and design implications (2026-12-21)
+
+Official Google documentation reviewed:
+
+- Google Sheets cell ceiling: Google announced on 2026-09-10 that the limit increased from 10 million to **20 million cells per spreadsheet**, for new, existing and imported spreadsheets, with availability for personal Google accounts and Workspace customers. This is a hard product limit, not a recommended working size or a performance/capacity guarantee.
+- Sheets API: published standard quotas are 300 read requests/minute/project and 60 read requests/minute/user/project; write requests have the same 300/project and 60/user/project figures. Quotas are refilled each minute. Google recommends a maximum request payload of about 2 MB for performance and documents a 180-second processing timeout for a request. A single Sheets API request is applied atomically; separate requests are not one combined transaction. API use is stated by Google to be available at no additional cost.
+- Apps Script: ordinary execution is limited to six minutes; current published simultaneous execution limits are 30 per user and 1,000 per script. Service quotas differ by account type, can change without notice and can stop executions when exceeded. These values must be rechecked before implementation/deployment.
+- LockService: script locks can serialize critical sections across users of the same script, but serialization can reduce write throughput and does not make a sequence of spreadsheet writes transactional. A document lock may be unavailable in standalone/web-app contexts; use only a lock type confirmed for the chosen execution model.
+
+Design implications:
+1. Treat 20 million cells as a stop ceiling, not a target. Define a lower operational threshold using measured response time, error rate and available storage headroom.
+2. Use batch reads/writes, bounded data ranges, server-side filtering/pagination and minimal spreadsheet service calls. Avoid per-cell calls and full-sheet scans on normal user requests.
+3. Keep application users from directly editing the underlying data sheets; otherwise they can bypass server validation, authorization, audit and locking.
+4. Serialize only critical write sections; do not hold a global script lock during slow calculations, file transfers or user interaction.
+5. Use an operation journal with unique operation IDs, explicit prepared/applied/failed or recovery-required states, and idempotent retries for multi-sheet business operations. Add compensating/recovery handling for partial completion. Do not claim database-style transactions.
+6. Treat API quota errors and Apps Script quota/runtime errors as expected failure modes: bounded exponential backoff for retryable 429/rate-limit responses, a maximum retry count, user-safe failure messages and no duplicate writes.
+7. Avoid relying on spreadsheet formulas as the authoritative calculation engine for large tables. Keep business calculations server-controlled, versioned and auditable; use formulas only where their recalculation and performance behavior is acceptable.
+8. No numeric maximum for users, concurrent users, projects, rows or attachments is approved. Capacity remains unproven until expected workload is agreed and isolated synthetic tests record latency, error rates, lock wait, runtime, quota consumption and data-integrity results.
+
+Official references:
+- https://workspaceupdates.googleblog.com/2026/09/doubled-cell-limits-in-google-sheets-now-generally-available.html
+- https://developers.google.com/workspace/sheets/api/limits
+- https://developers.google.com/apps-script/guides/services/quotas
+- https://developers.google.com/apps-script/reference/lock/lock-service
