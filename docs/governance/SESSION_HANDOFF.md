@@ -524,3 +524,16 @@ undefined
 - AC-56 remains Pending: synthetic proof must confirm external-user identity, authorized access to a dummy workbook, denial without workbook permission, revocation behavior, exact scopes and zero-cost operation. Drive document access remains a separate open item.
 - No Apps Script project, spreadsheet, OAuth client, deployment, sharing change, production access, paid service, billing activation or live test was created/performed.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## 45. DEC-037 — native Apps Script OpenID identity-token candidate (2026-12-21)
+
+- Rechecked the live development branch after the DEC-036 documentation updates; current branch head before this entry was fd36e1f8c121655442046eeffda3b403903aa581. Only development is active for programme work; main remains inactive.
+- Found an official Apps Script capability: ScriptApp.getIdentityToken() returns an OpenID Connect identity token for the effective user when openid is granted. The official example decodes its payload to read the Google profile ID.
+- Google's OpenID Connect reference confirms sub is the stable, never-reused Google account identifier; email is not a suitable permanent identity key.
+- Recorded DEC-037 as a technical finding and updated the platform/identity assessment, identity/document-delivery assessment, SECURITY_POC_PLAN, cost register, WP-01 Exit Audit and Work Package Register.
+- Candidate: USER_ACCESSING Web App; server obtains ScriptApp.getIdentityToken(); server decodes only the runtime-issued token and uses sub as the identity key. Raw tokens must never be returned, logged or persisted. No browser-supplied token is trusted.
+- Added WP01-D30 / AC-57. The effective-user mapping and shared dummy-workbook access remain untested. The identity gate is not passed.
+- No Apps Script project, OAuth client, spreadsheet, deployment, sharing change, production access, paid service, billing activation or external verifier was created/used.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
