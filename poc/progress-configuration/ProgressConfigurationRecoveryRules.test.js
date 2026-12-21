@@ -85,7 +85,7 @@ test('New assignment with no prior row can record failure', () => {
   const result = planner({ transaction: tx({ Prior_Assignment_ID: '', Expected_Prior_Effective_To: '', Prior_Close_Effective_To: '' }), currentAssignments: [], auditEvents: [prepared] });
   action(result, 'RECORD_FAILED');
 });
-test('Invalid effective date blocks recovery', () => manual(run({ transaction: tx({ New_Assignment: Object.assign({}, expected, { Effective_From: '2026-02-30' }) }) }));
+test('Invalid effective date blocks recovery', () => manual(run({ transaction: tx({ New_Assignment: Object.assign({}, expected, { Effective_From: '2026-02-30' }) }) })));
 test('Input rows remain unchanged', () => {
   const old = Object.assign({}, prior), draft = Object.assign({}, expected, { Status: 'Draft' });
   run({ currentAssignments: [old, draft] });
