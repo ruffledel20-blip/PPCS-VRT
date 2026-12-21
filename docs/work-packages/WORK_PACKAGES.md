@@ -827,3 +827,56 @@ Portfolio candidates now validate field shape, active owner reference and existi
 Project Manager membership is not permission. Actor authorization, manager action permission, organization context, server data loading, lock/re-read, persistence and audit remain unimplemented.
 
 **Combined pure validation evidence:** 39 generic shape + 18 Portfolio/Project field + 19 reference + 23 composed candidate + 28 ProjectRules = **127/127** isolated JavaScript V8 synthetic cases. No Apps Script/Sheets runtime or live test. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+## Programme-wide Work Package scope and closure baseline — DEC-042 (2026-12-21)
+
+**Status: Approved by the user. This section is binding.**
+
+### Fixed scope boundaries
+
+The purpose of each WP is limited to the deliverables below. A feature not listed as an in-scope deliverable must not be added merely because it is related or technically possible. If a necessary deliverable is discovered to be missing, submit it through change control and assess whether it belongs in the current WP or a later WP.
+
+| WP | In-scope deliverables | Explicit exclusions / boundaries |
+|---|---|---|
+| **WP-01 — Architecture and Database Foundation** | Target architecture; platform/zero-cost feasibility; logical and physical data model; data dictionary and schema; table relationships; database setup and safe initialization design; foundational record-shape/reference/integrity rules; capacity, concurrency, backup and recovery feasibility; technical decision records. | Full authentication and permission implementation; portfolio/project business screens; complete WBS/scheduling workflows; Gantt and progress features; project-control and finance workflows; full reporting; final integrated/live testing. |
+| **WP-02 — Security and User Permissions** | Supported user identity and account lifecycle; authentication/session approach; user onboarding and status; roles and custom role templates; project membership; feature/action permissions and scoped overrides; server-side authorization; protected-operation access tests. | Rebuilding the database architecture; implementing portfolio/project, WBS, scheduling, progress, finance or reporting business features. |
+| **WP-03 — Portfolio and Project Management** | Organization-level administration needed for portfolios/projects; portfolio lifecycle; project creation and maintenance; mandatory one-Portfolio-per-Project relationship; portfolio-scoped Project Code uniqueness; project ownership/manager assignment; portfolio and project information views. | WBS execution and scheduling; Gantt; progress calculations; detailed project-control/finance workflows; final integrated testing. |
+| **WP-04 — WBS and Scheduling** | Project → Module → Activity → Task → Sub-Task; WBS creation/maintenance and sequence; project calendars and working days; schedule dates/durations; dependencies, lag and cycle prevention; parent summary dates; baseline schedule structure and version references. | Gantt presentation; progress calculation/roll-up implementation; unrelated project-control and finance workflows. |
+| **WP-05 — Gantt, Progress and Milestones** | Gantt view; progress method catalogue and configuration; duration, quantity, manual and weighted progress methods; formula versioning; progress roll-up/history; milestone creation, tracking and status. | Rebuilding WBS/scheduling rules; general risk/issue/quality/change management; accounting or payroll; unrelated reporting expansion. |
+| **WP-06 — Project Controls** | Agreed project risk, issue, change, quality, deliverable/review and control registers; their approved workflows, ownership, status, history and project-level control views. | Reimplementing portfolio/project, WBS, schedule, Gantt or progress capabilities; introducing unapproved specialist modules. |
+| **WP-07 — Administration and Finance** | System administration/configuration not already delivered in WP-02; agreed project budget, cost transaction, adjustment and financial-control workflows; administrative controls and supporting views expressly listed in the approved requirements. | Accounting ledger, payroll, procurement, tax, enterprise resource planning or other financial modules not expressly approved; duplicate document/report features owned by other WPs. |
+| **WP-08 — Governance and Reporting** | Audit/event visibility; agreed management and portfolio/project reports; dashboards and exports; governance records, notifications and agreed close-out/lessons-learned functions. | Rebuilding operational features from earlier WPs; adding new business modules solely to enrich reports; final integrated/live acceptance testing. |
+| **WP-09 — Final Integrated Testing and Acceptance** | Integrated end-to-end tests; final live validation; cross-WP verification; defect triage and correction necessary for agreed acceptance; user acceptance; release-readiness and final acceptance record. | New feature development, scope expansion or redesign unrelated to a demonstrated acceptance failure. New requirements go through change control and are not silently absorbed into WP-09. |
+
+These boundaries clarify the existing WP sequence; they do not silently approve new product requirements or change confirmed user decisions.
+
+### Mandatory exit gate — applies to every WP
+
+A WP is eligible for **PASS / CLOSED** only when all of the following are evidenced:
+
+1. **Scope:** every mandatory in-scope deliverable is complete; exclusions and deferred items are respected.
+2. **Acceptance:** each mandatory acceptance criterion is met and linked to objective evidence.
+3. **Verification:** required source review, design review and isolated/non-live tests for that WP pass. Live integrated testing remains exclusively WP-09.
+4. **Defects and risks:** no unresolved critical/high-severity defect prevents the WP from fulfilling its purpose. Lower-severity items are documented with impact, owner, destination WP/backlog and disposition.
+5. **Dependencies and handover:** required outputs, interfaces, decisions, known limitations and next-WP inputs are documented.
+6. **Audit:** the formal WP Exit Audit records the criteria, evidence, defects/risks, carry-forward items and recommendation.
+7. **Acceptance:** the user accepts the PASS exit audit and authorizes progression.
+
+**Status meanings**
+- **PASS / CLOSED:** all mandatory exit conditions are met and the user accepts the audit. The next WP may start.
+- **CONDITIONAL / OPEN:** only bounded corrective actions remain, with exact criteria and evidence needed. The WP remains open; the next WP does not start.
+- **FAIL / OPEN:** one or more mandatory criteria fail, a required deliverable is missing, or a blocking critical/high issue remains. Correct only the affected item and recheck it.
+
+### Scope-change, audit and reopening rules
+
+- Scope is frozen after approval. A proposed addition or removal must document the reason, expected benefit, affected deliverables/criteria, dependencies, cost (which must remain zero unless the user separately approves otherwise), schedule impact and explicit user approval.
+- Work belonging to a later WP is recorded there rather than used to expand the current WP. Optional enhancements are backlog items and do not block closure.
+- Do not repeat an accepted review or test without new material evidence, a failed criterion, or a documented change.
+- Each WP has one planned completion review and one formal exit audit. A failed criterion permits a targeted correction and targeted evidence recheck, not an automatic restart of the entire audit.
+- Only PASS closes a WP. Conditional status is not closure. Any waiver/exception requires explicit user approval and a recorded impact.
+- A closed WP remains closed unless new material evidence demonstrates a critical defect, security issue or failed accepted requirement, or the user approves a scope change. Reopening is limited to the affected criterion/deliverable.
+- WP-01 through WP-08 must each pass their exit audits before WP-09 begins. WP-09 remains the final integrated/live testing and acceptance stage.
+
+### Retrospective application to WP-01
+
+The framework applies immediately to WP-01. Existing completed source reviews, reconciliations and synthetic test evidence must be reused rather than repeated. Work belonging to WP-02 through WP-08 must be transferred to the relevant WP where it is not a WP-01 foundation deliverable. WP-01 remains **OPEN** until its remaining mandatory foundation deliverables and feasibility gates are satisfied and its formal exit audit receives user acceptance. This framework does not waive unresolved identity, document-access, capacity, backup/recovery or other mandatory WP-01 acceptance requirements.
