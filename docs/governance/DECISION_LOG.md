@@ -57,3 +57,10 @@ The following proposals are documented in `docs/architecture/PROJECT_CALENDAR_AN
 Official Google documentation indicates that owner-executed Apps Script web apps may not expose visitor email through Session.getActiveUser().getEmail(), while accessing-user execution runs under the visitor's authority. Google ID tokens require server-side signature, issuer, audience and expiry verification; the stable identity key is sub. The tokeninfo endpoint is documented for debugging. Therefore neither execution mode is accepted yet, and tokeninfo is not approved as a production verification shortcut. A synthetic isolated proof is required. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md.
 
 Apps Script quotas are account-dependent and changeable; Sheets API request quotas require backoff; a personal-account up-to-15-GB storage is shared across Drive, Gmail and Photos. These observations do not establish PPCS capacity. User/project/record capacity and available storage remain open pending agreed workload assumptions and synthetic checks. No paid service or quota increase is approved.
+
+
+## WP-01 document access isolation design update (2026-12-21)
+
+Proposed design is recorded in `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`. Sheets holds metadata and audit events; Drive holds file content. Drive files must remain private, no public links or broad Client folder sharing are permitted, and every operation must be authorized server-side using verified identity, active project membership, per-user feature/action permission, confidentiality class and explicit Client_Visible status. Client remains view-only. Revisions are immutable version records. Server-mediated download/preview is not yet proven; if it cannot be made secure within existing free quotas, stop and present alternatives.
+
+These are proposed rules, not approved implementation. AC-27 has been added and remains Pending. No POC or live test has been performed.
