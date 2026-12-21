@@ -236,3 +236,6 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - This is isolated pure-helper evidence only, not Apps Script, Sheets, security, concurrency, audit, integration or live testing.
 - Schema gap: Tasks/Sub_Tasks have planned start/finish but no persisted Planned_Duration; Modules/Activities have no planned-date fields. Calculations remain in memory; no columns added or approved. Milestone Forecast_Date requires a trusted adapter mapping.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No Google resources, deployments, production data, sharing changes or paid services used.
+
+
+**Schedule schema disposition:** Do not treat the absence of live Planned_Duration or stored Module/Activity dates as an automatic need for new columns. Recommended approach is derived live duration and on-demand parent summaries, with the existing Baseline_Items.Planned_Duration preserving the approved snapshot value. This remains a technical recommendation pending implementation review.
