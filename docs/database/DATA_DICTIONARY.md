@@ -255,7 +255,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Activity_ID | Text ID | Yes | Unique |
 | Module_ID | Text ID | Yes | Parent module |
 | Activity_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value |
+| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
 | Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -266,6 +266,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Task_ID | Text ID | Yes | Unique |
 | Activity_ID | Text ID | Yes | Parent activity |
 | Task_Name | Text | Yes | Non-empty |
+| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
 | Owner_User_ID | Text ID | No | Must be an authorized project member |
 | Planned_Start | Date | No | Validate against Planned_Finish |
 | Planned_Finish | Date | No | Validate against Planned_Start |
@@ -282,6 +283,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Sub_Task_ID | Text ID | Yes | Unique |
 | Task_ID | Text ID | Yes | Parent task |
 | Sub_Task_Name | Text | Yes | Non-empty |
+| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
 | Owner_User_ID | Text ID | No | Must be an authorized project member |
 | Planned_Start | Date | No | Validate against Planned_Finish |
 | Planned_Finish | Date | No | Validate against Planned_Start |
@@ -712,7 +714,7 @@ These rules are design constraints, not evidence that Google Sheets can safely e
 |---|---|---|---|
 | Operation_ID | Text ID | Yes | Server-generated immutable primary key |
 | Idempotency_Key | Text | Yes | Client-generated high-entropy key reused only for retries of the same user action; unique within Actor_User_ID + Operation_Type |
-| Intent_Fingerprint | Text (SHA-256 hex) | Yes | Server-computed digest of the canonical allowlisted operation intent; excludes credentials, tokens, secrets and sensitive document content; same key with a different fingerprint is rejected |
+| Intent_Fingerprint | Text (64-character SHA-256 hex) | Yes | Server-computed digest of the canonical allowlisted operation intent; excludes credentials, tokens, secrets and sensitive document content; same key with a different fingerprint is rejected |
 | Operation_Type | Enum/Text | Yes | Server-allowlisted business operation code; never a browser-supplied function or table name |
 | Actor_User_ID | Text ID | Yes | Server-verified initiating PPCS user |
 | Project_ID | Text ID | Conditional | Required for project-scoped operation; must match every affected project record |
