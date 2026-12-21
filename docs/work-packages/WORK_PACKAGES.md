@@ -1195,3 +1195,23 @@ A fresh source inventory confirms that `Backup_Events` exists as a ten-column sc
 - The synthetic restore resource/rehearsal remains subject to separate explicit authorization for the exact no-cost test setup. This approval does not create that resource or authorize production restore.
 - Actual account storage is checked/confirmed only when a backup is requested; no advance storage screenshots or figures are required.
 - WP-01 remains OPEN pending its other gates, formal Exit Audit and user acceptance. WP-02 remains gated until that accepted exit audit. WP-09 remains final integrated/live testing and acceptance.
+
+
+## 67. Current WP-01 gate reconciliation after DEC-052 and DEC-054 (2026-12-21)
+
+This section is the current controlling status reconciliation for the bounded WP-01 exit gates. It supersedes earlier status statements in this register that still describe G04 or G05 as open; those earlier entries remain historical evidence of the status at the time they were written.
+
+| Gate | Current disposition | Boundary / remaining action |
+|---|---|---|
+| WP01-G01 Architecture/schema | PASS | Source/document reconciliation only; no live workbook, migration or runtime relational enforcement claimed. |
+| WP01-G02 Foundational integrity | PASS | 138/138 isolated synthetic helper cases; no Sheets persistence, session, authorization, locking or audit integration claimed. |
+| WP01-G03 Identity/data-access feasibility | CONDITIONAL — user confirmation outstanding | Bounded user-run POC evidence supports signed-in Google-account access under the accepted link-Editor arrangement. The Restricted rerun failure is not a pass. User must confirm that all intended external Clients can sign in with Google accounts. Production session lifecycle and full server-side permissions transfer to WP-02. |
+| WP01-G04 Capacity/concurrency | PASS — documentary feasibility/design only | DEC-052 and the user's approved capacity-stop direction close this bounded design gate. Maximum-density stress case remains a conditional Sheets no-go; this is not a normal-use forecast, performance certification, concurrency test or supported-volume guarantee. |
+| WP01-G05 Backup/recovery | PASS — design/contract and dependency transfer only | DEC-054 closes the WP-01 design/contract and transfer gate. Executable manual backup and synthetic restore rehearsal are WP-02 deliverables after trusted session/permission foundations; the exact no-cost synthetic resource still requires separate explicit authorization. |
+| WP01-G06 Setup/zero-cost boundary | PASS | Source review and isolated synthetic setup/sharing checks only; no live Apps Script or Drive sharing test. |
+| WP01-G07 Decisions/handover | PASS | Current decisions, accepted risks, platform limitations and transferred work have owners/destinations. G03's user confirmation remains an explicit dependency, not a silently assumed fact. |
+| WP01-G08 Formal exit | NOT PERFORMED | Prepare one formal audit after G03 is resolved or explicitly dispositioned; submit the complete evidence, defects, carry-forwards and recommendation for user acceptance. |
+
+**Current conclusion:** WP-01 remains OPEN. G04 and G05 are not current blockers within their approved bounded scopes. G03's external-Client Google sign-in confirmation remains outstanding. No formal WP-01 Exit Audit has been completed or accepted; WP-02 remains gated; WP-09 remains final integrated/live testing, verification and acceptance. Do not repeat completed evidence absent new contradictory material information.
+
+No source implementation, Google resource, workbook, Drive access, backup, restore, deployment, production data change, billing activation or paid service was performed by this reconciliation.
