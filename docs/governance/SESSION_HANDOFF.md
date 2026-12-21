@@ -804,3 +804,19 @@ undefined
 - WP-01 remains open and not ready for exit. WP-02 remains gated. WP-09 remains final integrated/live testing, verification and acceptance.
 
 **Next step:** Review the full adapter contract against Google Sheets API limitations and determine whether a truthful complete-read/read-after-write implementation is possible without weakening identity or data isolation. Keep all real adapters and Google resource creation disabled.
+
+
+## 65. Google Sheets adapter feasibility review (2026-12-21)
+
+- Rechecked the live repository before research; development remained at 238677638370a9095d42240f9cf41e979c216100; branches remained development and inactive main only.
+- Reviewed official Google documentation for Sheets batch updates, API quotas, Apps Script LockService and Drive revision history.
+- Confirmed Sheets spreadsheets.batchUpdate applies all valid subrequests in one batch atomically. Google warns that collaborator changes may alter the resulting spreadsheet state.
+- Confirmed Apps Script getScriptLock() serializes sections of the same script, but it is not a lock on direct spreadsheet editor activity.
+- Confirmed standard Sheets REST spreadsheets.batchUpdate request body has no documented requiredRevisionId compare-and-swap field. Do not confuse this with Google Docs API WriteControl or the Sheets MCP server preview.
+- Confirmed Sheets API usage is documented as no additional cost, subject to per-minute quotas and processing time limits. Drive revision history may be incomplete/merged for frequently edited Sheets and cannot serve as row-level concurrency control.
+- Documented a candidate safer final write batch: close prior assignment (if any), append new Active assignment, append COMMITTED audit event in one spreadsheets.batchUpdate; PREPARED remains separate. A post-write read and ambiguous-outcome classification remain mandatory. This is not implemented and does not remove direct-editor interference.
+- Updated persistence contract section 17, WP01-D49 / AC-76, WP-01 Exit Audit and progress-configuration README.
+- No API call to Google, Apps Script execution, test workbook, OAuth client, deployment, sharing change, production data or paid service was used.
+- WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
+
+**Next step:** Define a pure, synthetic-only final-batch request planner and test the exact row mapping, atomic operation set, duplicate prevention and ambiguous-response recovery. Keep the real Google adapter disabled; identity/data-access feasibility remains a separate blocker.
