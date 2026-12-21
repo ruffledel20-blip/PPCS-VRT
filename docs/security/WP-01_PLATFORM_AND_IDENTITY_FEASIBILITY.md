@@ -242,7 +242,7 @@ Google documents that SpreadsheetApp.openById() requires the Sheets authorizatio
 
 **Accepted trade-off:** users with Editor access can directly view and change the workbook outside PPCS. They can bypass Web App permissions, validations, workflow transitions, concurrency controls and application audit events. Do not claim the Web App protects the underlying workbook from these users. Direct edits must be treated as an accepted operational risk and addressed through clear user notice, backups, integrity checks and reconciliation.
 
-**Scope boundary:** this decision covers registered/intended PPCS users only. It does not authorize anonymous or unknown link-holders, public link-edit access, or an actual sharing-setting change. The sharing method (individual user grants versus anyone-with-link) remains to be finalized before real access is changed. Drive document access remains separate and is not covered by DEC-036.
+**Sharing clarification (DEC-038):** the user intends to set the Sheets database to Anyone with the link — Editor, but will distribute only the Web App URL and will not intentionally distribute the spreadsheet URL. This allows a person who obtains the spreadsheet URL to edit the workbook directly; withholding the URL is not an access-control boundary. Treat direct edits and link exposure as accepted database risks, disclose them, and design backups/integrity reconciliation accordingly. This applies to Sheets only; Drive documents remain separate. No real sharing setting has been changed.
 
 ### Required synthetic proof before selecting the candidate
 
@@ -292,3 +292,12 @@ Official references:
 - https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
 - https://developers.google.com/identity/openid-connect/reference
 - https://developers.google.com/apps-script/guides/web
+
+
+## 17. Anyone-with-link Editor database access clarified (2026-12-21)
+
+The user confirmed the intended Google Sheets sharing arrangement: **Anyone with the link — Editor**. The spreadsheet URL will not intentionally be distributed; only the PPCS Web App URL will be shared. The user's reasoning is that an Apps Script Web App executing as the accessing user requires that user's Google account to have permission to the spreadsheet.
+
+This is a deliberate usability-versus-exposure trade-off. Any person who obtains the spreadsheet URL and meets Google's access requirements can edit the workbook directly. Not distributing the URL does not prevent forwarding, accidental disclosure or direct edits. Direct Editors can bypass application-level permission checks, validations, workflows, locks and audit events. Do not claim the Web App protects the underlying Sheet from a person who has the Sheet URL.
+
+The POC must test the dummy workbook configured with Anyone with the link — Editor, while test users receive only the Web App URL. Test two distinct external Google accounts, direct read/write through the Web App, and a control account that does not have the link permission. Do not change the real database sharing setting. Drive documents remain private and separately controlled. No production sharing change, deployment, billing activation or paid resource is authorized by this clarification.
