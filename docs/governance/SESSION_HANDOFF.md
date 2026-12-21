@@ -149,3 +149,14 @@ No application source files have been generated yet. Begin source-code work when
 - Blocking issues remain: secure external identity and server-mediated file delivery have not been proven under the proposed Apps Script deployment model. Do not expose Drive links, share central folders with Clients or use browser-supplied identity as a shortcut.
 - No application source code, POC, deployment, live test, production data operation or paid service was used.
 - WP-01 remains open; WP-02 must not start before the formal WP-01 Exit Audit is completed and accepted. WP-09 remains the final integrated/live validation stage.
+
+
+## 16. WP-01 user database and membership/role reconciliation
+
+- Rechecked the development branch and reviewed the existing Users, Project_Members, User_Roles, User_Permission_Overrides and Administrator permission design before changing the model.
+- Clarified the user data model: Users stores PPCS profile/account status; User_Identities links a verified external provider subject to the PPCS User_ID; User_Status_History preserves account lifecycle changes.
+- Corrected the logical relationship so Project_Members records membership only and does not contain Role_ID. User_Roles remains the separate role-assignment table; permission overrides remain separately scoped per user.
+- Email is contact/lookup information only, not a permanent identity key or proof of authentication. Do not link accounts solely by matching email.
+- No password, raw ID token, access/refresh token or secret is stored in Sheets.
+- Updated the database schema, data dictionary, Administrator permission model and decision log. All identity/linking rules remain proposed pending a secure zero-cost identity proof.
+- No source code, POC, deployment, live test or production data operation occurred. WP-01 remains open; AC-24 and other security gates remain Pending.
