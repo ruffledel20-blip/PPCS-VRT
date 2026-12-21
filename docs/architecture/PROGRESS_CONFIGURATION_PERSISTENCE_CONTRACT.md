@@ -438,3 +438,26 @@ The preflight narrows stale-state exposure but does not create compare-and-swap.
 **Evidence:** Existing service 39/39, candidate batch planner 31/31, candidate batch classifier 24/24 and candidate finalizer 15/15 passed (109/109 total) in isolated JavaScript execution against the repository source and test harnesses. No Node CLI, Apps Script execution, real Sheets API request, actual adapter, LockService, concurrent-edit test, Google resource, deployment, production data or paid service was used.
 
 **Disposition:** Candidate source hardening is complete at the isolated fake-repository level. Integration remains deferred until the physical row-mapping adapter contract is defined and the identity/private-data-access blocker is resolved. Do not enable a real adapter or use production data.
+
+## 23. Physical row-mapping envelope for the candidate batch
+
+The candidate finalizer no longer accepts a caller-supplied physical row index as authoritative. For a replacement, the caller supplies only the prior logical assignment record and its expected/new Effective_To values. The finalizer derives the physical row index from the same complete authoritative assignment read used for its preflight.
+
+The required assignment read envelope is:
+
+- Existing fields: rows, complete=true, source=AUTHORITATIVE, readId and readAt.
+- spreadsheetId: the trusted development database spreadsheet ID.
+- sheetId: the exact assignment sheet ID supplied by the trusted server configuration.
+- headerRowIndex=0 and dataStartRowIndex=1.
+- headers: the exact ordered 15-column Progress_Method_Assignments header list used by the batch planner.
+- physicalRows: one mapping per logical row, each containing recordId, zero-based rowIndex (minimum 1 because row 0 is the header), and readId equal to the parent envelope's readId.
+
+The finalizer validates spreadsheet/sheet identity, header order, row counts, one-to-one record IDs, unique physical row indices and matching read IDs. For a prior assignment it requires exactly one physical mapping for that Assignment_ID from the same read envelope, then passes the derived row index to the pure batch planner. The audit read similarly must identify the same spreadsheet, exact audit sheet, header row and canonical 9-column audit header list.
+
+This removes the caller's ability to supply an arbitrary row number detached from the finalizer's own preflight read. It does not independently prove that a future Google adapter has correctly associated each physical row with the returned record; the adapter must build the logical rows and physicalRows sidecar from the same sheet scan and must not reconstruct row indices from a later or differently filtered list.
+
+The physical row index remains vulnerable to direct-editor row insertion/deletion or edits after preflight. There is no documented compare-and-swap condition in the standard Sheets batch request. The source-level contract narrows the adapter ambiguity but does not remove the direct-editor concurrency limitation.
+
+**Evidence:** Candidate finalizer suite now passes 17/17 after adding wrong-sheet-identity and non-canonical-header rejection cases. Existing service 39/39, batch planner 31/31 and batch classifier 24/24 also pass: 111/111 combined in isolated JavaScript execution. The fake repository supplies the envelope fields; no real adapter or spreadsheet has verified them. No Node CLI, Apps Script, Sheets API, LockService, concurrency or live test was performed.
+
+**Disposition:** The source-level physical mapping contract is now defined and enforced at the candidate finalizer boundary. A real adapter remains unimplemented and prohibited pending identity/private-data-access resolution and explicit zero-cost synthetic test authorization. The finalizer remains separate from the existing staged service.
