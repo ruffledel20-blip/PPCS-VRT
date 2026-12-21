@@ -60,8 +60,8 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | WP01-OPEN-02 | Google Sheets capacity and concurrency not yet validated | Medium | Development | Open |
 | WP01-OPEN-03 | Drive document access isolation not yet proven | High | Development | Open |
 | WP01-OPEN-04 | Backup frequency, retention and recovery objectives not agreed | Medium | User/Design | Open |
-| WP01-OPEN-05 | Final portfolio/project cardinality not approved | Medium | User/Design | Open |
-| WP01-OPEN-06 | Proposed approval roles and status transitions require user/permissions approval | Medium | User/Design | Open |
+| WP01-OPEN-05 | Final portfolio/project cardinality not approved | Medium | User/Design | Closed at design-decision level by DEC-027: every Project belongs to exactly one Portfolio; implementation enforcement remains pending |
+| WP01-OPEN-06 | Baseline approval authority and workflow permissions require reconciliation | Medium | User/Design | Partially resolved: DEC-029 confirms permission-based submitter self-approval; detailed permission matrix and workflow-specific safeguards remain pending |
 | WP01-OPEN-07 | Straight-line PV allocation needs confirmation against project types and financial planning needs | Medium | User/Design | Open |
 | WP01-OPEN-08 | Weighted progress roll-up and cancelled-scope treatment are proposed but not approved or demonstrated | Medium | User/Design | Open |
 | WP01-OPEN-09 | Signed actual-cost adjustment workflow and Project Lead/Administrator approver permission require detailed design and evidence | Medium | User/Design | Open |
@@ -260,3 +260,6 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 
 
 **Physical register structure correction (2026-12-21):** A final structural pass found that several project-controls tables had skipped physical column number 3 even though their field order was complete. The register was corrected so every table's physical columns are numbered consecutively from 1. Field names and their order were unchanged. Table-by-table comparison still confirms all 44 logical tables and 444 physical columns match the canonical dictionaries.
+
+
+**AC-11 clarification:** DEC-029 resolves the business rule that a baseline submitter may approve the same Submitted version when that verified user has explicit project-scoped Approve Baseline permission; a second approver is not mandatory. AC-11 remains Pending because the full feature/action permission matrix, workflow implementation and server-side authorization evidence are not complete.
