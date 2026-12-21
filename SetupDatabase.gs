@@ -736,12 +736,12 @@ function _openPpcsDatabase_(databaseId) {
 }
 
 /**
- * Reads the current sharing configuration without changing it.
- * Refuses to inspect or alter a workbook whose name is not the exact
- * development database title used by this initializer.
+ * Confirms that a workbook is the development database created by this
+ * initializer, using its exact title and Drive description marker.
+ * This is an accidental-wrong-file guard, not a security boundary.
  *
  * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
- * @return {Object}
+ * @return {GoogleAppsScript.Drive.File}
  * @private
  */
 function _assertPpcsDevelopmentDatabase_(spreadsheet) {
