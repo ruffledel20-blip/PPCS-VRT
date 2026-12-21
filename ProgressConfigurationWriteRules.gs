@@ -17,7 +17,7 @@ function _ppcsConfigWriteFailure_(reason) {
 }
 
 function _ppcsConfigWriteDate_(value) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   var p = value.split('-');
   var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
   var date = new Date(Date.UTC(y, m - 1, d));
