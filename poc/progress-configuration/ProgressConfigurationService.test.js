@@ -11,9 +11,12 @@ function _ppcsServiceTestAssert_(condition, message) {
   if (!condition) throw new Error('FAIL: ' + message);
 }
 
+var _ppcsServiceTestReadSequence_ = 0;
+
 function _ppcsServiceTestRead_(rows, name) {
+  _ppcsServiceTestReadSequence_ += 1;
   return { rows: rows, complete: true, source: 'AUTHORITATIVE',
-    readId: 'SYNTHETIC-' + name + '-' + String(rows.length),
+    readId: 'SYNTHETIC-' + name + '-' + String(_ppcsServiceTestReadSequence_),
     readAt: '2026-12-21T10:00:00.000Z' };
 }
 
