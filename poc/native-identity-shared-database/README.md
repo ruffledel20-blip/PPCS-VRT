@@ -91,3 +91,8 @@ Not run. No Apps Script project, test spreadsheet, synthetic account, deployment
 ## Intended sharing arrangement (DEC-038)
 
 The user intends to configure the PPCS Sheets database as **Anyone with the link — Editor**, but will distribute only the Web App URL and will not intentionally distribute the spreadsheet URL. The reason is to provide external users with spreadsheet permission when the Web App executes as the accessing user. This is a deliberate trade-off: anyone who obtains the spreadsheet URL and meets Google's access requirements can directly edit the workbook and bypass the Web App's controls. The POC must reproduce this setting on the dummy workbook only. Never change the real PPCS workbook sharing setting as part of this test.
+
+
+## Operator runbook
+
+Follow [WP-01_SYNTHETIC_IDENTITY_TEST_RUNBOOK.md](./WP-01_SYNTHETIC_IDENTITY_TEST_RUNBOOK.md) for the bounded setup and test sequence. The runbook includes a no-billing preflight and explicit stop conditions. It does not authorize production changes or paid services.

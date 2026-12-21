@@ -1201,3 +1201,12 @@ The approved DEC-042 scope is now normalized in the Work Package register and Ex
 4. Setup runtime verification: source-level preview/sharing/schema checks exist, but Apps Script runtime setup remains untested and requires separately authorized synthetic resources.
 
 No further broad validator audit is required. WP-01 remains OPEN; WP-02 is gated; WP-09 remains the final integrated/live testing and acceptance stage.
+
+
+## 31. Synthetic Google identity test preparation — user approved (2026-12-21)
+
+The user approved proceeding with preparation of the isolated synthetic Google identity/shared-Sheets feasibility test. Added `poc/native-identity-shared-database/WP-01_SYNTHETIC_IDENTITY_TEST_RUNBOOK.md` with exact dummy workbook and Apps Script setup, required Script Properties, deployment settings, A/B/C test sequence, pass/fail rules, evidence hygiene and cleanup guidance. The runbook requires a stop if billing, payment, paid quota, storage purchase, or unclear cost appears. It uses only existing free account capabilities and separate synthetic resources.
+
+The POC source and manifest were reviewed before preparing the runbook. It uses `USER_ACCESSING`, signed-in `ANYONE` access (not anonymous), and only the documented openid/email/spreadsheets scopes. The test requires three distinct controlled Google accounts (A/B allowlisted; C control). If those accounts are not available without paid or unacceptable signup steps, the missing tests must be reported as not run, not assumed to pass. The exact expected token audience must be established from the project's OAuth configuration; it must never be guessed.
+
+**Execution boundary:** no Google account, Apps Script project, OAuth client, spreadsheet, sharing setting or Web App deployment was created or changed from this chat. No Google account-management or Apps Script deployment connector is available in the current tool set. The runbook is ready for the user to execute in their own Google account. If the Google UI presents a billing/paid/unclear-cost step, stop and return with the non-sensitive prompt text before proceeding. Production remains untouched; WP-01 remains OPEN; WP-02 gated; WP-09 final.
