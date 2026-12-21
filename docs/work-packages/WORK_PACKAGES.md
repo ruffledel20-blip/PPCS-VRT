@@ -762,3 +762,16 @@ WP-01 remains OPEN and not ready for exit. WP-02 remains gated. WP-09 remains re
 
 
 **Regression safeguard:** `poc/database-setup/SetupDatabaseSchema.test.js` now also compares the canonical Progress_Method_Assignments field order against the initializer, including Assignment_Scope and Formula_Version. The harness source was updated; execution remains pending and is not claimed as a passed test.
+## WP-01 validator coverage inventory (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D67 | Inventory existing pure validators against dictionary integrity requirements and identify missing service coverage | ProjectRules.gs, WbsSequenceRules.gs, DependencyRules.gs, ScheduleRules.gs, ProgressConfiguration* source files and DATA_DICTIONARY.md | Complete — source inventory only |
+
+Existing helper coverage: Project-to-Portfolio checks; WBS sibling sequence/reorder; dependency endpoint/duplicate/cycle checks; schedule/calendar date calculations; progress method/scope/formula resolution and write planning.
+
+Important boundary: these are pure helpers or adapter-driven orchestration, not a complete integrated Sheets-backed server service. They do not independently authenticate, load authoritative records, authorize every operation, lock/re-read, persist and audit as a complete Web App workflow.
+
+Uncovered validator/service groups: identity and user lifecycle; roles/membership/permission scopes; calendar and holiday version administration; milestone lifecycle; baseline snapshot and approval transitions; document/version ownership and access; risks/issues/deliverables/change requests/budget/cost/report validation; backup/restore; and general operation journal recovery. Specific project date/status/manager membership checks and full WBS parent-chain validation also need explicit service rules.
+
+WP-01 remains OPEN. This inventory does not pass acceptance or authorize WP-02.
