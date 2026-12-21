@@ -307,6 +307,8 @@ Approval events are append-only. Current status is derived from valid events and
 
 Reject self-dependencies and any dependency that creates a circular path.
 
+**Proposed duplicate rule:** An active duplicate is defined by the same Project_ID, directed predecessor type/ID, directed successor type/ID and Relationship_Type. Reject a second active row with that same combination even if Lag_Days differs; change lag through a controlled, audited update to the existing dependency. Reverse direction is not treated as an equivalent duplicate, but any reverse or other edge that creates a cycle is rejected. This proposed rule remains subject to review before implementation.
+
 ### Progress history supersession
 
 The former compact `Progress_History` table is superseded by `Progress_Observations` for source inputs/submissions and `Progress_Calculation_History` for every calculated result and its immutable input/child snapshot. Do not create a third competing progress-history store. The two canonical tables preserve both the user's observation and the exact calculation outcome.
@@ -544,10 +546,10 @@ For the same User_ID + Role_ID + Scope_Type + normalized Scope_ID, active assign
 | Effective_From | Date | Yes | Inclusive start date |
 | Effective_To | Date | No | Inclusive end date; blank means no scheduled end |
 | Reason | Text | Yes | Administrative justification |
-
-For the same User_ID + Permission_ID + Scope_Type + normalized Scope_ID, active override periods must not overlap, regardless of Allow or Deny. To change an override, end the previous period and create a new audited row. Different scopes may overlap; evaluate the most-specific applicable scope first as defined in the Administrator Permission Model. Conflicting overlapping overrides are rejected, never resolved by row order.
 | Assigned_By | Text ID | Yes | Authorized Administrator |
 | Assigned_At | Timestamp | Yes | Server-generated |
+
+For the same User_ID + Permission_ID + Scope_Type + normalized Scope_ID, active override periods must not overlap, regardless of Allow or Deny. To change an override, end the previous period and create a new audited row. Different scopes may overlap; evaluate the most-specific applicable scope first as defined in the Administrator Permission Model. Conflicting overlapping overrides are rejected, never resolved by row order.
 
 ### Access_Audit
 
