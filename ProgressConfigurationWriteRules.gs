@@ -126,9 +126,9 @@ function planPpcsProgressConfigurationWrite(input) {
   }
 
   var sameKey = [];
-  var versionSet = {};
+  var versionSet = Object.create(null);
   var maxVersion = 0;
-  var ids = {};
+  var ids = Object.create(null);
   for (var i = 0; i < existing.length; i++) {
     var row = existing[i] || {};
     if (row.Assignment_ID) {
@@ -181,6 +181,10 @@ function planPpcsProgressConfigurationWrite(input) {
       expectedPreviousEffective_To: prior.Effective_To || '',
       newEffective_To: closeDate
     });
+  }
+
+  if (input.closeAssignmentId && overlaps.length === 0) {
+    return _ppcsConfigWriteFailure_('A close target was supplied, but no active assignment overlaps the proposed period.');
   }
 
   var latest = null;
