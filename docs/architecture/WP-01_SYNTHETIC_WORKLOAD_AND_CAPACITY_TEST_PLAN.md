@@ -458,8 +458,8 @@ This section maps all 45 canonical physical tables to the approved workload inpu
 | Deliverable_Reviews | 7 | Review cycles/revisions per deliverable; number of reviews and retained history unknown. |
 | Change_Requests | 14 | 50 per project × 5 projects = 250 rows. |
 | Budgets | 8 | Budget versions per project; version count and retained history unknown. |
-| Cost_Transactions | 14 | 100 per project/month × 5 projects × 60 months = 30,000 rows for a five-year planning horizon. |
-| Project_Reports | 14 | 52 reports per project/year × 5 projects × 5 years = 1,300 rows. |
+| Cost_Transactions | 14 | 100 per project/month × 5 projects = 500 rows per month. Retention months are not approved; 30,000 rows would apply only if a separate 60-month cost-history horizon were selected. |
+| Project_Reports | 14 | 52 reports per project/year × 5 projects = 260 rows per year. Report-retention years are not approved; 1,300 rows would apply only if a separate five-year report-history horizon were selected. |
 
 ### What this model establishes
 
@@ -467,7 +467,7 @@ This section maps all 45 canonical physical tables to the approved workload inpu
 - Several high-growth tables remain unbounded by approved multipliers: identity/session history, status/security/access audits, calendars/holidays, baseline snapshot selection, progress observations/calculation history, permission assignments/overrides, deliverable reviews, operation journal/events, archived projects and budget versions.
 - The five-year weekly progress-history requirement is especially material. The conditional 208.0m–218.4m observation-row arithmetic shows why the observation granularity must be explicit before selecting a database. It does not prove that every WBS item receives an observation every week.
 - The 8.42m full-density Baseline_Items scenario remains conditional on every retained baseline capturing every WBS entity. It is not an expected count.
-- The 300,000 document-access events, 30,000 cost transactions, 1,300 project reports and 15,000 document-version rows are direct arithmetic from approved inputs and a five-year/60-month horizon where applicable.
+- The 300,000 document-access events are direct arithmetic from the approved five-year document/access history. Cost transactions are 500 rows per month across five projects, and project reports are 260 rows per year; their retention horizons are not approved, so total retained rows cannot yet be stated. The 15,000 document-version rows follow directly from 1,000 documents × 15 versions.
 - Row counts alone are not total spreadsheet cells. Multiply each table's data rows plus header by its actual column count, then separately account for allocated blank grid dimensions. Drive file bytes, Apps Script quotas and runtime remain separate resource measures.
 - DEC-050's 70/80/90/95/100% notification thresholds are approved design thresholds. They are not the numeric stop criteria for synthetic performance tests; those still require separate definition before any test.
 - No single complete workbook forecast is defensible yet because the unknown row drivers, expected-density rates and allocated grid dimensions remain unresolved. Do not invent them or silently reduce the approved history/retention requirements.
