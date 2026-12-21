@@ -134,3 +134,21 @@ These are design examples, not evidence of implemented or tested controls.
 - Define who may grant or revoke Administrator privileges and how the last Administrator is protected.
 - Implement and test this model in WP-02 after WP-01 exit approval.
 
+
+
+## 8. User profile, identity and account lifecycle (WP-01 proposal)
+
+The user database must distinguish the PPCS user profile from the external sign-in identity and from project membership/role assignments:
+
+- **Users:** permanent PPCS User_ID, display name, contact email and account status.
+- **User_Identities:** verified provider identifier (initially Google), stable provider subject, verified-email claim/status, link/revocation timestamps and actor. The provider subject—not email—is the identity key.
+- **User_Status_History:** append-only Pending/Active/Suspended/Disabled status transitions with actor, timestamp and reason.
+- **Project_Members:** project membership only.
+- **User_Roles:** one or more role templates assigned at Global, Portfolio or Project scope.
+- **User_Permission_Overrides:** individual Allow/Deny settings for feature/action permissions and scope.
+
+Do not put Role_ID in Project_Members. Membership and role assignment are separate relationships. A user may be a project member with no active role while the Administrator configures access; no applicable permission means no access.
+
+Account provisioning and identity linking must be controlled. Matching email addresses alone must never automatically merge two accounts or link a sign-in identity. Linking/replacing an identity requires a supported server-verified authentication process, authorized action and audit record. Revoking an identity, suspending or disabling a user must block subsequent server requests; session revocation behavior must be proven in the identity POC.
+
+No passwords, raw ID tokens, access/refresh tokens, OAuth secrets or private credentials are stored in the database. Contact email is not a login credential and not proof of identity. These structures are proposed pending identity feasibility and WP-01 approval.
