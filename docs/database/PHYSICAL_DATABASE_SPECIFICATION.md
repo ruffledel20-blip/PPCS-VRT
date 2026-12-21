@@ -19,7 +19,7 @@
 
 ## 2. Canonical table-to-sheet registry
 
-The ordered physical column names and dictionary types/required rules for all 44 tables are consolidated in `PHYSICAL_COLUMN_REGISTER.md` (446 separate physical columns after expanding paired labels). Use both documents together: this registry defines table keys/query behaviour; the column register defines the ordered sheet headers.
+The ordered physical column names and dictionary types/required rules for all 46 tables are consolidated in `PHYSICAL_COLUMN_REGISTER.md` (465 separate physical columns after expanding paired labels). Use both documents together: this registry defines table keys/query behaviour; the column register defines the ordered sheet headers.
 
 | Sheet / table | Primary key | Additional uniqueness rule | Main lookup paths |
 |---|---|---|---|
@@ -163,7 +163,7 @@ The sharing automation is implemented in SetupDatabase.gs for the development da
 
 The current `SetupDatabase.gs` implementation was compared with this specification and the ordered physical column register. The result is a source-level behavior inventory, not evidence from a running Google Sheets workbook.
 
-**Schema agreement:** all 44 table names and every ordered header match between `PPCS_TABLE_HEADERS` and `PHYSICAL_COLUMN_REGISTER.md`. The initializer contains 446 header columns in total. The earlier 444-column statements in this specification and the register summary were stale and have been corrected. No table/header change was required.
+**Schema agreement:** all 46 table names and every ordered header match between `PPCS_TABLE_HEADERS` and `PHYSICAL_COLUMN_REGISTER.md`. The initializer contains 446 header columns in total. The earlier 444-column statements in this specification and the register summary were stale and have been corrected. No table/header change was required.
 
 **What the initializer currently does:**
 - Creates a new spreadsheet only when `PPCS_DATABASE_ID` is not already stored; it applies a development marker and stores the ID/schema version so an interrupted setup can be resumed.
