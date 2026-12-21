@@ -143,7 +143,7 @@ function _ppcsAtomicCommitPreflight_(input, repository) {
   var prior = input.priorMapping || null;
   if (prior) {
     if (!prior.record || !Number.isInteger(prior.rowIndex) || prior.rowIndex < 1) {
-      return { status: 'MANUAL_REVIEW', explanation: 'The prior assignment row mapping is incomplete.' };
+      return { status: 'REJECTED', explanation: 'The prior assignment row mapping is incomplete or invalid.' };
     }
     var matches = assignmentRead.rows.filter(function(row) {
       return row.Assignment_ID === prior.record.Assignment_ID;
