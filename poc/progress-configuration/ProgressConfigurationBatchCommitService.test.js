@@ -174,12 +174,25 @@ testCase('first assignment uses one batch with two append requests', function() 
   assert(r.status === 'COMMITTED', 'first assignment should commit');
   assert(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'one assignment append expected');
 });
-testCase('tampered prepared transaction is rejected before batch', function() {
+testCase('tampered prepared actor is rejected before batch', function() {
   var f = fakeRepository();
   var bad = input();
   bad.preparedEvent = Object.assign({}, bad.preparedEvent, { Actor_User_ID: 'U2' });
   var r = executePpcsProgressConfigurationAtomicCommit(bad, ports(f));
   assert(r.status === 'REJECTED' && f.state.batchCalls === 0, 'invalid prepare must not write');
+});
+testCase('changed transaction values cannot reuse an earlier PREPARED event', function() {
+  var f = fakeRepository();
+  var bad = input();
+  bad.transaction.New_Assignment.Method_Code = 'QUANTITY';
+  var r = executePpcsProgressConfigurationAtomicCommit(bad, ports(f));
+  assert(r.status === 'REJECTED' && f.state.batchCalls === 0, 'prepared snapshot must match every assignment field');
+});
+testCase('partial state remains MANUAL_REVIEW even when batch call throws', function() {
+  var f = fakeRepository({ throwAfterBatch: true, mutatePriorOnRead: true });
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'MANUAL_REVIEW', 'batch transport error must not hide contradictory state');
+  assert(f.state.batchCalls === 1, 'must not retry or repair');
 });
 testCase('incomplete read-back returns incomplete and does not replay', function() {
   var f = fakeRepository({ throwAfterBatch: true, incompleteAssignmentRead: true });
