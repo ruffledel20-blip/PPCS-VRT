@@ -853,3 +853,27 @@ AC-85 remains Partial. Fake-repository tests cover a batch that applied but had 
 | AC-86 | Atomic outcome classification requires both post-batch reads to match the trusted spreadsheet ID, expected sheet IDs, canonical ordered headers and complete authoritative envelope; assignment rows must have a one-to-one physical mapping tied to the same read ID; invalid envelopes return INCOMPLETE without replay | ProgressConfigurationBatchCommitService.gs, atomic finalizer fake-repository tests, persistence contract section 26 | Partial — 22/22 atomic finalizer cases in isolated synthetic execution; no real adapter/runtime |
 
 AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet ID, non-canonical audit headers and reused preflight read IDs all stop outcome classification. This does not prove actual adapter correctness, read freshness or transactionally consistent snapshots. No real Sheets adapter, Apps Script, Sheets API, LockService or concurrent-editor test has been performed.
+
+## WP-01 Exit Audit — capacity/concurrency and backup/recovery reconciliation (2026-12-21)
+
+**Review scope:** Existing synthetic workload/capacity plan, backup/recovery design, current Google published limits, LockService behavior, Sheets API limits, account storage and the current repository's atomic progress-configuration write design.
+
+**Documentary findings:**
+- Google Sheets currently publishes a file limit of up to 20 million cells or 100 MB. The cell limit is a hard ceiling, not an acceptable design target or performance guarantee.
+- Apps Script current quotas include six minutes per execution and simultaneous executions of 30 per user / 1,000 per script. Quotas differ by account type and can change.
+- Sheets API quotas are separate from Apps Script quotas: 300 reads and 300 writes per minute per project, and 60 reads/writes per minute per user per project. Each batch request counts as one API request; the documentation recommends about 2 MB maximum payload and documents a 180-second request processing timeout.
+- ScriptLock serializes cooperating executions of the same script. It cannot stop direct spreadsheet Editors from changing values or row positions. Existing atomic-batch source checks and fake-repository tests do not eliminate this external race.
+- Manual backup is the confirmed operating preference. A full copy consumes the owner's existing storage, which is shared across Drive, Gmail and Photos. No automatic retention deletion or paid storage is allowed.
+- A direct spreadsheet Editor can interfere with a backup copy. The backup procedure now requires a no-direct-edit window, timestamps and post-copy verification; this is a mitigation, not proof of an atomic point-in-time snapshot.
+
+**Evidence added:** WP01-D62 in WORK_PACKAGES.md; capacity plan sections 12–13; backup design sections 12–13. Official Google references are linked in those documents.
+
+**Acceptance assessment:**
+- AC-29 — Pending: no backup package has been created and no separate synthetic restore rehearsal has been executed.
+- AC-32 — Pending: workload assumptions, numeric thresholds, reconciled schema sizing and synthetic load/concurrency/quota evidence are outstanding.
+- AC-33 — Partial source design only: operation journal and atomic finalizer source tests exist, but there is no actual Sheets adapter, Apps Script runtime, direct-editor concurrency test or full interrupted-operation recovery evidence.
+- AC-31 — Pending/Partial documentary foundation: relationship and concurrency rules exist, but platform enforcement and concurrency evidence remain incomplete.
+
+**Unresolved matters:** Low/expected/peak workload; expected/peak simultaneous users; p50/p95 and error/lock-wait thresholds; backup retention; Recovery Point Objective; Recovery Time Objective; minimum storage headroom; direct-editor interference risk; actual Google runtime/adapter evidence.
+
+**Audit conclusion:** This review does not pass the capacity, concurrency or recovery exit gates. It does not constitute the formal WP-01 exit audit or user acceptance. WP-01 remains OPEN; WP-02 is not authorized to start; WP-09 remains final integrated/live validation and acceptance. No Google resource, backup, restore, deployment, sharing change, production data or paid service was used.
