@@ -48,8 +48,7 @@ const portfolios = [
   { Portfolio_ID: 'PORT-2' }
 ];
 const projects = [
-  { Project_ID: 'PRJ-1', Portfolio_ID: 'PORT-1', Project_Code: 'A-01' },
-  { Project_ID: 'PRJ-2', Portfolio_ID: 'PORT-2', Project_Code: 'A-01' }
+  { Project_ID: 'PRJ-1', Portfolio_ID: 'PORT-1', Project_Code: 'A-01' }
 ];
 const members = [
   { Project_Member_ID: 'PM-1', Project_ID: 'PRJ-1', User_ID: 'U-1', Membership_Status: 'Active' }
@@ -75,7 +74,7 @@ testCase('rejects duplicate existing Portfolio IDs', () => invalid(PPCS_validate
 testCase('requires authoritative Portfolio rows', () => invalid(PPCS_validatePortfolioCandidate_(portfolio('PORT-3'), users, null), 'INVALID_PORTFOLIO_CONTEXT'));
 
 testCase('accepts Project create with a valid Portfolio and unused code', () => valid(PPCS_validateProjectCandidate_(project('PRJ-3'), portfolios, projects), 'PROJECT_CANDIDATE_VALID'));
-testCase('accepts same Project_Code in another Portfolio', () => valid(PPCS_validateProjectCandidate_(project('PRJ-3', 'PORT-1', 'A-01'), portfolios, projects), 'PROJECT_CANDIDATE_VALID') === undefined);
+testCase('accepts same Project_Code in another Portfolio', () => valid(PPCS_validateProjectCandidate_(project('PRJ-3', 'PORT-2', 'A-01'), portfolios, projects), 'PROJECT_CANDIDATE_VALID'));
 testCase('rejects duplicate Project_Code in same Portfolio', () => invalid(PPCS_validateProjectCandidate_(project('PRJ-3', 'PORT-1', 'A-01'), portfolios, [...projects, { Project_ID: 'PRJ-4', Portfolio_ID: 'PORT-1', Project_Code: 'A-01' }]), 'PROJECT_CODE_CONFLICT'));
 testCase('rejects Project with unknown Portfolio', () => invalid(PPCS_validateProjectCandidate_(project('PRJ-3', 'PORT-X'), portfolios, projects), 'PORTFOLIO_NOT_FOUND'));
 testCase('rejects Project create with reused Project_ID', () => invalid(PPCS_validateProjectCandidate_(project('PRJ-1'), portfolios, projects), 'PROJECT_ID_CONFLICT'));
