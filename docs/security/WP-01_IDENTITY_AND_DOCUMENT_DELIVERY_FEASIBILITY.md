@@ -142,7 +142,7 @@ This changes the access-design question but does not resolve the identity or aut
 - The direct-edit route bypasses server validation, authorization, approval workflows, audit logging, locking and operation-journal controls. This is a material residual integrity and confidentiality risk.
 - The preference applies to the Sheets database only; it does not permit public sharing of Drive document folders or files.
 
-**Current status:** preference recorded for design assessment only. No actual spreadsheet or Web App sharing settings were changed. The real database must not be used for a public-sharing experiment. If this option is evaluated, use a separate synthetic spreadsheet only, with no real or production data and no paid resources. The user has not yet explicitly accepted the direct-edit risk as a production control exception. AC-24, AC-25, AC-27 and AC-28 remain Pending.
+**Historical status superseded by DEC-038/DEC-039 and section 20:** the user explicitly accepted the direct-edit risk for the Sheets database under the Anyone-with-link Editor arrangement, while distributing only the Web App URL. A separate synthetic workbook was used for the POC; no real database sharing setting was changed. The POC evidence and its limits are recorded in section 20.
 ## 10. Apps Script public access settings and execution identity (official documentation review, 2026-12-21)
 
 Google's Apps Script Web App configuration separates **who can open the Web App** from **whose authority executes its code**. The official deployment API and manifest document these exact values:
@@ -279,9 +279,7 @@ For PPCS, this may preserve the existing identity model without Firebase, Cloudf
 
 This candidate relies on the trusted Apps Script runtime to issue the token for its effective user. It is not a general-purpose JWT verification implementation and must never be extended to trust arbitrary client-provided tokens. The crucial test is whether USER_ACCESSING makes the effective user the actual external visitor and whether the returned sub matches that visitor consistently.
 
-The candidate is not proven. Synthetic evidence must include two different external Google accounts, confirm each account maps to a distinct sub, confirm repeat sessions retain the same sub, and confirm that the user with workbook Editor permission can access the dummy spreadsheet while an account without permission is denied. Revocation and no-cost consent behavior must also be checked.
-
-This finding does not change the separate Drive document access boundary. DEC-036 covers the Sheets database only. No deployment, test resource, sharing change, external service or production access has been created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+The user-run synthetic POC has since demonstrated identity-context checks and a permitted account's dummy-workbook read/write under the approved Anyone-with-link Editor arrangement; see section 20. It does not prove access to a Restricted workbook, a production permission model, session lifecycle or revocation. Those operational controls belong to WP-02. This finding does not change the separate Drive document access boundary. DEC-036 covers the Sheets database only. No real database sharing change, paid service or production access occurred.
 
 Official references:
 - https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
@@ -295,7 +293,7 @@ The user clarified that the Sheets database is intended to use Anyone with the l
 
 The design must state plainly that anyone who obtains the spreadsheet URL and meets Google's access requirements can directly view/edit the workbook. This bypasses Web App permissions, project scope, validation, workflow logic, locks and application audit events. Withholding the URL reduces ordinary exposure but is not a technical access restriction. This is accepted by the user as a database trade-off. It does not extend to Drive document files/folders, which remain separately protected.
 
-The synthetic POC must reproduce the intended sharing mode on a dummy workbook, give external test users only the Web App URL, and verify identity, access, read/write, denied access for a control account, and consent revocation. Do not change the real workbook sharing setting. No deployment or resource creation is authorized merely by this design clarification.
+The intended sharing mode was exercised in a separate synthetic workbook. The user-run results and limitations are recorded in section 20. The real workbook sharing setting remains unchanged. Session lifecycle, consent revocation and full production permission enforcement remain WP-02 work; this synthetic POC is not WP-09 integrated/live acceptance.
 
 
 ## 17. Application authorization remains enforced inside PPCS (DEC-039, 2026-12-21)
@@ -311,7 +309,7 @@ This does not make the Web App a security boundary for someone who obtains the s
 - Direct spreadsheet access remains possible for someone who obtains the Sheet URL; this is the user's accepted residual risk under DEC-038/DEC-039.
 - Drive document files/folders remain separately protected and must be served only after independent project/document authorization.
 
-The POC test now denies control account C at the application layer, rather than expecting the general anyone-with-link permission to deny that account at the file layer. No real sharing setting, production deployment, production data access or paid service is authorized. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+The synthetic POC denied control account C at the application allowlist layer. Account B's successful read/write depended on the Anyone-with-link Editor workbook setting; when the workbook was changed to Restricted, B's later rerun returned server-call-failed/write-call-failed and did not establish access. Exact results and boundaries are in section 20. No real sharing setting, production deployment, production data access or paid service was changed or used.
 
 ## 18. Drive execution-authority conflict and per-file ACL alternative (2026-12-21)
 
@@ -349,3 +347,44 @@ This decision does not prove that the complete identity and external-link author
 ## DEC-045 correction — external link access (2026-12-21)
 
 The categorical prohibition on Clients opening direct external links is superseded. PPCS may show a link only after server-side authorization for the specific Client and document; the Client may then open it directly. This is not blanket approval to make links public or to grant/broaden Drive permissions. The destination may require its own authentication/access rights, and PPCS link visibility does not itself revoke destination-side access.
+
+## 20. User-run native identity and shared Sheets POC results (2026-12-21)
+
+**Evidence source:** User-reported results from the separate synthetic Apps Script POC and its dummy spreadsheet after testing three Google accounts (A, B and C). The synthetic workbook contained only the PPCS_POC_TEST tab and small test values; no production records or real PPCS database content were present.
+
+### 20.1 Identity and application-allowlist results
+
+- Account A (the workbook owner and allowlisted test account) completed the identity check and the guarded dummy write.
+- Account B's identity diagnostic returned identity-context-confirmed. The reported checks included configured and matching audience, valid issuer and expiry, verified email, token/effective-user email match, active-user match where available, and a masked subject fingerprint.
+- After B's subject fingerprint was added to the POC-only server-side allowlist, B's dummy-workbook diagnostic returned dummy-workbook-accessible and the guarded write to B2:C2 returned dummy-write-verified.
+- Account C was denied by the POC-only server-side allowlist before workbook access. This is an application-layer allowlist result, not a Google Drive/Sheets file-permission denial.
+
+The POC obtains its token directly from ScriptApp.getIdentityToken() on the server. It does not accept a token supplied by the browser and does not return or store the raw token. The code decodes the runtime-issued token payload and checks issuer, expiry, subject presence, exact configured audience, email verification and effective/active-user consistency. This evidence is specific to the runtime-issued token and does not establish a general verifier for arbitrary client-supplied JWTs.
+
+### 20.2 Spreadsheet sharing dependency and Restricted rerun
+
+The user checked the dummy spreadsheet's sharing panel and found that only Account A was individually listed. General access was set to Anyone with the link — Editor, which allowed Account B to open and write the workbook under USER_ACCESSING. Therefore, B's successful workbook access was provided by the link-sharing setting, not by an individual B permission.
+
+The user then changed the dummy workbook's General access to Restricted and reran B's checks. The browser reported server-call-failed and write-call-failed (writeVerified=false). This is explicitly **not a pass**. The reason for the RPC failure was not established, and this result does not prove B can access a Restricted workbook without direct permission. It also does not invalidate the selected Anyone-with-link Editor model, which is the user's accepted database-sharing arrangement under DEC-038/DEC-039.
+
+### 20.3 Feasibility conclusion and boundaries
+
+The POC provides bounded, user-run synthetic evidence for:
+1. Apps Script runtime identity context for multiple Google accounts.
+2. Stable, distinct account subject fingerprints and configured-audience/claim checks as reported by the POC.
+3. Server-side POC allowlist denial for a control account.
+4. Dummy Sheets read/write by an allowlisted external account when the workbook uses the user's approved Anyone-with-link Editor setting.
+
+It does **not** prove:
+- access to a Restricted workbook by an external account lacking file permission;
+- a private owner-only central database under USER_ACCESSING;
+- production-grade session issuance, expiry, logout, revocation or replay protection;
+- the full Administrator-configured feature/action and project-scope permission model;
+- protection against a person who obtains the spreadsheet URL and edits the workbook directly;
+- Drive file upload, preview, download, ACL automation or revocation.
+
+The direct-edit exposure is an accepted residual risk for Sheets only. The real database's sharing settings were not changed. The user's product decision DEC-045 is to let Clients open an external repository/document link after PPCS authorizes that specific link before display; the destination's own authentication and permissions continue to apply. No public Drive sharing or automatic ACL broadening is implied.
+
+**WP-01-G03 disposition:** The bounded feasibility requirement is met for the selected zero-cost model: runtime identity plus server-side allowlist can be exercised with an external account, and shared Sheets access works under the explicitly accepted Anyone-with-link Editor arrangement. External document links have a defined authorization/display boundary and destination-side access limitation. This is a WP-01 feasibility result, not production security certification. Session and full permission enforcement remain WP-02; final integrated/live testing remains WP-09.
+
+**No-cost/evidence boundary:** the user-run POC used a separate synthetic workbook and Apps Script test project. No paid service, billing activation, real database sharing change, production data or production deployment was used. The failed Restricted rerun remains recorded and must not be reported as successful.
