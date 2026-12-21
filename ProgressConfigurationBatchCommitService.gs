@@ -140,7 +140,10 @@ function _ppcsAtomicCommitPreflight_(input, repository) {
       !_ppcsAtomicCommitSheetReadValid_(
         auditRead, input, input.auditSheetId,
         PPCS_PROGRESS_BATCH_AUDIT_HEADERS_, false
-      )) {
+      ) ||
+      // A repository must not relabel a cached preflight snapshot as a new read.
+      assignmentRead.readId === preflight.assignmentsRead.readId ||
+      auditRead.readId === preflight.auditRead.readId) {
     return { status: 'INCOMPLETE', explanation: 'The pre-batch reads were not confirmed complete and authoritative.' };
   }
 
