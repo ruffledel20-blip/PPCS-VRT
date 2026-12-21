@@ -67,3 +67,7 @@ Added docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md after reviewing o
 ## WP-01 document access isolation progress
 
 Added `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`, defining proposed document metadata, immutable revisions, access audit events, per-operation server authorization, Client visibility rules, private Drive storage, synthetic cross-project and tampering cases, and a proof-of-concept gate for secure file delivery. Added AC-27 to the WP-01 exit audit. AC-27 is Pending because external identity and secure server-mediated file transfer remain unproven. WP-01 remains open; WP-02 must not start before the formal WP-01 Exit Audit is completed and accepted.
+
+## WP-01 user database clarification
+
+The user data model has been clarified in the schema and data dictionary: Users stores PPCS profile/account status; User_Identities stores verified external identity links; User_Status_History records account lifecycle changes; Project_Members records membership only; User_Roles and User_Permission_Overrides separately control scoped access. AC-28 has been added and remains Pending pending identity and authorization evidence. WP-01 remains in progress.
