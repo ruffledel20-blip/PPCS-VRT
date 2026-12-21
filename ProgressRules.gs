@@ -74,11 +74,11 @@ function calculatePpcsDurationProgress(input) {
   var planned = input.plannedWorkingDays;
   var elapsed = input.elapsedWorkingDays;
 
-  if (!_ppcsProgressIsFiniteNumber_(planned) || planned <= 0) {
-    return _ppcsProgressNotCalculable_('Planned working duration must be a positive number.');
+  if (!_ppcsProgressIsFiniteNumber_(planned) || planned <= 0 || Math.floor(planned) !== planned) {
+    return _ppcsProgressNotCalculable_('Planned working duration must be a positive whole number of working days.');
   }
-  if (!_ppcsProgressIsFiniteNumber_(elapsed) || elapsed < 0) {
-    return _ppcsProgressNotCalculable_('Elapsed working duration must be a non-negative number.');
+  if (!_ppcsProgressIsFiniteNumber_(elapsed) || elapsed < 0 || Math.floor(elapsed) !== elapsed) {
+    return _ppcsProgressNotCalculable_('Elapsed working duration must be a non-negative whole number of working days.');
   }
 
   var raw = elapsed / planned * 100;
@@ -170,12 +170,17 @@ function calculatePpcsManualWeightedProgress(children) {
   var weightedTotal = 0;
   var totalWeight = 0;
   var snapshot = [];
+  var seenChildIds = {};
 
   for (var i = 0; i < children.length; i++) {
     var child = children[i] || {};
     if (typeof child.id !== 'string' || !child.id.trim()) {
       return _ppcsProgressNotCalculable_('Every child must have a server-resolved record ID.');
     }
+    if (Object.prototype.hasOwnProperty.call(seenChildIds, child.id)) {
+      return _ppcsProgressNotCalculable_('Duplicate child IDs were supplied to the roll-up.');
+    }
+    seenChildIds[child.id] = true;
     if (!_ppcsProgressIsFiniteNumber_(child.percentage) ||
         child.percentage < 0 || child.percentage > 100) {
       return _ppcsProgressNotCalculable_('Child ' + child.id + ' has no valid calculated progress.');
@@ -240,12 +245,17 @@ function derivePpcsAutomaticProgressWeights(children, basis) {
   var total = 0;
   var commonUnit = null;
   var commonCurrency = null;
+  var seenChildIds = {};
 
   for (var i = 0; i < children.length; i++) {
     var child = children[i] || {};
     if (typeof child.id !== 'string' || !child.id.trim()) {
       return _ppcsProgressNotCalculable_('Every child must have a server-resolved record ID.');
     }
+    if (Object.prototype.hasOwnProperty.call(seenChildIds, child.id)) {
+      return _ppcsProgressNotCalculable_('Duplicate child IDs were supplied to the roll-up.');
+    }
+    seenChildIds[child.id] = true;
 
     var value;
     if (basis === PPCS_PROGRESS_WEIGHT_BASES.DURATION) {
