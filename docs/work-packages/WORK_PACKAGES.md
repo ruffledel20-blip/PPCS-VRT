@@ -1052,3 +1052,10 @@ A current official-plan review screened Cloudflare Workers Free + D1, Supabase F
 Supabase Free is a secondary comparator (500 MB Postgres, but inactivity pause after seven days and no automatic backups). Firebase Spark is another comparator (Firestore 1 GiB, 50k reads/day, 20k writes/deletes/day; over-quota service shutdown for the rest of the month; Cloud Functions unavailable on Spark). Detailed limits and official links are recorded in the platform feasibility assessment and cost/resource register.
 
 **No platform is selected or proven.** This is research only. No account, resource, billing link, deployment, data transfer or test was created. Do not link billing or upgrade to a paid plan. Any synthetic proof requires separate explicit user authorization and a confirmed $0 path. WP01-G04 remains OPEN; WP-01 remains OPEN; WP-02 remains gated by the user-accepted WP-01 Exit Audit; WP-09 remains final integrated live testing and acceptance.
+
+
+## WP-01-G04 10-baseline density sensitivity — 2026-12-21
+
+The capacity plan now includes a second WBS-density sensitivity applying the approved 10 baseline versions per project (50 complete baselines total), in addition to the one-baseline break-even view. Across the same ten directly modelled tables, the illustrative subtotals are 99,892 cells at 10% uniform WBS occupancy, 665,542 at 25%, 8,462,692 at 50%, 41,022,592 at 75%, and 127,223,992 at 100%. At 75%, this ten-table component alone exceeds the 20-million-cell Sheets ceiling. At 50%, the omitted 36 tables, retained histories and allocated blank grids still need to be added before any suitability conclusion.
+
+These factors are not user-approved expected densities or forecasts. The complete workbook remains unquantified. WP01-G04 remains OPEN; no test or resource operation was authorized.
