@@ -1111,7 +1111,7 @@ All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do 
 |---|---|---|
 | WP01-G01 Architecture/schema | Partial — source/document reconciliation substantially completed; canonical initializer and physical register contain 46 tables and 465 ordered columns. | Only a specific newly identified mismatch may trigger targeted correction. |
 | WP01-G02 Foundational data integrity | Partial — generic shape, Portfolio/Project and Users/Project_Members pure candidates are present. Latest tranche: 39/39 isolated synthetic cases. | Do not expand to all 45 table validators; later-WP operational validators are transferred. |
-| WP01-G03 Identity/data access | Not passed. | Native identity POC and the PPCS-authorized external document-link model have not been proven. PPCS must authorize each link before display; Clients may then open it directly. Destination-side authentication, permissions and revocation remain separate concerns. Requires a zero-cost feasibility disposition; no synthetic Google resource or ACL change without explicit authorization. |
+| WP01-G03 Identity/data access | Pass recommended — bounded native identity/shared-Sheets feasibility evidence obtained from the user-run synthetic POC. | Accounts A/B/C were exercised. B passed identity and POC allowlist checks and verified a dummy write under Anyone-with-link Editor; C was denied by the POC allowlist. B's Restricted rerun returned server-call-failed/write-call-failed and is not a pass; it does not prove Restricted access. The selected link-Editor model and direct-edit residual risk are accepted under DEC-038/039. DEC-045 defines PPCS authorization before external document-link display; destination access remains independent. Session lifecycle and full permission enforcement transfer to WP-02. See identity feasibility section 20. |
 | WP01-G04 Capacity/concurrency | Not passed — bounded Google-native design drafted. | Review/accept docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. Measurable Sheets grid and owner-context Drive storage checks are defined; opaque Apps Script quotas must remain UNAVAILABLE and stop on actual quota errors. No runtime/capacity test has run; owner storage context and live quota behavior remain unverified. No speculative workload questionnaire is required. |
 | WP01-G05 Backup/recovery | Not passed. | No backup or test restore has run; storage headroom and retention/recovery policy remain open. |
 | WP01-G06 Setup/zero-cost boundary | Partial. | Source and offline tests exist; Apps Script runtime verification remains pending and requires isolated resources. |
@@ -1143,3 +1143,20 @@ PPCS may display an external repository/document link to a Client only after ser
 **Evidence boundary:** Documentation-only. No application source implementation, Google account/storage inspection, workbook access, Apps Script runtime, deployment, test resource or production data operation occurred. No tests were run.
 
 **Acceptance status:** Partial design evidence only. WP01-G04 remains Not Passed pending review/acceptance of the bounded design and the remaining WP-01 feasibility disposition. No user density questionnaire or alternative-platform decision is required. WP-01 remains OPEN; WP-02 remains gated by accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 Exit Audit evidence update — native identity and shared Sheets POC (2026-12-21)
+
+**Gate:** WP01-G03 Platform/identity feasibility.
+
+**Evidence:** User-reported results from the separate synthetic Apps Script POC and dummy workbook, documented in docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md section 20.
+
+**Result:** Account A (owner/allowlisted) passed identity and guarded write. Account B passed identity checks and, after being added to the POC-only server-side allowlist, opened the workbook and verified the guarded B2:C2 write while General access was Anyone with the link — Editor. Account C was denied by the POC allowlist. The sharing panel showed only A individually listed, so B's successful access depended on link-Editor access.
+
+**Negative/inconclusive check:** When the user changed General access to Restricted and reran B, the browser returned server-call-failed and write-call-failed (writeVerified=false). This is not a pass; the cause was not established and it does not prove Restricted workbook access. The selected architecture intentionally relies on the user's accepted Anyone-with-link Editor arrangement under DEC-038/DEC-039.
+
+**Document-link boundary:** DEC-045 allows PPCS to display a specific external repository/document link only after server-side authorization; the Client opens the destination directly and destination-side authentication/permissions remain independently applicable.
+
+**Gate disposition:** WP01-G03 is recommended PASS for bounded zero-cost feasibility. This does not prove production session lifecycle, full Administrator-configured permission enforcement, private Drive delivery, or protection from a person who obtains the spreadsheet URL. These are explicitly outside this gate or transferred to WP-02/WP-09. No real database sharing setting, production data, paid service or billing activation was changed or used.
+
+**Overall WP-01 status:** OPEN. G03 evidence does not close the remaining capacity, backup/recovery, setup and formal exit gates. WP-02 remains gated by the accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
