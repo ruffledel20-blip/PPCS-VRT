@@ -109,4 +109,4 @@ For updates, `currentPortfolioId` / `currentProjectId` must be derived from the 
 
 A successful Project Manager membership check is **not** an action permission. The result explicitly signals that a separate permission check is still required. Neither composed candidate validator authenticates/authorizes the actor, establishes organization scope, locks, writes, or audits.
 
-**Synthetic evidence:** reference harness 19/19, composed candidate harness 23/23, and ProjectRules harness 24/24. Together with the earlier generic (39) and table-field (18) harnesses, current pure validation evidence is 123/123 isolated V8 cases. This is not Apps Script/Sheets integration or live concurrency proof.
+**Synthetic evidence:** reference harness 19/19, composed candidate harness 23/23, and ProjectRules harness 27/27. Together with the earlier generic (39) and table-field (18) harnesses, current pure validation evidence is 126/126 isolated V8 cases. This is not Apps Script/Sheets integration or live concurrency proof.
