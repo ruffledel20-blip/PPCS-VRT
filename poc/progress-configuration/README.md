@@ -127,3 +127,13 @@ This is not Node CLI, Apps Script, Google Sheets or real adapter evidence. No Go
 The current service writes a PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED event with Result=Failed and Safe_Details.Stage=RECOVERY_REQUIRED when an error occurs after PREPARED. The batch outcome classifier now permits one such marker only when its actor, resource, correlation ID and transaction snapshot match. It can then recognize a fully visible committed batch or a fully visible no-op. A marker never makes a partial write successful, and NOT_APPLIED still does not authorize replay.
 
 Four regression scenarios were added/revised. The updated classifier harness has **not yet been executed** after this change; no new pass count is claimed. The service remains on its staged repository interface and is not integrated with the candidate atomic batch. The minimum migration and the row-index/direct-editor limitation are documented in the persistence contract section 20.
+
+
+
+## Candidate atomic commit finalizer
+
+Added root-level `ProgressConfigurationBatchCommitService.gs` and test harness `ProgressConfigurationBatchCommitService.test.js`. The candidate finalizer accepts an already-persisted matching PREPARED transaction, trusted sheet/row mapping and injected repository ports. It builds one final batch, submits it once, and returns COMMITTED only after complete authoritative read-back and classification. It never automatically retries. This candidate is not wired into the existing staged `ProgressConfigurationService.gs`.
+
+The fake repository simulates atomic batch behavior by applying all subrequests to cloned in-memory state before publishing the result. Its 8/8 scenarios cover replacement, first assignment, lost response after apply, rejected batch, invalid PREPARED actor, incomplete read-back, prior-row mutation and invalid row mapping. This is not a Google Sheets API or Apps Script test.
+
+Latest combined isolated-JavaScript results: existing service 39/39, batch outcome classifier 24/24, candidate finalizer fake-repository suite 8/8. Do not describe these as live or Apps Script tests.
