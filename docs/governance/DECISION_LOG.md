@@ -730,3 +730,25 @@ All DEC-053 constraints remain binding: user-initiated only; user's existing fre
 The synthetic restore rehearsal is transferred as a planned WP-02 non-production activity; this decision does not itself authorize creation of the test spreadsheet or execution of the rehearsal. The user must separately authorize the exact no-cost test resource before it is created. Production restore remains prohibited without separate explicit authorization.
 
 WP-01 remains OPEN until its remaining gates and formal Exit Audit are completed and accepted. WP-02 remains gated by the accepted WP-01 Exit Audit. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+## DEC-055 — Administrator-controlled Client identity and sign-in methods (2026-12-22)
+
+**Status: Confirmed by user.** An external Client does not have to use a Google account. The Administrator determines which sign-in identity is registered for each Client and assigns the Client role and applicable permissions to the corresponding PPCS user account.
+
+Two identity/sign-in methods are required as supported design options:
+1. **PPCS username and password** — a PPCS-managed account whose username/password credential is administered through the PPCS account lifecycle. The Administrator links/identifies that PPCS account as the Client and assigns its Client role and permitted access.
+2. **Google account** — a Google identity linked to the PPCS user account by a server-verified Google identity process. The Administrator assigns the Client role and permitted access to that PPCS account.
+
+The Administrator's action is the authoritative role/permission assignment. Neither possession of a Gmail address nor creation of a username/password account automatically grants Client access. No automatic role assignment, account merge or identity linking based solely on matching email addresses is permitted. A user must be authenticated by the registered method and resolve to the exact active PPCS User_ID before authorization. Role, project membership, feature/action permission, scope and account status remain separately enforced server-side on every protected request.
+
+Credential and identity safeguards:
+- Never store plaintext passwords, password hints, raw ID tokens, access/refresh tokens or private credentials in Sheets or source code.
+- Username/password implementation must use a vetted password-storage approach with unique salts and a deliberately expensive password-hashing/KDF design; a fast unsalted digest or reversible encryption is not acceptable. Reset, lockout/rate-limit, session expiry, logout, revocation and audit requirements must be designed before implementation.
+- Google identity must be verified from trusted server-side/runtime evidence; browser-supplied email or role is not proof. Email matching alone must not link accounts.
+- A PPCS account may have one or more explicitly linked sign-in identities only through a verified, authorized and audited process. The two methods do not create duplicate user profiles or implicit privileges.
+- The Web App deployment/access boundary and Apps Script execution identity must be proven compatible with both methods. The existing Google-account POC only demonstrates signed-in Google-account access under its tested configuration; it does not prove username/password-only access or anonymous Web App entry.
+
+This decision confirms the required product behavior and supported identity choices; it does not claim either method is implemented or production-ready. WP-01 G03 must reassess zero-cost Google-native feasibility for both paths, particularly whether username/password-only Clients can reach the Web App and how server-side access to Sheets is safely performed without relying on the accessing user's Google identity. Do not silently drop either option. If a required path cannot be supported within the fixed zero-cost Google Apps Script/Sheets boundary, record a precise technical no-go and return the trade-off to the user; do not introduce another platform or incur cost.
+
+No code, Google resource, account, workbook, deployment, production data, billing or paid service was changed or used by this decision. WP-01 remains OPEN; WP-02 remains gated by accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
