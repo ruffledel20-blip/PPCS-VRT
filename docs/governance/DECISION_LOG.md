@@ -253,3 +253,21 @@ Business rule confirmed; application enforcement, concurrency handling and synth
 7. **Critical path deferred.** Critical-path calculations are excluded from the initial scheduling release and may be introduced only after a separate design and verification of the basic scheduling engine, including calendar, constraints, milestones and actual-progress treatment.
 
 These are approved design requirements, not evidence of implementation. Server-side validation, schedule calculations, impact preview, explicit rescheduling, calendar-version handling and automated verification remain WP-01 implementation/design work. No live testing is authorized before WP-09.
+
+
+## DEC-034 — Reject external identity-verification service; keep security proportionate (2026-12-21)
+
+**Status: Confirmed by user.** The user explicitly declined Cloudflare Workers Free as a PPCS identity-verification component and instructed that security should not be overcomplicated; basic security will suffice.
+
+Binding consequences:
+- Do not create a Cloudflare account, Worker, external verifier, API key, DNS entry or related resource for PPCS.
+- Do not use a paid identity provider, paid hosting, billing activation or automatic paid upgrade.
+- Remove Cloudflare Workers from the selected PPCS architecture. The previous Cloudflare research remains historical feasibility research only and is rejected as a design choice.
+- Keep the security design proportionate and straightforward. Prefer existing Google platform capabilities and simple server-side checks; avoid additional infrastructure unless the user later explicitly approves it.
+- Retain minimum protections: verify the signed-in user's identity using a supported platform mechanism; deny unknown, disabled or suspended accounts; enforce Administrator-assigned feature/action permissions and project membership on the server for every protected operation; keep the central database and private documents inaccessible directly to unauthorized users; validate inputs; preserve audit history for important changes; and fail closed when identity or permission cannot be established.
+- Do not treat a browser-supplied email, user ID, role, project ID or permission as proof of identity/authority. Do not use plaintext passwords or an unverified token payload as authentication.
+- Do not weaken project isolation or expose the central database merely to make sign-in easier.
+
+**Important limitation:** This decision rejects extra identity infrastructure; it does not prove that the current Apps Script + Sheets architecture can securely identify external Google users while keeping the central database private. The simplest viable native Google sign-in and execution model must still be assessed. If the basic platform setup cannot meet the minimum protections above at zero cost, stop and explain the specific limitation and simplest safe alternatives. Do not silently bypass authentication.
+
+This decision does not authorize a deployment, sharing-setting change, production access or live testing. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
