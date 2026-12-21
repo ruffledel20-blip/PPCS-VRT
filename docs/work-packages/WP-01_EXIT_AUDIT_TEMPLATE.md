@@ -1111,7 +1111,7 @@ All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do 
 |---|---|---|
 | WP01-G01 Architecture/schema | Partial — source/document reconciliation substantially completed; 44 tables and 446 columns previously matched. | Only a specific newly identified mismatch may trigger targeted correction. |
 | WP01-G02 Foundational data integrity | Partial — generic shape, Portfolio/Project and Users/Project_Members pure candidates are present. Latest tranche: 39/39 isolated synthetic cases. | Do not expand to all 44 table validators; later-WP operational validators are transferred. |
-| WP01-G03 Identity/data access | Not passed. | Native identity POC and Drive file-delivery feasibility have not been executed. Requires explicit authorization for isolated synthetic Google resources and a confirmed no-cost setup path. |
+| WP01-G03 Identity/data access | Not passed. | Native identity POC and PPCS-Web-App-only private Drive file-delivery feasibility have not been executed. DEC-045 prohibits direct Drive links and direct Viewer sharing. Requires explicit authorization for isolated synthetic Google resources and a confirmed no-cost setup path. |
 | WP01-G04 Capacity/concurrency | Not passed. | Workload assumptions and numeric thresholds remain TBD; no capacity test has run. User workload input/approval is required. |
 | WP01-G05 Backup/recovery | Not passed. | No backup or test restore has run; storage headroom and retention/recovery policy remain open. |
 | WP01-G06 Setup/zero-cost boundary | Partial. | Source and offline tests exist; Apps Script runtime verification remains pending and requires isolated resources. |
@@ -1124,3 +1124,7 @@ No gate is passed solely because a document or POC source file exists. No Google
 ## DEC-044 carry-forward note (2026-12-21)
 
 Client is an external-user classification; all other roles are internal. One person may hold both only when explicitly authorized by an Administrator, with an audit record. This is a confirmed design requirement for WP-02 authorization implementation, not a WP-01 operational acceptance test. The WP-01 exit audit should verify that the decision is recorded and correctly assigned to WP-02, but must not require dual-role functionality to be implemented in WP-01.
+
+## DEC-045 carry-forward note (2026-12-21)
+
+Clients must access documents only through PPCS Web App. Direct Google Drive links and direct Drive Viewer permissions are not acceptable. WP-01 G03 must assess feasibility of private, server-mediated delivery within existing free capabilities; it must not propose direct Drive sharing as a workaround. This is a feasibility/architecture gate, not a requirement to implement document delivery in WP-01. Operational implementation belongs WP-02 after WP-01 exit acceptance. If secure zero-cost delivery cannot be demonstrated, record the limitation and defer/return the architecture for user decision.
