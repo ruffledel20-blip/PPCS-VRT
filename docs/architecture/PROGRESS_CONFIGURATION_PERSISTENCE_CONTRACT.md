@@ -464,3 +464,22 @@ The physical row index remains vulnerable to direct-editor row insertion/deletio
 
  
 **Section 23 regression correction:** The physical mapping validator now also rejects duplicate logical Assignment_ID values and requires a one-to-one set match between logical row IDs and physical mapping IDs. A further fake-repository regression was added. The finalizer suite is now 18/18; combined relevant isolated JavaScript suites are 39/39 service + 31/31 planner + 24/24 classifier + 18/18 finalizer = **112/112**. This remains fake-repository evidence only.
+
+## 24. Atomic strategy integrated into the application service (synthetic only)
+
+The application service now supports an explicit trusted server-side `commitStrategy`:
+
+- `STAGED`: preserves the existing staged Draft/close/activate/commit path for the existing isolated test harness and transitional compatibility.
+- `ATOMIC_BATCH`: requires the candidate finalizer to be loaded, a trusted `atomicCommit` configuration containing the development spreadsheet ID and exact assignment/audit sheet IDs, and a repository `batchUpdate` port. Missing configuration or ports fail closed before authentication or mutation.
+- The strategy is server configuration, not a browser request field. Browser input cannot select the commit strategy or supply spreadsheet/sheet IDs.
+- Both modes retain the same outer service flow: verified active identity, exact `PROGRESS + CONFIGURE` authorization and project/target scope, script lock, request descriptor/Correlation_ID idempotency, complete correlated and key-scoped audit reads, unresolved-key recovery detection, authoritative current assignment/catalogue reads, write planning, and persisted PREPARED audit event.
+- In `ATOMIC_BATCH`, after PREPARED is persisted, the service invokes the candidate finalizer while retaining the same script lock. The finalizer verifies the persisted PREPARED event and its transaction snapshot, re-reads assignments/audit, derives the prior physical row from the same authoritative mapping envelope, submits one batch and classifies complete read-back.
+- Only a finalizer `COMMITTED` result becomes service `COMMITTED`. `INCOMPLETE` remains incomplete; other unrecognized/rejected/manual outcomes become `MANUAL_REVIEW`. No staged Draft/close/activate fallback is attempted in atomic mode. The outer `finally` still releases the lock.
+- Atomic batch requests update the prior assignment's Effective_To (if replacing), append the new Active assignment and append the COMMITTED audit event in one Sheets batch. The PREPARED event remains a separate prior write.
+- A lost batch response can be recognized as committed only if complete authoritative read-back proves the exact expected state. No automatic batch replay is performed.
+
+**Integrated synthetic test evidence:** The service test harness now loads the write/recovery planners, batch planner/classifier, candidate finalizer and outer service together. It verifies new configuration and replacement through one batch, no staged writes, identity denial, permission denial, lock contention/release, missing atomic adapter fail-closed behavior, persisted PREPARED event, request idempotency, lost-response read-back, rejected batch recovery marker and physical mapping failure. The combined relevant suites pass: service integration 49/49, batch planner 31/31, outcome classifier 24/24 and candidate finalizer 18/18 (**122/122** isolated JavaScript cases).
+
+**Evidence boundary:** This integration is a source-level service orchestration path exercised with a fake repository. It is not a real Sheets adapter, Node CLI test, Apps Script execution, Google Sheets API request, LockService test or concurrent direct-editor test. The fake adapter's spreadsheet IDs, sheet IDs, header lists, physical row mappings and batch behavior are synthetic. The accepted direct-Editor interference limitation remains. No Google resource, workbook, OAuth, deployment, production data, sharing change or paid service was used.
+
+**Disposition:** The atomic strategy is integrated into the application service behind an explicit trusted server configuration, with no staged fallback in that mode. Keep the real Google adapter disabled until the external identity/private-data-access blocker is resolved and a zero-cost synthetic test is explicitly authorized. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains the final integrated/live testing and acceptance package.
