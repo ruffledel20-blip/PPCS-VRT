@@ -13,7 +13,7 @@ function _ppcsServiceTestAssert_(condition, message) {
 
 function _ppcsServiceTestPorts_(options) {
   options = options || {};
-  var state = { assignments: (options.assignments || []).map(function(x) { return Object.assign({}, x); }), events: [] };
+  var state = { assignments: (options.assignments || []).map(function(x) { return Object.assign({}, x); }), events: [], readAssignmentsCalls: 0 };
   var sequence = 0;
   var identity = options.identity || { verified: true, active: true, actorUserId: 'USER-A' };
   var ports = {
@@ -34,18 +34,29 @@ function _ppcsServiceTestPorts_(options) {
       release: function() { state.released = true; }
     },
     repository: {
-      readAssignments: function() { return state.assignments.map(function(x) { return Object.assign({}, x); }); },
-      readCatalogue: function() { return (options.catalogue || [{
+      readAssignments: function() {
+        state.readAssignmentsCalls += 1;
+        if (options.failReadAssignmentsAtCall === state.readAssignmentsCalls) {
+          throw new Error('Synthetic assignment read failure at call ' + state.readAssignmentsCalls);
+        }
+        return state.assignments.map(function(x) { return Object.assign({}, x); });
+      },
+      readCatalogue: function() {
+        if (options.failReadCatalogue) throw new Error('Synthetic catalogue read failure');
+        return (options.catalogue || [{
         Method_Code: 'AUTOMATIC_WEIGHTED',
         Formula_Version: '1.0',
         Method_Category: 'ROLLUP',
         Is_Active: true
-      }]).map(function(x) { return Object.assign({}, x); }); },
+      }]).map(function(x) { return Object.assign({}, x); });
+      },
       readAuditEvents: function(correlationId) {
+        if (options.failReadAuditEvents) throw new Error('Synthetic correlated audit read failure');
         return state.events.filter(function(x) { return x.Correlation_ID === correlationId; })
           .map(function(x) { return Object.assign({}, x); });
       },
       readAuditEventsForKey: function(projectId, targetType, targetId, scope) {
+        if (options.failReadAuditEventsForKey) throw new Error('Synthetic key audit read failure');
         var correlations = state.events.filter(function(event) {
           if (event.Event_Type !== 'PROGRESS_CONFIG_WRITE_PREPARED') return false;
           var details = JSON.parse(event.Safe_Details || '{}');
@@ -59,6 +70,7 @@ function _ppcsServiceTestPorts_(options) {
       },
       appendAssignment: function(row) {
         state.assignments.push(Object.assign({}, row));
+        if (options.throwAfterAppendAssignment) throw new Error('Synthetic appendAssignment persisted then threw');
       },
       updateAssignment: function(id, patch, expected) {
         if (options.failActivate && patch.Status === 'Active') throw new Error('Synthetic activation failure');
@@ -68,10 +80,19 @@ function _ppcsServiceTestPorts_(options) {
           if ((matches[0][k] || '') !== (expected[k] || '')) throw new Error('Synthetic expected-value mismatch');
         });
         Object.assign(matches[0], patch);
+        if (patch.Effective_To !== undefined && options.throwAfterClose) {
+          throw new Error('Synthetic prior-period update persisted then threw');
+        }
+        if (patch.Status === 'Active' && options.throwAfterActivate) {
+          throw new Error('Synthetic activation persisted then threw');
+        }
       },
       appendAuditEvent: function(event) {
         if (options.failAuditEventType === event.Event_Type) throw new Error('Synthetic audit append failure: ' + event.Event_Type);
         state.events.push(Object.assign({}, event));
+        if (options.throwAfterAuditEventType === event.Event_Type) {
+          throw new Error('Synthetic audit append persisted then threw: ' + event.Event_Type);
+        }
       }
     },
     clock: { now: function() { return '2026-12-21T10:00:00.000Z'; } },
@@ -299,6 +320,127 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(first.status === 'COMMITTED' && second.status === 'COMMITTED', 'both distinct periods should commit');
     _ppcsServiceTestAssert_(f.state.assignments.length === 2, 'two assignment versions expected');
     _ppcsServiceTestAssert_(f.state.assignments[1].Configuration_Version === 2, 'version should increment');
+  });
+
+
+  test('prepared audit append that persists then throws is classified as terminal failure on retry', function() {
+    var f = _ppcsServiceTestPorts_({ throwAfterAuditEventType: 'PROGRESS_CONFIG_WRITE_PREPARED' });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-PREPARE-AMBIGUOUS' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'ambiguous prepare append must not claim success');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment write may start after ambiguous prepare append');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'prepared event may have persisted');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED'; }), 'pre-write failure event should be recorded');
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'ALREADY_FAILED', 'retry must classify the terminal pre-write failure');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'retry must not create an assignment');
+  });
+
+  test('assignment append that persists then throws leaves a Draft and requires manual review', function() {
+    var f = _ppcsServiceTestPorts_({ throwAfterAppendAssignment: true });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ASSIGN-AMBIGUOUS' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'ambiguous assignment append must be incomplete');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Draft', 'persisted Draft must remain inert');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery-required event expected');
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'recovery-required request must not be replayed');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'retry must not append a duplicate row');
+  });
+
+  test('prior-period closure that persists then throws preserves the closed prior and Draft new row', function() {
+    var old = {
+      Assignment_ID: 'OLD-CLOSE', Project_ID: 'PROJECT-1', Target_Type: 'Project', Target_ID: '',
+      Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Formula_Version: '1.0',
+      Weight_Basis: 'Duration', Effective_From: '2026-01-01', Effective_To: '',
+      Configuration_Version: 1, Configured_By: 'USER-A', Configured_At: '2026-01-01T00:00:00.000Z',
+      Change_Reason: 'Original', Status: 'Active'
+    };
+    var f = _ppcsServiceTestPorts_({ assignments: [old], throwAfterClose: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
+      Correlation_ID: 'REQ-CLOSE-AMBIGUOUS', Effective_From: '2027-01-01',
+      Close_Assignment_ID: 'OLD-CLOSE', Change_Reason: 'Replacement'
+    }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'ambiguous prior closure must be incomplete');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 2, 'new Draft and prior row expected');
+    _ppcsServiceTestAssert_(f.state.assignments[0].Effective_To === '2026-12-31', 'prior closure may have persisted');
+    _ppcsServiceTestAssert_(f.state.assignments[1].Status === 'Draft', 'new row must remain Draft');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery event expected');
+  });
+
+  test('activation that persists then throws never claims commit and blocks replay', function() {
+    var f = _ppcsServiceTestPorts_({ throwAfterActivate: true });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ACTIVATE-AMBIGUOUS' });
+    var r = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'ambiguous activation must be incomplete');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Active', 'activation may have persisted');
+    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'no commit event may be fabricated');
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'recovery-required transaction must not be replayed');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'retry must not duplicate assignment');
+  });
+
+  test('assignment confirmation read failure after Draft append leaves recoverable evidence', function() {
+    var f = _ppcsServiceTestPorts_({ failReadAssignmentsAtCall: 2 });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-READ-DRAFT-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'Draft read-back failure must be incomplete');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Draft', 'Draft may have persisted');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery event expected');
+  });
+
+  test('final assignment confirmation read failure after activation does not claim success', function() {
+    var f = _ppcsServiceTestPorts_({ failReadAssignmentsAtCall: 3 });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-READ-ACTIVE-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'final read-back failure must be incomplete');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Active', 'Active row may exist without confirmed commit');
+    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'commit event must not be written');
+  });
+
+  test('correlated audit read failure occurs before any assignment mutation', function() {
+    var f = _ppcsServiceTestPorts_({ failReadAuditEvents: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-AUDIT-READ-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'audit read failure must stop the operation');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment may be written');
+  });
+
+  test('key-scoped audit read failure occurs before any assignment mutation', function() {
+    var f = _ppcsServiceTestPorts_({ failReadAuditEventsForKey: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-KEY-AUDIT-READ-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'key audit read failure must stop the operation');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment may be written');
+  });
+
+  test('catalogue read failure occurs before prepare and assignment mutation', function() {
+    var f = _ppcsServiceTestPorts_({ failReadCatalogue: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-CATALOGUE-READ-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'catalogue read failure must stop the operation');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment may be written');
+    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'prepare must not be recorded');
+  });
+
+  test('commit audit append that persists then throws is idempotently recognized as committed', function() {
+    var f = _ppcsServiceTestPorts_({ throwAfterAuditEventType: 'PROGRESS_CONFIG_WRITE_COMMITTED' });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-COMMIT-AMBIGUOUS' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'ambiguous commit append must not claim immediate success');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Active', 'Active assignment is present');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'commit event may have persisted');
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'ALREADY_COMMITTED', 'retry should recognize the persisted commit event');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'retry must not duplicate assignment');
+  });
+
+  test('recovery-required audit append that persists then throws remains manual review', function() {
+    var f = _ppcsServiceTestPorts_({
+      failActivate: true,
+      throwAfterAuditEventType: 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'
+    });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-RECOVERY-AMBIGUOUS' });
+    var r = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'ambiguous recovery append remains incomplete');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery event may have persisted');
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'retry must not resume a recovery-required transaction');
   });
 
   return { passed: passed, failed: 0 };
