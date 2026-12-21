@@ -86,3 +86,7 @@ This is a confirmed product/security requirement. Technical feasibility within e
 
 
 **Correction to DEC-045 (2026-12-21):** An external repository/document link may be opened directly by a Client once PPCS has authorized and displayed it. The destination may still require separate authentication or file permission; PPCS does not automatically grant those rights or revoke rights already granted by the destination.
+
+## 8. Initial active-project workload assumption (DEC-046)
+
+The user estimates that PPCS will handle fewer than 10 active projects at a time. For conservative capacity planning, represent this as up to 9 active projects organization-wide in the expected and peak scenarios; the low scenario remains TBD. This is an initial planning assumption only, not a tested capacity limit or performance guarantee. Other workload dimensions—including user counts, portfolio counts, WBS records per project, retained history, concurrent users, document volumes and attachment storage—remain TBD and must not be inferred from the project count. No capacity test or Google resource creation is authorized by this planning input.
