@@ -951,3 +951,16 @@ Acceptance status: source inventory only. These gaps remain WP-01 design/impleme
 **Limitations:** no table-specific schemas were added. The helper does not validate foreign keys, same-project ownership, composite uniqueness, effective periods, workflow transitions, authorization, locking, persistence, audit or Sheets adapters. No Apps Script or Google service execution occurred. This does not pass any table's complete integrity gate or the formal WP-01 exit audit.
 
 **Audit conclusion:** WP01-D69 is complete for the reusable pure validation helper and its synthetic cases only. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
+
+
+## WP-01 Exit Audit — Portfolio and Project field specifications (2026-12-21)
+
+**Evidence reviewed:** `PortfolioProjectFieldRules.gs`, `RecordValidationRules.gs`, `poc/record-validation/PortfolioProjectFieldRules.test.js` and the canonical Portfolio/Project dictionary sections.
+
+**Result:** server-owned field specifications now cover all four Portfolio fields and all ten Project fields, including exact documented status enums and Project Start_Date ≤ Finish_Date when both dates are supplied. No maximum text lengths, numeric precision or additional enums were invented.
+
+**Synthetic result:** 18/18 Portfolio/Project field-rule cases passed. Combined generic and table-specific shape cases: 57/57 passed in isolated JavaScript V8 execution with minimal Node built-in shims.
+
+**Limitations:** active Portfolio owner lookup, Project foreign key and Project_Code uniqueness, Project Manager active membership/permission, create/update ID semantics, authorization, lock/re-read, persistence and audit are not implemented by these field specifications. Date object inputs require consistent normalization by the caller. No Apps Script or Sheets runtime was used.
+
+**Audit conclusion:** WP01-D70 is complete for field specifications and pure synthetic cases only. It does not close Portfolio or Project integrity services and does not pass the formal WP-01 exit audit. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
