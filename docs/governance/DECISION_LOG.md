@@ -74,3 +74,8 @@ The user database is confirmed as part of the PPCS design. The proposed model no
 ## WP-01 backup/recovery procedure clarification (2026-12-21)
 
 The manual backup design now proposes a private backup package containing a full database copy, schema/configuration manifest and verification report. A package is not called verified until file existence/readability, sheet/header/row counts, representative IDs, relationships and history presence have been checked. Restore goes to a separate test location first; production restore requires separate explicit user authorization. No automatic deletion/retention policy is proposed. Backup frequency, retention duration and recovery objectives remain open. AC-29 is Pending; no backup or restore has been executed.
+
+
+## WP-01 canonical database schema reconciliation (2026-12-21)
+
+The schema review found inconsistent and duplicated definitions across the logical schema and supporting dictionaries. Corrections made: removed the obsolete compact Project_Documents inventory row and marked the duplicate project-controls definition as superseded by Project_Documents + Document_Versions + Document_Access_Events; aligned dependency Lag_Days to a non-negative whole working-day integer; expanded Project_Calendars with version/time-zone/effective/status fields; added user role, feature, action, permission and override entities to the schema inventory; and superseded the compact Progress_History table with Progress_Observations and Progress_Calculation_History. Added AC-30. The complete schema remains a draft and AC-30 is Pending.
