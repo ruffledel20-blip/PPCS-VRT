@@ -61,13 +61,14 @@ Only after a separate test workbook is explicitly authorized and created:
 1. Confirm all setup steps are free and require no billing activation. If uncertain, stop and ask.
 2. Deploy only the separate POC project as a Web App, executing as the accessing user. Keep access limited to signed-in Google accounts.
 3. Open the test Web App using synthetic Google account A and authorize the requested scopes.
-4. Run the identity check. Record whether a token was issued, whether sub was present, the masked subject fingerprint, issuer/expiry checks, and whether the token email matched the active/effective account. Never record the raw token or full sub.
+4. Run the identity check. Record whether a token was issued, whether sub was present, the full SHA-256 subject fingerprint, issuer/expiry checks, and whether the token email matched the active/effective account. Never record the raw token or full sub.
 5. Repeat with synthetic Google account A in a new session. The fingerprint should match.
 6. Repeat with synthetic Google account B. Its fingerprint should differ from account A.
-7. Give account A and account B only the Web App URL, not the dummy spreadsheet URL. Run the workbook access check and explicit dummy write test. Confirm B2:C2 changed as expected for both accounts.
-8. Test a control account that does not have the dummy workbook URL permission. Workbook access and write must fail. Separately, verify that a person who has the dummy workbook URL can open/edit the dummy workbook directly; record this as the expected direct-edit consequence.
-9. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
-10. Record exact settings, scopes, errors and results in the evidence template.
+7. Give account A and account B only the Web App URL. Confirm both pass the server-side POC allowlist and can perform the bounded dummy write to B2:C2.
+8. Open the Web App with control account C. The identity diagnostic should work, but workbook access and write must be denied by the server-side POC allowlist. This is an application-level denial, not a Google Sheets permission denial: the anyone-with-link setting does not create a per-user deny list.
+9. Separately verify the direct-link consequence by opening the dummy workbook URL with a test account. Record whether Google allows direct Editor access and whether a resource key is required. Do not send this URL to ordinary test users.
+10. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
+11. Record exact settings, scopes, errors and results in the evidence template.
 
 ## Interpretation
 
