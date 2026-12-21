@@ -255,7 +255,7 @@ function runPpcsProgressConfigurationServiceTests() {
     var f = _ppcsServiceTestPorts_();
     var first = executePpcsProgressConfiguration(_ppcsServiceTestRequest_(), f.ports);
     var second = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
-      Correlation_ID: 'REQ-002', Effective_From: '2027-01-01', Change_Reason: 'Next period'
+      Correlation_ID: 'REQ-002', Effective_From: '2027-01-01', Close_Assignment_ID: 'ASSIGN-1', Change_Reason: 'Next period'
     }), f.ports);
     _ppcsServiceTestAssert_(first.status === 'COMMITTED' && second.status === 'COMMITTED', 'both distinct periods should commit');
     _ppcsServiceTestAssert_(f.state.assignments.length === 2, 'two assignment versions expected');
