@@ -80,7 +80,7 @@ The repository contains the reconciled 46-table / 465-column database foundation
 
 ## External identity and platform feasibility
 
-The proposed Apps Script/Sheets/Drive architecture remains subject to external identity, document isolation, quota and capacity proof. A synthetic native Google identity/shared-database POC has been prepared as source but has not been executed. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. No production deployment or runtime identity proof has been performed.
+The Google-native stack is fixed by DEC-052. The user-run synthetic native identity/shared-database POC supports the bounded Apps Script identity and Anyone-with-link Editor access path for the tested accounts. The Restricted-workbook rerun failed at the RPC layer and is not a pass. This does not prove production session lifecycle, permission enforcement or secure central Drive document delivery; those remain separately gated. See docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md and docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. No production deployment or production identity implementation has been performed.
 
 
 ## Document access isolation design
