@@ -238,3 +238,26 @@ Effective access is calculated on the server. Direct Deny overrides inherited Al
 ## WP-01 calendar and scheduling design addendum (proposed)
 
 The detailed calendar and scheduling rules are maintained in `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`. This addendum supplements the initial schema: calendar versions require an IANA `Time_Zone` and controlled effective/activation history; planned durations use whole working days, inclusive of start and finish; planned dates on non-working days are rejected rather than silently shifted; dependency lag is a non-negative whole number of working days; negative lead is deferred; dependencies must remain within one project and must not connect a parent to its descendant or create a cycle. Approved baselines must snapshot the calendar version, time zone, planned dates/durations and dependency relationship/lag values. Parent dates are derived from immediate children. All these rules remain proposed pending review.
+
+
+## 6. Document control and access-isolation extension (proposed)
+
+The detailed design is in `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`. The following logical tables are proposed; they must be reconciled into the final sheet/column specification before implementation.
+
+| Table | Key fields | Purpose |
+|---|---|---|
+| Project_Documents | Document_ID, Project_ID, Document_Name, Document_Category, Confidentiality_Class, Client_Visible, Current_Version_ID, Document_Status, Owner_User_ID | Project document register and explicit visibility/lifecycle metadata |
+| Document_Versions | Document_Version_ID, Document_ID, Revision_No, Drive_File_ID, Original_File_Name, MIME_Type, Size_Bytes, Uploaded_By, Uploaded_At, Version_Status, Replaces_Version_ID | Immutable revision references to private Drive files |
+| Document_Access_Events | Event_ID, Actor_User_ID, Project_ID, Document_ID, Document_Version_ID, Action, Result, Reason_Code, Event_At, Correlation_ID | Append-only document access and operation audit |
+
+Rules:
+1. A Drive file ID is an internal locator only; it is not authorization. Every list, metadata, preview, download, upload, replace, review, approval, archive and restore operation must be authorized server-side.
+2. The server resolves Project_ID from the stored document relationship. Browser-supplied IDs never establish project scope.
+3. Client viewing requires active account status, active membership in the exact project, explicit Client_Visible=TRUE, an eligible document state and a server-side View permission. Client remains view-only.
+4. Proposed confidentiality classes are Internal, Project and Client. Client visibility is a separate explicit control and is never inferred from folder location or role.
+5. Each replacement creates a new Document_Versions row and new Drive file. Previous versions and audit events are retained; no silent overwrite.
+6. Drive files/folders must remain private to the owner unless an isolated proof demonstrates a safer supported model. Never use public links or share the central folder with Clients.
+7. Document contents, passwords, identity tokens and access tokens are not stored in Sheets.
+8. Server-mediated file transfer is a feasibility gate, not an approved implementation detail. Do not return reusable Drive links or owner credentials to the browser. If secure transfer cannot be proven within free quotas, stop and present alternatives.
+9. Permanent deletion is separate from ordinary Delete; archive/restore preserves document and version history.
+10. The design-level cases DOC-SEC-01 through DOC-SEC-15 are in the document-access design. They are not executed tests.
