@@ -18,26 +18,26 @@ function PPCS_validateProjectPortfolio_(candidate, portfolios, projects) {
   if (typeof code !== 'string' || !code.trim()) return PPCS_projectFailure_('PROJECT_CODE_REQUIRED', 'Project_Code is required.');
   
   var portfolioFound = false;
-  var portfolioIds = {};
+  var portfolioIds = Object.create(null);
   for (var i = 0; i < portfolios.length; i++) {
     var p = portfolios[i];
     if (!p || typeof p.Portfolio_ID !== 'string' || !p.Portfolio_ID.trim()) {
       return PPCS_projectFailure_('INVALID_PORTFOLIO_DATA', 'Authoritative Portfolio data contains a missing or invalid Portfolio_ID.');
     }
-    if (portfolioIds[p.Portfolio_ID]) return PPCS_projectFailure_('DUPLICATE_PORTFOLIO_ID', 'Authoritative Portfolio data contains duplicate Portfolio_ID values.');
+    if (Object.prototype.hasOwnProperty.call(portfolioIds, p.Portfolio_ID)) return PPCS_projectFailure_('DUPLICATE_PORTFOLIO_ID', 'Authoritative Portfolio data contains duplicate Portfolio_ID values.');
     portfolioIds[p.Portfolio_ID] = true;
     if (p.Portfolio_ID === portfolioId) portfolioFound = true;
   }
   if (!portfolioFound) return PPCS_projectFailure_('PORTFOLIO_NOT_FOUND', 'Portfolio_ID must reference an existing Portfolio.');
   
-  var projectIds = {};
+  var projectIds = Object.create(null);
   var projectCodeKeys = Object.create(null);
   for (var j = 0; j < projects.length; j++) {
     var existing = projects[j];
     if (!existing || typeof existing.Project_ID !== 'string' || !existing.Project_ID.trim()) {
       return PPCS_projectFailure_('INVALID_EXISTING_PROJECT', 'Authoritative Project data contains a missing or invalid Project_ID.');
     }
-    if (projectIds[existing.Project_ID]) return PPCS_projectFailure_('DUPLICATE_PROJECT_ID', 'Authoritative Project data contains duplicate Project_ID values.');
+    if (Object.prototype.hasOwnProperty.call(projectIds, existing.Project_ID)) return PPCS_projectFailure_('DUPLICATE_PROJECT_ID', 'Authoritative Project data contains duplicate Project_ID values.');
     projectIds[existing.Project_ID] = true;
 
     if (typeof existing.Portfolio_ID !== 'string' || !existing.Portfolio_ID.trim() ||
