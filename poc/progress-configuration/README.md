@@ -38,3 +38,16 @@ node poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js
 ```
 
 It classifies a fresh, trusted transaction snapshot into a safe next action (record failure, close prior period, activate the Draft row, append commit, or manual review). It does not read/write Sheets, acquire locks or append audit events. The server service must execute its recommendation only after fresh reads under the script lock. Twenty-three synthetic cases passed in an isolated JavaScript runtime; Node CLI, Apps Script and Sheets integration remain untested.
+
+
+## Orchestration service
+
+`ProgressConfigurationService.gs` is the source-only application service that connects the write planner and recovery classifier through injected interfaces. Its test command is:
+
+```bash
+node poc/progress-configuration/ProgressConfigurationService.test.js
+```
+
+The harness uses an in-memory fake repository and fake lock. It checks staged creation and replacement, configuration version increments, idempotent retries, actor/request mismatch rejection, identity/account/permission/lock denial, unresolved same-key transaction blocking, recovery classification and partial failure handling. Seventeen synthetic cases passed in an isolated JavaScript runtime during the current session. The Node CLI has not yet been run.
+
+The service contains no Apps Script, Sheets, Drive, OAuth or other Google adapters. Identity and authorization must be supplied by trusted server adapters and fail closed when absent. The service classifies interrupted transactions but does not automatically repair them. It must not be connected to real data or used to enable protected writes until external-user identity/data-access feasibility is resolved and a zero-cost test is explicitly approved.
