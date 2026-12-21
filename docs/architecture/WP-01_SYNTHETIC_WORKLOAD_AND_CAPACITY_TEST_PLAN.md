@@ -390,7 +390,7 @@ Retain the independent 70%, 80%, 90%, 95% and 100% thresholds for resources whos
 
 The Google-native measurement boundary is now documented in docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md:
 - Sheets allocated grid can be measured by summing every sheet's maximum rows multiplied by maximum columns; projected grid growth must be checked before expansion.
-- DriveApp.getStorageUsed() and getStorageLimit() expose current-user Drive storage bytes. They are only valid for PPCS owner headroom if the executing identity is proven to be the owner/account holding PPCS files. Otherwise mark owner headroom UNAVAILABLE and require owner-side confirmation before storage-consuming work.
+- DriveApp.getStorageUsed() is Drive-only usage for the current user, not total Google Account usage across Drive, Gmail and Photos. Google Drive API v3 about.get exposes storageQuota.usage (total across services), usageInDrive, usageInDriveTrash and limit. Use aggregate values only in the designated backup-owner context and only if the Advanced Drive Service is available/authorized at no cost; otherwise mark total headroom UNAVAILABLE and require owner confirmation. File.getSize() returns 0 for native Google Workspace files and cannot estimate a Sheets backup copy.
 - Apps Script does not expose a general live remaining-quota counter for every service. Use any specific documented remaining-quota method where applicable; otherwise mark the metric UNAVAILABLE and stop on an actual quota exception.
 - Apps Script execution history is diagnostic, not a live application quota meter.
 
