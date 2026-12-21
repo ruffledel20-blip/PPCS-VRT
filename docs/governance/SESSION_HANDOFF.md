@@ -404,7 +404,7 @@ No application source files have been generated yet. Begin source-code work when
 - Composite uniqueness keys: (`Project_ID`, `Sequence_No`) for Modules; (`Module_ID`, `Sequence_No`) for Activities; (`Activity_ID`, `Sequence_No`) for Tasks; (`Task_ID`, `Sequence_No`) for Sub_Tasks. Sequence values may be reused under different parents.
 - Reordering must be authorized, server-side and audited; it must preserve record IDs and must not rewrite approved baseline snapshots.
 - Recorded DEC-031 in the Decision Log and updated `DATABASE_SCHEMA.md`, `DATA_DICTIONARY.md`, `PHYSICAL_DATABASE_SPECIFICATION.md`, `PHYSICAL_COLUMN_REGISTER.md`, reconciliation register, Work Package Register and WP-01 Exit Audit (WP01-D18 / AC-45).
-- Business rule confirmed; implementation and synthetic duplicate/reorder/concurrency verification remain pending. Dependency duplicate semantics and retention periods remain open.
+- Business rule confirmed; implementation and synthetic duplicate/reorder/concurrency verification remain pending. At the time of this entry, dependency duplicate semantics and retention periods remained open; dependency semantics were subsequently resolved by DEC-032 in Section 34.
 - No workbook, Apps Script project, deployment, production data access, sharing-setting change or paid service was used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 
