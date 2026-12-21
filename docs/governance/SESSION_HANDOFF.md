@@ -1221,3 +1221,10 @@ Recorded as DEC-043. The canonical design adds Auth_Sessions with nine fields: S
 **Repository changes:** updated the logical schema, core data dictionary, physical column register, physical table registry/relationship specification, SetupDatabase.gs header map and offline schema consistency assertions. Expected physical schema is now 45 tables / 455 columns. Existing workbook migration is not performed by these source changes; any already-created development workbook requires a separately controlled, backup-first migration. The initializer must not be run against production.
 
 **Scope:** session lifecycle implementation, login UI, authorization and runtime security remain WP-02. This schema design does not start WP-02 or close WP-01. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance. No Google resource, deployment, production data, paid service or billing activation was used.
+
+
+## 33. Client/internal account classification decision — 2026-12-21
+
+The user confirmed that Clients are external users and all other roles are internal organizational users. The same person may hold both classifications under one PPCS account only when an Administrator explicitly allows it. Default state is mutually exclusive; dual classification is an explicit, auditable exception. Matching email addresses, provider identity claims or project membership must not automatically grant dual status.
+
+Dual classification does not bypass portfolio/project scope, membership, Client-facing restrictions, feature/action permissions or server-side checks. The authorization actor and timestamp must be auditable. Recorded as DEC-044. This is a design decision, not implemented or live-tested behavior. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
