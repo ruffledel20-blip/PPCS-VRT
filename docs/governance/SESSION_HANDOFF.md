@@ -179,3 +179,6 @@ No application source files have been generated yet. Begin source-code work when
 - Added AC-30 for full canonical schema consistency. It remains Pending pending final review.
 - No application source code, POC, live testing, deployment, production data operation, backup/restore operation or paid service was used.
 - WP-01 remains open. WP-02 is gated by the formal accepted WP-01 Exit Audit; WP-09 remains the final integrated/live testing stage.
+
+
+- Further normalized the permission model: the former generic Permissions table is superseded by Feature_Catalog + Action_Catalog + Permission_Catalog. Role_Permissions and User_Permission_Overrides reference the single canonical Permission_ID. AC-30 remains Pending.
