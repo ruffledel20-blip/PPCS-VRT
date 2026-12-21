@@ -672,3 +672,12 @@ Where Google does not expose a reliable preflight measurement, use the last reli
 ### 4. Scope and status
 
 This is a binding architecture and operational policy decision. It does not claim the capacity monitor or stop mode is implemented or tested. Implementation design and evidence remain within WP-01/WP-02 sequencing; no WP-02 start before WP-01 exit acceptance, and WP-09 remains final integrated live testing and acceptance. No Google resource, deployment, production change, test, migration or billing setup is authorized by this decision.
+
+
+### DEC-052 implementation-design clarification — Google-native capacity telemetry boundary (2026-12-21)
+
+The implementation-ready design is recorded in docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. It preserves the approved 70/80/90/95/100 thresholds where usage and limits are reliably measurable, and explicitly marks opaque Apps Script quotas UNAVAILABLE rather than inventing percentages. DriveApp exposes getStorageUsed() and getStorageLimit() for the current user's Drive; these values may only represent PPCS owner storage after the executing identity/storage ownership is verified. Otherwise owner Drive headroom is UNAVAILABLE and storage-consuming operations require owner-side confirmation.
+
+Every server-side entry point must pass a fail-closed capacity gate. The gate checks the stop state, applicable telemetry and projected resource growth before mutation. STOPPED blocks ordinary business reads/writes and background work; quota/limit errors do not trigger blind retries or continuation of multi-step operations. Recovery requires Administrator authorization and fresh evidence. ScriptProperties is only a candidate stop-state store and is not an infallible control plane.
+
+A Google-level Apps Script execution/quota block may prevent PPCS code from persisting its stop marker, sending a notification or rendering a custom status page. This limitation must be disclosed; no guaranteed custom messaging during platform-level unavailability is claimed. This clarification does not change DEC-052's fixed stack or authorize implementation, live resources, deployment, production changes or tests.
