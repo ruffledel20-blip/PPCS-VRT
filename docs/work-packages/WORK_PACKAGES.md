@@ -248,3 +248,12 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - The helper is pure and does not read/write Sheets, authorize actors, lock concurrent updates, persist reorder operations or append audit history. A trusted service must re-read authoritative siblings under a lock and use a safe write/recovery strategy.
 - DEC-031 remains confirmed as a business rule; implementation integration and concurrency/recovery evidence remain pending.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No Google resources, deployment, production data, sharing changes or paid services used.
+
+
+## 39. DEC-027 / DEC-030 Project-to-Portfolio integrity helper preparation (2026-12-21)
+
+- Added `ProjectRules.gs` for required Portfolio_ID, existing Portfolio reference, same-Portfolio Project_Code uniqueness and destination validation on Portfolio reassignment.
+- Added `poc/project-portfolio/ProjectRules.test.js` and README. **20/20** synthetic cases passed in an isolated JavaScript runtime using fetched repository source; this was not Node.js or Apps Script.
+- The helper does not read/write Sheets, establish organization scope, authorize, lock concurrent operations or append audit history. The trusted server adapter must provide the authoritative single-organization Portfolio set, re-read under lock, persist and audit.
+- DEC-027 and DEC-030 remain confirmed business rules; server integration and concurrency/recovery evidence remain pending.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No Google resources, deployment, production data, sharing changes or paid services used.
