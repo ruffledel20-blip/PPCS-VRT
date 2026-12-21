@@ -604,6 +604,7 @@ undefined
 
 - Added a repeatable offline test at poc/database-setup/SetupDatabaseSchema.test.js. It compares SetupDatabase.gs table/header definitions to docs/database/PHYSICAL_COLUMN_REGISTER.md and checks ordered headers, duplicate names and sequential column numbering.
 - Direct comparison of the current repository sources passed: 44 tables, 444 columns, zero mismatches. The test file and README syntax were reviewed; the documented Node CLI command has not yet been run locally.
+- Updated PHYSICAL_DATABASE_SPECIFICATION.md to remove the conflicting rule that users must not receive direct database access and to document the user-approved link-editor trade-off, direct-edit bypass risk, server-side Web App permission requirement and separate Drive document protection.
 - Added WP01-D35 / AC-62 to the WP-01 Exit Audit and updated WORK_PACKAGES. This is source-level consistency evidence only, not a live Google Sheets test or WP exit approval.
 - No Google resources, sharing settings, deployments, production data, paid services or billing activation were used.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
