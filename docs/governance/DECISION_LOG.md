@@ -407,3 +407,8 @@ The user approved the proposed correction to the progress configuration schema:
 - Resolve an exact item override first, then the appropriate Project default based on the server-resolved WBS shape. Missing, overlapping, inactive or incompatible configuration must fail closed as Not calculable; never guess a method or formula version.
 
 The physical column register and `SetupDatabase.gs` have been updated together. The expected schema is 44 tables and 446 columns. The offline schema consistency harness was updated to check the new ordered headers and total. This is a source-level development change only: no Google workbook was migrated, no spreadsheet was created or modified, and no deployment, production access, paid service or billing activation occurred. A controlled, backup-first migration is still required before applying the new schema to any already-created development workbook. Resolver implementation and synthetic tests remain WP-01 work. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-041 dictionary reconciliation follow-up (2026-12-21)
+
+The core `DATA_DICTIONARY.md` Progress_Method_Assignments definition is aligned to the existing 15-column physical register and SetupDatabase.gs. Added the previously omitted `Assignment_Scope` and `Formula_Version` descriptions and scope-aware integrity rules. This is a documentation correction only; it does not add columns or alter DEC-041.
