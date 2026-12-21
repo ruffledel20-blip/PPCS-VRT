@@ -69,7 +69,7 @@ For every request, the server must:
 2. Confirm the account is not suspended or disabled.
 3. Load applicable global, portfolio and project role assignments and their active role permissions.
 4. Apply the user's direct permission overrides at the matching scope.
-5. Apply mandatory security restrictions, including project membership, record ownership/state, client view-only limits, separation of duties and protected administrative operations.
+5. Apply mandatory security restrictions, including project membership, record ownership/state, client view-only limits, any workflow-specific separation-of-duties rule, and protected administrative operations. Baseline approval follows DEC-029: the submitter may also approve when explicitly granted project-scoped Approve Baseline permission; an independent second approver is not required.
 6. Verify the requested action against the specific resource and record's actual project/portfolio parent chain.
 7. Deny by default when identity, scope, permission or record ownership cannot be verified.
 8. Record sensitive access and all permission/role changes in the security audit trail.
@@ -152,3 +152,8 @@ Do not put Role_ID in Project_Members. Membership and role assignment are separa
 Account provisioning and identity linking must be controlled. Matching email addresses alone must never automatically merge two accounts or link a sign-in identity. Linking/replacing an identity requires a supported server-verified authentication process, authorized action and audit record. Revoking an identity, suspending or disabling a user must block subsequent server requests; session revocation behavior must be proven in the identity POC.
 
 No passwords, raw ID tokens, access/refresh tokens, OAuth secrets or private credentials are stored in the database. Contact email is not a login credential and not proof of identity. These structures are proposed pending identity feasibility and WP-01 approval.
+
+
+## 9. Baseline approval clarification (DEC-029)
+
+Baseline approval is a separately permissioned action, not an automatic consequence of being a Project Lead, Management user or Administrator. The baseline submitter may approve the same submitted version when that same verified user has explicit project-scoped Approve Baseline permission. An independent second approver is not mandatory. The application must validate the Submitted state, project scope, current user status and permission on the server, and append the approval event with actor and timestamp. Other workflows may impose a distinct approver only if that rule is explicitly defined and approved for that workflow.
