@@ -273,3 +273,55 @@ Map each approved input to actual physical tables, calculate table-specific rows
 DEC-047 supersedes DEC-046's up-to-9 active-project assumption. Weekly progress reporting, five-year progress history, 15 document versions, 15 MB maximum attachment size and five-year document/access history must be reflected in sizing.
 
 No capacity test has run. No Google resource creation, Apps Script execution, deployment, production data access/change, paid service or billing activation is authorized. Stop if free-tier quota, storage availability or cost is uncertain. AC-32 and WP01-G04 remain OPEN until the model and bounded feasibility evidence are complete.
+
+
+## 18. DEC-047 maximum-density schema stress calculation — source-only (2026-12-21)
+
+**Purpose:** Determine whether the simultaneous full-density interpretation of the user-approved per-parent maxima can be treated as a plausible Google Sheets sizing profile. This is arithmetic against the current canonical physical column register, not a benchmark or capacity test.
+
+**Schema basis:** `docs/database/PHYSICAL_COLUMN_REGISTER.md`, current source inventory 45 tables / 455 columns. The relevant physical column counts are Portfolios 4, Projects 10, Modules 6, Activities 6, Tasks 11, Sub_Tasks 11, Milestones 7, Dependencies 9 and Baseline_Items 14.
+
+### Full-density live-record calculation
+
+Assuming all 10 active projects simultaneously reach every approved per-parent WBS maximum:
+
+| Table | Data rows across 10 projects | Columns | Cells including one header row |
+|---|---:|---:|---:|
+| Portfolios | 5 | 4 | 24 |
+| Projects | 10 | 10 | 110 |
+| Modules | 200 | 6 | 1,206 |
+| Activities | 4,000 | 6 | 24,006 |
+| Tasks | 80,000 | 11 | 880,011 |
+| Sub_Tasks | 1,600,000 | 11 | 17,600,011 |
+| Milestones | 300 | 7 | 2,107 |
+| Dependencies | 1,000 | 9 | 9,009 |
+| **Subtotal — these tables only** | **1,685,515** | — | **18,516,484** |
+
+This subtotal excludes all other 37 tables, including user/security, calendar, progress, baseline, project-control, finance, document, access-audit, backup and operation-history tables. It also excludes allocated blank grid cells, formulas/formatting overhead and any archived-project records. Therefore it is not a complete spreadsheet cell forecast.
+
+### Baseline snapshot stress calculation
+
+The schema's Baseline_Items table stores a row per captured entity. If each of the 10 retained baseline versions in each of 10 projects snapshots every Project, Module, Activity, Task, Sub_Task and Milestone in the above full-density profile:
+
+- Snapshot entities per project: 1 Project + 20 Modules + 400 Activities + 8,000 Tasks + 160,000 Sub_Tasks + 30 Milestones = **168,451**.
+- Baseline_Items rows: 168,451 × 10 baseline versions × 10 projects = **16,845,100 rows**.
+- Baseline_Items columns: **14**.
+- Baseline_Items cells including header: **235,831,414**.
+
+This is a conditional upper-bound scenario: it assumes every retained baseline contains every entity at the approved maximum density. The schema permits this scale of snapshot rows; the current plan has no approved sparsity/selection rule that would safely reduce it. It must not be assumed that only the latest baseline is retained, because the user approved 10 versions and the baseline design preserves historical versions.
+
+### Finding and capacity disposition
+
+The live WBS tables alone consume an estimated 18.52 million cells in this full-density scenario, before the remaining tables. If all 10 baseline versions snapshot all entities, Baseline_Items alone would require approximately 235.83 million cells. Both are above or very near the 20-million-cell Google Sheets hard file ceiling; the baseline scenario exceeds it by a wide margin. Google Sheets therefore **cannot be declared suitable for the simultaneous full-density maxima plus full baseline snapshots**. This is a conditional no-go for that extreme density interpretation, not a rejection of the approved functional requirements and not a conclusion about a lower, realistic operating density.
+
+Do not silently lower the approved maxima, reduce baseline retention, omit history, change schema or switch to a paid service. Before any architecture choice, the model needs an explicit expected-density assumption (what share of each parent population is normally populated and whether all baselines snapshot every entity), plus a table-by-table history/row model. If expected operating density cannot be supported within the free platform's hard limits and safe operating headroom, return with a free alternative and the precise trade-off for user decision.
+
+### Next bounded actions and status
+
+1. Reconcile the full 45-table inventory to per-table row drivers and approved retention inputs; distinguish directly approved quantities from unknown multipliers.
+2. Model progress observations, calculation history, baseline snapshots, access events, audit/journal events, document versions and backup metadata without inventing missing frequency/retention rules.
+3. Present a small set of transparent expected-density scenarios for user selection only where assumptions materially change feasibility. Do not ask the user to repeat the 29 answered items.
+4. Set numeric operating stop thresholds only after the row model and published quota analysis; retain the 20-million-cell product ceiling as a hard boundary, not a target.
+5. No capacity test or Google resource creation is authorized by this calculation. No live workbook was inspected or changed. Stop if any further step entails cost, billing activation, paid quota or unclear storage.
+
+**Gate:** WP01-G04 remains OPEN. AC-32 remains not demonstrated. WP-01 remains OPEN; WP-02 remains gated by the accepted WP-01 Exit Audit; WP-09 remains the final integrated/live testing and acceptance stage.
