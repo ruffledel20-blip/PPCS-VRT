@@ -100,7 +100,6 @@ The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Secti
 
 ### Unresolved relationship/key rules — do not infer
 
-1. `Project_Code` is required, but the uniqueness scope (organization-wide or portfolio-wide) is not explicitly approved. The physical specification now avoids enforcing either scope pending confirmation.
 2. WBS `Sequence_No` is non-negative and controls ordering; uniqueness among siblings is not explicitly defined.
 3. `User_Roles`, `User_Permission_Overrides` and `Progress_Method_Assignments` need complete effective-period overlap and precedence rules.
 4. Dependency duplicate and reverse-direction equivalence rules remain open, independently of self-link/cycle rejection.
@@ -109,6 +108,11 @@ The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Secti
 
 ### Defect found and corrected
 
-The original Section 2 and Section 5 of this register still described DEC-027, DEC-028 and DEC-029 as open even though the later decision section recorded them as confirmed. Those stale statements have been replaced with resolved status and the remaining exit blockers. The cross-table relationship table in `DATA_DICTIONARY.md` also contained a literal escaped line break before the audit/history row; it has been corrected to a real table row separator.
+The original Section 2 and Section 5 of this register still described DEC-027, DEC-028 and DEC-029 as open even though the later decision section recorded them as confirmed. Those stale statements have been replaced with resolved status and the remaining exit blockers. The Project_Code uniqueness item previously listed as unresolved is now resolved by DEC-030: unique within Portfolio_ID, with reuse permitted across portfolios. The cross-table relationship table in `DATA_DICTIONARY.md` also contained a literal escaped line break before the audit/history row; it has been corrected to a real table row separator.
 
 **Evidence boundary:** this is a documentary source review only. No Sheets workbook, migration, application source, automated validation, synthetic test or live test was created or run.
+
+
+### DEC-030 application to relationship integrity
+
+`Projects` has a mandatory `Portfolio_ID` (DEC-027), and `Project_Code` is unique only within that portfolio (DEC-030). Enforce the composite business key (`Portfolio_ID`, `Project_Code`) on create and update. Duplicate codes within the same portfolio are rejected; the same code in different portfolios is valid. A portfolio reassignment must check for a conflicting code in the destination portfolio before saving and must be authorized and audited. The previous Project_Code uniqueness blocker is closed; all other unresolved key rules remain unchanged.
