@@ -242,3 +242,12 @@ Added `docs/database/WP-01_DATABASE_INTEGRITY_VALIDATION_MATRIX.md`, covering al
 The matrix also defines cross-table enforcement requirements: typed references, server-derived project/portfolio context, membership/role separation, inclusive effective periods, append-only history, immutable snapshots, lock/re-read concurrency checks, idempotency and recovery. Existing pure helpers are mapped only to the scope they actually implement; no complete Sheets-backed 44-table service exists.
 
 This is a source-derived design inventory, not implementation or test evidence. Maximum field lengths, numeric precision, some natural keys/catalogues and several business workflows remain open. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance. No Google resource, runtime, deployment, production data or paid service was used.
+
+
+## 21. WP01-D70 — Portfolio and Project field specifications (2026-12-21)
+
+Added `PortfolioProjectFieldRules.gs` using the canonical data dictionary. The Portfolio specification covers Portfolio_ID, Portfolio_Name, Owner_User_ID and Status with the exact documented status enum. The Project specification covers all ten documented fields and exact status values, plus Start_Date ≤ Finish_Date when both are supplied. No maximum text lengths, numeric precision or new enum values were invented.
+
+The helper composes the generic `RecordValidationRules.gs` shape validator. It does not implement active owner lookup, Project foreign keys, Project_Code uniqueness, Project Manager membership/permission, create/update ID semantics, authorization, lock/re-read, persistence or audit. Date object comparisons use runtime-local calendar components; callers must normalize Sheet dates consistently. Mixed string/Date values fail closed.
+
+Synthetic evidence: 18/18 table-specific cases passed; combined generic and Portfolio/Project shape cases are 57/57. This is isolated JavaScript V8 execution only, not Apps Script/Sheets runtime proof.
