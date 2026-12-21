@@ -117,3 +117,6 @@ Added ProgressConfigurationBatchRecoveryRules.gs and its synthetic harness. It c
 The classifier does not write, repair or retry. Its 21 synthetic tests passed 21/21 in an isolated JavaScript runtime. Together with the candidate batch planner (31/31) and existing service suite (39/39), the current isolated run total is **91/91**.
 
 This is not Node CLI, Apps Script, Google Sheets or real adapter evidence. No Google API request, workbook, deployment, sharing change, production data or paid service was used.
+
+
+**Compatibility correction:** Candidate batch audit checks now use the existing service's actual `Stage` field (PREPARED / COMMITTED), rather than a different `State` property. After correction, the service suite passed 39/39, batch planner 31/31 and batch outcome classifier 21/21 in isolated JavaScript (91/91 total).
