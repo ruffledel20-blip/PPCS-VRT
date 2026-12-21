@@ -615,3 +615,18 @@ Added docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. It converts
 The key feasibility finding is that Drive storage can be measured through DriveApp only for the executing user's storage context; Apps Script does not expose a general live remaining-quota counter for every service. If the executing identity is not proven to be the owner of the PPCS storage, owner Drive headroom must be marked UNAVAILABLE. Opaque quotas must not be assigned invented percentages. A Google-level execution block may prevent custom notification/status rendering.
 
 This is a design artifact only. No application source code was changed; no Apps Script runtime, Google account storage, workbook, deployment, test resource or production data was accessed. No test was run. WP01-G04 remains OPEN pending bounded design review and later evidence; WP-02 remains gated by the accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 32. Google Account storage measurement correction for backup and capacity (2026-12-21)
+
+DriveApp.getStorageUsed() reports bytes stored by the current user in Drive; it is not the total Google Account usage across Drive, Gmail and Photos. Google Drive API v3 about.get exposes storageQuota.usage (total usage across services), usageInDrive, usageInDriveTrash and limit. Under USER_ACCESSING, these values describe the executing user, so use them for PPCS owner headroom only when the executing identity is the designated backup owner and the API can be used without charge. Otherwise mark total account headroom UNAVAILABLE and require owner confirmation.
+
+DriveApp File.getSize() returns 0 for Google Workspace application files. This cannot be used to estimate a native Google Sheets backup copy. Google Account storage guidance states that collaborative Google files created or edited after 1 June 2021 count toward storage. Before a backup, require owner confirmation of sufficient total free account storage; re-measure aggregate usage after copying when available. If storage is insufficient or uncertain, stop before creating the backup.
+
+Official references:
+- https://developers.google.com/apps-script/reference/drive/drive-app
+- https://developers.google.com/workspace/drive/api/reference/rest/v3/about
+- https://developers.google.com/apps-script/reference/drive/file#getSize()
+- https://support.google.com/drive/answer/9312312
+
+This corrects the earlier assumption that DriveApp's Drive-only usage alone could establish total account headroom. No account storage was measured and no backup/restore test was run.
