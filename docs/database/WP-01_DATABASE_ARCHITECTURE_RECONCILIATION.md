@@ -191,3 +191,10 @@ This is a technical implementation recommendation, not an additional user-approv
 Added `WbsSequenceRules.gs` with pure create/update validation for Modules, Activities, Tasks and Sub_Tasks, plus a complete-sibling reorder planner. The helper uses the exact parent keys in DEC-031 and rejects malformed existing rows and pre-existing sibling duplicates rather than silently repairing them. The reorder plan preserves record IDs and explicitly does not alter approved baseline snapshots.
 
 31 synthetic cases passed in an isolated JavaScript runtime using the repository helper and test source. This is not a Node.js process, Apps Script runtime, Sheets integration, authorization, concurrent-write, audit-persistence or live test. The helper performs no reads/writes or locking. A trusted server adapter must load the complete authoritative sibling set, authorize the actor, acquire a lock, re-read while locked, validate, apply a safe bounded reorder write and append an audit event. WP-01 remains open.
+
+
+## 16. DEC-027 / DEC-030 Project-to-Portfolio helper preparation (2026-12-21)
+
+Added `ProjectRules.gs` for candidate Project validation against authoritative Portfolio and Project rows. It requires a Portfolio_ID, checks the Portfolio exists, rejects duplicate Project_Code within the destination Portfolio and permits the same code in another Portfolio. A reassignment is checked against the destination Portfolio's codes. The helper fails closed on malformed or duplicate Portfolio/Project identifiers and does not mutate its input records.
+
+20 synthetic cases passed in an isolated JavaScript runtime using the repository helper and test source. This is not Node.js, Apps Script, Sheets integration, authorization, organization-isolation, concurrency or live evidence. The helper does not load rows, verify the organization boundary, lock, write or audit. A trusted service must load the single-organization authoritative Portfolio set, authorize, re-read under lock, validate, persist and append audit history. WP-01 remains open.
