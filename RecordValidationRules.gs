@@ -306,26 +306,35 @@ function PPCS_isValidRecordDate_(value) {
   if (Object.prototype.toString.call(value) === '[object Date]') {
     return isFinite(value.getTime());
   }
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
   var parts = value.split('-');
   var year = Number(parts[0]);
   var month = Number(parts[1]);
   var day = Number(parts[2]);
-  var date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day;
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  var leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  var monthDays = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= monthDays[month - 1];
 }
 
 function PPCS_isValidRecordTimestamp_(value) {
   if (Object.prototype.toString.call(value) === '[object Date]') {
     return isFinite(value.getTime());
   }
-  if (typeof value !== 'string' ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
-    return false;
+  if (typeof value !== 'string') return false;
+  var match = value.match(/^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,3})?(Z|([+-])(\\d{2}):(\\d{2}))$/);
+  if (!match || !PPCS_isValidRecordDate_(match[1])) return false;
+  var hour = Number(match[2]);
+  var minute = Number(match[3]);
+  var second = Number(match[4]);
+  if (hour > 23 || minute > 59 || second > 59) return false;
+  if (match[5] !== 'Z') {
+    var offsetHour = Number(match[7]);
+    var offsetMinute = Number(match[8]);
+    if (offsetHour > 14 || offsetMinute > 59 ||
+        (offsetHour === 14 && offsetMinute !== 0)) return false;
   }
-  return PPCS_isValidRecordDate_(value.slice(0, 10)) && isFinite(Date.parse(value));
+  return isFinite(Date.parse(value));
 }
 
 function PPCS_recordFieldError_(field, code, message) {
