@@ -133,3 +133,6 @@ AC-30 remains Pending until the canonical inventory and field-level definitions 
 
 
 **AC-30 reconciliation note:** The legacy generic Permissions table is superseded by the canonical Feature_Catalog + Action_Catalog + Permission_Catalog model. Role_Permissions and User_Permission_Overrides both reference the canonical Permission_ID. No duplicate permission catalogue may be implemented.
+
+
+**AC-30 progress note:** The main schema inventory has now been aligned with the project-controls dictionary for Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports. Added field-level definitions for Milestones and Backup_Events. AC-30 remains Pending because the remaining full field/relationship review and security/capacity gates are not yet complete.
