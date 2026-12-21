@@ -1529,3 +1529,10 @@ The proposed expected-density/alternative-platform questionnaire is withdrawn. A
 - Defined preflight: reject before the first mutation when current usage is at the hard limit or projected post-operation usage would reach/exceed it. For Sheets, calculate allocated cells across every tab and projected grid after the proposed expansion; do not consume the final capacity and then attempt a success/audit write.
 - Recorded a proposed measurable-resource recovery clearance for user review: fresh correct-context measurement below 95% plus enough headroom for the next intended operation. This is not an approved new rule until accepted. Opaque Apps Script quotas remain UNAVAILABLE; require evidence the quota condition cleared rather than assuming reset.
 - No workload, retention, platform, cost, or approved maximum changed. No runtime test or live Google measurement was performed. WP01-G04 remains OPEN pending user review/acceptance of the design and evidence boundary; WP-01 remains OPEN, WP-02 gated, WP-09 final.
+
+
+## 62. Capacity and backup storage-measurement wording aligned (2026-12-21)
+
+Updated the current WP01-G04 status row, capacity-plan section 21 and WP-01 Exit Audit design-result note to reflect the official Google storage measurement distinction: DriveApp.getStorageUsed() is Drive-only; Drive API v3 about.get provides storageQuota.usage across services, plus usageInDrive/usageInDriveTrash/limit. Use aggregate values only in the designated backup-owner context and only if the Advanced Drive Service is available/authorized without cost; otherwise require owner confirmation. DriveApp File.getSize() returns 0 for Google Workspace application files and is not a native Sheets backup-size estimate.
+
+This wording correction avoids implying that DriveApp alone can measure total Drive+Gmail+Photos headroom. No API was enabled, no account storage was measured and no backup was created. G04/G05 remain open pending their stated user decisions/evidence.
