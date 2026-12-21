@@ -137,3 +137,11 @@ Added root-level `ProgressConfigurationBatchCommitService.gs` and test harness `
 The fake repository simulates atomic batch behavior by applying all subrequests to cloned in-memory state before publishing the result. Its 8/8 scenarios cover replacement, first assignment, lost response after apply, rejected batch, invalid PREPARED actor, incomplete read-back, prior-row mutation and invalid row mapping. This is not a Google Sheets API or Apps Script test.
 
 Latest combined isolated-JavaScript results: existing service 39/39, batch outcome classifier 24/24, candidate finalizer fake-repository suite 8/8. Do not describe these as live or Apps Script tests.
+
+
+
+### Atomic finalizer hardening update
+
+The candidate finalizer now requires an exact match between the full assignment/prior-period transaction snapshot and the persisted PREPARED event. It also preserves MANUAL_REVIEW when authoritative read-back shows conflicting or partial state, even if the batch call returned an error.
+
+The fake-repository suite now has 10/10 passing scenarios. Latest related isolated-JavaScript results: existing service 39/39, batch outcome classifier 24/24, candidate finalizer 10/10. No Node CLI, Apps Script, Google Sheets API or live adapter test has been performed.
