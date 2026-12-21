@@ -937,3 +937,8 @@ Where one criterion contains both schema design and operational behavior, only i
 | WP01-G08 Formal exit | Not performed. | Conduct once after the bounded gates above are satisfied or explicitly dispositioned; submit PASS/CONDITIONAL/FAIL for user acceptance. |
 
 **Current conclusion:** WP-01 remains OPEN. The next material blocker is not another validator review; it is the identity/data-access feasibility proof, followed by workload and backup/recovery prerequisites. No synthetic Google resources have been created.
+
+
+## WP-01 design decision carry-forward — DEC-044 (2026-12-21)
+
+The confirmed Client/internal account classification is a design input to WP-02, not a new WP-01 implementation deliverable: Clients are external users; all other roles are internal. A person may hold both classifications under one account only with explicit Administrator authorization and an audit record. This does not bypass scope, membership, feature/action permission or server-side checks. Do not reopen WP-01 identity feasibility solely to implement this role behavior; carry it into WP-02. The WP-01 feasibility gate remains limited to proving a viable zero-cost identity/data-access path and documenting the Drive isolation limitation.
