@@ -109,3 +109,10 @@ Added docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. It s
 ## WP-01 multi-step operation journal
 
 Added Operation_Journal and Operation_Events to the schema and dictionary, including idempotency, event history, controlled status transitions and safe recovery requirements. The design explicitly does not claim transaction atomicity across Sheets requests. Added AC-33, Pending until isolated synthetic interrupted-write/retry/recovery evidence exists. The workload test plan includes journal row growth and recovery scenarios.
+
+
+## WP-01 tracking update — Web App/database sharing boundary (2026-12-21)
+
+The user's preferred arrangement is a Web App accessible to anyone with its link, with the option of setting the Sheets database to Anyone with the link — Editor while not intentionally distributing the spreadsheet URL. This is a preference for assessment only; no actual sharing settings have been changed.
+
+Track AC-34 as Pending: distinguish public Web App availability from authenticated PPCS access, database sharing and private Drive document delivery; prove that unauthenticated visitors cannot retrieve protected data; document the direct-edit bypass risk of a link-editable database; and obtain explicit risk disposition before production. Any experiment must use an isolated synthetic spreadsheet and explicit user authorization before changing its sharing setting. WP-01 remains in progress; WP-02 remains gated by accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
