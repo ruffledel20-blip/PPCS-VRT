@@ -1316,3 +1316,14 @@ The user clarified that all 10 active Projects are planned within **1 Portfolio*
 Recalculated source-only full-density subtotal across Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies: **1,685,511 data rows and 18,516,468 cells including one header row per table**. This is four fewer rows and 16 fewer cells than the previous five-Portfolio calculation. The other 37 tables and retained history remain excluded. The conditional complete 10-version baseline snapshot scenario is unchanged because it does not include Portfolio rows.
 
 This is not a forecast, test result or capacity guarantee. Do not silently reduce approved maxima or history requirements. Continue the bounded expected-density and remaining table row-driver model. G04/WP-01 remain OPEN; WP-02 remains gated pending formal accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance. No Google resource, capacity test, backup/restore, deployment, production data access/change, paid service or billing activation occurred.
+
+
+## 41. DEC-049 — reduced active-project workload assumption (2026-12-21)
+
+The user narrowed the current WP-01 capacity-planning workload to **1 Portfolio containing 5 active Projects organization-wide**, superseding DEC-048's 10-project count and DEC-047's original 5-Portfolio / 10-project counts. The product rule remains exactly one Portfolio per Project. WBS maxima remain 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task. All other DEC-047 account, concurrency, volume, history, document, backup and recovery assumptions remain unchanged.
+
+Source-only full-density recalculation across the eight directly modelled tables: **842,756 data rows and 9,258,268 cells including one header row per table**. This excludes the other 37 tables, allocated blank grid cells and retained history. A conditional complete 10-version baseline snapshot of every entity at maximum density produces **8,422,550 Baseline_Items rows and 117,915,711 cells including the header**. This is not a forecast or test result and still exceeds the 20-million-cell Sheets ceiling.
+
+The live-table subtotal is below 20 million in isolation, but the complete workbook cannot be declared suitable until the other tables, baseline snapshots, history and allocated grid cells are modelled using realistic expected density and safe headroom. Do not silently reduce approved WBS maxima or history requirements.
+
+WP-01/G04 remains OPEN; WP-01 remains OPEN; WP-02 remains gated pending formal user-accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance. No capacity test, Apps Script/Sheets runtime, Google resource creation, backup/restore, deployment, production data access/change, paid service or billing activation occurred. Only the existing `development` branch was used; `main` remains untouched.
