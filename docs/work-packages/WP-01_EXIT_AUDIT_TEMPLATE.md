@@ -263,3 +263,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 
 
 **AC-11 clarification:** DEC-029 resolves the business rule that a baseline submitter may approve the same Submitted version when that verified user has explicit project-scoped Approve Baseline permission; a second approver is not mandatory. AC-11 remains Pending because the full feature/action permission matrix, workflow implementation and server-side authorization evidence are not complete.
+
+
+## Initial implementation preparation — database initializer (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D17 | First principal source file for safe development database initialization, generated from the reconciled physical column register | `SetupDatabase.gs`; 44 expected worksheets and 444 ordered headers | Source prepared; static and runtime verification pending |
+| AC-44 | The initializer offers a no-write preview, creates a separate development workbook only when manually invoked, is safe to rerun, preserves existing rows/unexpected tabs, and stops rather than guessing when headers differ; it does not share or deploy resources | `SetupDatabase.gs`: `previewDatabaseSetup()`, `setupDatabase()`, `verifyDatabaseSchema()` and safe header checks | Partial — source-level review only; Apps Script execution and isolated synthetic verification have not occurred |
+
+**AC-44 limitation:** No Google spreadsheet was created by this repository change. The code has not been run in Apps Script. The workbook is created only if the user later runs `setupDatabase()`; it uses existing Google account storage and does not activate a paid service. This is a development schema initializer, not an application backend or production-ready migration engine. It does not implement authentication, authorization, data CRUD, migrations, sample data, sharing or deployment.
