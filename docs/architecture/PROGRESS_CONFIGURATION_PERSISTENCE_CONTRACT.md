@@ -512,12 +512,12 @@ A complete/authoritative flag alone is not sufficient for the finalizer to confi
 - exact configured spreadsheet ID;
 - exact configured assignment or audit sheet ID;
 - header row at index 0 and the complete canonical ordered header list;
-- assignment reads must also provide a one-to-one logical Assignment_ID to physical row mapping, with every mapping tied to that read's readId;
+- assignment reads must also provide a one-to-one logical Assignment_ID to physical row mapping, with every mapping tied to that read's readId; both post-batch read IDs must differ from their corresponding preflight read IDs so a cached preflight snapshot cannot be relabelled as read-back;
 - the read must still declare complete authoritative rows and a nonempty read ID and timestamp.
 
 If either post-batch read fails these checks, the finalizer returns INCOMPLETE, records a best-effort recovery marker, and prohibits replay. It does not classify the outcome from rows returned by an unexpected sheet or schema.
 
-**Regression evidence:** two cases deliberately changed the post-batch assignment sheet ID and audit header mapping after the batch. Both were rejected as INCOMPLETE; neither caused a second batch attempt. Atomic finalizer suite: 20/20.
+**Regression evidence:** two cases deliberately changed the post-batch assignment sheet ID and audit header mapping after the batch. Both were rejected as INCOMPLETE; neither caused a second batch attempt. Atomic finalizer suite: 22/22.
 
 **Evidence boundary:** The checks validate the adapter's returned envelope; they do not independently prove that an adapter truthfully scanned the live workbook or that its read is transactionally consistent. No real adapter, Google API, Apps Script runtime, LockService or direct-editor concurrency test has been performed. The known direct-Editor race remains.
 
