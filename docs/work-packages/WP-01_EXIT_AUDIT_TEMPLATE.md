@@ -1323,3 +1323,14 @@ No application source code, Google resource, workbook, Drive access, backup, res
 Username/password credentials require a vetted unique-salt, deliberately expensive password-hashing/KDF design, plus reset, throttling/lockout, session expiry, logout, revocation and audit controls. Plaintext, reversible storage and fast unsalted hashes are prohibited. This is a design prerequisite, not implementation evidence.
 
 This requirement resolves the prior mistaken assumption that every external Client must be able to sign in with Google. It does not close G03, prove either method is production-ready, or pass the overall WP-01 Exit Audit. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No code, Google resource, deployment, production data or paid service was used.
+
+
+## WP-01 Exit Audit evidence update — DEC-055 working-reference confirmation (2026-12-22)
+
+**User-confirmed evidence:** The previously supplied working Google Apps Script program opens without a Google sign-in and permits username/password authentication when credential information is registered in its database. The user confirmed this from direct use. The original `Security.gs` and `index.html` were retrieved from prior conversation files and inspected.
+
+**WP01-G03: PASS — feasibility only.** The existing synthetic POC supports the tested Google-account route; the working reference and user's confirmation support username/password-only entry. Google's Apps Script deployment settings provide an anonymous-access/deployer-execution pattern (`ANYONE_ANONYMOUS` + `USER_DEPLOYING`). Exact settings of the reference deployment were not inspected, and PPCS has not been deployed or live-tested.
+
+**WP-02 carry-forward:** Reuse the reference as the starting point for database-backed credentials, password derivation, hashed bearer sessions, expiry/revocation, audit, central dispatch and dual sign-in UI. Adapt it to PPCS `User_ID`, explicit verified identity links, Administrator-controlled Client permissions, project scope and canonical database setup. Verify KDF implementation/parameters, concurrent throttling/lockout, session lifecycle, browser `sessionStorage` token/XSS risk, Google ID-token verification and every protected API route. The reference's email-only Google identity mapping, custom KDF and browser token storage are not approved as drop-in PPCS controls.
+
+This closes only the G03 feasibility question. It does not close WP-01 or approve the overall WP-01 Exit Audit. All other gates, unresolved dependencies and approvals remain subject to reconciliation. WP-01 remains OPEN; WP-02 remains gated by accepted Exit Audit; WP-09 remains final integrated/live testing and acceptance. No PPCS deployment, Google resource change, production data change or test was performed. No cost incurred.
