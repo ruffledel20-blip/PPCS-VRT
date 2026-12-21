@@ -133,3 +133,36 @@ A Backup_Events table may record Backup_Event_ID, Backup_ID, Operation, Source_R
 ## 11. Approval and test status
 
 This is a proposed manual process. No backup has been created and no restore has been executed. A safe non-live restore test is required before WP-01 can pass its recovery criterion. Production restore requires explicit user authorization. Backup retention, frequency and recovery objectives remain open.
+
+## 12. Capacity, consistency and account-storage constraints (reviewed 2026-12-21)
+
+The backup design must operate within the owner's existing free Google account storage. Google states that personal account storage is shared across Drive, Gmail and Google Photos (currently up to 15 GB for a standard personal account, subject to the account's actual plan/promotions and current usage). PPCS must not assume all of that space is available. No additional storage may be purchased for this programme.
+
+A full database copy consumes additional Drive storage while the backup exists. Before backup, the owner must confirm sufficient free space unless a reliable supported storage check is implemented and verified. If space is insufficient or uncertain, stop before creating the copy; do not silently delete older backups or purchase storage.
+
+A backup copy is not automatically a complete recovery solution. It must be independently verified against the source schema, sheet list, headers, row counts and key relationships. The app must not report success based only on a successful Drive copy call.
+
+**Consistency limitation:** The PPCS ScriptLock can prevent concurrent writes from cooperating PPCS executions, but it cannot prevent someone with direct spreadsheet Editor access from manually editing the workbook during backup. Therefore, a backup must record its start/end times and verification results, and the owner must be instructed not to edit the database directly during the backup window. If verification detects changing/inconsistent counts or headers, mark the backup Verification_Failed. Do not claim a transactionally consistent point-in-time snapshot unless a future implementation proves one.
+
+Google Drive's revision history is not a substitute for the PPCS backup package. Older binary revisions may be automatically purged unless retained, and the revision-list API may omit older entries for frequently edited Workspace files. Keep explicit verified backup copies and manifests; do not rely on undocumented or assumed unlimited revision retention.
+
+Official references:
+- Personal Google storage sharing: https://support.google.com/drive/answer/9312312
+- Apps Script LockService: https://developers.google.com/apps-script/reference/lock
+- Drive revisions and retention: https://developers.google.com/workspace/drive/api/guides/manage-revisions
+
+## 13. Open backup policy decisions and non-live evidence
+
+The following remain deliberately unselected because the user has not supplied the business requirements:
+
+- Backup frequency (manual only is confirmed; no scheduled or automatic backup).
+- Retention duration / number of verified copies to keep.
+- Recovery Point Objective (maximum acceptable data-loss window).
+- Recovery Time Objective (acceptable time to restore and resume work).
+- Required minimum free storage headroom before starting a backup.
+
+The application should display the last verified backup and its age, and warn that manual initiation means no new recovery point is guaranteed until the owner creates one. It must not invent a retention period or delete older backups automatically.
+
+A safe non-live recovery rehearsal must restore a verified package to a separate synthetic spreadsheet and compare schema version, sheet names, ordered headers, row counts, key uniqueness, parent-child relationships, history/event tables and representative values. Record actual recovery duration and any data loss. This rehearsal is not WP-09 live testing and must use synthetic resources only after the user explicitly authorizes the exact zero-cost setup.
+
+**Current status:** No backup has been created and no restore has been run. AC-29 remains Pending. No production restore is authorized.
