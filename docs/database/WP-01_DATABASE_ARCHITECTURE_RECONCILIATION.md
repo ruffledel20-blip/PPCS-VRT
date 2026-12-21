@@ -81,7 +81,7 @@ The mapping is deliberately a draft, not an implementation-ready schema. Outstan
 
 ## 9. Consolidated physical column register (2026-12-21)
 
-Created `docs/database/PHYSICAL_COLUMN_REGISTER.md` from the two canonical data dictionaries. It covers 44 tables, 438 logical field rows and 442 separate physical columns after expanding grouped pairs such as Created_By/Created_At into individual columns. Each physical column has an order, field name, source type, required flag and source validation rule. The register is an implementation aid, not approval of any source rule still marked Proposed or open. Safe maximum lengths, numeric precision, JSON/snapshot storage limits, retention and some polymorphic validations still require review.
+Created `docs/database/PHYSICAL_COLUMN_REGISTER.md` from the two canonical data dictionaries. It covers 44 tables, 440 logical field rows and 444 separate physical columns after expanding grouped pairs such as Created_By/Created_At into individual columns. Each physical column has an order, field name, source type, required flag and source validation rule. The register is an implementation aid, not approval of any source rule still marked Proposed or open. Safe maximum lengths, numeric precision, JSON/snapshot storage limits, retention and some polymorphic validations still require review.
 
 
 ## 10. Relationship and integrity review — current pass (2026-12-21)
@@ -137,6 +137,6 @@ All intervals use inclusive Effective_From/Effective_To dates; a blank Effective
 
 ### Physical column update
 
-Added `Intent_Fingerprint` to `Operation_Journal` and the physical column register. The inventory is now 44 logical tables, 439 logical field rows and 443 physical columns. The canonical dictionaries remain authoritative. Retention periods and permanent-destruction eligibility remain open; no automatic purge is permitted.
+Added `Intent_Fingerprint` to `Operation_Journal` and the physical column register. The inventory is now 44 logical tables, 440 logical field rows and 444 physical columns. The canonical dictionaries remain authoritative. Retention periods and permanent-destruction eligibility remain open; no automatic purge is permitted.
 
 **Evidence boundary:** source-document design reconciliation only. No application code, workbook, migration, synthetic operation test, security POC, deployment or live test was executed.
