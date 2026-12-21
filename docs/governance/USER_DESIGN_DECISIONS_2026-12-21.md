@@ -68,3 +68,10 @@ Do not display a ratio as meaningful where its denominator is zero or required s
 ## 5. Status
 
 These requirements have been recorded from the user's direction on 2026-12-21. The financial scope and technical safeguards above are recommendations, not claims of completed implementation or successful security validation. WP-01 remains open; WP-02 must not begin until the WP-01 exit audit is completed and accepted. Final integrated/live testing remains reserved for WP-09.
+
+
+## 6A. Client and internal user classification clarification (DEC-044)
+
+Clients are external users. All other PPCS roles are internal organizational users. A person is not both by default. The same person may hold both classifications under one PPCS account only if an Administrator explicitly authorizes it. The exception must be auditable and must not automatically broaden access: portfolio/project scope, membership, feature/action permissions, Client-facing restrictions and server-side authorization continue to apply. Email matching or identity-provider claims alone do not authorize dual classification.
+
+This is a confirmed design decision, not an implemented or tested control.
