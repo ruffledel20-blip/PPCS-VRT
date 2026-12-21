@@ -59,6 +59,6 @@ function PPCS_addWorkingDays_(date,offset,c){
  if(cursor<c.Effective_From||(c.Effective_To&&cursor>c.Effective_To))return PPCS_scheduleFailure_('CALENDAR_VERSION_OUT_OF_PERIOD','Calculated date falls outside this calendar version.');return {valid:true,date:cursor};
 }
 function PPCS_countWorkingDaysInclusive_(a,b,c){var x=PPCS_validateScheduleCalendar_(c);if(!x.valid||!PPCS_isIsoDate_(a)||!PPCS_isIsoDate_(b)||a>b)return 0;var n=0,d=a;while(d<=b){if(PPCS_isWorkingDate_(d,x))n++;d=PPCS_shiftIsoDate_(d,1);}return n;}
-function PPCS_isIsoDate_(v){if(typeof v!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;var d=new Date(v+'T00:00:00Z');return isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function PPCS_isIsoDate_(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;var d=new Date(v+'T00:00:00Z');return isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
 function PPCS_shiftIsoDate_(v,n){var d=new Date(v+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 function PPCS_scheduleFailure_(code,message){return {valid:false,code:code,message:message};}
