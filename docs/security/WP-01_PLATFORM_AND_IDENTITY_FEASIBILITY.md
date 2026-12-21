@@ -374,3 +374,26 @@ Published free allowances reviewed:
 - Firestore free quota: https://firebase.google.com/docs/firestore/quotas
 
 **Status:** Research-only comparison complete; no platform selected or proven.
+
+
+## 12. Google Drive document-version storage stress check (2026-12-21)
+
+The existing document design says each uploaded revision creates a **new Drive file** and a new immutable Document_Versions row; it does not overwrite the prior file. The approved workload inputs are 5 projects, 200 documents/project (1,000 documents total), up to 15 versions/document (15,000 retained version files), and a maximum attachment size of 15 MB.
+
+Conditional upper-bound arithmetic if every retained version file were 15 MB:
+- 1,000 documents × 15 versions = 15,000 files.
+- 15,000 files × 15 MB = **225,000 MB (approximately 225 GB decimal)**.
+- Even one 15 MB current file for each of 1,000 documents would total **15,000 MB (approximately 15 GB decimal)**.
+
+A standard personal Google Account provides up to 15 GB shared across Drive, Gmail and Google Photos; it is not reserved for PPCS. The actual available headroom is unknown and will be lower if any other Google services use the account. Therefore, the approved maxima cannot be treated as a viable Drive storage forecast. The 225 GB figure is a maximum-density/maximum-file-size stress case, not an expected usage forecast.
+
+With 15,000 retained versions, an average of about 1 MB per version would already consume roughly the entire 15 GB standard account allowance before existing Gmail/Photos/Drive usage, backup copies or operational headroom. The actual sustainable average must be calculated from the measured free headroom, not the nominal 15 GB.
+
+Cloudflare R2 publishes a 10 GB-month free allowance for Standard storage, 1 million Class A operations and 10 million Class B operations; usage beyond free allowances is billed at published rates. It is not a zero-risk answer to the 225 GB maximum and must not be enabled under the no-charge rule unless a hard no-billing safeguard is demonstrated and separately authorized. No R2 account, bucket or billing setup is authorized.
+
+**Required unresolved inputs:** typical and upper-percentile file size; expected retained versions per document; whether every version must retain a full independent file or whether a different immutable/version storage strategy is acceptable; actual free Drive headroom; and whether 15 MB is a hard maximum per version or per document. Do not reduce approved 15-version retention or the 15 MB cap without user approval. No live storage measurement, file upload, account connection or resource operation was performed.
+
+Official references:
+- Google standard account storage is up to 15 GB shared across Drive, Gmail and Photos: https://support.google.com/googleone/answer/9004014
+- Cloudflare R2 free tier and overage pricing: https://developers.cloudflare.com/r2/pricing/
+- PPCS immutable new-file-per-revision design: docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md, section 3.2.
