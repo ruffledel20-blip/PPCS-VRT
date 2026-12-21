@@ -442,8 +442,8 @@ No application source files have been generated yet. Begin source-code work when
 
 - Rechecked `development` before writing: head at session start `064c3367d456806d0e64dd11fc6f8e3a37356607`; branches remain `development` and inactive `main`. Repository default branch is `main`, but programme work remains exclusively on `development`.
 - Added `ScheduleRules.gs` for inclusive working-day calculations, calendar/holiday/effective-period checks, FS/SS/FF/SF impact assessment without automatic movement, parent immediate-child roll-up and Project-scope validation.
-- Added `poc/schedule-rules/ScheduleRules.test.js` and README. 29 synthetic cases passed in the isolated Node.js v22.16.0 test run.
+- Added `poc/schedule-rules/ScheduleRules.test.js` and README. 31 synthetic cases passed in the isolated Node.js v22.16.0 test run.
 - Added Section 17 to scheduling design, WP01-D22 / AC-49 to the WP-01 Exit Audit, Section 37 to Work Package Register, and reconciliation/architecture notes.
-- Schema gap: Tasks/Sub_Tasks have Planned_Start/Planned_Finish but no persisted Planned_Duration; Modules/Activities have no planned-date fields. No columns added. Milestone Forecast_Date requires a trusted adapter mapping.
+- Schema gap: Tasks/Sub_Tasks have Planned_Start/Planned_Finish but no persisted Planned_Duration; Modules/Activities have no planned-date fields. No columns added. Milestone Forecast_Date requires a trusted adapter mapping. The helper also checks dependency Project scope and positive calendar version.
 - Evidence is isolated Node.js synthetic evidence only, not Apps Script, Sheets, authorization, concurrency, audit, integration, production or WP-09 live testing.
 - No Google resources, deployments, production data access, sharing changes or paid services used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
