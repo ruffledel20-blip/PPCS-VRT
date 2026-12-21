@@ -1028,3 +1028,26 @@ undefined
 **Validation/cost boundary:** Official documentation and repository source review only. No Drive resource, file permission, ACL, sharing change, Apps Script project, deployment, production data, paid service or billing activation was used. No live testing was performed.
 
 **Next step:** Continue WP-01 with the remaining non-live architecture gates (capacity/concurrency and backup/recovery reconciliation), then consolidate the evidence and blockers into the WP-01 Exit Audit. Do not start WP-02 until the formal exit audit is documented and accepted. Keep WP-09 for final integrated/live validation and acceptance.
+
+## 17. WP-01 capacity/concurrency and backup/recovery reconciliation — 2026-12-21
+
+**Fresh repository check:** At session start, development head was 09a473ac2f2e48eaa53f8b7688ef5eab326ea3e1; branches were development and inactive main; recursive tree contained 87 entries and was not truncated. Work continued only on development.
+
+**Reviewed existing work:** docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md, docs/governance/BACKUP_AND_RECOVERY_DESIGN.md, docs/work-packages/WP-01_EXIT_AUDIT_TEMPLATE.md, and the atomic progress-configuration persistence contract. No duplicate capacity or backup plan was created.
+
+**Official platform baseline documented:**
+- Sheets file size: up to 20 million cells or 100 MB.
+- Apps Script: six-minute maximum execution; 30 simultaneous executions per user and 1,000 per script.
+- Sheets API (separate from Apps Script service quotas): 300 read and 300 write requests/minute/project; 60 read and 60 write requests/minute/user/project; a batch counts as one request; approximately 2 MB recommended payload; 180-second request processing timeout.
+- LockService ScriptLock serializes only cooperating script executions. It does not prevent direct spreadsheet Editors from changing the database outside the app lock.
+- Personal Google storage is shared across Drive, Gmail and Photos. Full database backup copies therefore consume existing storage; no paid storage is allowed.
+
+**Design implications recorded:** Every PPCS read-modify-write critical section must acquire the shared ScriptLock, re-read and revalidate after acquisition, persist, flush before release and release in a guaranteed cleanup path. Keep the lock critical section short. API rate-limit retries must be bounded and preserve the same idempotency key; a timeout/lost response requires authoritative outcome verification, never blind replay. The direct-editor race remains an accepted integrity limitation.
+
+**Backup policy recorded:** Manual initiation only; no scheduled backup. Backup copies require a no-direct-edit window, timestamps, independent manifest and post-copy verification. This mitigates but does not prove a transactionally consistent snapshot. No automatic deletion/retention period was invented. Backup retention, RPO, RTO and minimum storage headroom remain open.
+
+**Files updated:** capacity plan sections 12–13; backup design sections 12–13; Work Package register WP01-D62; WP-01 Exit Audit template documentary review section.
+
+**Status:** AC-29 Pending (no backup/restore rehearsal); AC-32 Pending (no approved workload, thresholds, sizing or capacity test); AC-33 Partial source design only (no actual adapter/runtime/concurrency proof); AC-31 remains incomplete. WP-01 remains OPEN; WP-02 gated; WP-09 reserved for final integrated/live validation and acceptance.
+
+**Cost/safety:** No Google resource, backup, restore, deployment, sharing change, production data, billing activation or paid service was used. No test resources were created. Continue with schema/column reconciliation and WP-01 exit-evidence consolidation; do not advance to WP-02 until the formal exit audit is completed and accepted.
