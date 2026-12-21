@@ -228,6 +228,48 @@ The sizing model must multiply these assumptions into table-specific row estimat
 Source review confirms that `previewDatabaseSetup()` performs inspection only and does not create a workbook, change sharing or write headers. `setupDatabase()` then applies changes sequentially; it is not atomic. A later header mismatch or service failure can leave earlier missing tabs/headers created. Existing data rows are not cleared, and a corrected rerun is designed to resume by preserving existing sheets and adding missing expected tabs. After any setup run, inspect its report and run `verifyDatabaseSchema()`; do not treat a failed/partial run as complete. A future migration runner should preflight all sheets before writes and provide explicit resumable recovery. This remains source-only; no setup was executed.
 
 
-## 16. User-approved active-project planning input (2026-12-21)
+## 16. Historical active-project planning input — superseded by DEC-047 (2026-12-21)
 
-The user estimates that PPCS will handle fewer than 10 active projects at a time. For conservative planning, record **up to 9 active projects organization-wide** in both expected and peak scenarios; low scenario remains TBD. This is an initial workload assumption only, not a tested capacity limit or performance guarantee. It does not imply a limit on archived projects or determine the number of portfolios, users, WBS records, history rows, concurrent users, documents or attachment storage. Those inputs remain TBD. No capacity test, resource creation, deployment or production change is authorized by this assumption.
+The earlier DEC-046 assumption of up to 9 active projects is retained for traceability only. The user's later consolidated response approved 10 active projects organization-wide. DEC-047 is controlling; do not use 9 in current expected or peak sizing.
+
+## 17. User-approved workload assumptions — DEC-047 (2026-12-21)
+
+| Dimension | Approved value |
+|---|---:|
+| Internal user accounts | 20 |
+| External Client user accounts | 20 |
+| Concurrent users | 20 |
+| Portfolios | 5 |
+| Active projects organization-wide | 10 |
+| Modules per project | 20 |
+| Activities per Module | 20 |
+| Tasks per Activity | 20 |
+| Sub-Tasks per Task | 20 |
+| Milestones per project | 30 |
+| Dependencies per project | 100 |
+| Progress reporting frequency | Weekly |
+| Progress history | 5 years |
+| Baseline versions per project | 10 |
+| Risks per project | 100 |
+| Issues per project | 100 |
+| Deliverables per project | 100 |
+| Change Requests per project | 50 |
+| Cost transactions per project/month | 100 |
+| Reports per project/year | 52 |
+| Documents per project | 200 |
+| Versions per document | 15 |
+| Document access events per project/month | 200 |
+| Maximum attachment size | 15 MB |
+| Document/access history | 5 years |
+
+These are approved planning assumptions, not technical limits or performance guarantees. The internal and external account populations are planning categories; dual classification does not necessarily create a second PPCS account. Concurrent users are independent of total account count.
+
+### WBS compounding and scenario treatment
+
+The approved WBS maxima apply independently at each parent level. If every parent were populated to its maximum, the arithmetic upper bound per project would be 20 Modules, 400 Activities, 8,000 Tasks and 160,000 Sub-Tasks. Across 10 active projects, that is 1,600,000 Sub-Tasks before audit/history and other related records. This is a severe stress bound, not a forecast or evidence that Sheets can support it. Model realistic expected density separately; do not silently reduce approved maxima. If the resulting platform feasibility is unacceptable, return with evidence and a clear decision.
+
+Map each approved input to actual physical tables, calculate table-specific rows including retained history/audit records, multiply by verified column counts, and separately account for allocated sheet grid cells and Drive attachment bytes. Do not equate header count with allocated cells or claim capacity until quota/stop-threshold analysis and authorized synthetic evidence support it.
+
+DEC-047 supersedes DEC-046's up-to-9 active-project assumption. Weekly progress reporting, five-year progress history, 15 document versions, 15 MB maximum attachment size and five-year document/access history must be reflected in sizing.
+
+No capacity test has run. No Google resource creation, Apps Script execution, deployment, production data access/change, paid service or billing activation is authorized. Stop if free-tier quota, storage availability or cost is uncertain. AC-32 and WP01-G04 remain OPEN until the model and bounded feasibility evidence are complete.
