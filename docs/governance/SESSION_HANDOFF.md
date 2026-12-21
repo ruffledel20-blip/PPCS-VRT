@@ -1327,3 +1327,14 @@ Source-only full-density recalculation across the eight directly modelled tables
 The live-table subtotal is below 20 million in isolation, but the complete workbook cannot be declared suitable until the other tables, baseline snapshots, history and allocated grid cells are modelled using realistic expected density and safe headroom. Do not silently reduce approved WBS maxima or history requirements.
 
 WP-01/G04 remains OPEN; WP-01 remains OPEN; WP-02 remains gated pending formal user-accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance. No capacity test, Apps Script/Sheets runtime, Google resource creation, backup/restore, deployment, production data access/change, paid service or billing activation occurred. Only the existing `development` branch was used; `main` remains untouched.
+
+
+## 42. DEC-050 — resource-capacity monitoring and notifications approved (2026-12-21)
+
+The user approved separate Administrator notification thresholds for actual measured resource utilization: 70% early warning, 80% warning, 90% high usage, 95% critical and 100% limit reached. Monitor spreadsheet cell usage, actual available Google Drive storage, Apps Script quotas/execution resources and other applicable platform limits independently. Each notification must identify resource, measured usage, applicable limit, percentage consumed, remaining capacity and recommended action. If usage or limit cannot be measured reliably, display Unavailable / Not measured rather than guessing.
+
+Alert on first crossing of each threshold; suppress duplicate notifications within the same band; retain alert history; alert again at the next higher threshold. A recovery notice may be sent when utilization falls below a crossed threshold. At 100%, block affected operations where necessary to prevent failure or data loss, preserving safe reads and recovery/administrative access where possible. Do not automatically delete data or reduce retention.
+
+This is a design decision only; no monitoring feature has been implemented or tested. Measurement feasibility, monitoring frequency, alert channel, alert persistence and safeguards require bounded design. Use free/no-additional-cost mechanisms only and stop if cost is unclear. WP-01/G04 remains OPEN; implementation follows the work-package sequence after WP-01 exit acceptance. WP-09 remains final integrated/live testing and acceptance.
+
+No runtime test, resource creation, deployment, production change, paid service or billing activation occurred. Only the existing development branch is used; main remains untouched.
