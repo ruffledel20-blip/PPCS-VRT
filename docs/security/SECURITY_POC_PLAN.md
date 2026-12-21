@@ -170,3 +170,9 @@ A deliberately limited, synthetic-only Apps Script probe has been prepared under
 The POST diagnostic reports only body presence/length, content-type availability and whether the parsed request parameter map contains the `g_csrf_token` field. It cannot read or compare the incoming cookie header and deliberately reports `csrfDoubleSubmitVerified: false`. It must not be mistaken for GIS CSRF protection or an identity proof.
 
 **Status: prepared, not deployed and not executed.** No Apps Script project, OAuth client, test spreadsheet, Drive folder or deployment has been created. No Google sharing settings have been changed. This scaffold is not an authentication implementation and must never be connected to production data. The remaining ID, CSRF, session, authorization, document-delivery and capacity tests remain Pending.
+
+## 13. Probe source-review clarification (2026-12-21)
+
+The request-shape probe and instructions were refined after source review. `doPost(e)` now reports only whether `postData` exists, body character length, content-type availability and whether the event parameter map contains a field named `g_csrf_token`. It does not parse, store, log or echo the body. It does not establish whether that field originated in the body or URL parameters, and it cannot inspect request headers or cookies. It always reports CSRF verification as false.
+
+Added `poc/security-identity/EVIDENCE_LOG_TEMPLATE.md` with separate pending checks for static shell, server call and harmless dummy POST formats. The dummy marker is explicitly not a valid token and must never be treated as CSRF evidence. No test has been run; all identity, CSRF, session, authorization, document-delivery and capacity gates remain Pending.
