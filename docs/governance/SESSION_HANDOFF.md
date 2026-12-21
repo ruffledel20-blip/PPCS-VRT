@@ -214,3 +214,15 @@ No application source files have been generated yet. Begin source-code work when
 - Corrected DATA_DICTIONARY.md stale Progress field note and consolidated duplicate Backup_Events definitions into one canonical proposed definition.
 - Open question remains expected users, concurrent sessions, portfolios/projects, WBS rows, history, transactions and document volumes. No capacity promise inferred from product limits.
 - No source code, POC, test deployment, live validation, production access, backup/restore execution, paid service or billing activation used. WP-01 remains open; WP-09 remains final live validation/acceptance.
+
+
+## 22. WP-01 workload sizing and capacity test plan
+
+- Rechecked development branch before work; branches remain development and inactive main, with no unreviewed branch divergence.
+- Created docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md.
+- Defined workload inputs for low, expected and peak user, portfolio, project, WBS, progress, baseline, controls, finance, reports, documents, versions, access events, attachment size and retention scenarios.
+- Defined row/cell sizing equations and the minimum canonical table inventory to count.
+- Defined isolated synthetic test stages: schema sizing, single-user baseline, data growth, concurrent reads, concurrent writes, interrupted multi-step writes, transient/quota failures, retention growth and test restore.
+- Defined measurements and pre-approved pass/fail thresholds; no numeric thresholds or user capacity assumptions were invented.
+- Reinforced zero-cost safeguards, dummy-only resources, no production access/deployment, and WP-09 reserved for final live testing/acceptance.
+- Workload assumptions remain unprovided; no row/cell estimate, test environment or capacity test has been completed. AC-32 remains Pending.
