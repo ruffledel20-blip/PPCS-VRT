@@ -204,3 +204,17 @@ This boundary is not yet proven. The Worker assertion format, key management, se
 The `jsrsasign` project announced end of support on 14 August 2026 and npm package deprecation, so it is rejected as a new production authentication dependency despite its historical pure-JavaScript capabilities. `jose` supports Cloudflare Workers, but is not a drop-in Apps Script V8 verifier because Apps Script lacks the Web Crypto APIs used by supported runtimes.
 
 **Status:** Cloudflare Workers Free is a research candidate only, not an approved dependency or selected architecture. Explicit user authorization is required before creating an external account/resource.
+
+
+## 13. User decision — no external verifier; basic security only (2026-12-21)
+
+The user declined Cloudflare Workers Free and instructed that security should not be overcomplicated. DEC-034 is binding.
+
+- Cloudflare Workers and any separate identity-verification service are rejected for the current design. Earlier research is retained only as historical analysis, not as an architecture recommendation.
+- Do not create an external account, Worker, API key, verifier endpoint or DNS resource.
+- Continue with the simplest supported Google-native identity/access option, if it can meet the minimum controls without paid services.
+- Minimum controls remain: supported identity proof; server-side account-status, project-membership and feature/action checks; private central Sheets/Drive resources; input validation; important-change audit history; and deny access when identity/permission is unknown.
+- A browser-supplied email or role is not identity proof. Do not use plaintext passwords or trust an unsigned/decoded token.
+- The unresolved owner-executed Apps Script visitor-identity limitation remains an engineering issue. Do not bypass it by sharing the central database or exposing internal documents.
+
+The decision is to avoid unnecessary security infrastructure, not to accept cross-project data exposure. No deployment, sharing change, external resource, production access or live test is authorized.
