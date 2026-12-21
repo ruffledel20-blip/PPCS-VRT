@@ -75,3 +75,9 @@ The repository has been initialized. Architecture and database design are in pro
 ## Calendar and scheduling design
 
 `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` records the proposed project calendar, working-day date calculations, dependency rules, calendar versioning and baseline preservation. These rules remain under WP-01 review and are not yet approved implementation requirements. Its synthetic examples are design checks, not executed application tests.
+
+
+
+## External identity and platform feasibility
+
+The proposed Apps Script/Sheets/Drive architecture remains subject to external identity, document isolation, quota and capacity proof. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. No production deployment or identity proof-of-concept has been performed.
