@@ -1726,3 +1726,39 @@ Continue with section 13 of `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md
 - Evaluate Google Identity Services authorization-code flow with backend code exchange directly to Google over HTTPS, then state/nonce/claim validation and stable `sub` mapping. Apps Script callback/redirect and CSRF handling remain unverified. Google says direct server-to-server ID-token responses using the client secret can be trusted as Google-issued; tokeninfo is debugging-only.
 - Do not adopt `jsrsasign` because it is end-of-support. Do not create/alter OAuth credentials or Google Cloud resources without separate explicit authorization and no-cost confirmation.
 - No dependency has been installed and no Google resource or live test has been used. No production changes.
+
+
+## 74. Session close and resume handoff — 2026-12-22
+
+**User instruction:** Pause here and continue tomorrow. This handoff records the exact stopping point. Do not restart WP-01 or repeat its accepted Exit Audit.
+
+### Programme status
+- **WP-01: CLOSED.** The user explicitly accepted the consolidated WP-01 Exit Audit. Its bounded deliverables and evidence limits remain as recorded.
+- **WP-02: IN PROGRESS — PAUSED AT SESSION CLOSE.** Scope and nine exit gates are documented. Work so far is repository-wide inventory, design assessment and initial security-method research only. WP-02 is not closed, no implementation is claimed complete, and WP-03 has not started.
+- **WP-09:** remains reserved for final integrated/live testing, verification and user acceptance after WP-01 through WP-08 have each passed their documented Exit Audit.
+
+### Exact resume point
+1. Freshly check the current live `development` and `main` branch heads and current blob SHAs before any repository edit. Use only `development`; never edit `main`.
+2. Read `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md` sections 3–14, this handoff section 74 and `docs/work-packages/WORK_PACKAGES.md` section 74.
+3. Reconcile the minimal additive credential/session schema contract against `SetupDatabase.gs`, `docs/database/PHYSICAL_COLUMN_REGISTER.md` and `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`. Current gaps: no canonical `Auth_Credentials` table; `Auth_Sessions` has no auth-method/identity traceability columns. Do not edit the schema until the field-level contract and migration implications are reviewed.
+4. Offline-evaluate a pinned `@noble/hashes` PBKDF2-HMAC-SHA256 candidate at the OWASP-recommended 600,000 iterations: confirm exact version, source/build output, license, dependencies, test vectors, Apps Script V8 compatibility and execution-time behavior. This is a candidate only; no library is approved or installed. The reference's 120,000-iteration custom routine remains rejected for direct adoption.
+5. Evaluate Google Identity Services authorization-code flow in the actual Apps Script Web App architecture: callback/redirect feasibility, one-time code exchange, state/nonce/CSRF protection, safe server-side client-secret handling, returned token validation and stable `sub` lookup in `User_Identities`. No OAuth client or Google Cloud resource may be created/altered without separate explicit authorization and confirmed zero cost. Do not use tokeninfo as a production verifier or adopt end-of-support `jsrsasign`.
+6. Once those design decisions are defensible, implement the bounded security foundation by adapting the user's supplied working `Security.gs` and `index.html` reference to the canonical PPCS model. Do not invent a missing application entry point or rebuild the authentication concept from scratch.
+
+### Confirmed repository and technical facts
+- Canonical tables already present in `SetupDatabase.gs`: Users, User_Identities, Auth_Sessions, User_Status_History, Roles, Role_Permissions, Project_Members, Security_Audit, Feature_Catalog, Action_Catalog, Permission_Catalog, User_Roles, User_Permission_Overrides and Access_Audit.
+- Existing `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` is the permission design baseline. Existing security POCs are feasibility probes, not the PPCS application security implementation.
+- Current repository inventory has no root-level PPCS `Security.gs`, `Code.gs` or `Index.html`; the working reference supplied by the user is separate reference material.
+- Reference email-only identity mapping, different role/module matrix, dynamic auth-table creation, 120,000-iteration custom PBKDF2 and browser `sessionStorage` bearer token are not approved drop-in controls.
+
+### Binding controls
+- Zero additional cost. Use only Google Apps Script, Google Sheets, existing free Google Drive and GitHub Free. No paid services, subscriptions, usage fees, billing activation, storage purchase, external database/hosting or cost-unclear action. Stop and ask if cost is unclear.
+- No production deployment/data change, Google account/resource/sharing change, backup or restore without the applicable separate explicit authorization.
+- No new Apps Script project, spreadsheet, Drive folder, OAuth client or synthetic restore resource is authorized by the WP-02 scope itself.
+- No live integrated testing before WP-09. Offline/synthetic checks must be described accurately and never presented as live Google or production evidence.
+- Preserve accepted residual risks and WP-01 carry-forwards; do not silently correct data, relax security or expand scope.
+
+### Session close record
+- Documentation updated: `README.md`, `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md`, `docs/work-packages/WORK_PACKAGES.md`, `docs/governance/SESSION_HANDOFF.md` and `docs/governance/COST_AND_RESOURCE_REGISTER.md`.
+- No application source code or database schema changed. No tests run. No Google resource/account/workbook/Drive folder/OAuth credential/deployment/backup/restore/production data/billing accessed or changed. No cost incurred.
+- Last verified repository head before these session-close documentation commits: `development` `312a329fceae6a3db0a1114b2b6b310a3cc464c0`; `main` `1f521f5d96f33549e0cbb269734b4daf71d8539d`. Recheck both at next session; these are not assumptions about tomorrow's branch state.
