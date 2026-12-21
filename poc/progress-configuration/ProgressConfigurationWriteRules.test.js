@@ -12,7 +12,8 @@ const catalogue = [
   { Method_Code: 'QUANTITY', Formula_Version: '1.0', Method_Category: 'Leaf', Is_Active: true },
   { Method_Code: 'MANUAL_WEIGHTED', Formula_Version: '1.0', Method_Category: 'Rollup', Is_Active: true },
   { Method_Code: 'AUTOMATIC_WEIGHTED', Formula_Version: '2.0', Method_Category: 'Rollup', Is_Active: true },
-  { Method_Code: 'DURATION', Formula_Version: '0.9', Method_Category: 'Leaf', Is_Active: false }
+  { Method_Code: 'DURATION', Formula_Version: '0.9', Method_Category: 'Leaf', Is_Active: false },
+  { Method_Code: 'DURATION', Formula_Version: '1.1', Method_Category: 'Leaf', Is_Active: true }
 ];
 function assignment(overrides) {
   return Object.assign({
@@ -93,8 +94,8 @@ test('non-overlap can be scheduled without closing prior row', () => {
   const r = run(assignment({ Effective_From: '2027-01-01' }), [prior()]);
   accepted(r, 2); assert.strictEqual(r.plan.assignmentsToClose.length, 0);
 });
-test('leaf method cannot be assigned to Project roll-up default', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT' })));
-test('automatic roll-up requires explicit supported weight basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Weight_Basis: '' })));
-test('manual weighted roll-up requires Manual basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'MANUAL_WEIGHTED', Weight_Basis: 'Duration' })));
+test('leaf method cannot be assigned to Project roll-up default', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT' }))));
+test('automatic roll-up requires explicit supported weight basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Weight_Basis: '' }))));
+test('manual weighted roll-up requires Manual basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'MANUAL_WEIGHTED', Weight_Basis: 'Duration' }))));
 test('Change_Reason not required when method settings are unchanged', () => accepted(run(assignment(), [prior()]), 2) === undefined);
 process.stdout.write('\n' + passed + '/33 progress configuration write tests passed.\n');
