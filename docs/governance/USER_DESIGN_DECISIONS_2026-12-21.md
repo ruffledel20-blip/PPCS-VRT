@@ -78,6 +78,11 @@ This is a confirmed design decision, not an implemented or tested control.
 
 ## 7. Client document access boundary (DEC-045)
 
-Clients must access authorized documents only through the PPCS Web App. Do not provide direct Google Drive links or direct Drive Viewer permissions. Source files and folders remain private. Each document request must be authenticated and authorized server-side against current account status, project scope/membership, feature/action permission, Client visibility and document version state. The server must mediate the content response and must not expose a reusable Drive URL or owner credentials.
+PPCS may display an external repository/document link to a Client only after server-side authorization for that specific link/document, using current account/session status, project membership/scope, feature/action permission, Client visibility and document/version state. Once authorized and displayed, the Client may open the external link directly; the file need not be streamed through PPCS.
+
+This does not make the destination public or anonymous and does not automatically grant or broaden external repository permissions. The destination may require its own sign-in or file-level permission. PPCS link visibility does not itself revoke access already granted by the destination. The destination's access and revocation behavior must be assessed.
 
 This is a confirmed product/security requirement. Technical feasibility within existing free Apps Script/Google capabilities remains unproven; if it cannot be achieved securely at no additional cost, defer document access or return the architecture for a decision rather than weakening the requirement. DEC-045 does not authorize resource creation, deployment, production changes or live testing.
+
+
+**Correction to DEC-045 (2026-12-21):** An external repository/document link may be opened directly by a Client once PPCS has authorized and displayed it. The destination may still require separate authentication or file permission; PPCS does not automatically grant those rights or revoke rights already granted by the destination.
