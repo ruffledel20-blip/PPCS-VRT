@@ -170,8 +170,13 @@ testCase('committed event must have exact event type', function() {
   assert(!r.ok);
 });
 testCase('Project assignment with blank target is allowed', function() {
+  var projectAssignment = assignment({ Target_Type: 'Project', Target_ID: '', Assignment_Scope: 'ROLLUP_DEFAULT' });
+  var details = { State: 'COMMITTED', Transaction: {
+    Correlation_ID: 'REQ-2', Actor_User_ID: 'U1', New_Assignment: projectAssignment
+  }};
   var r = planPpcsProgressConfigurationFinalBatch(base({
-    newAssignment: assignment({ Target_Type: 'Project', Target_ID: '', Assignment_Scope: 'ROLLUP_DEFAULT' })
+    newAssignment: projectAssignment,
+    committedEvent: committed({ Safe_Details: JSON.stringify(details) })
   }));
   assert(r.ok);
 });
