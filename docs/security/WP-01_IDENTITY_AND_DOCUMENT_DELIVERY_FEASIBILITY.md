@@ -332,3 +332,13 @@ Official references:
 - https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
 - https://developers.google.com/apps-script/reference/drive/file
 - https://developers.google.com/workspace/drive/api/guides/manage-sharing
+
+## 19. Web-App-only Client document access — DEC-045 (2026-12-21)
+
+**Status: Confirmed by user; binding product/security requirement.**
+
+Clients must access authorized documents only through the PPCS Web App. Direct Google Drive links and direct Drive Viewer permissions are not permitted. The direct per-file Viewer-sharing alternative described in section 18 is rejected for PPCS.
+
+Keep source files/folders private. The browser requests a PPCS document/version identifier, never a Drive URL or client-supplied Drive file ID as authority. Before every view/download request, the server authenticates the current session and rechecks account status, project membership/scope, feature/action permission, document visibility/classification and version lifecycle. The server resolves the authoritative Drive file ID from protected metadata only after authorization and mediates the content response within the Web App. Do not expose reusable Drive URLs, owner credentials or privileged Drive identifiers. Revoked access blocks subsequent requests. Client access remains view-only.
+
+This decision does not prove Apps Script can securely deliver private Drive content to external users. Execution-authority and response-transfer constraints remain unresolved. Any solution must be demonstrated within existing free capabilities. If none works securely, defer document access or return the architecture for a user decision; do not switch to direct Drive sharing or a paid service. No resource, ACL, deployment, production data or live test was used. WP-01 remains OPEN; WP-02 gated; WP-09 final.
