@@ -182,3 +182,12 @@ No application source files have been generated yet. Begin source-code work when
 
 
 - Further normalized the permission model: the former generic Permissions table is superseded by Feature_Catalog + Action_Catalog + Permission_Catalog. Role_Permissions and User_Permission_Overrides reference the single canonical Permission_ID. AC-30 remains Pending.
+
+
+## 19. WP-01 project-controls schema reconciliation
+
+- Rechecked the active development branch before continuing; no commits had appeared since the prior verified handoff, and main remains inactive.
+- Aligned the main schema inventory fields for Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports with the project-controls dictionary.
+- Added explicit Milestones and Backup_Events field definitions to the core data dictionary.
+- Recorded an unresolved approval-policy conflict: the baseline design reserves approval to designated Management, while the wider permission model allows project-record approvals to be explicitly assigned to Project Leads. Baseline approval authority must be confirmed; no assumption made.
+- AC-30 remains Pending. WP-01 remains open. No application source code, POC, live test, deployment, production data operation, backup/restore execution or paid service used.
