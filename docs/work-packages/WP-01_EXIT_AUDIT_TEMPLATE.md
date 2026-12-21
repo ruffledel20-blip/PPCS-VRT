@@ -817,3 +817,11 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 **Acceptance status:** Partial. Fake repository only; no actual Google adapter, API, Apps Script, LockService or concurrency test. Candidate finalizer is not integrated into the existing staged service.
 
 **Exit decision:** WP-01 remains OPEN. No advancement to WP-02. WP-09 remains final integrated/live testing and acceptance.
+
+## Additional WP-01 acceptance criterion — atomic finalizer preflight and service boundary
+
+| AC-82 | Candidate atomic finalization verifies the persisted PREPARED transaction, complete Project-scoped assignment state, exact-correlation audit state, prior assignment snapshot, new-ID uniqueness and absence of overlapping Active assignments before submitting a batch; the service integration preserves identity, authorization, idempotency, lock release and recovery safeguards | ProgressConfigurationBatchCommitService.gs, candidate fake-repository harness, docs/architecture/PROGRESS_CONFIGURATION_PERSISTENCE_CONTRACT.md section 22 | Partial — 15/15 candidate fake-repository cases and 109/109 combined isolated synthetic cases; no actual adapter or Google runtime |
+
+AC-82 remains Partial. The candidate is not integrated with ProgressConfigurationService.gs. The existing service's identity, permission, lock, idempotency and PREPARED controls must be retained. The current service's logical-row interface does not yet prove the physical row index required by the batch planner. The adapter must derive and verify the row mapping from the same authoritative scan. Preflight does not protect against a direct Editor changing the spreadsheet after the read. No real Sheets API, Apps Script, adapter, concurrency or live test has been performed.
+
+**Additional unresolved WP-01 item:** Define and verify the adapter's physical row-mapping envelope (spreadsheet ID, sheet ID, canonical header map, source read ID, record ID and zero-based row index) so a row index cannot be detached from the authoritative record that was scanned. Also retain the direct-editor concurrency limitation as an explicit risk under DEC-038.
