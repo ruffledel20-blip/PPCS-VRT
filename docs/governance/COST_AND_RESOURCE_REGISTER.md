@@ -90,3 +90,15 @@ Official references:
 ## 9. Workload and capacity test cost gate
 
 The workload sizing and synthetic test plan is maintained in docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. Tests must use only existing free account capacity and synthetic data. Before creating any Cloud project, Apps Script deployment, Drive resources or other test resource, verify whether the action requires billing activation, a paid quota or a subscription. If cost is unclear or any charge may occur, stop and ask the user. No paid upgrade or quota increase is authorized. Test resource cleanup must be limited to resources created solely for the synthetic test.
+
+
+## 10. Web App and spreadsheet sharing preference — security and cost boundary
+
+The user prefers the PPCS Web App to be accessible to anyone with its link and is willing to set the Sheets database to Anyone with the link — Editor without intentionally distributing the spreadsheet URL to application users. This is recorded as a design preference, not a change to actual settings or production approval.
+
+- Public/link-accessible Web App availability must not be confused with authenticated user access.
+- A link-editable spreadsheet permits anyone who obtains its URL to directly edit the database and bypass PPCS controls. URL secrecy is not a security mechanism.
+- Do not change sharing on the real database during design or synthetic feasibility work.
+- Any synthetic test of the link-editable option requires a separate dummy spreadsheet and explicit user authorization before changing that test resource's sharing.
+- No paid service, billing activation, subscription or quota increase is authorized. If a required test or feature may incur a cost, stop and ask.
+- This spreadsheet preference does not apply to Drive document folders/files, which remain private pending separate validation.
