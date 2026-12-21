@@ -450,3 +450,13 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-62 | Verify all table names, ordered headers, duplicate-header absence, sequential column order and the expected 44-table / 444-column totals against PHYSICAL_COLUMN_REGISTER.md | Direct comparison of the current SetupDatabase.gs object and physical register; 44 tables, 444 columns, zero mismatches | Partial — comparison passed in an isolated JavaScript runtime; Node CLI and Apps Script runtime not yet executed |
 
 **AC-62 evidence boundary:** This check compares source and Markdown content only. It does not create a spreadsheet, verify live headers, test Google Sheets behavior, enforce relational constraints or validate migrations. Any future physical-column change must update the canonical register and initializer together, then rerun this test. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 initial progress calculation source component (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D36 | Prepare pure, reusable source functions for the confirmed progress calculation methods without embedding unresolved workflow policy | `ProgressRules.gs`; `poc/progress/ProgressRules.test.js`; `poc/progress/README.md` | Complete — initial source component prepared |
+| AC-63 | Verify duration, quantity, manual percentage, manual weighted and automatic weighted arithmetic; reject invalid/missing/incomparable inputs; preserve overruns; require explicit weighting basis; reject duplicate children; and return Not calculable rather than inventing a value | 28 synthetic cases executed against the helper in an isolated JavaScript runtime; all 28 passed | Partial — arithmetic/source behavior passed; Node CLI harness and Apps Script integration remain pending |
+
+**AC-63 evidence boundary:** The helper is pure JavaScript and has no Google Sheets, Drive, identity, authorization, configuration-resolution, workflow, lock, persistence or audit integration. Inputs must be loaded and validated by a trusted server service. The helper does not resolve calendar dates; it accepts whole working-day counts. The proposed initial progress policy in section 9 of PROGRESS_CALCULATION_FRAMEWORK.md remains unapproved. AC-63 does not close progress policy, canonical schema, identity, capacity, document isolation or recovery criteria. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
