@@ -676,3 +676,8 @@ A fresh repository-wide review on `development` confirmed that the branch alread
 The user-provided `Security.gs` reference was reviewed and recorded in `docs/security/SECURITY_POC_PLAN.md`. Useful patterns are authentication context, hashed expiring/revocable sessions, API allowlisting, server-side scoped authorization and audit logging. Its email-based account matching, fixed role ceilings, custom password flow, browser-supplied token plus `tokeninfo`, and global mutable dispatch context are not adopted as-is.
 
 **Status unchanged:** WP-01 remains OPEN; identity, external-account, spreadsheet-access, document isolation, CSRF/session, and capacity evidence remain pending. No WP-01 exit audit is passed; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance. No Google resource, deployment, sharing change, production data or paid service was used.
+
+
+### Native identity probe source hardening — 2026-12-21
+
+The native identity probe now requires exact match to a server-side expected OAuth audience property, verified email, effective-user email match, and active-user email match whenever the active-user email is available. Missing audience configuration fails closed. This resolves the earlier source-review gap where the probe checked only audience presence. The expected audience must be established from the exact Apps Script project's OAuth configuration; it must not be guessed. No runtime test or independent JWT signature verification has been completed. The source still relies on the token being issued directly by Apps Script via `ScriptApp.getIdentityToken()`, not supplied by the browser. WP-01 remains OPEN; all external identity and workbook-access runtime evidence remains pending.
