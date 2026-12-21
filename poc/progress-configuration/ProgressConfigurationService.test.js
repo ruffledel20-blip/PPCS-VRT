@@ -221,12 +221,27 @@ function runPpcsProgressConfigurationServiceTests() {
     });
     _ppcsServiceTestAssert_(r.nextAction === 'ACTIVATE_NEW', 'Draft should be classified as activatable');
   });
-  test('partial failure is never reported as success', function() {
+  test('partial failure is never reported as success and uses the physical audit Result enum', function() {
     var f = _ppcsServiceTestPorts_({ failActivate: true });
     var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-FAIL' }), f.ports);
     _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'partial failure must be incomplete');
     _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Draft', 'Draft remains inert');
-    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery-required event recorded');
+    var recoveryEvent = f.state.events.filter(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; })[0];
+    _ppcsServiceTestAssert_(!!recoveryEvent, 'recovery-required event recorded');
+    _ppcsServiceTestAssert_(recoveryEvent.Result === 'Failed', 'recovery-required event must use an allowed physical Result value');
+    _ppcsServiceTestAssert_(f.state.events.every(function(e) { return ['Success', 'Denied', 'Failed'].indexOf(e.Result) >= 0; }), 'all audit events must use the physical Result enum');
+  });
+
+  test('audit builder rejects values outside the physical Result enum', function() {
+    var f = _ppcsServiceTestPorts_();
+    var rejected = false;
+    try {
+      _ppcsProgressServiceAudit_(f.ports, {
+        actorUserId: 'USER-A', eventType: 'TEST', assignmentId: 'ASSIGN-X',
+        result: 'ManualReview', correlationId: 'REQ-ENUM', safeDetails: {}
+      });
+    } catch (error) { rejected = true; }
+    _ppcsServiceTestAssert_(rejected, 'unsupported Security_Audit.Result must be rejected');
   });
 
   test('unresolved prepared transaction blocks another request for the same key', function() {
