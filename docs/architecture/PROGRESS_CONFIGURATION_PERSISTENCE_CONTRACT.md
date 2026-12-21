@@ -249,3 +249,30 @@ A transaction history is not safe merely because it contains one event labelled 
 - The repository's key-scoped audit reader must not silently filter out an unclassifiable PREPARED record. It must surface it to the validator or return an explicit error that stops the operation.
 
 **Evidence:** The service harness now contains 36 synthetic cases. The 36 service cases passed 36/36 in an isolated JavaScript runtime. Companion resolver, write-planner and recovery-planner suites passed 24/24, 34/34 and 23/23; total 117/117. These are not Node CLI, Apps Script, Sheets, real adapter, lock/concurrency or deployment results.
+
+
+## 16. Repository read completeness and freshness attestation
+
+A repository read must not be represented by a bare array. An empty array is otherwise indistinguishable from a truncated, selectively filtered, stale-cache or failed query. Every read method consumed by the progress-configuration service must return an envelope with this shape:
+
+```js
+{
+  rows: [],
+  complete: true,
+  source: 'AUTHORITATIVE',
+  readId: 'unique identifier for this read',
+  readAt: 'server-generated ISO 8601 timestamp after the source read'
+}
+```
+
+The service rejects a missing envelope, a bare array, `complete !== true`, a non-authoritative source marker, a missing/blank read ID, an invalid/missing timestamp, or a non-array `rows` value. It applies this check to assignment reads, catalogue reads, correlated audit reads, key-scoped audit reads and every post-write assignment read-back. A rejected read stops the operation before the next write stage.
+
+Adapter requirements:
+- `readAuditEvents(correlationId)` must scan/resolve the complete authoritative audit history for that correlation ID, including every event type and terminal/recovery event. It must not return only the first page or only selected event types.
+- `readAuditEventsForKey(...)` must identify all successful PREPARED events for the exact configuration key and include every related event for every matching correlation ID. It must surface malformed/unclassifiable PREPARED rows or fail the entire read; it must never silently drop them.
+- `readAssignments(projectId)` and `readCatalogue()` must return all relevant authoritative rows, not a limited preview or cached subset.
+- A successful read attestation is a repository-adapter assertion, not cryptographic proof. `readAt` must be generated after the source read, `readId` must identify that read, and the adapter must bypass application caches and propagate pagination, permission, timeout and source errors instead of returning partial rows as complete.
+- Read-after-write verification must perform a new source read after each mutation. If the adapter cannot establish that the read is complete and freshly obtained, it must return an error/incomplete envelope and the service must stop. Do not infer that a timestamp alone proves freshness.
+- The current service can validate the envelope's structure and explicit completeness declaration; it cannot independently prove that a future adapter is truthful or that Google Sheets provides a transactionally consistent snapshot. Direct spreadsheet Editors can also alter rows outside the application lock. Those limits remain explicit blockers to connecting a real adapter.
+
+**Evidence:** ProgressConfigurationService.gs now rejects bare arrays and invalid/incomplete read envelopes at every repository read boundary. The service harness contains 39 cases; 39/39 passed in an isolated JavaScript runtime, including bare-array, incomplete-envelope and missing-attestation cases. This does not test an actual repository adapter, stale Google Sheets reads, pagination, Apps Script, Node CLI, concurrency or live data. No Google resource was created or accessed.
