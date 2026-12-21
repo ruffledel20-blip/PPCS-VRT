@@ -705,6 +705,7 @@ function _initializePpcsWorksheets_(spreadsheet) {
   expectedNames.forEach(function(tableName) {
     const headers = PPCS_TABLE_HEADERS[tableName];
     let sheet = spreadsheet.getSheetByName(tableName);
+    let worksheetCreated = false;
 
     if (!sheet && tableName === 'Users') {
       const blankDefaultSheet = spreadsheet.getSheets().find(function(candidate) {
@@ -715,14 +716,16 @@ function _initializePpcsWorksheets_(spreadsheet) {
       if (blankDefaultSheet) {
         blankDefaultSheet.setName(tableName);
         sheet = blankDefaultSheet;
+        worksheetCreated = true;
       }
     }
 
     if (!sheet) {
       sheet = spreadsheet.insertSheet(tableName);
+      worksheetCreated = true;
     }
 
-    _ensurePpcsHeader_(sheet, headers, tableName);
+    const headerWritten = _ensurePpcsHeader_(sheet, headers, tableName);
 
     sheet.setFrozenRows(1);
     sheet.setColumnWidths(1, headers.length, 160);
@@ -732,12 +735,9 @@ function _initializePpcsWorksheets_(spreadsheet) {
       .setWrap(true)
       .setVerticalAlignment('middle');
 
-    if (createdWorksheets.indexOf(tableName) !== -1 || sheet.getLastRow() === 1) {
-      // A matching header-only worksheet is safe to classify as initialized.
-      // Existing worksheets are still listed as verified below.
-    }
-
-    if (createdWorksheets.indexOf(tableName) === -1) {
+    if (worksheetCreated || headerWritten) {
+      createdWorksheets.push(tableName);
+    } else {
       verifiedWorksheets.push(tableName);
     }
   });
@@ -768,7 +768,7 @@ function _ensurePpcsHeader_(sheet, expectedHeaders, tableName) {
 
   if (lastRow === 0 && lastColumn === 0) {
     sheet.getRange(1, 1, 1, expectedHeaders.length).setValues([expectedHeaders]);
-    return;
+    return true;
   }
 
   if (lastColumn > expectedHeaders.length) {
@@ -794,6 +794,8 @@ function _ensurePpcsHeader_(sheet, expectedHeaders, tableName) {
       '". Setup stopped without changing existing data.'
     );
   }
+
+  return false;
 }
 
 /**
