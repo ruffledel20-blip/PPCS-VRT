@@ -1,0 +1,142 @@
+# PPCS Physical Database Specification — Initial Sheet Layout
+
+**Status:** WP-01 design draft v0.1 — not implementation-ready
+**Storage target:** one Google Sheets workbook, with one worksheet per logical table, subject to the identity, security and capacity feasibility gates.
+**Canonical field sources:** `DATA_DICTIONARY.md` and `PROJECT_CONTROLS_DATA_DICTIONARY.md`. Those dictionaries remain authoritative for field types, required/conditional status and validation.
+
+## 1. Physical storage conventions
+
+1. Each logical table maps to one worksheet/tab with the exact table name shown. Row 1 contains the exact column headers in dictionary order; records begin on row 2.
+2. Expand paired logical field labels such as `Created_By / Created_At` into separate physical columns. Never create slash-delimited headers.
+3. Primary IDs are server-generated immutable text values. Never use row number, sheet position, formula output or mutable business labels as primary keys.
+4. Google Sheets does not enforce foreign keys, unique constraints or transactions. All integrity checks are application-enforced and must be tested before production.
+5. Do not physically delete identity, approval, audit, progress, baseline, document-version, backup or operation-event history. Parent archive must not cascade-delete children/history.
+6. Sorting, hidden tabs, protected ranges and obscurity are not authorization boundaries. Users must not receive direct access to the central database workbook under the secure design.
+7. Sheets has no relational indexes. Lookup paths below are query patterns, not native indexes. Avoid repeated unbounded full-sheet scans and measure actual performance.
+8. Store timestamps in UTC, dates as `YYYY-MM-DD`, currencies as ISO 4217 codes and percentages as numeric values 0–100.
+9. Use controlled schema versions and migrations. Header mismatch must stop writes rather than silently guess.
+10. Initial scope is one organization. Do not add organization tables/columns unless multi-organization support is separately approved.
+
+## 2. Canonical table-to-sheet registry
+
+| Sheet / table | Primary key | Additional uniqueness rule | Main lookup paths |
+|---|---|---|---|
+| `Users` | `User_ID` | Primary key only; additional business uniqueness not yet approved | Account_Status; Email (lookup only) |
+| `User_Identities` | `User_Identity_ID` | Identity_Provider + Provider_Subject | User_ID; Identity_Provider + Provider_Subject; Identity_Status |
+| `User_Status_History` | `Status_Event_ID` | Primary key only; additional business uniqueness not yet approved | User_ID + Changed_At |
+| `Roles` | `Role_ID` | Role_Name | Status + Role_Name |
+| `Role_Permissions` | `Role_Permission_ID` | Role_ID + Permission_ID + Scope | Role_ID + Status |
+| `Project_Members` | `Project_Member_ID` | One active row per Project_ID + User_ID | Project_ID + User_ID + Membership_Status |
+| `Security_Audit` | `Event_ID` | Primary key only; additional business uniqueness not yet approved | Actor_User_ID + Event_At; Resource_Type + Resource_ID |
+| `Portfolios` | `Portfolio_ID` | Primary key only; additional business uniqueness not yet approved | Status + Portfolio_Name |
+| `Projects` | `Project_ID` | Project_Code | Portfolio_ID + Status; Project_Code |
+| `Project_Calendars` | `Calendar_ID` | Project_ID + Calendar_Version | Project_ID + Calendar_Status; effective period |
+| `Project_Holidays` | `Holiday_ID` | Calendar_ID + Holiday_Date | Calendar_ID + Holiday_Date |
+| `Milestones` | `Milestone_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status; Forecast_Date |
+| `Project_Baselines` | `Baseline_ID` | Project_ID + Baseline_Version | Project_ID + Baseline_Status + Baseline_Version |
+| `Baseline_Items` | `Baseline_Item_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID; Entity_Type + Entity_ID |
+| `Baseline_Approvals` | `Baseline_Approval_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID + Action_At |
+| `Modules` | `Module_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Sequence_No |
+| `Activities` | `Activity_ID` | Primary key only; additional business uniqueness not yet approved | Module_ID + Sequence_No |
+| `Tasks` | `Task_ID` | Primary key only; additional business uniqueness not yet approved | Activity_ID + Status; Owner_User_ID |
+| `Sub_Tasks` | `Sub_Task_ID` | Primary key only; additional business uniqueness not yet approved | Task_ID + Status; Owner_User_ID |
+| `Dependencies` | `Dependency_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + predecessor endpoint; successor endpoint |
+| `Progress_Method_Catalog` | `Method_Code` | Primary key only; additional business uniqueness not yet approved | Method_Category + Is_Active |
+| `Progress_Method_Assignments` | `Assignment_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Target_Type + Target_ID + effective period |
+| `Progress_Observations` | `Observation_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Entity_Type + Entity_ID + Reporting_Date |
+| `Progress_Calculation_History` | `Calculation_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Entity_Type + Entity_ID + Reporting_Date |
+| `Feature_Catalog` | `Feature_ID` | Feature_Code | Parent_Feature_ID + Status + Sort_Order |
+| `Action_Catalog` | `Action_ID` | Action_Code | Status + Action_Code |
+| `Permission_Catalog` | `Permission_ID` | Feature_ID + Action_ID | Feature_ID + Action_ID + Status |
+| `User_Roles` | `User_Role_ID` | Primary key only; additional business uniqueness not yet approved | User_ID + Scope_Type + Scope_ID + Status |
+| `User_Permission_Overrides` | `Override_ID` | Primary key only; additional business uniqueness not yet approved | User_ID + Permission_ID + scope |
+| `Access_Audit` | `Access_Event_ID` | Primary key only; additional business uniqueness not yet approved | Target_User_ID + Event_At; Actor_User_ID + Event_At |
+| `Project_Documents` | `Document_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Document_Status + Is_Archived; Client_Visible |
+| `Document_Versions` | `Document_Version_ID` | Document_ID + Revision_No | Document_ID + Revision_No + Version_Status |
+| `Document_Access_Events` | `Event_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Document_ID + Event_At; Actor_User_ID + Event_At |
+| `Operation_Journal` | `Operation_ID` | Idempotency key within actor/operation scope; exact composite still open | Idempotency_Key; Project_ID + Status; Recovery_Required |
+| `Operation_Events` | `Operation_Event_ID` | Primary key only; additional business uniqueness not yet approved | Operation_ID + Event_At |
+| `Risks` | `Risk_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status + Owner_User_ID |
+| `Issues` | `Issue_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status + Priority + Due_Date |
+| `Deliverables` | `Deliverable_ID` | Project_ID + Deliverable_Code when populated | Project_ID + Review_Status; Owner_User_ID |
+| `Deliverable_Reviews` | `Review_ID` | Primary key only; additional business uniqueness not yet approved | Deliverable_ID + Reviewed_At |
+| `Change_Requests` | `Change_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Decision + Date_Requested |
+| `Budgets` | `Budget_ID` | Project_ID + Budget_Version | Project_ID + Status + Budget_Version |
+| `Cost_Transactions` | `Transaction_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Transaction_Date + Cost_Type; Adjustment_Of_Transaction_ID |
+| `Project_Reports` | `Report_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Reporting_Period_Start + Reporting_Period_End |
+| `Backup_Events` | `Backup_Event_ID` | Primary key only; additional business uniqueness not yet approved | Backup_ID + Status + Started_At |
+
+**Registry count:** 44 logical tables/sheets across core, project controls, document control, backup and operation journaling. This is a design inventory, not evidence that a workbook exists.
+
+## 3. Unique-key rules
+
+### Defined by the current logical dictionaries
+- Every table's declared primary ID is unique and immutable.
+- `User_Identities`: (`Identity_Provider`, `Provider_Subject`) is unique.
+- `Projects`: `Project_Code` is unique for the initial single-organization system.
+- `Project_Calendars`: (`Project_ID`, `Calendar_Version`) is unique.
+- `Project_Baselines`: (`Project_ID`, `Baseline_Version`) is unique.
+- `Document_Versions`: (`Document_ID`, `Revision_No`) is unique.
+- `Feature_Catalog`: `Feature_Code` is unique; `Action_Catalog`: `Action_Code` is unique; `Permission_Catalog`: (`Feature_ID`, `Action_ID`) is unique.
+- `Roles`: `Role_Name` is unique.
+- `Project_Members`: prevent more than one active membership for a given (`Project_ID`, `User_ID`); retain ended/suspended membership history.
+- `Deliverables`: `Deliverable_Code` is unique within a project when supplied.
+
+### Additional constraints to confirm before implementation
+- Confirm whether WBS sequence numbers must be unique within each parent.
+- Finalize the `Operation_Journal` idempotency composite key; current design says actor/operation scope but does not fully define the composite columns.
+- Define overlap prevention for effective periods in `User_Roles`, `User_Permission_Overrides` and `Progress_Method_Assignments`.
+- Confirm duplicate dependency prevention and whether reverse-direction duplicates are equivalent for each relationship type.
+- Define conflict resolution when multiple active role assignments contribute permissions at the same scope.
+
+## 4. Relationship and deletion policy
+
+| Parent → child | Cardinality / rule | Archive and deletion behaviour |
+|---|---|---|
+| Portfolios → Projects | One Portfolio to many Projects; every Project has exactly one Portfolio (`DEC-027`) | Do not hard-delete a referenced Portfolio; close/archive only after controlled project disposition. Reassignment is audited. |
+| Projects → Modules → Activities → Tasks → Sub_Tasks | Exact hierarchy: Project → Module → Activity → Task → Sub-Task | Validate parent chain and same-project ownership. Never cascade-delete descendants/history. |
+| Projects → Project_Members / User_Roles | Membership and role assignment are separate records | End membership and expire/revoke project-scoped roles; retain history. |
+| Projects → Calendars → Holidays | Calendar versions belong to one project; holidays belong to one version | Activated/referenced versions and holidays are immutable; create a new version for changes. |
+| Projects → Baselines → Baseline_Items / Baseline_Approvals | One baseline has many frozen items and append-only approval events | Never delete approved snapshots or approval events. |
+| Eligible schedule entities → Dependencies | Endpoints resolve to eligible entities in the same project | Controlled status change; preserve audit; prevent cycles and invalid parent/descendant links. |
+| Projects → progress assignments / observations / calculation history | Polymorphic entity references resolve to stated entity type and project | Observations/calculation history are append-only; corrections supersede rather than overwrite. |
+| Documents → Document_Versions / Document_Access_Events | One document has many immutable versions and access events | Never delete versions/events when archiving a document. Drive object lifecycle is separately controlled. |
+| Operation_Journal → Operation_Events | One operation has many append-only events | No cascade deletion; retain according to approved recovery/audit policy. |
+| Project controls → reviews / cost adjustments | Reviews are append-only; adjustments reference an Actual transaction in same project/currency | Never overwrite original cost or review event. |
+
+**General rule:** no database-level cascade delete. Archive/restore must check dependencies, preserve history and record actor, reason and timestamp. Permanent destruction is a separate restricted retention action and is not part of ordinary application use.
+
+## 5. Field and validation requirements
+
+- The core dictionary defines required/conditional fields and types for Users, identity, access, portfolios, projects, calendars, baselines, WBS, scheduling, progress, permissions, documents and operation journals.
+- The project-controls dictionary defines Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports.
+- Grouped field labels in the dictionaries (for example `Created_By / Created_At`, `Updated_By / Updated_At`, `Uploaded_By / Uploaded_At`) expand into individual physical columns.
+- Polymorphic references (`Entity_Type` + `Entity_ID`, dependency endpoints, scope type + scope ID) require server-side type and parent-chain validation.
+- `Projects.Portfolio_ID` is mandatory. Reject missing or invalid portfolio references.
+- `Project_Calendars.Effective_From` and `Effective_To` are inclusive. Current open-ended version may have blank `Effective_To`; periods must not overlap. Schedules/baselines retain the exact version used.
+- Baseline submitter may also approve only when explicitly granted project-scoped Approve Baseline permission and the baseline is Submitted (`DEC-029`).
+- Derived values such as `Risk_Score`, progress roll-ups, PV/EV/AC and indices are calculated/validated server-side; browser or sheet formula is not authoritative.
+
+## 6. Application-enforced read/write patterns
+
+1. Read only required columns and bounded row ranges; do not repeatedly load every worksheet for every request.
+2. Resolve IDs to records, then verify parent chain, active status, membership and permission before returning or changing data.
+3. Batch reads/writes where safe. Use short critical sections for uniqueness checks; do not hold a global lock during slow file operations or user interaction.
+4. For multi-sheet writes, create an `Operation_Journal` record and append `Operation_Events`; verify each step and use idempotent recovery. This is not a transaction and must not be described as atomic.
+5. Enforce optimistic concurrency/version checks so stale browser views cannot overwrite newer data.
+6. Append approval, review, security, access, progress observation, calculation and backup history; never edit prior event rows to rewrite history.
+7. Return only authorized fields/records. Client-supplied project ID, owner ID, role, Drive file ID or email is never proof of authorization.
+
+## 7. Outstanding decisions and implementation blockers
+
+- Complete exact specifications for composite/polymorphic fields not yet fully typed in the dictionaries.
+- Confirm the operation journal idempotency composite key and retention period.
+- Confirm archive/restore and retention rules by entity, including when permanent destruction is necessary.
+- Define measurable Sheets quota, size, concurrency, lock-wait and recovery pass/fail gates using synthetic workload.
+- Prove identity, CSRF, session expiry/revocation and server-side authorization in the isolated synthetic POC.
+- Prove private Drive document delivery without public links, broad sharing, reusable owner credentials or paid services.
+- No numeric maximum for users, projects, records, concurrent users or file sizes is approved until capacity evidence exists.
+
+## 8. Status and limitations
+
+This is a first physical mapping specification, not a final migration script, a created Google Sheets workbook, a deployed app or a passed security/capacity test. The dictionaries remain authoritative for detailed field types and rules. Proposed or unresolved rules remain pending. WP-01 cannot exit until formal exit criteria and user acceptance are met.
