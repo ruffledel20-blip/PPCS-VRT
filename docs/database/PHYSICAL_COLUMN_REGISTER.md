@@ -208,7 +208,7 @@
 | 1 | `Module_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Parent project |
 | 3 | `Module_Name` | Text | Yes | Non-empty |
-| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Project_ID |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative integer; unique among siblings sharing Project_ID (DEC-031) |
 | 5 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | 6 | `Status` | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -219,7 +219,7 @@
 | 1 | `Activity_ID` | Text ID | Yes | Unique |
 | 2 | `Module_ID` | Text ID | Yes | Parent module |
 | 3 | `Activity_Name` | Text | Yes | Non-empty |
-| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Module_ID |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative integer; unique among siblings sharing Module_ID (DEC-031) |
 | 5 | `Weight` | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | 6 | `Status` | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -230,7 +230,7 @@
 | 1 | `Task_ID` | Text ID | Yes | Unique |
 | 2 | `Activity_ID` | Text ID | Yes | Parent activity |
 | 3 | `Task_Name` | Text | Yes | Non-empty |
-| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Activity_ID |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative integer; unique among siblings sharing Activity_ID (DEC-031) |
 | 5 | `Owner_User_ID` | Text ID | No | Must be an authorized project member |
 | 6 | `Planned_Start` | Date | No | Validate against Planned_Finish |
 | 7 | `Planned_Finish` | Date | No | Validate against Planned_Start |
@@ -246,7 +246,7 @@
 | 1 | `Sub_Task_ID` | Text ID | Yes | Unique |
 | 2 | `Task_ID` | Text ID | Yes | Parent task |
 | 3 | `Sub_Task_Name` | Text | Yes | Non-empty |
-| 4 | `Sequence_No` | Integer | Yes | Non-negative ordering value; proposed unique among siblings sharing Task_ID |
+| 4 | `Sequence_No` | Integer | Yes | Non-negative integer; unique among siblings sharing Task_ID (DEC-031) |
 | 5 | `Owner_User_ID` | Text ID | No | Must be an authorized project member |
 | 6 | `Planned_Start` | Date | No | Validate against Planned_Finish |
 | 7 | `Planned_Finish` | Date | No | Validate against Planned_Start |
