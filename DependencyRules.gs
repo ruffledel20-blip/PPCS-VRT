@@ -64,7 +64,11 @@ function PPCS_validateDependencyCandidate_(candidate, existingDependencies, endp
   var successorId = PPCS_nonEmptyText_(candidate.Successor_ID);
   var relationshipType = PPCS_nonEmptyText_(candidate.Relationship_Type);
   var lagDays = candidate.Lag_Days;
+  var hasUpdateId = candidate.Dependency_ID !== undefined && candidate.Dependency_ID !== null;
   var updateId = PPCS_nonEmptyText_(candidate.Dependency_ID);
+  if (hasUpdateId && !updateId) {
+    return PPCS_dependencyFailure_('INVALID_DEPENDENCY_ID', 'Dependency_ID must be a non-empty text ID when supplied for an update.');
+  }
 
   if (!projectId) return PPCS_dependencyFailure_('PROJECT_REQUIRED', 'Project_ID is required.');
   if (!PPCS_DEPENDENCY_ENDPOINT_TYPES_[predecessorType]) {
@@ -123,12 +127,19 @@ function PPCS_validateDependencyCandidate_(candidate, existingDependencies, endp
     if (!rowProjectId) {
       return PPCS_dependencyFailure_('EXISTING_DEPENDENCY_INVALID', 'An active existing dependency has no Project_ID.');
     }
-    if (row.Dependency_ID && seenDependencyIds[row.Dependency_ID]) {
+    var existingId = PPCS_nonEmptyText_(row.Dependency_ID);
+    if (!existingId) {
+      return PPCS_dependencyFailure_('EXISTING_DEPENDENCY_INVALID', 'An active existing dependency has no valid Dependency_ID.');
+    }
+    if (seenDependencyIds[existingId]) {
       return PPCS_dependencyFailure_('EXISTING_DEPENDENCY_INVALID', 'Active dependency IDs are not unique.');
     }
-    if (row.Dependency_ID) seenDependencyIds[row.Dependency_ID] = true;
+    seenDependencyIds[existingId] = true;
 
-    if (updateId && row.Dependency_ID === updateId) {
+    if (updateId && existingId === updateId) {
+      if (rowProjectId !== projectId) {
+        return PPCS_dependencyFailure_('DEPENDENCY_UPDATE_PROJECT_MISMATCH', 'An existing dependency cannot be reassigned to another project.');
+      }
       updateFound = true;
       continue;
     }
@@ -262,28 +273,38 @@ function PPCS_graphHasPath_(graph, startKey, targetKey) {
 }
 
 function PPCS_graphHasCycle_(graph) {
-  var visiting = new Set();
-  var visited = new Set();
+  // Kahn's topological-removal algorithm avoids recursive stack growth on
+  // large project dependency graphs.
+  var indegree = new Map();
 
-  function visit(node) {
-    if (visiting.has(node)) return true;
-    if (visited.has(node)) return false;
-
-    visiting.add(node);
-    var next = graph.get(node) || [];
-    for (var i = 0; i < next.length; i++) {
-      if (visit(next[i])) return true;
+  graph.forEach(function (targets, source) {
+    if (!indegree.has(source)) indegree.set(source, 0);
+    for (var i = 0; i < targets.length; i++) {
+      var target = targets[i];
+      if (!indegree.has(target)) indegree.set(target, 0);
+      indegree.set(target, indegree.get(target) + 1);
     }
-    visiting.delete(node);
-    visited.add(node);
-    return false;
+  });
+
+  var queue = [];
+  indegree.forEach(function (degree, node) {
+    if (degree === 0) queue.push(node);
+  });
+
+  var processed = 0;
+  for (var q = 0; q < queue.length; q++) {
+    var current = queue[q];
+    processed++;
+    var next = graph.get(current) || [];
+    for (var j = 0; j < next.length; j++) {
+      var targetNode = next[j];
+      var remaining = indegree.get(targetNode) - 1;
+      indegree.set(targetNode, remaining);
+      if (remaining === 0) queue.push(targetNode);
+    }
   }
 
-  var nodes = Array.from(graph.keys());
-  for (var i = 0; i < nodes.length; i++) {
-    if (visit(nodes[i])) return true;
-  }
-  return false;
+  return processed !== indegree.size;
 }
 
 function PPCS_nonEmptyText_(value) {
