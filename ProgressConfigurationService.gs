@@ -307,14 +307,24 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       if (correlated.some(function(event) { return event.Actor_User_ID !== identity.actorUserId; })) {
         return _ppcsProgressServiceResult_('REJECTED', 'This request ID is already associated with a different user.');
       }
-      var descriptors = correlated.map(function(event) {
+      var descriptorInvalid = false;
+      var descriptorMismatch = false;
+      correlated.forEach(function(event) {
         try {
           var details = typeof event.Safe_Details === 'string' ? JSON.parse(event.Safe_Details) : event.Safe_Details;
-          return details && details.Request_Descriptor;
-        } catch (ignore) { return null; }
-      }).filter(function(value) { return value !== undefined && value !== null; });
-      if (descriptors.length !== correlated.length ||
-          descriptors.some(function(value) { return value !== descriptor; })) {
+          if (!details || typeof details.Request_Descriptor !== 'string') {
+            descriptorInvalid = true;
+          } else if (details.Request_Descriptor !== descriptor) {
+            descriptorMismatch = true;
+          }
+        } catch (ignore) {
+          descriptorInvalid = true;
+        }
+      });
+      if (descriptorInvalid) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains malformed or incomplete request details.');
+      }
+      if (descriptorMismatch) {
         return _ppcsProgressServiceResult_('REJECTED', 'This request ID was previously used for different configuration details.');
       }
       var committed = correlated.filter(function(event) {
