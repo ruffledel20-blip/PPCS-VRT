@@ -120,3 +120,10 @@ This is not Node CLI, Apps Script, Google Sheets or real adapter evidence. No Go
 
 
 **Compatibility correction:** Candidate batch audit checks now use the existing service's actual `Stage` field (PREPARED / COMMITTED), rather than a different `State` property. After correction, the service suite passed 39/39, batch planner 31/31 and batch outcome classifier 21/21 in isolated JavaScript (91/91 total).
+
+
+## Batch recovery marker compatibility correction (2026-12-21)
+
+The current service writes a PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED event with Result=Failed and Safe_Details.Stage=RECOVERY_REQUIRED when an error occurs after PREPARED. The batch outcome classifier now permits one such marker only when its actor, resource, correlation ID and transaction snapshot match. It can then recognize a fully visible committed batch or a fully visible no-op. A marker never makes a partial write successful, and NOT_APPLIED still does not authorize replay.
+
+Four regression scenarios were added/revised. The updated classifier harness has **not yet been executed** after this change; no new pass count is claimed. The service remains on its staged repository interface and is not integrated with the candidate atomic batch. The minimum migration and the row-index/direct-editor limitation are documented in the persistence contract section 20.
