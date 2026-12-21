@@ -1360,3 +1360,10 @@ The current baseline design defines immutable Baseline_Items for Project, Module
 Auth_Sessions are explicitly retained and not physically deleted. Several other event/history tables have append-only or historical semantics but no approved numeric retention period. Access_Audit is for Administrator role/permission/scope changes; Document_Access_Events is the separate document access log. Twelve-week backup retention is not application-record retention.
 
 Next bounded action: prepare one consolidated decision set only for the remaining material gaps: progress capture trigger/granularity, baseline snapshot inclusion and dependency representation, and history retention/archival. WP01-G04 remains OPEN; no capacity test, runtime resource, deployment, production change or paid service used.
+
+
+## 45. DEC-051 — progress, baseline snapshot and history retention decisions accepted (2026-12-21)
+
+The user accepted all recommendations. Progress observations are created on user-submitted updates; weekly reporting does not create automatic no-change observations. Relevant changes recalculate the affected item and ancestors, with immutable calculation history. Every baseline captures all in-scope Project/WBS entities and milestones regardless of blank optional fields, plus all active dependencies in a separate immutable Baseline_Dependencies table (10 columns). Five-year active retention applies to security/access audits, operation journal/events, cost transactions and project reports; existing five-year progress and document-access history remain; Auth_Sessions are retained indefinitely. Older records may be copied to existing free Drive storage only after available headroom and archive integrity/retrievability are verified. No automatic deletion; any source cleanup requires separate explicit authorization. Other unlisted history categories remain unassigned.
+
+The source schema/register/initializer is being reconciled from 45/455 to 46/465. No live migration, test resource, deployment, production change or paid service occurred. WP-01 remains OPEN; WP-02 remains gated by WP-01 Exit Audit; WP-09 remains final live testing and acceptance.
