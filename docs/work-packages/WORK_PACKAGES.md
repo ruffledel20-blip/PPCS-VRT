@@ -1045,13 +1045,9 @@ This is a correction to the cell arithmetic only; the maximum-density no-go conc
 WP-01/G04 remains OPEN. No capacity test, runtime resource, migration, deployment, production change, paid service or billing activation occurred.
 
 
-## WP-01-G04 zero-cost backend platform screening — research only (2026-12-21)
+## WP-01-G04 alternative-platform screening withdrawn by DEC-052 (2026-12-21)
 
-A current official-plan review screened Cloudflare Workers Free + D1, Supabase Free/PostgreSQL and Firebase Spark/Firestore. Cloudflare Workers Free + D1 is the leading candidate for a bounded relational-backend feasibility comparison because it provides a server-side Worker and SQLite batch transactions. Its free limits (100,000 Worker requests/day, 10 ms CPU/request, 500 MB per D1 database, 5 GB total D1 storage, 5 million rows read/day and 100,000 rows written/day) may still constrain PPCS; exceeding D1 daily quotas stops queries until reset. D1's 7-day Time Travel does not satisfy the approved 12-week manual backup-copy retention without independent exports.
-
-Supabase Free is a secondary comparator (500 MB Postgres, but inactivity pause after seven days and no automatic backups). Firebase Spark is another comparator (Firestore 1 GiB, 50k reads/day, 20k writes/deletes/day; over-quota service shutdown for the rest of the month; Cloud Functions unavailable on Spark). Detailed limits and official links are recorded in the platform feasibility assessment and cost/resource register.
-
-**No platform is selected or proven.** This is research only. No account, resource, billing link, deployment, data transfer or test was created. Do not link billing or upgrade to a paid plan. Any synthetic proof requires separate explicit user authorization and a confirmed $0 path. WP01-G04 remains OPEN; WP-01 remains OPEN; WP-02 remains gated by the user-accepted WP-01 Exit Audit; WP-09 remains final integrated live testing and acceptance.
+The Cloudflare Workers + D1, Supabase and Firebase screening is historical research only and is withdrawn as an active workstream. The user reaffirmed the MASTER PROMPT and fixed PPCS to Google Apps Script, Google Sheets, existing Google Drive storage and GitHub Free. Do not evaluate or propose any alternative platform. If Google-native free capacity is insufficient, apply CAPACITY STOP; do not migrate platforms or incur cost. WP01-G04 remains OPEN for Google-native capacity monitoring, stop behaviour and evidence only.
 
 
 ## WP-01-G04 10-baseline density sensitivity — 2026-12-21
@@ -1065,14 +1061,14 @@ These factors are not user-approved expected densities or forecasts. The complet
 
 The current document design stores each immutable revision as a new Drive file. Approved maxima imply 1,000 documents × 15 versions = 15,000 files. At the 15 MB maximum for every version, the conditional upper bound is approximately 225 GB; even one 15 MB current file per document is approximately 15 GB. A standard personal Google Account has up to 15 GB shared across Drive, Gmail and Photos, and actual PPCS headroom is unknown. An average near 1 MB across 15,000 versions would consume the entire nominal allowance before other account usage or backup headroom.
 
-This is a stress bound, not an expected usage forecast. Cloudflare R2's 10 GB-month free allowance does not cover the maximum and overage is billable; it is not approved as a workaround. Detailed calculations and official references are in the platform feasibility assessment section 12 and capacity plan section 28.
+This is a stress bound, not an expected usage forecast. The earlier Cloudflare R2 comparison is historical research only and is withdrawn under DEC-052. No external storage provider may be used or further evaluated. If existing Google Drive capacity is insufficient, stop the affected operation and notify the Administrator; do not migrate files or activate billing.
 
 Open inputs: average/upper-percentile attachment size, normal retained versions, whether each revision must be a full separate file, actual Drive headroom, and interpretation of the 15 MB limit. Preserve approved maxima until the user decides otherwise. No Drive account/storage measurement or resource operation was performed. WP01-G03/G04 remain OPEN.
 
 
-## WP-01 consolidated capacity and storage inputs pending — 2026-12-21
+## WP-01 capacity-input questionnaire withdrawn by DEC-052 (2026-12-21)
 
-A single consolidated decision request is recorded in section 29 of the capacity plan. It asks for expected/peak WBS density, weekly progress-observation coverage, typical retained document versions and average file size, actual shared Google Account free-storage headroom, daily operation volume, and permission for design-only Cloudflare Workers Free + D1 comparison. Each proposed value is explicitly a planning recommendation, not an approved requirement. No accepted maximum, retention period, 20-concurrent-user assumption or zero-cost boundary is changed.
+The proposed expected-density and alternative-platform questionnaire is withdrawn. Do not request speculative occupancy percentages or platform-selection permission as a condition of following the approved Google-only stack. Approved workload maxima, retention periods and the 20-concurrent-user planning assumption remain unchanged; they are not a guarantee that every theoretical maximum can coexist within the Sheets ceiling. The capacity guard must enforce actual Google capacity and stop normal operations at the applicable hard limit.
 
 
 ## WP-01 direction reaffirmed — Google-native stack and capacity stop (DEC-052, 2026-12-21)
