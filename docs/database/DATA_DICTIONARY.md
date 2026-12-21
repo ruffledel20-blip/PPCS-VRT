@@ -537,3 +537,60 @@ Role permissions remain reusable templates. Direct user overrides let the Admini
 ## 12. WP-01 calendar and scheduling design addendum (proposed)
 
 See `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` for the complete calculation conventions and synthetic cases. Add or confirm `Time_Zone`, effective/activation history and immutable version identity on Project_Calendars. Confirm `Planned_Duration` is a whole working-day count in the initial release. Confirm baseline snapshots preserve dependency relationship type and lag. Dependency lag is a non-negative integer working-day count; negative lag is deferred. Dates on non-working days are rejected, not shifted. These are proposed rules and are not yet approved.
+
+
+## Document control data dictionary extension (proposed)
+
+See `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` for operation-by-operation authorization and the synthetic security cases. These fields are proposed and not yet approved for implementation.
+
+### Project_Documents
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Document_ID | Text ID | Yes | Unique, immutable PPCS ID |
+| Project_ID | Text ID | Yes | Must reference the authoritative owning project |
+| Document_Name | Text | Yes | Sanitized, non-empty display name |
+| Document_Category | Enum/Text | Yes | Controlled category |
+| Confidentiality_Class | Enum | Yes | Internal, Project, Client; never infer |
+| Client_Visible | Boolean | Yes | Explicitly set by authorized Administrator/delegate |
+| Current_Version_ID | Text ID | Conditional | Must reference a version belonging to this document |
+| Document_Status | Enum | Yes | Draft, Submitted, Under_Review, Approved, Rejected, Superseded, Archived |
+| Owner_User_ID | Text ID | Yes | Verified active or historically retained PPCS user |
+| Created_By / Created_At | User ID / Timestamp | Yes | Server-generated actor and timestamp |
+| Updated_By / Updated_At | User ID / Timestamp | Yes | Server-generated actor and timestamp |
+| Is_Archived | Boolean | Yes | Archive state; preserve history |
+| Archived_By / Archived_At | User ID / Timestamp | Conditional | Required when archived |
+
+### Document_Versions
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Document_Version_ID | Text ID | Yes | Unique, immutable version ID |
+| Document_ID | Text ID | Yes | Must reference one document |
+| Revision_No | Integer | Yes | Sequential within the document; unique per document |
+| Drive_File_ID | Text | Yes | Private internal locator; never a bearer credential |
+| Original_File_Name | Text | Yes | Sanitized filename |
+| MIME_Type | Text | Yes | Validate actual content where practical; do not trust browser declaration alone |
+| Size_Bytes | Integer | Yes | Server-observed size |
+| Content_Checksum | Text | No | Integrity fingerprint if safely computable |
+| Uploaded_By / Uploaded_At | User ID / Timestamp | Yes | Verified actor and server timestamp |
+| Version_Status | Enum | Yes | Quarantined, Pending_Review, Approved, Rejected, Superseded |
+| Replaces_Version_ID | Text ID | No | Must reference a prior version of the same document |
+| Review_Reference | Text ID | No | Related review/approval event |
+
+### Document_Access_Events
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Event_ID | Text ID | Yes | Unique append-only event ID |
+| Actor_User_ID | Text ID | No | Null for unauthenticated attempts |
+| Project_ID | Text ID | No | Server-resolved project |
+| Document_ID | Text ID | No | Server-resolved document |
+| Document_Version_ID | Text ID | No | Version involved, if applicable |
+| Action | Enum/Text | Yes | List, View_Metadata, Preview, Download, Upload, Replace, Submit, Approve, Reject, Archive, Restore |
+| Result | Enum | Yes | Allowed, Denied, Failed |
+| Reason_Code | Text | No | Safe non-sensitive explanation |
+| Event_At | Timestamp | Yes | Server-generated |
+| Correlation_ID | Text | No | Link related server events |
+
+**Security rule:** No document operation may rely on a browser-supplied Drive_File_ID, Project_ID, role or email as proof of access. The server must resolve records and evaluate active user status, project membership, feature/action permission, confidentiality and Client_Visible state on every request. Do not store file contents or identity/access tokens in spreadsheet cells.
