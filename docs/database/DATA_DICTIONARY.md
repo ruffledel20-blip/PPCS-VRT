@@ -150,8 +150,8 @@ A unique active membership rule must prevent duplicate active membership rows fo
 | Working_Days | Set/Enum | Yes | At least one selected weekday |
 | Hours_Per_Day | Decimal | Yes | Greater than zero and within the approved safe range |
 | Time_Zone | Text | Yes | Valid IANA time-zone identifier |
-| Effective_From | Date | Yes | Date the version becomes effective |
-| Calendar_Status | Enum | Yes | Draft, Active, Superseded |
+| Effective_From | Date | Yes | Inclusive date the version becomes effective; effective periods for a project must not overlap |
+| Effective_To | Date | Conditional | Inclusive end date; blank only for the current open-ended version; must be on or after Effective_From |\n| Calendar_Status | Enum | Yes | Draft, Active, Superseded |
 
 An activated or baseline-referenced version is immutable. Changes create a new version. Only one active version per project may govern new planning at a time. Effective periods must not overlap; schedule calculations and baselines retain the exact version ID used, and its period must cover the schedule dates it governs.
 ### Project_Holidays
