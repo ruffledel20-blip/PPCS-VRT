@@ -898,3 +898,11 @@ AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet 
 **Gaps confirmed:** no explicit maximum row/column sizing, field data validation, dropdowns, formulas, filters, protected ranges or relational constraints are implemented in this initializer. The actual workbook grid dimensions and Drive sharing behavior have not been tested at runtime.
 
 **Acceptance status:** source-level schema and initializer reconciliation is complete. Allocated cell sizing, approved workload assumptions, runtime verification and capacity tests remain pending. AC-32 remains Pending. This audit entry does not close WP-01 or authorize WP-02.
+
+## WP-01 Exit Audit — setup preview and partial-initialization behavior (2026-12-21)
+
+**Evidence reviewed:** `previewDatabaseSetup()`, `setupDatabase()`, `_initializePpcsWorksheets_()` and `verifyDatabaseSchema()` in `SetupDatabase.gs`.
+
+**Result:** preview is read-only. Actual setup writes worksheets/headers sequentially and is not atomic. A failure after earlier changes can leave a partially initialized workbook. Existing data rows are not cleared, and a corrected rerun is intended to resume without replacing existing rows. The operator must inspect the result and run schema verification before treating setup as complete.
+
+**Required follow-up:** add preflight validation of all existing worksheets before writes and a resumable migration/recovery report before treating the initializer as a production migration mechanism. No runtime execution was performed; WP-01 remains OPEN.
