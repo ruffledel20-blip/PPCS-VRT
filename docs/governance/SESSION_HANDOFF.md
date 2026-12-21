@@ -469,3 +469,13 @@ No application source files have been generated yet. Begin source-code work when
 - Updated DATA_DICTIONARY, WP-01 reconciliation, WP-01 Exit Audit and Work Package Register with WP01-D24 / AC-51 and evidence limitations.
 - The helper does not establish organization scope, authorize, read/write Sheets, lock or audit. The trusted adapter must provide the correct single-organization Portfolio set, re-read under lock, persist and append audit history.
 - No Google resource, deployment, production data access, sharing change or paid service used. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 40. Apps Script V8 cryptographic verification feasibility finding (2026-12-21)
+
+- Rechecked the live `development` branch at session start: `48a713d79a4915a3dc3bd2ee32adc22b987806d6`; branches remain `development` and inactive `main`.
+- Reviewed existing identity feasibility documents and the existing synthetic-only security probe. The probe remains prepared but not deployed or executed; it cannot authenticate users, verify tokens, read cookies/headers or prove CSRF.
+- Reviewed current official Google documentation. Apps Script V8 does not expose standard `crypto` / `SubtleCrypto`; Google ID-token verification nevertheless requires signature verification using Google's published keys and strict claim validation.
+- Updated platform/identity feasibility assessment, identity/document-delivery feasibility assessment and SECURITY_POC_PLAN. Added WP01-D25 / AC-52 to the WP-01 Exit Audit and Work Package Register.
+- No JWT verifier library, OAuth client, Apps Script project, Google resource or deployment created. No production data or sharing settings touched; no paid service or billing activation used.
+- AC-52 remains not passed. Next: review maintained pure-JavaScript verifier options for actual Apps Script V8 compatibility and safe JWK rotation, or assess a separate verifier only if it is demonstrably free. Do not use tokeninfo as production verification or implement unreviewed crypto. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
