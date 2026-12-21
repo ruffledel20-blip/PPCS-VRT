@@ -1,8 +1,8 @@
 # WP-01 Work Package Exit Audit
 
 **Work package:** WP-01 — Architecture and Database Foundation  
-**Audit status:** Not yet performed  
-**Audit date:** Pending  
+**Audit status:** Prepared and submitted — user acceptance pending  
+**Audit date:** 2026-12-22  
 **Auditor/reviewer:** Pending  
 **User acceptance:** Pending
 
@@ -1334,3 +1334,83 @@ This requirement resolves the prior mistaken assumption that every external Clie
 **WP-02 carry-forward:** Reuse the reference as the starting point for database-backed credentials, password derivation, hashed bearer sessions, expiry/revocation, audit, central dispatch and dual sign-in UI. Adapt it to PPCS `User_ID`, explicit verified identity links, Administrator-controlled Client permissions, project scope and canonical database setup. Verify KDF implementation/parameters, concurrent throttling/lockout, session lifecycle, browser `sessionStorage` token/XSS risk, Google ID-token verification and every protected API route. The reference's email-only Google identity mapping, custom KDF and browser token storage are not approved as drop-in PPCS controls.
 
 This closes only the G03 feasibility question. It does not close WP-01 or approve the overall WP-01 Exit Audit. All other gates, unresolved dependencies and approvals remain subject to reconciliation. WP-01 remains OPEN; WP-02 remains gated by accepted Exit Audit; WP-09 remains final integrated/live testing and acceptance. No PPCS deployment, Google resource change, production data change or test was performed. No cost incurred.
+
+
+## 70. Formal WP-01 Exit Audit — submitted for user acceptance (2026-12-22)
+
+**Audit status:** PREPARED AND SUBMITTED — user acceptance pending.  
+**Scope control:** Apply DEC-042 and the current bounded WP-01 gate definition. Historical AC-01 through AC-86 rows remain traceability records; pending items whose implementation is assigned to WP-02 through WP-09 are not WP-01 exit blockers. This audit supersedes the original template's unqualified “NOT READY FOR EXIT” conclusion and all earlier current-status tables that show G03 conditional or G04/G05 open.  
+**Auditor/reviewer:** Repository evidence reconciliation assisted by ChatGPT; no independent external auditor represented.  
+**User acceptance:** PENDING — no advancement to WP-02 until the user explicitly accepts this audit.
+
+### 1. Audit scope and decision
+
+The audit covers only WP-01 architecture/database foundation, source/document schema reconciliation, bounded foundational integrity, zero-cost platform feasibility, capacity/concurrency feasibility design, backup/recovery design/contract, decision ownership and handover. It does not require production application implementation, live Google resources, runtime security certification, live concurrency/performance testing, operational backup/restore or final integrated acceptance. Those are assigned to later WPs and WP-09 under the approved sequence.
+
+**Recommendation: PASS, subject to explicit user acceptance.** All seven substantive WP-01 gates (G01–G07) have a recorded bounded PASS disposition. G08 is prepared and submitted but cannot be considered accepted until the user confirms. Therefore WP-01 remains OPEN and WP-02 remains GATED at the time of this audit submission.
+
+### 2. Gate-by-gate audit result
+
+| Gate | Audit result | Evidence and limitation |
+|---|---|---|
+| WP01-G01 Architecture/schema | PASS | Canonical inventory reconciled at 46 tables / 465 ordered physical columns. Setup initializer and physical column register matched with zero ordered-header mismatches; dictionary/specification coverage and target hierarchy reconciled. Source/document review only; no live workbook, migration or runtime relational enforcement. |
+| WP01-G02 Foundational integrity | PASS | 138/138 isolated synthetic helper cases: generic shape 39/39; Portfolio/Project fields 18/18; references 19/19; composed validation 23/23; Users/Project_Members 39/39. Pure helper scope only; no Sheets persistence, sessions, permissions, locking or audit integration. |
+| WP01-G03 Identity/data-access feasibility | PASS — feasibility only | User confirmed the supplied working Apps Script program opens without Google sign-in and authenticates registered username/password credentials from its database. Supplied Security.gs/index.html source was reviewed and contains database-backed credentials/sessions and both password/Google sign-in flows. Separate Account A/B/C POC supports only the tested signed-in Google path. No PPCS deployment, live identity linking or production security test. The reference's email mapping, KDF implementation/parameters and browser token storage are not approved as drop-in PPCS controls. |
+| WP01-G04 Capacity/concurrency | PASS — documentary design only | Approved workload inputs, row-driver model, Google-native capacity thresholds, CAPACITY STOP and opaque-quota limitation are documented. The full-density WBS plus one complete baseline exceeds the 20-million-cell Sheets ceiling; this is a conditional upper-bound NO-GO, not a typical-use forecast. No runtime latency, concurrency, quota or performance test; no supported-volume guarantee. |
+| WP01-G05 Backup/recovery | PASS — design/contract and transfer only | DEC-053/054 define manual user-initiated backups to the user's existing private free Drive, storage preflight at request time, fail-closed behavior, verification, no automatic copies/deletion and explicit restore authorization. Executable backup service and synthetic restore rehearsal transfer to WP-02 after trusted security foundation. No backup/restore performed; synthetic test resource requires separate explicit no-cost authorization. |
+| WP01-G06 Setup/zero-cost boundary | PASS — source review and isolated synthetic checks only | SetupDatabase.gs and schema reconciled; isolated schema/dictionary check and mocked Drive-sharing helper checks (7/7) recorded. No live Apps Script runtime, actual sharing mutation, workbook creation or production setup. |
+| WP01-G07 Decisions/handover | PASS | Decisions, accepted residual risks, platform limits, open operational dependencies and destination WPs are documented. User-driven backup storage check and test-resource authorization are WP-02 point-of-action dependencies, not WP-01 design blockers. |
+| WP01-G08 Formal exit | PREPARED — awaiting user acceptance | This consolidated audit is the single formal submission. User acceptance is outstanding. |
+
+### 3. Deliverable review
+
+| Deliverable | Audit disposition | Boundary |
+|---|---|---|
+| Architecture baseline | Complete for WP-01 design baseline | Implementation and runtime integration are later work. |
+| Logical schema and dictionaries | Reconciled design baseline | 46/465 source/document inventory; field-specific operational validators and persistence integration remain with owning WPs. |
+| Identity/data-access feasibility | Complete for bounded feasibility | Both required entry methods have supporting evidence; PPCS security implementation remains WP-02. |
+| Cost/resource and capacity design | Complete for bounded zero-cost design | No paid service; opaque quota and hard-stop limitations explicitly documented. |
+| Backup/recovery design | Complete for design/contract | Operational backup/restore transferred to WP-02; no operational readiness claimed. |
+| Progress and permission data-model references | Reference deliverables accepted within WP-01 boundary | Progress behavior/verification transfers to WP-05; permission enforcement and authentication/session implementation to WP-02. |
+| Exit audit and handover | Prepared | Explicit user acceptance still required. |
+
+### 4. Defects, accepted risks and unresolved matters
+
+| ID | Item | Classification | Disposition / destination |
+|---|---|---|---|
+| R-01 | Anyone-with-link Editor database can be directly edited by anyone who obtains the Sheet URL, bypassing PPCS controls. | Accepted residual risk | User accepted DEC-038/039 arrangement; do not distribute Sheet URL intentionally; maintain clear disclosure and integrity/recovery safeguards. |
+| R-02 | Restricted-workbook rerun for POC Account B failed at RPC layer; cause remains unknown. | Unresolved POC limitation | Not a pass and not generalized as supported. Selected link-Editor model is the bounded feasibility basis; revisit if sharing model changes. |
+| R-03 | Google identity POC and working reference are not production PPCS security certification. | Carry-forward | WP-02 must implement trusted identity links, session lifecycle, server-side authorization and per-route checks; WP-09 final integrated/live verification. |
+| R-04 | Reference program's Google email mapping, custom PBKDF2-style routine/parameters and browser sessionStorage bearer token require review. | Carry-forward | WP-02 adapt and independently verify; do not copy as approved drop-in controls. |
+| R-05 | Apps Script opaque quotas cannot all be pre-measured; Google-level blocks may prevent PPCS's own status page/notification. | Platform limitation | CAPACITY STOP design marks unavailable quotas and stops on actual quota errors; WP-02 implementation checks and WP-09 integrated validation. |
+| R-06 | Maximum-density WBS plus complete baseline exceeds Sheets 20-million-cell ceiling. | Conditional upper-bound no-go | Not a typical-use forecast; actual/projected use must preflight and cease at applicable limit. Do not silently reduce scope or retention. |
+| R-07 | Private Drive document access is not proven by Sheets identity POC; destination permissions/authentication remain independent. | Carry-forward | WP-02 link authorization/display enforcement and destination-side limitations; no automatic ACL broadening. |
+| R-08 | Backup service and restore rehearsal are not implemented or tested. | Carry-forward | WP-02 after trusted session/permission foundation; separate explicit authorization for exact no-cost synthetic test resource; production restore separately prohibited. |
+| R-09 | No PPCS Web App deployment, live workbook setup, production migration, runtime concurrency test or production security test has occurred. | Explicit verification boundary | WP-09 final integrated/live testing and acceptance; no production change without separate explicit authorization. |
+
+No unresolved item above is an unassigned WP-01 design gate blocker. The items are accepted risks, documented platform limitations or explicitly transferred work with owners and destinations.
+
+### 5. Dependencies and handover
+
+- **WP-02:** adapt the user's working Security.gs/index.html reference; implement PPCS canonical User_ID and verified Google identity links, username/password authentication, sessions, logout/revocation, rate limiting, per-request authorization, Administrator-configured Client/feature/action/project scope, authorized external-link display, and manual backup/restore after trusted identity/permission foundation. The exact no-cost synthetic restore resource still requires separate user authorization. Backup storage is checked/confirmed only when a backup is requested.
+- **WP-03:** portfolio/project user-facing operations and workflows.
+- **WP-04:** WBS and scheduling operations.
+- **WP-05:** progress entry, methods, roll-ups and calculation verification.
+- **WP-06:** project controls.
+- **WP-07:** administration and finance workflows.
+- **WP-08:** governance and reporting.
+- **WP-09:** final integrated/live testing, verification and acceptance after WP-01 through WP-08 exit audits.
+
+### 6. Required approval and exit decision
+
+**Recommended exit decision:** PASS for the bounded WP-01 scope described in this audit.  
+**Current control status:** SUBMITTED — AWAITING USER ACCEPTANCE.  
+**WP-01:** remains OPEN until explicit user acceptance.  
+**WP-02:** remains GATED; do not advance before acceptance.  
+**WP-09:** remains reserved for final integrated/live testing and acceptance.
+
+User acceptance record: PENDING. No acceptance is inferred from the user's instruction to proceed with audit preparation. Any exception must be explicitly recorded by the user and added to the decision log before WP-02 starts.
+
+### 7. Audit execution record
+
+This was a repository/document evidence reconciliation only. The current development branch was freshly checked before changes; main was not changed. No application code, Google resource, account, workbook, Drive folder, backup, restore, deployment, production data, billing or paid service was accessed or changed. No tests were run during this audit-preparation session. No cost incurred.
