@@ -25,7 +25,7 @@ function committed(overrides) {
     Event_Type: 'PROGRESS_CONFIG_WRITE_COMMITTED',
     Resource_Type: 'Progress_Method_Assignment', Resource_ID: 'ASG-2',
     Result: 'Success', Event_At: '2026-12-21T10:00:01.000Z',
-    Correlation_ID: 'REQ-2', Safe_Details: JSON.stringify({ State: 'COMMITTED', Transaction: { Correlation_ID: 'REQ-2', Actor_User_ID: 'U1', New_Assignment: assignment() } })
+    Correlation_ID: 'REQ-2', Safe_Details: JSON.stringify({ Stage: 'COMMITTED', Transaction: { Correlation_ID: 'REQ-2', Actor_User_ID: 'U1', New_Assignment: assignment() } })
   }, overrides || {});
 }
 function base(overrides) {
@@ -171,7 +171,7 @@ testCase('committed event must have exact event type', function() {
 });
 testCase('Project assignment with blank target is allowed', function() {
   var projectAssignment = assignment({ Target_Type: 'Project', Target_ID: '', Assignment_Scope: 'ROLLUP_DEFAULT' });
-  var details = { State: 'COMMITTED', Transaction: {
+  var details = { Stage: 'COMMITTED', Transaction: {
     Correlation_ID: 'REQ-2', Actor_User_ID: 'U1', New_Assignment: projectAssignment
   }};
   var r = planPpcsProgressConfigurationFinalBatch(base({
@@ -200,7 +200,7 @@ testCase('invalid timestamp in committed event is rejected', function() {
   assert(!r.ok);
 });
 testCase('malformed committed transaction snapshot is rejected', function() {
-  var r = planPpcsProgressConfigurationFinalBatch(base({ committedEvent: committed({ Safe_Details: '{"State":"COMMITTED","Transaction":{}}' }) }));
+  var r = planPpcsProgressConfigurationFinalBatch(base({ committedEvent: committed({ Safe_Details: '{"Stage":"COMMITTED","Transaction":{}}' }) }));
   assert(!r.ok);
 });
 testCase('committed transaction actor mismatch is rejected', function() {
