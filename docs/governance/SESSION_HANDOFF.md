@@ -760,3 +760,18 @@ undefined
 - These cases are added to the harness but have not yet been executed in Node.js or Apps Script. No Google resources or live data are involved. WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing.
 
 **Next step:** Add repository read/write failure injection and verify safe behavior at every stage boundary. Keep real adapters disabled until the native identity and data-access blocker is resolved and a zero-cost test is explicitly approved.
+
+## 62. Progress configuration ambiguous repository outcome review (2026-12-21)
+
+- Rechecked the repository's development branch and confirmed the branch list remains development plus inactive main; no branch was created or switched.
+- Reviewed ProgressConfigurationService.gs, ProgressConfigurationRecoveryRules.gs, the 20-case service harness, the persistence contract and WP tracking. Focus was on repository calls that may persist a write and then throw before confirmation.
+- Identified a retry-classification defect: when a PREPARED audit append persisted but threw, the service could append a pre-write FAILED event; on retry, it inspected PREPARED before FAILED and returned RECOVERY_REQUIRED even though no assignment mutation had started.
+- Corrected the service to classify a matching terminal FAILED event before attempting PREPARED recovery. This path is safe because PREPARED is appended before any assignment write.
+- Extended the fake repository to inject pre-write read failures, read-back failures after mutations, and persist-then-throw behavior for Draft append, prior-period closure, activation, and PREPARED/COMMITTED/RECOVERY_REQUIRED audit appends.
+- Added regression cases for no blind replay, no false success, manual-review blocking, and idempotent recognition of a persisted commit. The harness now contains 31 cases.
+- Updated the persistence contract section 14, WORK_PACKAGES.md with WP01-D46 / AC-73, this WP-01 Exit Audit record, and the progress-configuration README.
+- **Test status:** the 31 cases have been added but have not been executed. No Node CLI, Apps Script, Sheets, real repository adapter, LockService, concurrency or live test is claimed.
+- **Safety boundary:** ambiguous assignment writes remain INCOMPLETE and require manual review; no automatic recovery writes are performed. A persisted commit is recognized on retry before a recovery marker. No Google resource, workbook, OAuth client, deployment, sharing change or production data was accessed or modified. No paid service or billing activation occurred.
+- WP-01 remains open and not ready for exit. WP-02 remains gated. WP-09 remains final integrated/live testing, verification and acceptance.
+
+**Next step:** Review the complete updated harness for syntax and assertion consistency, then run it only if a free local Node.js environment is available. Continue source-only checks otherwise; keep Google adapters, resource creation and deployment disabled until identity/data-access feasibility is resolved and a zero-cost test is explicitly approved.
