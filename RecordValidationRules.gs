@@ -286,10 +286,12 @@ function PPCS_validateRecordFieldValue_(fieldName, value, rule) {
 }
 
 function PPCS_isRecordPlainObject_(value) {
-  return value !== null &&
-    typeof value === 'object' &&
-    !Array.isArray(value) &&
-    Object.prototype.toString.call(value) === '[object Object]';
+  if (value === null || typeof value !== 'object' || Array.isArray(value) ||
+      Object.prototype.toString.call(value) !== '[object Object]') {
+    return false;
+  }
+  var prototype = Object.getPrototypeOf(value);
+  return prototype === null || prototype === Object.prototype;
 }
 
 function PPCS_isFiniteRecordNumber_(value) {
