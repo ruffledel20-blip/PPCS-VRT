@@ -191,7 +191,7 @@ Recorded WP01-D16 / AC-43 in the exit audit. Sibling Sequence_No uniqueness is c
 
 ## First principal source file — safe database initializer (2026-12-21)
 
-Added `SetupDatabase.gs` at the repository root, generated from the reconciled `PHYSICAL_COLUMN_REGISTER.md`. It defines the exact 44 worksheet names and 444 ordered headers, with `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` functions. The first manual setup creates a separate development spreadsheet and automatically configures Anyone with the link — Editor; subsequent runs verify/restore that setting and resume schema setup without clearing rows or deleting unexpected tabs. The sharing helper refuses a workbook whose name differs from the exact development title, and header/sharing mismatches stop processing rather than being silently corrected. It does not deploy the Web App, change Drive document sharing, add sample records or access production data.
+Added `SetupDatabase.gs` at the repository root, generated from the reconciled `PHYSICAL_COLUMN_REGISTER.md`. It defines the exact 44 worksheet names and 444 ordered headers, with `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` functions. The first manual setup creates a separate development spreadsheet and automatically configures Anyone with the link — Editor; subsequent runs verify/restore that setting and resume schema setup without clearing rows or deleting unexpected tabs. The sharing helper requires the exact development title and a PPCS setup marker in the Drive file description before schema inspection or sharing changes; header/sharing mismatches stop processing rather than being silently corrected. It does not deploy the Web App, change Drive document sharing, add sample records or access production data.
 
 Recorded WP01-D17 / AC-44 in the exit audit. This is source preparation only: the file has not been executed in Apps Script, and no spreadsheet, OAuth client, Drive folder or deployment has been created. Identity/security and document isolation remain unproven; this file does not implement those controls. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
@@ -366,4 +366,16 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Updated `previewDatabaseSetup()` to report intended/current sharing without changing it. Updated `setupDatabase()` to configure sharing before initializing worksheets and to stop if Google Drive refuses the setting.
 - Explicit-manifest deployments must include `https://www.googleapis.com/auth/drive`. Google Workspace administrators may prohibit anyone-with-link sharing; in that case setup must fail clearly rather than claim success.
 - No Google spreadsheet was created, no sharing permission was changed, and no deployment or paid service was used. Runtime verification remains pending.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 50. WP-01 database setup marker and offline sharing tests (2026-12-21)
+
+- Added a Drive file-description marker to the newly created development database. On later opens, SetupDatabase.gs checks the exact title and marker before reading schema data or changing sharing. A same-named unrelated workbook is rejected.
+- The marker is an accidental-wrong-file guard only, not a cryptographic or authorization boundary. The workbook ID remains in the setup script's private Script Properties; production must never be configured in that property.
+- Added poc/database-setup/SetupDatabaseSharing.test.js and README. Seven isolated cases passed: set link-editor access, idempotent rerun, read-only inspection, wrong-title rejection, missing-marker rejection, Drive policy failure and post-change verification failure.
+- Test used a mocked DriveApp file in an isolated JavaScript runtime. The repeatable Node.js command is documented but has not yet been run in a Node CLI; Apps Script runtime and actual Google Drive behavior remain untested.
+- Updated WP-01 Exit Audit with WP01-D34 / AC-61. AC-44 remains partial until Apps Script runtime and actual Google sharing behavior are verified.
+- Official Google Apps Script documentation confirms File.setSharing, getSharingAccess, getSharingPermission, getDescription and setDescription; Google Workspace administrators may prohibit Anyone-with-the-link access.
+- No Google spreadsheet, Apps Script project, deployment or production sharing change was created/performed. No paid service or billing activation was used.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
