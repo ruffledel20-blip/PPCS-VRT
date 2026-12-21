@@ -128,3 +128,8 @@ Removed the stale statement that Tasks and Sub_Tasks carry a current/display Pro
 Created docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. It defines the workload inputs required for low/expected/peak scenarios; row/cell sizing equations; canonical table inventory; synthetic test stages for baseline performance, data growth, concurrent reads/writes, interrupted multi-step operations, transient/quota failures, retention growth and recovery; measurements and pass/fail gates; strict free-only and synthetic-data safeguards; and a pass/conditional/fail decision rule.
 
 No workload values or numeric performance thresholds were invented. User workload assumptions are not yet supplied; capacity sizing and tests therefore remain unexecuted. AC-32 remains Pending. Google Sheets remains a provisional candidate, not an approved production database.
+
+
+## WP-01 multi-step operation journal design (2026-12-21)
+
+Added Operation_Journal and append-only Operation_Events to DATABASE_SCHEMA.md and DATA_DICTIONARY.md. The design defines server-verified actor/scope, idempotency keys, allowlisted operation/step codes, controlled status transitions, timestamps, schema version, affected internal record references, safe diagnostic codes and recovery flags. It prohibits secrets, tokens, full request bodies and document content in the journal. A journal makes partial operations detectable and recoverable; it does not make separate Sheets requests transactional. Recovery must be idempotent and must not overwrite newer unrelated changes. Added AC-33; it remains Pending until isolated synthetic interruption/retry/recovery tests pass. The workload plan now includes journal rows/events in sizing and test coverage.
