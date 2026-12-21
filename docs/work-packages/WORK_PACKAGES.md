@@ -582,3 +582,17 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **Minimum migration finding:** Preserve service identity/authorization/lock/idempotency/preflight/PREPARED steps; replace the staged Draft/close/activate/commit writes with one repository batch operation; then perform complete read-back and classify. The adapter must provide verified sheet IDs, column mapping and prior row index. Do not keep a staged-write fallback. Row-index preflight still cannot prevent direct-editor changes because the standard Sheets batch has no documented compare-and-swap condition.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource or paid service was used.
+
+
+
+## WP-01 candidate atomic-commit finalizer (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D53 | Add an adapter-driven candidate finalizer for an already-prepared progress configuration transaction | ProgressConfigurationBatchCommitService.gs | Source added; not integrated |
+| WP01-D54 | Exercise the candidate finalizer using a fake repository and verify one-batch/no-replay behavior | poc/progress-configuration/ProgressConfigurationBatchCommitService.test.js | 8/8 isolated synthetic tests passed |
+| AC-80 | Confirm COMMITTED only after complete authoritative read-back; never replay after ambiguous response; reject invalid prepared identity/mapping and flag inconsistent state | Fake-repository scenarios: replacement, first assignment, lost response, pre-apply failure, invalid PREPARED actor, incomplete read, direct-editor prior-row change, invalid row index | Partial — fake-repository contract only; no actual adapter or Google runtime |
+
+**AC-80 evidence boundary:** Existing service 39/39, batch outcome classifier 24/24 and candidate finalizer fake-repository suite 8/8 passed in isolated JavaScript execution. These are not Node CLI, Apps Script, Sheets API, actual adapter, LockService or concurrency tests. The fake repository simulates all-or-none behavior; it does not establish that the live Sheets API mapping or spreadsheet row indices are safe.
+
+The candidate finalizer is not integrated into ProgressConfigurationService.gs. Existing service remains on staged Draft/close/activate/commit writes. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains the final integrated/live testing and acceptance package.
