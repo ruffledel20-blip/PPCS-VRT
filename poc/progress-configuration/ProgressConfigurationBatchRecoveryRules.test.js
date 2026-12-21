@@ -30,7 +30,7 @@ function priorAssignment() {
   };
 }
 function txDetails(state) {
-  return JSON.stringify({ State: state, Transaction: {
+  return JSON.stringify({ Stage: state, Transaction: {
     Correlation_ID: 'REQ-2', Actor_User_ID: 'U1', New_Assignment: newAssignment()
   }});
 }
