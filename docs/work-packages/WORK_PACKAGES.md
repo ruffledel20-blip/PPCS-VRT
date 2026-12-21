@@ -719,3 +719,20 @@ WP-01 remains OPEN and not ready for exit. WP-02 remains gated. WP-09 remains re
 **Verified result:** 44 canonical tables are present in both the physical column register and SetupDatabase.gs, with no missing or extra table keys; their ordered headers total 446 columns. All 44 tables are included in the capacity-plan inventory.
 
 **Boundary:** This does not measure the live workbook's allocated grid cells (maximum rows × maximum columns per sheet), estimate data/history rows, or prove performance. Workload assumptions, row growth, retention and actual grid dimensions remain outstanding. AC-32 remains Pending; WP-01 remains OPEN.
+
+
+## WP-01 initializer and physical database behavior reconciliation (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D64 | Reconcile the physical database specification and canonical column register against the actual SetupDatabase.gs initializer behavior | Source comparison of PHYSICAL_DATABASE_SPECIFICATION.md, PHYSICAL_COLUMN_REGISTER.md and SetupDatabase.gs | Complete — source-level review only |
+
+**Verified schema result:** 44 table names and every ordered header match exactly between the register and initializer; total physical header columns are 446. The prior 444-column statements in the specification and register summary were stale and have been corrected. No initializer header changes were necessary.
+
+**Initializer behavior recorded:** development workbook creation/marker/Script Properties, exact-title/marker guard, link-editor sharing configuration and verification, missing-tab creation, blank-sheet header writing, mismatch/extra-column rejection, frozen header row, column widths and basic header formatting. Unexpected tabs are preserved and reported.
+
+**Limitations recorded:** the initializer does not explicitly set worksheet maximum rows/columns, add data validation/dropdowns, formulas, filters or protections, and does not enforce relational constraints. Actual allocated grid cells and runtime behavior remain unverified. These items must not be represented as implemented.
+
+**Workload status:** low/expected/peak inputs remain TBD; the workload model is formula-driven and no numeric user/project capacity is approved. AC-32 remains Pending. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
+
+**Evidence boundary:** source inspection only; no Apps Script execution, Google resource, sharing change, deployment, production data or paid service was used.
