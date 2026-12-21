@@ -1057,3 +1057,14 @@ undefined
 Compared the canonical physical column register, SetupDatabase.gs PPCS_TABLE_HEADERS and the workload-plan table inventory. Verified 44 table keys in the register and initializer, no missing/extra names, 446 total header columns, and all 44 tables represented in the capacity inventory. Recorded as WP01-D63 in WORK_PACKAGES.md and the WP-01 Exit Audit template.
 
 This is source-level reconciliation only. It does not establish the actual allocated spreadsheet grid cell count, expected row volumes, retained-history growth, storage use or runtime capacity. No workbook was created or accessed. AC-32 remains Pending; WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
+
+
+## 19. WP-01 physical database specification / initializer reconciliation — 2026-12-21
+
+Compared `PHYSICAL_DATABASE_SPECIFICATION.md`, `PHYSICAL_COLUMN_REGISTER.md` and `SetupDatabase.gs`. All 44 table names and every ordered header match exactly; total physical columns are 446. Corrected stale 444-column summary text in the physical specification and register.
+
+Documented actual initializer behavior: setup-owned development workbook creation/resumption and marker guard; link-editor sharing setup/verification; missing-tab creation; header write only on blank sheets; mismatch/extra populated-column rejection; frozen header row, column widths and basic formatting; unexpected tabs preserved/reported.
+
+Documented omissions: no explicit maximum row/column grid sizing, data validation/dropdowns, formulas, filters, protected ranges or relational constraint enforcement. These must not be claimed as implemented. Low/expected/peak workload volumes remain TBD; no capacity claim is approved.
+
+Recorded as WP01-D64 and in the WP-01 Exit Audit template. Source review only; no Google resources, runtime, sharing changes, deployment, production data or paid services used. WP-01 remains OPEN; WP-02 gated; WP-09 reserved for final integrated/live validation and acceptance.
