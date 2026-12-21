@@ -200,3 +200,8 @@ The canonical schema inventory now aligns its key fields for Risks, Issues, Deli
 ## 14. Sheets capacity and concurrency gate
 
 Google Sheets remains a candidate data store only. Its current 20-million-cell spreadsheet ceiling is a hard limit, not an approved PPCS operating target. The Sheets API has per-minute quotas and payload/timeout constraints; Apps Script has execution and simultaneous-run limits. The system must use bounded batch operations, server-side pagination, short critical-section locks, idempotent journaled multi-sheet operations and recovery handling. Direct user edits to underlying sheets are prohibited because they bypass application controls. No maximum user/project/record count is approved. The platform is not accepted until isolated synthetic capacity and interrupted-write recovery evidence exists. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md and docs/governance/COST_AND_RESOURCE_REGISTER.md.
+
+
+## 15. Workload sizing and synthetic capacity evidence
+
+The workload model and test sequence are defined in docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. Low, expected and peak workload values must be explicitly supplied or approved; do not infer supported user/project/record limits from Google's published product ceilings. Row/cell estimates must use the canonical schema and include retained history, audit, approval, backup, document-version and operation-recovery records. Capacity evidence must be collected in a separate synthetic Apps Script project, spreadsheet and Drive folder. No such test has yet been run. AC-32 remains Pending.
