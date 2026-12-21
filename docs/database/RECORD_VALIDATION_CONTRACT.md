@@ -103,7 +103,7 @@ Added `PortfolioProjectReferenceRules.gs` and `PortfolioProjectValidationRules.g
 
 - Portfolio candidate: composes field shape, an active Users-row reference for Owner_User_ID, duplicate existing Portfolio_ID checks, and create/update ID immutability.
 - Project candidate: composes field shape/date order, the existing Project-to-Portfolio and Project_Code uniqueness helper, create/update Project_ID checks, and an active Project Manager user with exactly one active membership in the same Project.
-- Existing Project validation now fails closed for missing/unknown Portfolio_ID, blank Project_Code and duplicate existing Project_Code values within one Portfolio. Same code in different portfolios remains valid.
+- Existing Project validation now fails closed for missing/unknown Portfolio_ID, blank Project_Code and duplicate Project_Code values among unaffected rows within one Portfolio. When updating a row involved in an existing duplicate, the target row is excluded from the old-code scan and its proposed code is checked against every other row, allowing a repair when the new code is unique. Same code in different portfolios remains valid.
 
 For updates, `currentPortfolioId` / `currentProjectId` must be derived from the server's authoritative target record. Do not accept them as proof supplied by the browser. The authoritative Portfolio, Project, Users and Project_Members arrays must be loaded by the server and re-read under the eventual service lock.
 
