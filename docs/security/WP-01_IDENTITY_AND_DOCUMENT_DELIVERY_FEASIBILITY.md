@@ -220,19 +220,44 @@ The user declined Cloudflare Workers Free and instructed that security should no
 The decision is to avoid unnecessary security infrastructure, not to accept cross-project data exposure. No deployment, sharing change, external resource, production access or live test is authorized.
 
 
-## 14. Native Apps Script execution-mode finding (2026-12-21)
+## 14. Revised native Apps Script identity and database-access candidate (2026-12-21)
 
-Official Google documentation confirms a practical trade-off:
-- Execute as owner: the script can use the owner's private spreadsheet, but Session.getActiveUser().getEmail() may be blank in a web app executing as its owner. A signed-in Google access gate does not itself identify the visitor to PPCS.
-- Execute as accessing user: the visitor's Google identity is available in the authorized execution context, but the script runs under the visitor's authority. The visitor does not automatically gain access to the owner's private central spreadsheet or Drive files.
-- Sharing the central workbook with every user as Editor would expose direct database access and permit bypass of the Web App's feature/action permissions. Hiding the spreadsheet URL is not a security control.
-- A temporary opaque user key is not a verified email or permanent PPCS identity and is not accepted as a substitute.
+The user has accepted that all PPCS users may have direct Editor access to the shared Sheets database (DEC-036). This changes the earlier private-database assumption.
 
-Result: the current Apps Script + private central Sheets design has no demonstrated native configuration that provides both reliable external-user identity and owner-private central data access. The existing synthetic probe cannot resolve this and remains unexecuted.
+**Candidate configuration for isolated feasibility verification:**
+- Web App access: allow any logged-in Google account (ANYONE) if the final onboarding policy permits all Google accounts; this setting is distinct from execution identity.
+- Execution: execute as the accessing user (USER_ACCESSING).
+- Identity: obtain the active user's identity from the authorized Apps Script execution context; if the email is blank, deny access. Never accept a browser-supplied email as a substitute.
+- Database: share the dummy/real database with each intended PPCS user as Editor only after the applicable explicit approval. Each user authorizes the spreadsheet scope and accesses the workbook under their own account.
+- User permissions: the Web App can still check PPCS account status, feature/action permissions and project membership for operations made through the app. These checks cannot stop a database Editor from bypassing the app and editing the workbook directly.
 
-No external verifier, deployment, Google resource, database sharing change or live test is authorized. WP-01 remains open. The architecture must not proceed to protected application endpoints until this boundary is resolved without weakening project isolation.
+Google documents that an accessing-user Web App runs under the active user's identity and presents that user with the OAuth consent screen. Session.getActiveUser().getEmail() is generally available when the user has explicitly authorized the script, but the result must be tested and blank identity must fail closed. SpreadsheetApp.openById() requires the Sheets scope and does not grant access to a workbook that the accessing user cannot access.
+
+**Direct-edit risk accepted:** a spreadsheet Editor can view and edit the underlying workbook directly, including data beyond the app's visible project or feature scope. Application-level role restrictions are not a data confidentiality boundary against spreadsheet Editors. The system must disclose this clearly and provide backup, integrity checking and recovery procedures. Application audit history cannot be assumed to capture manual spreadsheet edits.
+
+**Not included:** this decision does not authorize anonymous/unknown link-holders, public link editing, sharing-setting changes to the real workbook, or sharing Drive document folders/files. The exact sharing mechanism and user onboarding remain open.
+
+### Required non-live evidence
+
+Use synthetic accounts and a separate dummy workbook to prove:
+1. External Google identity is available in the accessing-user execution context.
+2. A permitted Editor can read/write the dummy workbook through the Web App.
+3. An account without workbook permission is denied.
+4. Missing identity and revoked consent fail closed.
+5. The required scopes, consent flow, execution setting, entry access setting and user onboarding are workable.
+6. The approach remains within existing free account capabilities and requires no billing activation or external identity provider.
+
+No test resources or deployments have been created. Do not create or share a test resource until its cost/setup implications are checked and the user explicitly authorizes it. This is not WP-09 live testing.
+
+### Document delivery remains a separate unresolved issue
+
+DEC-036 concerns the Sheets database only. It does not grant every user Editor access to all Drive documents. Keep document folders/files private until a separate design proves the intended per-project document access and delivery behavior. Do not expose a Drive folder or file merely because the Sheets database is shared.
+
+**Current status:** the native Google identity/database-access pattern is a plausible candidate, not a proven configuration. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 Official references:
 - https://developers.google.com/apps-script/guides/web
 - https://developers.google.com/apps-script/reference/base/session
 - https://developers.google.com/apps-script/guides/services/authorization
+- https://developers.google.com/apps-script/reference/spreadsheet/spreadsheet-app#openById(String)
+- https://developers.google.com/apps-script/manifest/web-app-api-executable
