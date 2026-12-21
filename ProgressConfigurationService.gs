@@ -44,6 +44,11 @@ function _ppcsProgressServiceDefaultPorts_() {
 }
 
 function _ppcsProgressServiceValidatePorts_(ports) {
+  var atomicMode = !!ports && ports.commitStrategy === 'ATOMIC_BATCH';
+  if (ports && ports.commitStrategy &&
+      ports.commitStrategy !== 'ATOMIC_BATCH' && ports.commitStrategy !== 'STAGED') {
+    return 'The configured commit strategy is not supported.';
+  }
   var required = [
     [ports && ports.identity, 'authenticate'],
     [ports && ports.authorization, 'authorize'],
@@ -53,17 +58,31 @@ function _ppcsProgressServiceValidatePorts_(ports) {
     [ports && ports.repository, 'readCatalogue'],
     [ports && ports.repository, 'readAuditEvents'],
     [ports && ports.repository, 'readAuditEventsForKey'],
-    [ports && ports.repository, 'appendAssignment'],
-    [ports && ports.repository, 'updateAssignment'],
     [ports && ports.repository, 'appendAuditEvent'],
     [ports && ports.clock, 'now'],
     [ports && ports.ids, 'newAssignmentId'],
     [ports && ports.ids, 'newEventId']
   ];
+  if (atomicMode) {
+    if (!ports.atomicCommit ||
+        typeof ports.atomicCommit.spreadsheetId !== 'string' ||
+        !ports.atomicCommit.spreadsheetId.trim() ||
+        !Number.isInteger(ports.atomicCommit.assignmentSheetId) ||
+        !Number.isInteger(ports.atomicCommit.auditSheetId)) {
+      return 'The trusted atomic-commit database and sheet configuration is missing.';
+    }
+    required.push([ports && ports.repository, 'batchUpdate']);
+  } else {
+    required.push([ports && ports.repository, 'appendAssignment']);
+    required.push([ports && ports.repository, 'updateAssignment']);
+  }
   for (var i = 0; i < required.length; i++) {
     if (!_ppcsProgressServiceRequireFunction_(required[i][0], required[i][1])) {
       return 'A required service adapter is missing: ' + required[i][1] + '.';
     }
+  }
+  if (atomicMode && typeof executePpcsProgressConfigurationAtomicCommit !== 'function') {
+    return 'The atomic finalizer is not loaded; no staged fallback is permitted.';
   }
   return '';
 }
@@ -500,15 +519,64 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       Prior_Close_Effective_To: priorClosure ? priorClosure.newEffective_To : ''
     };
 
-    ports.repository.appendAuditEvent(_ppcsProgressServiceAudit_(ports, {
+    var preparedEvent = _ppcsProgressServiceAudit_(ports, {
       actorUserId: identity.actorUserId,
       eventType: 'PROGRESS_CONFIG_WRITE_PREPARED',
       assignmentId: assignmentId,
       result: 'Success',
       correlationId: request.Correlation_ID,
       safeDetails: _ppcsProgressServiceAuditDetails_(descriptor, transaction, 'PREPARED')
-    }));
+    });
+    ports.repository.appendAuditEvent(preparedEvent);
     prepared = true;
+
+    if (ports.commitStrategy === 'ATOMIC_BATCH') {
+      // The strategy and database/sheet identifiers are trusted server configuration,
+      // never values copied from the browser request. There is deliberately no fallback.
+      var atomicResult = executePpcsProgressConfigurationAtomicCommit({
+        spreadsheetId: ports.atomicCommit.spreadsheetId,
+        assignmentSheetId: ports.atomicCommit.assignmentSheetId,
+        auditSheetId: ports.atomicCommit.auditSheetId,
+        actorUserId: identity.actorUserId,
+        correlationId: request.Correlation_ID,
+        requestDescriptor: descriptor,
+        transaction: transaction,
+        preparedEvent: preparedEvent,
+        priorMapping: priorClosure ? {
+          record: priorRow,
+          expectedEffectiveTo: priorClosure.expectedPreviousEffective_To,
+          newEffectiveTo: priorClosure.newEffective_To
+        } : null
+      }, {
+        repository: ports.repository,
+        clock: ports.clock,
+        ids: ports.ids
+      });
+
+      if (atomicResult && atomicResult.status === 'COMMITTED') {
+        return _ppcsProgressServiceResult_('COMMITTED',
+          'The progress configuration was saved through one atomic batch and verified by read-back.', {
+            Assignment_ID: assignmentId,
+            Configuration_Version: finalRow.Configuration_Version,
+            batchError: atomicResult.batchError || null
+          });
+      }
+      if (atomicResult && atomicResult.status === 'INCOMPLETE') {
+        return _ppcsProgressServiceResult_('INCOMPLETE',
+          atomicResult.explanation || 'The atomic batch outcome is not confirmed. Do not replay it.', {
+            Assignment_ID: assignmentId,
+            recoveryRequired: true,
+            recovery: atomicResult.recovery || null
+          });
+      }
+      return _ppcsProgressServiceResult_('MANUAL_REVIEW',
+        atomicResult && atomicResult.explanation
+          ? atomicResult.explanation
+          : 'The atomic finalizer did not return a recognized safe outcome. No staged fallback was attempted.', {
+          Assignment_ID: assignmentId,
+          recovery: atomicResult && atomicResult.recovery ? atomicResult.recovery : null
+        });
+    }
 
     var draft = Object.assign({}, finalRow, { Status: 'Draft' });
     ports.repository.appendAssignment(draft);
