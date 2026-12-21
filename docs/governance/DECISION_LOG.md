@@ -572,3 +572,24 @@ The approved per-parent WBS maxima remain unchanged: 20 Modules per Project, 20 
 Source-only full-density recalculation across Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies: **842,756 data rows and 9,258,268 cells including one header row per table**. This excludes the other 37 tables, blank grid allocations and retained history. The conditional complete 10-version baseline snapshot scenario becomes **8,422,550 Baseline_Items rows and 117,915,711 cells including its header**, assuming every retained baseline captures every entity at full WBS density. This remains an extreme conditional stress case, not a forecast or test result, and still exceeds the 20-million-cell Sheets ceiling.
 
 DEC-049 supersedes only the current portfolio/project planning counts. It does not reduce the per-parent WBS maxima or any other approved history/retention requirements. Do not silently reduce those requirements or infer platform capacity. G04/WP-01 remain OPEN; WP-02 remains gated pending formal user-accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance. No capacity test, Google resource creation, backup/restore, deployment, production data access/change, paid service or billing activation occurred. Only the existing development branch is used.
+
+
+## DEC-050 — resource-capacity monitoring and Administrator notifications (2026-12-21)
+
+The user approved percentage-based capacity notifications rather than designing normal operations around extreme theoretical maximum workloads. PPCS shall monitor each applicable resource independently and notify the Administrator when measured utilization reaches these thresholds:
+
+| Utilization | Severity | Required response |
+|---:|---|---|
+| 70% | Early warning | Notify that capacity is increasing. |
+| 80% | Warning | Recommend reviewing usage and planning ahead. |
+| 90% | High usage | Recommend capacity action. |
+| 95% | Critical | Urge prompt action to prevent disruption. |
+| 100% | Limit reached | Notify that the applicable limit has been reached; block affected operations where necessary to prevent failure or data loss. |
+
+Monitor, where measurable and applicable: (1) Google Sheets spreadsheet cell usage against its current applicable file limit; (2) Google Drive storage used against available storage; (3) Apps Script quotas/execution resources; and (4) other platform limits that could prevent normal PPCS operation. Each resource has its own numerator, denominator, measurement method, timestamp and percentage; do not combine different resources into one overall capacity percentage.
+
+Each notification must identify the resource, measured usage, applicable limit, percentage consumed, remaining capacity and recommended action. Only report a percentage when both usage and the applicable limit are reliably measurable. If a quota cannot be inspected or calculated reliably, show its status as **Unavailable / Not measured**, never invent an estimate or imply that it is below threshold. Use current published platform limits and account-specific available storage where applicable; do not hard-code a quota that may change.
+
+Generate an alert when a resource first crosses each threshold. Avoid repeated duplicate alerts while it remains in the same threshold band; retain alert history and notify again when it crosses the next higher threshold. A recovery notification may be issued after measured usage falls below a previously crossed threshold. At 100%, block only operations that would exceed the limit or risk failure/data loss, where technically enforceable; preserve safe reads and recovery/administrative access where possible. Do not silently delete data or change retention to free capacity.
+
+This is an approved design requirement, not implemented or tested behavior. Detailed measurement feasibility, notification channel, monitoring frequency, alert persistence and operation-specific safeguards are implementation design items. Do not introduce paid monitoring, paid quotas, storage purchases or billing activation. If any measurement or implementation path may incur cost or has unclear cost, stop and seek user approval. WP-01/G04 remains OPEN until bounded zero-cost feasibility and monitoring design are documented; implementation is assigned to the appropriate later work package after WP-01 exit acceptance. WP-09 remains final integrated/live testing and acceptance.
