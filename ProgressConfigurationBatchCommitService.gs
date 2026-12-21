@@ -1,0 +1,205 @@
+'use strict';
+
+/**
+ * Candidate final-commit orchestrator for the progress-configuration service.
+ * This is deliberately adapter-driven: no Google API or Apps Script service is
+ * called here. It is not wired into ProgressConfigurationService.gs.
+ *
+ * Required repository ports:
+ * - batchUpdate(requestBody)
+ * - readAssignments(projectId) -> complete authoritative envelope
+ * - readAuditEvents(correlationId) -> complete authoritative envelope
+ * - appendAuditEvent(event)
+ *
+ * The caller must already have authenticated/authorized the actor, acquired
+ * the script lock, persisted PREPARED, and obtained trusted sheet/row mapping.
+ */
+function _ppcsAtomicCommitResult_(status, explanation, extra) {
+  return Object.assign({ status: status, explanation: explanation }, extra || {});
+}
+
+function _ppcsAtomicCommitReadValid_(read) {
+  return !!read && typeof read === 'object' && !Array.isArray(read) &&
+    read.complete === true && read.source === 'AUTHORITATIVE' &&
+    typeof read.readId === 'string' && !!read.readId.trim() &&
+    typeof read.readAt === 'string' && Number.isFinite(Date.parse(read.readAt)) &&
+    Array.isArray(read.rows);
+}
+
+function _ppcsAtomicCommitMakeAudit_(ports, input, eventType, result, stage) {
+  return {
+    Event_ID: ports.ids.newEventId(),
+    Actor_User_ID: input.actorUserId,
+    Event_Type: eventType,
+    Event_At: ports.clock.now(),
+    Resource_Type: 'Progress_Method_Assignment',
+    Resource_ID: input.transaction.New_Assignment.Assignment_ID,
+    Result: result,
+    Correlation_ID: input.correlationId,
+    Safe_Details: JSON.stringify({
+      Request_Descriptor: input.requestDescriptor,
+      Transaction: input.transaction,
+      Stage: stage
+    })
+  };
+}
+
+function _ppcsAtomicCommitPreparedValid_(input) {
+  var event = input.preparedEvent;
+  if (!event || event.Event_Type !== 'PROGRESS_CONFIG_WRITE_PREPARED' ||
+      event.Result !== 'Success' ||
+      event.Actor_User_ID !== input.actorUserId ||
+      event.Resource_Type !== 'Progress_Method_Assignment' ||
+      event.Resource_ID !== input.transaction.New_Assignment.Assignment_ID ||
+      event.Correlation_ID !== input.correlationId) return false;
+  try {
+    var details = JSON.parse(event.Safe_Details);
+    return details && details.Stage === 'PREPARED' &&
+      details.Request_Descriptor === input.requestDescriptor &&
+      details.Transaction &&
+      details.Transaction.Correlation_ID === input.correlationId &&
+      details.Transaction.Actor_User_ID === input.actorUserId &&
+      details.Transaction.New_Assignment &&
+      details.Transaction.New_Assignment.Assignment_ID === input.transaction.New_Assignment.Assignment_ID;
+  } catch (ignore) { return false; }
+}
+
+/**
+ * Finalizes an already-prepared transaction through one atomic batch request.
+ *
+ * input:
+ * {
+ *   assignmentSheetId, auditSheetId, actorUserId, correlationId,
+ *   requestDescriptor, transaction, preparedEvent,
+ *   priorMapping?: {rowIndex, record, expectedEffectiveTo, newEffectiveTo}
+ * }
+ *
+ * ports:
+ * {
+ *   repository: {batchUpdate, readAssignments, readAuditEvents, appendAuditEvent},
+ *   clock: {now}, ids: {newEventId}
+ * }
+ *
+ * This function never retries. ALREADY_COMMITTED is returned only after
+ * complete authoritative read-back and exact outcome classification.
+ */
+function executePpcsProgressConfigurationAtomicCommit(input, ports) {
+  var required = [
+    [input, 'assignmentSheetId'], [input, 'auditSheetId'],
+    [input, 'actorUserId'], [input, 'correlationId'],
+    [input, 'requestDescriptor'], [input, 'transaction'],
+    [input, 'preparedEvent']
+  ];
+  for (var i = 0; i < required.length; i++) {
+    if (!required[i][0] || required[i][0][required[i][1]] === undefined ||
+        required[i][0][required[i][1]] === null) {
+      return _ppcsAtomicCommitResult_('REJECTED', 'A required prepared-transaction input is missing.');
+    }
+  }
+  if (!ports || !ports.repository ||
+      typeof ports.repository.batchUpdate !== 'function' ||
+      typeof ports.repository.readAssignments !== 'function' ||
+      typeof ports.repository.readAuditEvents !== 'function' ||
+      typeof ports.repository.appendAuditEvent !== 'function' ||
+      !ports.clock || typeof ports.clock.now !== 'function' ||
+      !ports.ids || typeof ports.ids.newEventId !== 'function') {
+    return _ppcsAtomicCommitResult_('DENIED', 'The atomic-batch repository, clock or ID port is unavailable.');
+  }
+  if (typeof planPpcsProgressConfigurationFinalBatch !== 'function' ||
+      typeof classifyPpcsProgressConfigurationBatchOutcome !== 'function') {
+    return _ppcsAtomicCommitResult_('DENIED', 'The batch planner and outcome classifier must be loaded.');
+  }
+  var tx = input.transaction;
+  if (!tx || tx.Correlation_ID !== input.correlationId ||
+      tx.Actor_User_ID !== input.actorUserId || !tx.New_Assignment ||
+      tx.New_Assignment.Configured_By !== input.actorUserId ||
+      !_ppcsAtomicCommitPreparedValid_(input)) {
+    return _ppcsAtomicCommitResult_('REJECTED', 'The persisted PREPARED event does not match the trusted transaction.');
+  }
+
+  var committedEvent = _ppcsAtomicCommitMakeAudit_(
+    ports, input, 'PROGRESS_CONFIG_WRITE_COMMITTED', 'Success', 'COMMITTED'
+  );
+  var plan = planPpcsProgressConfigurationFinalBatch({
+    assignmentSheetId: input.assignmentSheetId,
+    auditSheetId: input.auditSheetId,
+    correlationId: input.correlationId,
+    actorUserId: input.actorUserId,
+    newAssignment: tx.New_Assignment,
+    committedEvent: committedEvent,
+    prior: input.priorMapping || null
+  });
+  if (!plan || plan.ok !== true || !plan.requestBody) {
+    return _ppcsAtomicCommitResult_('REJECTED',
+      plan && plan.error ? plan.error : 'The atomic batch could not be planned.');
+  }
+
+  var batchError = null;
+  try {
+    ports.repository.batchUpdate(plan.requestBody);
+  } catch (error) {
+    batchError = String(error && error.message ? error.message : error);
+  }
+
+  var assignmentRead;
+  var auditRead;
+  try {
+    assignmentRead = ports.repository.readAssignments(tx.New_Assignment.Project_ID);
+    auditRead = ports.repository.readAuditEvents(input.correlationId);
+  } catch (readError) {
+    assignmentRead = null;
+    auditRead = null;
+  }
+  if (!_ppcsAtomicCommitReadValid_(assignmentRead) ||
+      !_ppcsAtomicCommitReadValid_(auditRead)) {
+    // Best-effort marker only; it does not convert incomplete reads into proof.
+    try {
+      ports.repository.appendAuditEvent(_ppcsAtomicCommitMakeAudit_(
+        ports, input, 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED', 'Failed', 'RECOVERY_REQUIRED'
+      ));
+    } catch (ignoredMarkerError) {}
+    return _ppcsAtomicCommitResult_('INCOMPLETE',
+      'The batch outcome could not be confirmed by complete authoritative read-back. Do not replay it.',
+      { batchError: batchError, recoveryRequired: true });
+  }
+
+  var outcome = classifyPpcsProgressConfigurationBatchOutcome({
+    correlationId: input.correlationId,
+    actorUserId: input.actorUserId,
+    newAssignment: tx.New_Assignment,
+    assignmentsRead: assignmentRead,
+    auditRead: auditRead,
+    prior: input.priorMapping ? {
+      record: input.priorMapping.record,
+      expectedEffectiveTo: input.priorMapping.expectedEffectiveTo,
+      newEffectiveTo: input.priorMapping.newEffectiveTo
+    } : null
+  });
+
+  if (outcome.action === 'ALREADY_COMMITTED') {
+    return _ppcsAtomicCommitResult_('COMMITTED',
+      'The atomic batch is confirmed by complete authoritative read-back.',
+      { Assignment_ID: tx.New_Assignment.Assignment_ID, batchError: batchError });
+  }
+
+  if (batchError || outcome.action === 'NOT_APPLIED') {
+    var existingMarkers = auditRead.rows.filter(function(event) {
+      return event && event.Correlation_ID === input.correlationId &&
+        event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
+    });
+    if (!existingMarkers.length) {
+      try {
+        ports.repository.appendAuditEvent(_ppcsAtomicCommitMakeAudit_(
+          ports, input, 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED', 'Failed', 'RECOVERY_REQUIRED'
+        ));
+      } catch (ignoredAppendError) {}
+    }
+    return _ppcsAtomicCommitResult_('INCOMPLETE',
+      'The batch is not confirmed as committed. No automatic replay is allowed.',
+      { batchError: batchError, recovery: outcome });
+  }
+
+  return _ppcsAtomicCommitResult_('MANUAL_REVIEW',
+    'The authoritative read-back contains conflicting or partial evidence.',
+    { recovery: outcome });
+}
