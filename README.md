@@ -95,3 +95,10 @@ The proposed database separates PPCS user profiles, verified external identity l
 ## Database design reconciliation
 
 The WP-01 database schema and data dictionary are undergoing canonical reconciliation before source-code implementation. Duplicate document and progress-history definitions have been retired in favor of versioned document records and progress observation/calculation history. Calendar versions, whole-working-day dependency lag and Administrator-configurable permission entities are being aligned across the schema and supporting design documents. See `docs/database/DATABASE_SCHEMA.md` and `docs/database/DATA_DICTIONARY.md`. AC-30 remains pending.
+
+
+## Initial source code — database foundation
+
+`SetupDatabase.gs` is the first principal source file. It provides `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` for the 44-table / 444-column development database layout. The initializer creates a separate development spreadsheet only when the user manually runs it, stores its ID in Script Properties, preserves existing rows and unexpected tabs, and stops on header mismatches. It does not configure sharing, deploy the Web App, add sample data or access production records.
+
+**Status:** source prepared in the `development` branch; not executed in Apps Script. No Google spreadsheet or other Google resource has been created by this repository change. The database schema remains a WP-01 draft and must not be used as a production database.
