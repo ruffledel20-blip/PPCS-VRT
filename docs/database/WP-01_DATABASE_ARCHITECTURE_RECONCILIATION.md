@@ -251,3 +251,14 @@ Added `PortfolioProjectFieldRules.gs` using the canonical data dictionary. The P
 The helper composes the generic `RecordValidationRules.gs` shape validator. It does not implement active owner lookup, Project foreign keys, Project_Code uniqueness, Project Manager membership/permission, create/update ID semantics, authorization, lock/re-read, persistence or audit. Date object comparisons use runtime-local calendar components; callers must normalize Sheet dates consistently. Mixed string/Date values fail closed.
 
 Synthetic evidence: 18/18 table-specific cases passed; combined generic and Portfolio/Project shape cases are 57/57. This is isolated JavaScript V8 execution only, not Apps Script/Sheets runtime proof.
+
+
+## 22. WP01-D71 — composed Portfolio and Project integrity candidates (2026-12-21)
+
+Added `PortfolioProjectReferenceRules.gs` and `PortfolioProjectValidationRules.gs`. Portfolio candidate validation now composes field shape, active owner reference, existing Portfolio_ID integrity and create/update ID semantics. Project candidate validation composes all ten field rules, Start_Date/Finish_Date ordering, the existing Portfolio reference and portfolio-scoped Project_Code uniqueness rules, Project_ID create/update semantics, and active Project Manager user plus active same-project membership checks.
+
+Strengthened `ProjectRules.gs`: every authoritative Project row must reference an existing Portfolio and have a non-empty Project_Code; duplicate existing Project_Code values within the same Portfolio now fail closed. The same code remains reusable in different portfolios.
+
+Project Manager membership is not an action permission. The composed helper signals that separate permission authorization is required. Arrays and update IDs must be server-resolved. These remain pure helpers: no actor authorization, organization context, lock/re-read, Sheets persistence or audit.
+
+Synthetic evidence: reference 19/19, composed candidates 23/23, ProjectRules 24/24; generic shape 39/39 and table fields 18/18. Total 123/123 isolated V8 cases. No Apps Script/Sheets or live concurrency test.
