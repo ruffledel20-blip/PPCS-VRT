@@ -153,17 +153,19 @@ Official references:
 
 ## 13. Open backup policy decisions and non-live evidence
 
-The following remain deliberately unselected because the user has not supplied the business requirements:
+The business-policy inputs below were subsequently approved in DEC-047 and are not open questions: weekly manual initiation, 12-week retention, RPO 7 days, RTO 2 business days and existing free Google Drive storage only.
 
-- Backup frequency (manual only is confirmed; no scheduled or automatic backup).
-- Retention duration / number of verified copies to keep.
-- Recovery Point Objective (maximum acceptable data-loss window).
-- Recovery Time Objective (acceptable time to restore and resume work).
-- Required minimum free storage headroom before starting a backup.
+The remaining G05 evidence dependencies are:
+- Actual total free Google Account storage in the designated backup owner's account.
+- Confirmation that the backup actor is the designated owner account and that the restricted backup folder is in that account.
+- A separately authorized synthetic backup and restore rehearsal; no such rehearsal has been run.
+- Manual handling of backup packages that have reached the 12-week retention age.
 
-The application should display the last verified backup and its age, and warn that manual initiation means no new recovery point is guaranteed until the owner creates one. It must not invent a retention period or delete older backups automatically.
+The application should display the last verified backup and its age, and warn when it is overdue. Weekly manual initiation does not guarantee the 7-day RPO if the owner misses a backup.
 
-A safe non-live recovery rehearsal must restore a verified package to a separate synthetic spreadsheet and compare schema version, sheet names, ordered headers, row counts, key uniqueness, parent-child relationships, history/event tables and representative values. Record actual recovery duration and any data loss. This rehearsal is not WP-09 live testing and must use synthetic resources only after the user explicitly authorizes the exact zero-cost setup.
+**Retention handling:** Do not automatically delete backups. At 12 weeks, mark a package as due for owner review. Manual deletion may occur only after a newer backup has been independently verified and the owner explicitly confirms the exact backup package(s) to delete. If storage is insufficient and the owner has not authorized cleanup, stop the new backup operation; do not delete older verified backups automatically.
+
+A safe non-live recovery rehearsal must restore a verified package to a separate synthetic spreadsheet and compare schema version, sheet names, ordered headers, row counts, key uniqueness, parent-child relationships, history/event tables and representative values. Record actual recovery duration and any data-loss point. This rehearsal is not WP-09 integrated/live acceptance and must use synthetic resources only after the user explicitly authorizes the exact no-cost setup.
 
 **Current status:** No backup has been created and no restore has been run. AC-29 remains Pending. No production restore is authorized.
 
@@ -179,3 +181,43 @@ Before creating a backup, confirm actual free Drive storage headroom, including 
 Retain up to 12 weeks of verified backup packages. Rotate only after a newer backup is independently verified and preserve the 12-week retention objective. A successful Drive copy operation alone is not verification.
 
 The 7-day RPO and 2-business-day RTO are targets, not tested results. A restore rehearsal must measure actual recovery time and data-loss point. No backup or restore has been executed. Any synthetic exercise requires explicit authorization for exact no-cost resources. Production restore requires separate explicit authorization. No purchase, paid service, billing activation or production change is authorized.
+
+
+## 15. DEC-047 backup policy implementation boundary and storage measurement (2026-12-21)
+
+The controlling policy remains: weekly manual backup initiation; 12-week retention; RPO 7 days; RTO 2 business days; existing free Google Drive storage only. These are policy targets, not demonstrated recovery performance. No scheduled trigger or automatic backup is required.
+
+### 15.1 Designated owner and storage measurement
+
+Because the selected Web App executes as the accessing user, Drive operations run under the initiating user's authority. Only the designated backup-owner account may initiate the central PPCS backup, and the server must verify that the authenticated effective user is that designated owner before copying the database. This keeps backup copies in one known account rather than distributing them across individual administrators' Drives.
+
+DriveApp.getStorageUsed() is Drive-only usage, not total Google Account usage across Drive, Gmail and Photos. DriveApp.getStorageLimit() alone therefore cannot establish total remaining account storage. Google Drive API v3 about.get exposes storageQuota.usage (total across services), usageInDrive, usageInDriveTrash and limit. The Advanced Drive Service may be used only if it is available and can be authorized without charge; if not, total account headroom is UNAVAILABLE and the owner must manually confirm free Google Account storage before a copy.
+
+Do not use DriveApp File.getSize() as the estimated size of a native Google Sheets backup: Google documents that Workspace application files return 0 bytes through this method, while Google Account storage guidance states that collaborative files created or edited after 1 June 2021 count against storage. Require owner-confirmed headroom before copy, then re-measure aggregate storage usage after the copy where the aggregate API measurement is available. A storage/quota exception stops the backup; do not retry automatically or report a completed backup.
+
+### 15.2 Backup isolation and consistency
+
+- The backup destination folder must remain private to the designated owner; the database's Anyone-with-link Editor setting must never be copied to the backup folder or package.
+- Do not return a public backup URL to normal users or Clients.
+- Hold the PPCS script lock while quiescing cooperating application writes and initiating the copy, but disclose that direct spreadsheet Editors can still edit manually outside ScriptLock.
+- Record backup start/end timestamps and verification results. If sheet/header/row-count checks indicate concurrent manual edits or inconsistent contents, mark Verification_Failed.
+- Do not claim a transactionally consistent point-in-time snapshot unless a later implementation proves it.
+
+### 15.3 Retention and recovery safeguards
+
+- Keep up to 12 weeks of verified backup packages as the target retention window.
+- Do not automatically delete backup files. Flag packages at/after 12 weeks for owner review; manual deletion requires a newer independently verified backup and explicit confirmation of exact package(s).
+- If no space is available and no cleanup has been authorized, stop before creating a new backup. Do not purchase storage, switch platforms or silently delete old backups.
+- Restore only to a separate synthetic/test spreadsheet during WP-01. Production restore requires a separate explicit authorization naming the exact target and consequences.
+- Measure actual restore duration and data-loss point; do not claim the 2-business-day RTO or 7-day RPO has been demonstrated before a rehearsal.
+
+### 15.4 Current G05 evidence
+
+The repository contains the backup/recovery design and Backup_Events schema, but no verified backup package or restore rehearsal is recorded. No backup/restore application service has been accepted as implemented. Actual total owner storage headroom remains unknown. A synthetic restore rehearsal requires the user's explicit authorization for the exact no-cost test resource. WP01-G05 remains OPEN.
+
+Official references:
+- DriveApp storage methods: https://developers.google.com/apps-script/reference/drive/drive-app
+- Drive API v3 about.get storageQuota: https://developers.google.com/workspace/drive/api/reference/rest/v3/about
+- Apps Script File.getSize(): https://developers.google.com/apps-script/reference/drive/file#getSize()
+- Google Account storage rules: https://support.google.com/drive/answer/9312312
+- Apps Script LockService: https://developers.google.com/apps-script/reference/lock
