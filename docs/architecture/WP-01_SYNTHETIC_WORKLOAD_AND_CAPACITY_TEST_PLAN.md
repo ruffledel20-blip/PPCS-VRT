@@ -568,6 +568,20 @@ The approved inputs define per-parent maxima, not average occupancy. To show how
 
 **Interpretation and limitations:** These are arithmetic sensitivity cases, not measured or approved expected-density profiles. The same factor is applied at each WBS level, so lower-level counts compound non-linearly. The 100% case reproduces the maximum-density one-baseline calculation above. Even the 10% case is **not a whole-workbook forecast**: it excludes the other 36 physical tables, additional baseline versions, five-year history, other retained records, blank allocated sheet grids, formulas/formatting and Drive attachment bytes. The table therefore cannot establish that Google Sheets is suitable at any listed factor. It only quantifies the ten-table component under explicit assumptions.
 
+### Sensitivity using the approved 10 baseline versions per project
+
+The programme's approved planning input is 10 baseline versions/project. The following companion table therefore applies the same WBS occupancy factors while snapshotting every entity and all dependencies in **10 complete baseline versions per project**. This is the more relevant sensitivity for the approved baseline-volume assumption.
+
+| Uniform WBS occupancy factor | Eight live tables (cells) | Baseline_Items rows across 50 baselines | Baseline_Items (cells) | Baseline_Dependencies (cells) | Ten-table subtotal (cells) |
+|---:|---:|---:|---:|---:|---:|
+| 10% | 7,168 | 3,050 | 42,714 | 50,010 | 99,892 |
+| 25% | 47,818 | 40,550 | 567,714 | 50,010 | 665,542 |
+| 50% | 613,968 | 557,050 | 7,798,714 | 50,010 | 8,462,692 |
+| 75% | 2,982,868 | 2,713,550 | 37,989,714 | 50,010 | 41,022,592 |
+| 100% | 9,258,268 | 8,422,550 | 117,915,714 | 50,010 | 127,223,992 |
+
+This remains a ten-table subtotal only. It excludes the other 36 physical tables, progress and other retained histories, archived projects, actual allocated blank sheet grids, formulas/formatting and Drive attachment bytes. The table makes the baseline-version assumption explicit; it still cannot establish whole-workbook suitability or expected use. At 75% uniform density the ten-table component alone exceeds the 20-million-cell Sheets ceiling. At 50% it remains below that ceiling, but the omitted tables/history and allocated grid may materially change the outcome.
+
 The next required capacity input is a user-confirmed operating-density profile or observed synthetic profile for each WBS level, alongside defensible multipliers for the remaining 36 tables and actual allocated grid dimensions. Do not label any sensitivity row as expected use without user confirmation or measured evidence. No test or resource operation is authorized by this model.
 
 
