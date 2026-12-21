@@ -87,9 +87,15 @@ setupNames.forEach((tableName) => {
   registerColumnCount += expected.length;
 });
 
-assert.strictEqual(setupNames.length, 44, 'Expected 44 physical tables');
-assert.strictEqual(setupColumnCount, 446, 'Expected 446 physical columns');
-assert.strictEqual(registerColumnCount, 446, 'Register should contain 446 columns');
+assert.strictEqual(setupNames.length, 45, 'Expected 45 physical tables');
+assert.strictEqual(setupColumnCount, 455, 'Expected 455 physical columns');
+assert.strictEqual(registerColumnCount, 455, 'Register should contain 455 columns');
+
+assert.deepStrictEqual(
+  setupHeaders.Auth_Sessions,
+  ['Session_ID', 'User_ID', 'Token_Hash', 'Created_At', 'Expires_At', 'Last_Seen_At', 'Revoked_At', 'Revocation_Reason', 'Status'],
+  'Auth_Sessions must retain the approved ordered session fields'
+);
 
 assert.deepStrictEqual(
   setupHeaders.Progress_Method_Assignments.slice(0, 8),
