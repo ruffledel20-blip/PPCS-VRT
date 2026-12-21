@@ -275,15 +275,35 @@ This decision does not authorize a deployment, sharing-setting change, productio
 
 ## DEC-035 — Native Apps Script identity/data-access feasibility hold (2026-12-21)
 
-Status: Technical finding; no new user business decision.
+Status: Technical finding; its original conclusion assumed that the central database would remain private to the deploying owner.
 
-Official Google documentation confirms that Apps Script's two Web App execution modes create a material trade-off for PPCS external users:
+Official Google documentation confirms two Apps Script Web App execution modes:
+- Execute as deploying owner: the script runs with the deployer's authority. The accessing user's email may be blank in this context, so this mode is not the preferred route for per-user identity.
+- Execute as accessing user: the script runs under the accessing user's Google identity after that user authorizes the required scopes. It can access only files that user is authorized to access; the owner's private central database is not automatically inherited.
 
-- Execute as deploying owner: owner-private Sheets/Drive access is available to the script, but the accessing user's email may be blank. A signed-in Google access gate does not itself establish the visitor's PPCS identity.
-- Execute as accessing user: the visitor's Google identity is available after authorization, but the script runs under that visitor's permissions; the owner's private central database is not automatically accessible.
-- Sharing the central workbook with all users as Editor would expose direct data access and allow bypass of PPCS application permissions. Hiding the spreadsheet URL is not a security control.
-- An opaque temporary user key is not accepted as verified or permanent PPCS identity.
+The original architecture hold applied while the database was required to remain private. The user has now explicitly accepted that all PPCS users may have direct Editor access to the shared database. That changes the feasibility question: each PPCS user can potentially execute the Web App as themselves and access the shared spreadsheet using their own Google account.
 
-Binding disposition: do not implement protected PPCS endpoints using either mode until the identity/data-access boundary is resolved. Do not trust browser identity fields, make the central database public/editor-accessible, or add an external verifier without a new explicit user decision. The synthetic probe remains unexecuted and cannot close this gate.
+The remaining work is to verify the native execution/access pattern with synthetic accounts and a separate dummy spreadsheet. This technical finding is superseded only to the extent that the private-central-database requirement has been relaxed; identity availability, spreadsheet access, account onboarding, direct-edit consequences and document delivery still require evidence.
 
-The next user decision is whether PPCS may be restricted to a single Google Workspace domain (only if zero-cost eligibility is confirmed), or whether the architecture must be reconsidered while preserving private data and server-side authorization. This finding does not authorize a resource, deployment, sharing change, production access or paid service. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+Do not treat Web App feature/action permissions as protection against direct spreadsheet edits. Do not assume anonymous or unregistered link-holders are authorized PPCS users. Do not change real sharing settings, create or deploy a test resource, access production data, or activate billing without the applicable explicit approval. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-036 — Accept direct Editor access to the PPCS database (2026-12-21)
+
+**Status: Confirmed by user.**
+
+The user accepts that all PPCS users may have direct Editor access to the shared Google Sheets database. The application architecture may therefore assess an Apps Script Web App configured to execute as the accessing user, with each user authorizing the required Google scopes and accessing the spreadsheet under their own Google account.
+
+Consequences and limits:
+- Every user granted spreadsheet Editor access can directly view and change the workbook, including data outside the features/projects shown in the Web App, unless the data is physically separated into other resources.
+- Direct spreadsheet edits bypass Web App feature/action permissions, input validation, workflow transitions, concurrency controls and application audit events. The system must not claim those controls govern direct edits.
+- The Web App may still apply Administrator-configured feature/action permissions and project-scoped workflow rules for actions performed through the application. Those controls are application workflow controls, not a barrier to the underlying spreadsheet.
+- The database is not private to the application owner. A user-executed Web App may be able to open the shared spreadsheet using SpreadsheetApp after the user authorizes the required scope and the spreadsheet is shared with that user; this must be proven in an isolated synthetic test.
+- All PPCS users means registered/intended application users. This decision does not by itself authorize anonymous public editing, sharing with unknown link-holders, or a change to the real spreadsheet's sharing settings. The exact sharing method and user onboarding must be documented before any real sharing change.
+- Drive document folders/files are not included in this decision and remain subject to a separate access design.
+- No Firebase Authentication, Cloudflare Worker, other external identity verifier, paid service or billing activation is approved.
+- No Apps Script project, spreadsheet, deployment, production access or sharing-setting change is authorized by this decision.
+
+Required next evidence: verify in a separate synthetic environment that an external user's own Google identity is available in the accessing-user execution context, that a user with spreadsheet Editor permission can read/write the dummy workbook through the Web App, that a user without spreadsheet permission is denied, and that the consent/revocation behavior and cost remain acceptable. Do not use real user or project data. This is not WP-09 live testing.
+
+The direct-edit risk is accepted as a design trade-off for the shared database. It must be disclosed to PPCS users and reflected in backup, audit and recovery design. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
