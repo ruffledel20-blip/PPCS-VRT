@@ -67,7 +67,7 @@ Account status changes must append a history event. Revoking a linked identity a
 | Field | Type | Required | Rule |
 |---|---|---:|---|
 | Role_ID | Text ID | Yes | Unique |
-| Role_Name | Enum/Text | Yes | Administrator, Management, Project Lead, Team Member, Client |
+| Role_Name | Text | Yes | Unique role-template name; built-in templates may use Administrator, Management, Project Lead, Team Member and Client as starting defaults; Administrator-managed custom templates are permitted subject to protected system safeguards |
 | Description | Text | Yes | Plain-language purpose |
 | Is_System_Role | Boolean | Yes | Protect built-in roles from accidental removal |
 | Status | Enum | Yes | Active, Inactive |
