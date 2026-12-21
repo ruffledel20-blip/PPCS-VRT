@@ -217,3 +217,18 @@ The proposed Operation_Journal and append-only Operation_Events tables support i
 See `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md`. Google Identity Services requires server-side signature verification with rotating keys, audience, issuer and expiry validation; use `sub`, not email, as the stable identity. GIS also documents CSRF validation. Apps Script's documented web-app request event does not document general incoming-header access, so the standard CSRF flow must be proven in an isolated POC before any authentication design is accepted.
 
 Neither Apps Script execution mode is approved: owner execution may not expose visitor email, while user execution runs under visitor authority and does not itself provide secure central owner-data access. ContentService is text-based; a bounded Base64 string via authenticated `google.script.run` is only a small-file transfer experiment. No document download architecture is approved until authentication, session revocation, server-side authorization, private Drive access and transfer behavior pass synthetic tests. AC-24, AC-25, AC-27 and AC-28 remain Pending.
+
+
+## Web App availability and database sharing preference (proposed; not approved for production)
+
+The user prefers a Web App that can be opened by anyone with its link and is willing to set the Google Sheets database to **Anyone with the link — Editor**, without intentionally giving the spreadsheet link to application users. This is a distribution preference, not proof of identity or authorization.
+
+The design must distinguish:
+1. **Web App availability:** a visitor may open the application URL.
+2. **PPCS authentication:** the server must establish the visitor's verified identity before returning protected data.
+3. **PPCS authorization:** every read/write must be checked against current user status, project membership, feature/action permission and record scope.
+4. **Database sharing:** a link-editable spreadsheet creates a separate direct-access route for anyone who obtains its URL. Such a person can bypass application controls and alter data directly.
+
+The spreadsheet URL must not be intentionally distributed to users or exposed in the UI, client-side source, responses or logs. However, URL secrecy is not a security boundary. The user preference is recorded for assessment; it is not an approval to change actual sharing settings or a production security acceptance. Keep the real database unchanged during WP-01. Any demonstration of the direct-edit consequence must use an isolated synthetic spreadsheet and must not incur cost.
+
+This preference does not apply to Drive project documents. Drive files and folders remain private unless a separate, explicit design and authorization decision is approved.
