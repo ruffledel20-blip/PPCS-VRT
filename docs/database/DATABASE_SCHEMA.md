@@ -77,8 +77,8 @@ A baseline header identifies a version; its Baseline_Items hold the version's fr
 |---|---|---|
 | Modules | Module_ID, Project_ID, Module_Name, Sequence_No, Weight | First level below Project; Weight supports project progress roll-up |
 | Activities | Activity_ID, Module_ID, Activity_Name, Sequence_No, Weight | Second level below Project; Weight supports module progress roll-up |
-| Tasks | Task_ID, Activity_ID, Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Task records; progress inputs/results are held in progress observation and calculation records |
-| Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Lowest required hierarchy level; progress inputs/results are held in progress observation and calculation records |
+| Tasks | Task_ID, Activity_ID, Task_Name, Sequence_No, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Task records; progress inputs/results are held in progress observation and calculation records |
+| Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Sequence_No, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Lowest required hierarchy level; progress inputs/results are held in progress observation and calculation records |
 | Dependencies | Dependency_ID, Project_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag_Days, Status | Schedule logic between eligible work items and milestones; Lag_Days is a non-negative whole working-day integer |
 
 | Milestones | Milestone_ID, Project_ID, Milestone_Name, Baseline_Date, Forecast_Date, Actual_Date, Status | Track significant project events |
