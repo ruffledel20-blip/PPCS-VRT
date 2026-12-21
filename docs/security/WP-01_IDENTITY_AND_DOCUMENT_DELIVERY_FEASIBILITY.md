@@ -261,3 +261,29 @@ Official references:
 - https://developers.google.com/apps-script/guides/services/authorization
 - https://developers.google.com/apps-script/reference/spreadsheet/spreadsheet-app#openById(String)
 - https://developers.google.com/apps-script/manifest/web-app-api-executable
+
+
+
+## 15. Built-in Apps Script OpenID identity-token candidate (2026-12-21)
+
+Google's Apps Script ScriptApp service includes getIdentityToken(). Official documentation states that it returns an OpenID Connect identity token for the effective user if the openid scope has been granted. The documentation demonstrates decoding the returned payload to read the Google profile ID. Google's OpenID Connect reference identifies the sub claim as the stable, never-reused Google account identifier and warns against using email as the primary identifier.
+
+For PPCS, this may preserve the existing identity model without Firebase, Cloudflare, a third-party verifier or custom cryptographic code:
+- Run the Web App as the accessing user.
+- Request openid in the Apps Script manifest. Request userinfo.email only if the email contact field is needed.
+- Obtain the token server-side with ScriptApp.getIdentityToken(); do not accept a token supplied by the browser.
+- Decode only the token returned directly by the Apps Script runtime, extract sub and use it as the identity key.
+- Keep email as a contact/lookup field, not the permanent identity key.
+- Never log, persist or return the raw token. Do not store it in Sheets, Drive or GitHub.
+- Deny access if no token is returned, decoding fails, or sub is absent.
+
+This candidate relies on the trusted Apps Script runtime to issue the token for its effective user. It is not a general-purpose JWT verification implementation and must never be extended to trust arbitrary client-provided tokens. The crucial test is whether USER_ACCESSING makes the effective user the actual external visitor and whether the returned sub matches that visitor consistently.
+
+The candidate is not proven. Synthetic evidence must include two different external Google accounts, confirm each account maps to a distinct sub, confirm repeat sessions retain the same sub, and confirm that the user with workbook Editor permission can access the dummy spreadsheet while an account without permission is denied. Revocation and no-cost consent behavior must also be checked.
+
+This finding does not change the separate Drive document access boundary. DEC-036 covers the Sheets database only. No deployment, test resource, sharing change, external service or production access has been created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+Official references:
+- https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
+- https://developers.google.com/identity/openid-connect/reference
+- https://developers.google.com/apps-script/guides/web
