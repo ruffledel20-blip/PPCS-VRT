@@ -212,3 +212,17 @@ Required cost controls:
 - If setup requires payment details, billing activation or an unclear commitment, stop and ask.
 
 No account or resource has been created. The existing Apps Script security probe remains separate and undeployed.
+
+
+## 16. User decision — external verifier rejected; simplify the proof plan (2026-12-21)
+
+DEC-034 records the user's explicit rejection of Cloudflare Workers Free and direction to keep PPCS security basic and not overcomplicated.
+
+- The Cloudflare verifier track is rejected. Keep its prior research only as historical evidence; do not create an account, Worker, API key or endpoint.
+- Do not substitute another external verifier or paid identity provider.
+- Re-scope the next feasibility work to the simplest supported Google-native sign-in/access pattern. Test only what is necessary to establish the user's identity, check PPCS account status, enforce project/feature/action permissions server-side and keep central Sheets/Drive resources private.
+- Retain the harmless, repository-only Apps Script request probe as a diagnostic scaffold; it is not authentication evidence and is not approved for production.
+- Do not spend effort on custom cryptographic code, token infrastructure or elaborate session machinery unless the simplest supported platform approach requires it and the user approves the added complexity.
+- If the native approach cannot provide the minimum protections at zero cost, stop and report the exact blocker and simplest safe alternatives. Do not lower the minimum protection by trusting browser fields or sharing the central database.
+
+No external resource creation, deployment, billing activation, production data or sharing-setting change is authorized.
