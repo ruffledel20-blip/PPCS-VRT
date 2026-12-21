@@ -535,21 +535,21 @@
 |---:|---|---|---|---|
 | 1 | `Risk_ID` | Text ID | Yes | Unique, immutable |
 | 2 | `Project_ID` | Text ID | Yes | Must reference a project |
-| 4 | `Risk_Title` | Text | Yes | Short, clear description |
-| 5 | `Cause` | Text | No | Potential source of the risk |
-| 6 | `Event` | Text | Yes | What may happen |
-| 7 | `Effect` | Text | No | Potential consequence |
-| 8 | `Probability` | Integer | Yes | 1–5 using the approved project scale |
-| 9 | `Impact` | Integer | Yes | 1–5 using the approved project scale |
-| 10 | `Risk_Score` | Integer | Derived | Probability × Impact |
-| 11 | `Response_Strategy` | Enum | No | Avoid, Reduce, Transfer, Accept, Escalate |
-| 12 | `Owner_User_ID` | Text ID | No | Authorized project member |
-| 13 | `Response_Due_Date` | Date | No | Valid date |
-| 14 | `Status` | Enum | Yes | Open, Monitoring, Escalated, Closed |
-| 15 | `Created_At` | Timestamp | Yes | Server-generated |
-| 16 | `Created_By` | Text ID | Yes | Verified actor |
-| 17 | `Updated_At` | Timestamp | Yes | Server-generated |
-| 18 | `Updated_By` | Text ID | Yes | Verified actor |
+| 3 | `Risk_Title` | Text | Yes | Short, clear description |
+| 4 | `Cause` | Text | No | Potential source of the risk |
+| 5 | `Event` | Text | Yes | What may happen |
+| 6 | `Effect` | Text | No | Potential consequence |
+| 7 | `Probability` | Integer | Yes | 1–5 using the approved project scale |
+| 8 | `Impact` | Integer | Yes | 1–5 using the approved project scale |
+| 9 | `Risk_Score` | Integer | Derived | Probability × Impact |
+| 10 | `Response_Strategy` | Enum | No | Avoid, Reduce, Transfer, Accept, Escalate |
+| 11 | `Owner_User_ID` | Text ID | No | Authorized project member |
+| 12 | `Response_Due_Date` | Date | No | Valid date |
+| 13 | `Status` | Enum | Yes | Open, Monitoring, Escalated, Closed |
+| 14 | `Created_At` | Timestamp | Yes | Server-generated |
+| 15 | `Created_By` | Text ID | Yes | Verified actor |
+| 16 | `Updated_At` | Timestamp | Yes | Server-generated |
+| 17 | `Updated_By` | Text ID | Yes | Verified actor |
 
 ## Issues
 
@@ -557,18 +557,18 @@
 |---:|---|---|---|---|
 | 1 | `Issue_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Must reference a project |
-| 4 | `Issue_Title` | Text | Yes | Clear summary |
-| 5 | `Description` | Text | No | Details |
-| 6 | `Priority` | Enum | Yes | Low, Medium, High, Critical |
-| 7 | `Owner_User_ID` | Text ID | No | Authorized project member |
-| 8 | `Date_Raised` | Date | Yes | Server date by default |
-| 9 | `Due_Date` | Date | No | Valid date |
-| 10 | `Status` | Enum | Yes | Open, In Progress, Blocked, Resolved, Closed |
-| 11 | `Resolution` | Text | No | Required when closed, where applicable |
-| 12 | `Created_At` | Timestamp | Yes | Server-generated |
-| 13 | `Created_By` | Text ID | Yes | Verified actor |
-| 14 | `Updated_At` | Timestamp | Yes | Server-generated |
-| 15 | `Updated_By` | Text ID | Yes | Verified actor |
+| 3 | `Issue_Title` | Text | Yes | Clear summary |
+| 4 | `Description` | Text | No | Details |
+| 5 | `Priority` | Enum | Yes | Low, Medium, High, Critical |
+| 6 | `Owner_User_ID` | Text ID | No | Authorized project member |
+| 7 | `Date_Raised` | Date | Yes | Server date by default |
+| 8 | `Due_Date` | Date | No | Valid date |
+| 9 | `Status` | Enum | Yes | Open, In Progress, Blocked, Resolved, Closed |
+| 10 | `Resolution` | Text | No | Required when closed, where applicable |
+| 11 | `Created_At` | Timestamp | Yes | Server-generated |
+| 12 | `Created_By` | Text ID | Yes | Verified actor |
+| 13 | `Updated_At` | Timestamp | Yes | Server-generated |
+| 14 | `Updated_By` | Text ID | Yes | Verified actor |
 
 ## Deliverables
 
@@ -576,19 +576,19 @@
 |---:|---|---|---|---|
 | 1 | `Deliverable_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Must reference a project |
-| 4 | `Deliverable_Code` | Text | No | Unique within project if used |
-| 5 | `Deliverable_Name` | Text | Yes | Non-empty |
-| 6 | `Description` | Text | No | Scope or acceptance notes |
-| 7 | `Owner_User_ID` | Text ID | No | Authorized project member |
-| 8 | `Planned_Submission_Date` | Date | No | Valid date |
-| 9 | `Forecast_Submission_Date` | Date | No | Valid date |
-| 10 | `Actual_Submission_Date` | Date | No | Valid date |
-| 11 | `Review_Status` | Enum | Yes | Not Submitted, Submitted, Under Review, Accepted, Rejected, Revise and Resubmit |
-| 12 | `Client_Visible` | Boolean | Yes | Default false; explicit authorization required |
-| 13 | `Created_At` | Timestamp | Yes | Server-generated |
-| 14 | `Created_By` | Text ID | Yes | Verified actor |
-| 15 | `Updated_At` | Timestamp | Yes | Server-generated |
-| 16 | `Updated_By` | Text ID | Yes | Verified actor |
+| 3 | `Deliverable_Code` | Text | No | Unique within project if used |
+| 4 | `Deliverable_Name` | Text | Yes | Non-empty |
+| 5 | `Description` | Text | No | Scope or acceptance notes |
+| 6 | `Owner_User_ID` | Text ID | No | Authorized project member |
+| 7 | `Planned_Submission_Date` | Date | No | Valid date |
+| 8 | `Forecast_Submission_Date` | Date | No | Valid date |
+| 9 | `Actual_Submission_Date` | Date | No | Valid date |
+| 10 | `Review_Status` | Enum | Yes | Not Submitted, Submitted, Under Review, Accepted, Rejected, Revise and Resubmit |
+| 11 | `Client_Visible` | Boolean | Yes | Default false; explicit authorization required |
+| 12 | `Created_At` | Timestamp | Yes | Server-generated |
+| 13 | `Created_By` | Text ID | Yes | Verified actor |
+| 14 | `Updated_At` | Timestamp | Yes | Server-generated |
+| 15 | `Updated_By` | Text ID | Yes | Verified actor |
 
 ## Deliverable_Reviews
 
@@ -596,11 +596,11 @@
 |---:|---|---|---|---|
 | 1 | `Review_ID` | Text ID | Yes | Unique |
 | 2 | `Deliverable_ID` | Text ID | Yes | Must reference a deliverable |
-| 4 | `Reviewer_User_ID` | Text ID | Yes | Verified user with review permission |
-| 5 | `Decision` | Enum | Yes | Accepted, Rejected, Revise and Resubmit, Comment |
-| 6 | `Comments` | Text | No | Review remarks |
-| 7 | `Reviewed_At` | Timestamp | Yes | Server-generated |
-| 8 | `Review_Version` | Integer | Yes | Version of deliverable reviewed |
+| 3 | `Reviewer_User_ID` | Text ID | Yes | Verified user with review permission |
+| 4 | `Decision` | Enum | Yes | Accepted, Rejected, Revise and Resubmit, Comment |
+| 5 | `Comments` | Text | No | Review remarks |
+| 6 | `Reviewed_At` | Timestamp | Yes | Server-generated |
+| 7 | `Review_Version` | Integer | Yes | Version of deliverable reviewed |
 
 ## Change_Requests
 
@@ -608,18 +608,18 @@
 |---:|---|---|---|---|
 | 1 | `Change_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Must reference a project |
-| 4 | `Change_Title` | Text | Yes | Short description |
-| 5 | `Change_Description` | Text | Yes | Requested change |
-| 6 | `Requested_By` | Text ID | Yes | Verified user |
-| 7 | `Date_Requested` | Timestamp | Yes | Server-generated |
-| 8 | `Schedule_Impact` | Text | No | Defined impact format |
-| 9 | `Cost_Impact` | Decimal | No | Numeric amount, currency recorded |
-| 10 | `Scope_Impact` | Text | No | Description |
-| 11 | `Risk_Impact` | Text | No | Description |
-| 12 | `Decision` | Enum | Yes | Pending, Approved, Rejected, Withdrawn |
-| 13 | `Decision_By` | Text ID | Conditional | Required for final decision |
-| 14 | `Decision_At` | Timestamp | Conditional | Required for final decision |
-| 15 | `Decision_Comments` | Text | No | Rationale |
+| 3 | `Change_Title` | Text | Yes | Short description |
+| 4 | `Change_Description` | Text | Yes | Requested change |
+| 5 | `Requested_By` | Text ID | Yes | Verified user |
+| 6 | `Date_Requested` | Timestamp | Yes | Server-generated |
+| 7 | `Schedule_Impact` | Text | No | Defined impact format |
+| 8 | `Cost_Impact` | Decimal | No | Numeric amount, currency recorded |
+| 9 | `Scope_Impact` | Text | No | Description |
+| 10 | `Risk_Impact` | Text | No | Description |
+| 11 | `Decision` | Enum | Yes | Pending, Approved, Rejected, Withdrawn |
+| 12 | `Decision_By` | Text ID | Conditional | Required for final decision |
+| 13 | `Decision_At` | Timestamp | Conditional | Required for final decision |
+| 14 | `Decision_Comments` | Text | No | Rationale |
 
 ## Budgets
 
@@ -627,12 +627,12 @@
 |---:|---|---|---|---|
 | 1 | `Budget_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Must reference a project |
-| 4 | `Budget_Version` | Integer | Yes | Sequential per project |
-| 5 | `Currency_Code` | Text | Yes | ISO 4217 currency code |
-| 6 | `Approved_Budget` | Decimal | Yes | Non-negative |
-| 7 | `Status` | Enum | Yes | Draft, Submitted, Approved, Superseded |
-| 8 | `Approved_By` | Text ID | Conditional | Required when approved |
-| 9 | `Approved_At` | Timestamp | Conditional | Required when approved |
+| 3 | `Budget_Version` | Integer | Yes | Sequential per project |
+| 4 | `Currency_Code` | Text | Yes | ISO 4217 currency code |
+| 5 | `Approved_Budget` | Decimal | Yes | Non-negative |
+| 6 | `Status` | Enum | Yes | Draft, Submitted, Approved, Superseded |
+| 7 | `Approved_By` | Text ID | Conditional | Required when approved |
+| 8 | `Approved_At` | Timestamp | Conditional | Required when approved |
 
 ## Cost_Transactions
 
@@ -640,18 +640,18 @@
 |---:|---|---|---|---|
 | 1 | `Transaction_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Must reference a project |
-| 4 | `Transaction_Date` | Date | Yes | Valid date |
-| 5 | `Cost_Type` | Enum | Yes | Actual, Commitment, Adjustment |
-| 6 | `Amount` | Decimal | Yes | Actual and Commitment amounts are non-negative; Adjustment amounts are signed and may be positive or negative |
-| 7 | `Currency_Code` | Text | Yes | Must match the approved project currency or have an approved conversion record |
-| 8 | `Description` | Text | Yes | Transaction explanation |
-| 9 | `Source_Reference` | Text | No | Reference to source evidence |
-| 10 | `Adjustment_Of_Transaction_ID` | Text ID | Conditional | Required for Adjustment; must reference an Actual transaction in the same project and currency |
-| 11 | `Adjustment_Status` | Enum | Conditional | Draft, Submitted, Approved, Rejected; required for Adjustment |
-| 12 | `Approved_By` | Text ID | Conditional | Verified authorized approver; required when an adjustment is approved |
-| 13 | `Approved_At` | Timestamp | Conditional | Server-generated; required when an adjustment is approved |
-| 14 | `Entered_By` | Text ID | Yes | Verified actor |
-| 15 | `Entered_At` | Timestamp | Yes | Server-generated |
+| 3 | `Transaction_Date` | Date | Yes | Valid date |
+| 4 | `Cost_Type` | Enum | Yes | Actual, Commitment, Adjustment |
+| 5 | `Amount` | Decimal | Yes | Actual and Commitment amounts are non-negative; Adjustment amounts are signed and may be positive or negative |
+| 6 | `Currency_Code` | Text | Yes | Must match the approved project currency or have an approved conversion record |
+| 7 | `Description` | Text | Yes | Transaction explanation |
+| 8 | `Source_Reference` | Text | No | Reference to source evidence |
+| 9 | `Adjustment_Of_Transaction_ID` | Text ID | Conditional | Required for Adjustment; must reference an Actual transaction in the same project and currency |
+| 10 | `Adjustment_Status` | Enum | Conditional | Draft, Submitted, Approved, Rejected; required for Adjustment |
+| 11 | `Approved_By` | Text ID | Conditional | Verified authorized approver; required when an adjustment is approved |
+| 12 | `Approved_At` | Timestamp | Conditional | Server-generated; required when an adjustment is approved |
+| 13 | `Entered_By` | Text ID | Yes | Verified actor |
+| 14 | `Entered_At` | Timestamp | Yes | Server-generated |
 
 ## Project_Reports
 
@@ -659,18 +659,18 @@
 |---:|---|---|---|---|
 | 1 | `Report_ID` | Text ID | Yes | Unique |
 | 2 | `Project_ID` | Text ID | Yes | Must reference a project |
-| 4 | `Reporting_Period_Start` | Date | Yes | Must not be after period end |
-| 5 | `Reporting_Period_End` | Date | Yes | Must not be before period start |
-| 6 | `Prepared_By` | Text ID | Yes | Verified user |
-| 7 | `Overall_Status` | Enum | Yes | On Track, At Risk, Off Track, On Hold |
-| 8 | `Executive_Summary` | Text | Yes | Plain-language summary |
-| 9 | `Progress_Percent` | Decimal | No | 0–100; identify calculation source |
-| 10 | `Schedule_Summary` | Text | No | Narrative |
-| 11 | `Cost_Summary` | Text | No | Narrative |
-| 12 | `Key_Risks` | Text | No | Narrative or linked risk IDs |
-| 13 | `Decisions_Required` | Text | No | Narrative |
-| 14 | `Report_Status` | Enum | Yes | Draft, Submitted, Approved, Published |
-| 15 | `Created_At` | Timestamp | Yes | Server-generated |
+| 3 | `Reporting_Period_Start` | Date | Yes | Must not be after period end |
+| 4 | `Reporting_Period_End` | Date | Yes | Must not be before period start |
+| 5 | `Prepared_By` | Text ID | Yes | Verified user |
+| 6 | `Overall_Status` | Enum | Yes | On Track, At Risk, Off Track, On Hold |
+| 7 | `Executive_Summary` | Text | Yes | Plain-language summary |
+| 8 | `Progress_Percent` | Decimal | No | 0–100; identify calculation source |
+| 9 | `Schedule_Summary` | Text | No | Narrative |
+| 10 | `Cost_Summary` | Text | No | Narrative |
+| 11 | `Key_Risks` | Text | No | Narrative or linked risk IDs |
+| 12 | `Decisions_Required` | Text | No | Narrative |
+| 13 | `Report_Status` | Enum | Yes | Draft, Submitted, Approved, Published |
+| 14 | `Created_At` | Timestamp | Yes | Server-generated |
 
 ## Limitations and review notes
 
