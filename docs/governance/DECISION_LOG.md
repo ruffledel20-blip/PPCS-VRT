@@ -10,7 +10,7 @@
 | DEC-003 | Apply a strict zero-additional-cost policy | Confirmed | Stop and ask if cost is unclear or a paid option is required |
 | DEC-004 | Do not deploy to production or change production data without explicit user authorization | Confirmed | Applies throughout development |
 | DEC-005 | Support Clients signing in with their own Google accounts, including external accounts | Confirmed | User confirmed this requirement on 2026-12-21 |
-| DEC-006 | Use Google Apps Script, HTML/CSS/JavaScript and Google Sheets as the proposed initial stack | Proposed | Subject to security, quota, capacity and cost validation |
+| DEC-006 | Use Google Apps Script, HTML/CSS/JavaScript and Google Sheets as the PPCS stack | Confirmed by DEC-052 | Google Apps Script backend, Google Sheets database and Google Drive storage only; GitHub Free for source control. No alternative platform or paid service. |
 | DEC-007 | Use five initial roles: Administrator, Management, Project Lead, Team Member and Client | Proposed | Detailed permissions require WP-02 |
 | DEC-008 | Reserve WP-09 for final integrated testing, live validation, verification and acceptance | Confirmed | Live testing and validation occur at the end only, after WP-01 through WP-08; earlier isolated non-live checks are permitted |
 | DEC-009 | Complete a documented Work Package Exit Audit before advancing | Confirmed | Exceptions must be explicitly recorded |
@@ -35,7 +35,6 @@
 
 - Final external Google identity verification and Apps Script execution model, including CSRF/session handling, at zero additional cost.
 - Secure project and document access isolation for external Clients, including the unresolved risk in the user's preferred Sheets link-editor arrangement (DEC-025); no sharing settings have been changed.
-- Final approval of the proposed Google Apps Script / Sheets / Drive implementation stack after identity, security, capacity and recovery feasibility evidence.
 - Detailed feature/action catalogue and final permission matrix, including protected Administrator/owner controls and workflow-specific approval boundaries. Existing permission precedence and scope rules remain the design baseline.
 - Whether straight-line PV time-phasing is suitable for all initial project types or whether a non-linear profile is required.
 - Review and approval of proposed initial progress policy: parent manual override, automatic weighting bases, quantity review default, duration-only treatment and cancelled/incomplete child handling.
@@ -590,7 +589,7 @@ Monitor, where measurable and applicable: (1) Google Sheets spreadsheet cell usa
 
 Each notification must identify the resource, measured usage, applicable limit, percentage consumed, remaining capacity and recommended action. Only report a percentage when both usage and the applicable limit are reliably measurable. If a quota cannot be inspected or calculated reliably, show its status as **Unavailable / Not measured**, never invent an estimate or imply that it is below threshold. Use current published platform limits and account-specific available storage where applicable; do not hard-code a quota that may change.
 
-Generate an alert when a resource first crosses each threshold. Avoid repeated duplicate alerts while it remains in the same threshold band; retain alert history and notify again when it crosses the next higher threshold. A recovery notification may be issued after measured usage falls below a previously crossed threshold. At 100%, block only operations that would exceed the limit or risk failure/data loss, where technically enforceable; preserve safe reads and recovery/administrative access where possible. Do not silently delete data or change retention to free capacity.
+Generate an alert when a resource first crosses each threshold. Avoid repeated duplicate alerts while it remains in the same threshold band; retain alert history and notify again when it crosses the next higher threshold. A recovery notification may be issued after measured usage falls below a previously crossed threshold. At 100%, DEC-052 supersedes this earlier response: cease all normal application operations under CAPACITY STOP; permit only a minimal static stop/status message and safe read-only Administrator diagnostics/recovery access where possible. Do not silently delete data or change retention to free capacity.
 
 This is an approved design requirement, not implemented or tested behavior. Detailed measurement feasibility, notification channel, monitoring frequency, alert persistence and operation-specific safeguards are implementation design items. Do not introduce paid monitoring, paid quotas, storage purchases or billing activation. If any measurement or implementation path may incur cost or has unclear cost, stop and seek user approval. WP-01/G04 remains OPEN until bounded zero-cost feasibility and monitoring design are documented; implementation is assigned to the appropriate later work package after WP-01 exit acceptance. WP-09 remains final integrated/live testing and acceptance.
 
@@ -638,3 +637,38 @@ Applying the accepted complete-snapshot rule to maximum-density WBS records prod
 A review of the baseline cell arithmetic found that the earlier calculation counted only one header cell rather than a complete header row. A Baseline_Items header contains 14 cells; a Baseline_Dependencies header contains 10 cells. Corrected totals are 117,915,714 cells for 8,422,550 Baseline_Items rows, 50,010 cells for 5,000 Baseline_Dependencies rows, and **127,223,992 cells** across those tables plus the eight live tables. With one complete baseline per project at maximum WBS density, the corrected ten-table subtotal is **21,054,862 cells**. The prior values were understated by 3 cells (ten-baseline case) and 13 cells (one-baseline case); the no-go conclusion is unchanged.
 
 A sensitivity table for uniform WBS occupancy factors (10%, 25%, 50%, 75%, 100%) is recorded in the capacity plan. It is explicitly illustrative and covers only the eight live tables plus one complete baseline per project, not the remaining 36 tables, retained history or allocated sheet grids. It does not establish an expected-use profile. No scope/history reduction or paid platform is authorized.
+
+
+## DEC-052 — fixed Google platform stack and capacity-stop operation (2026-12-21)
+
+The user reaffirmed that the MASTER PROMPT is controlling and explicitly directed PPCS to remain on the Google-native stack only. This decision supersedes the exploratory alternative-platform screening recorded in the WP-01 capacity plan section 27, platform feasibility assessment section 11, and cost register section 17.
+
+### 1. Fixed technology boundary
+
+- Google Apps Script is the application backend and server-side execution environment.
+- Google Sheets is the PPCS application database.
+- Google Drive is the document and backup storage location, within existing available account storage.
+- GitHub Free is used for source control; clasp and free development tools may be used where suitable.
+- Do not evaluate, recommend, introduce, integrate, migrate to or build around another database, hosting platform, cloud provider, external storage service or alternative application platform.
+- No paid service, subscription, billing activation, paid quota, storage purchase or usage-based charge is permitted. If a required capability cannot be delivered within the existing free Google capabilities, stop and explain the limitation; do not switch platforms.
+
+### 2. Operate within actual available Google capacity
+
+PPCS must operate only within the applicable Google Sheets, Drive and Apps Script limits and the actual free storage/quota available to the owner's account. The published maximum is a hard ceiling, not a PPCS capacity promise. The previously calculated maximum-density WBS/baseline combinations exceed the Sheets ceiling; this is handled by the capacity guard and operating stop rule, not by selecting another platform or silently reducing approved functional scope/history.
+
+### 3. Warning and stop behaviour
+
+Keep DEC-050's independent 70%, 80%, 90%, 95% and 100% resource alert thresholds. At 70%–95%, notify the Administrator with measured resource, usage, limit, percentage, remaining capacity and recommended action, only when those values can be reliably measured. Do not invent a percentage for an unmeasurable quota.
+
+When any applicable hard operating limit is reached, PPCS must enter **CAPACITY STOP**:
+- Cease all normal application operations and reject new business transactions and state-changing actions, including writes, uploads, baseline capture, progress submission, history-generating operations and background processing.
+- Fail closed with a clear capacity-stop notification. Do not keep retrying or continue partial multi-step operations after a quota/limit-exceeded response.
+- Preserve only a minimal static stop/status message and, where technically safe and possible without using the exhausted resource, read-only Administrator diagnostics or recovery access. These exceptions must not permit ordinary work to continue.
+- Resume normal operations only after the relevant resource is verified to be below its safe operating threshold and the capacity-stop condition is cleared through an authorized process.
+- Never delete data, shorten retention, omit baseline snapshot records or alter approved workload rules automatically to make room.
+
+Where Google does not expose a reliable preflight measurement, use the last reliable measurement and fail closed immediately when the service reports a quota/limit error. A notification at the 95% critical threshold is intended to provide advance warning; a hard-limit stop must not depend on successfully writing an alert into a resource that is already full. No paid monitoring or external alert service may be introduced.
+
+### 4. Scope and status
+
+This is a binding architecture and operational policy decision. It does not claim the capacity monitor or stop mode is implemented or tested. Implementation design and evidence remain within WP-01/WP-02 sequencing; no WP-02 start before WP-01 exit acceptance, and WP-09 remains final integrated live testing and acceptance. No Google resource, deployment, production change, test, migration or billing setup is authorized by this decision.
