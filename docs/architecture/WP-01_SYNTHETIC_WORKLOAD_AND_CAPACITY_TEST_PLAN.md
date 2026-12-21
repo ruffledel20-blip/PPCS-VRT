@@ -390,7 +390,7 @@ Retain the independent 70%, 80%, 90%, 95% and 100% thresholds for resources whos
 
 The Google-native measurement boundary is now documented in docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md:
 - Sheets allocated grid can be measured by summing every sheet's maximum rows multiplied by maximum columns; projected grid growth must be checked before expansion.
-- DriveApp.getStorageUsed() is Drive-only usage for the current user, not total Google Account usage across Drive, Gmail and Photos. Google Drive API v3 about.get exposes storageQuota.usage (total across services), usageInDrive, usageInDriveTrash and limit. Use aggregate values only in the designated backup-owner context and only if the Advanced Drive Service is available/authorized at no cost; otherwise mark total headroom UNAVAILABLE and require owner confirmation. File.getSize() returns 0 for native Google Workspace files and cannot estimate a Sheets backup copy.
+- DriveApp.getStorageUsed() and getStorageLimit() expose current-user Drive storage bytes. They are only valid for PPCS owner headroom if the executing identity is proven to be the owner/account holding PPCS files. Otherwise mark owner headroom UNAVAILABLE and require owner-side confirmation before storage-consuming work.
 - Apps Script does not expose a general live remaining-quota counter for every service. Use any specific documented remaining-quota method where applicable; otherwise mark the metric UNAVAILABLE and stop on an actual quota exception.
 - Apps Script execution history is diagnostic, not a live application quota meter.
 
@@ -469,7 +469,7 @@ This section maps all 46 canonical physical tables to the approved workload inpu
 
 For measurable resources, the approved alert bands remain 70%, 80%, 90% and 95%; 100% or the applicable hard limit is CAPACITY STOP. Preflight must reject an operation before its first mutation if current usage is already at the hard limit or projected post-operation usage would reach or exceed it. In particular, sum allocated grid cells across every worksheet and compare the projected grid after the proposed row/column/tab expansion with the applicable Sheets file limit. A request must not consume the final available capacity and then attempt to write a success/audit record.
 
-Recovery from a measurable-resource stop requires a fresh measurement in the correct account context showing usage below 95%, plus sufficient headroom for the next intended operation. For opaque Apps Script quotas, retain UNAVAILABLE until an authoritative quota error occurs; recovery requires evidence that the condition cleared, not merely an assumed reset. No lower stop threshold, extra reserve percentage, workload reduction or retention change is introduced.
+Proposed recovery clearance for user review: a fresh measurement in the correct account context showing usage below 95%, plus sufficient headroom for the next intended operation. This is not treated as approved until the user accepts it. For opaque Apps Script quotas, retain UNAVAILABLE until an authoritative quota error occurs; recovery requires evidence that the condition cleared, not merely an assumed reset. No lower stop threshold, extra reserve percentage, workload reduction or retention change is introduced.
 
 ### Bounded next step
 
