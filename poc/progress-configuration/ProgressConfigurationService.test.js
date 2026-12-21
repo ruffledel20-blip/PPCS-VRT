@@ -69,7 +69,10 @@ function _ppcsServiceTestPorts_(options) {
         });
         Object.assign(matches[0], patch);
       },
-      appendAuditEvent: function(event) { state.events.push(Object.assign({}, event)); }
+      appendAuditEvent: function(event) {
+        if (options.failAuditEventType === event.Event_Type) throw new Error('Synthetic audit append failure: ' + event.Event_Type);
+        state.events.push(Object.assign({}, event));
+      }
     },
     clock: { now: function() { return '2026-12-21T10:00:00.000Z'; } },
     ids: {
@@ -230,6 +233,27 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(!!recoveryEvent, 'recovery-required event recorded');
     _ppcsServiceTestAssert_(recoveryEvent.Result === 'Failed', 'recovery-required event must use an allowed physical Result value');
     _ppcsServiceTestAssert_(f.state.events.every(function(e) { return ['Success', 'Denied', 'Failed'].indexOf(e.Result) >= 0; }), 'all audit events must use the physical Result enum');
+  });
+
+  test('commit-audit failure records recovery-required and never reports success', function() {
+    var f = _ppcsServiceTestPorts_({ failAuditEventType: 'PROGRESS_CONFIG_WRITE_COMMITTED' });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-COMMIT-AUDIT-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'commit audit failure must not report success');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Active', 'assignment may already be active and requires reconciliation');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery-required event should be attempted and recorded');
+    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'no successful commit event may be fabricated');
+  });
+
+  test('recovery-audit failure reports manual inspection and leaves prepared evidence', function() {
+    var f = _ppcsServiceTestPorts_({
+      failActivate: true,
+      failAuditEventType: 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'
+    });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-RECOVERY-AUDIT-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'recovery audit failure remains incomplete');
+    _ppcsServiceTestAssert_(r.explanation.indexOf('manual inspection is required') >= 0, 'caller must be told manual inspection is required');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'prepared event remains as recovery evidence');
+    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'no commit event exists');
   });
 
   test('audit builder rejects values outside the physical Result enum', function() {
