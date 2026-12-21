@@ -1143,3 +1143,21 @@ Strengthened `ProjectRules.gs` to reject malformed existing Project rows with mi
 Recorded as WP01-D71 in the matrix, Work Package register and Exit Audit template. No Google resource, deployment, production data or paid service used. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
 
 **Next work:** proceed from this bounded Portfolio/Project validation tranche to the foundational Users and Project_Members field/reference lifecycle rules. Preserve separation between membership and roles/permissions. Do not implement identity/session authentication before the external identity feasibility gate is resolved.
+
+## 27. Approved programme-wide Work Package scope and closure framework — 2026-12-21
+
+The user approved the fixed-scope and measurable-closure framework, recorded as DEC-042 in `docs/governance/DECISION_LOG.md`.
+
+**Repository records updated:**
+- `docs/work-packages/WORK_PACKAGES.md`: fixed scope, explicit exclusions, mandatory exit gate, PASS/CONDITIONAL/FAIL meanings, change control, audit limits, reopening rules and retrospective WP-01 application.
+- `docs/work-packages/WP-01_EXIT_AUDIT_TEMPLATE.md`: reusable exit-audit gate for all WPs, evidence classification, carry-forward rules, decision/approval record and audit-cycle limit.
+- `docs/governance/DECISION_LOG.md`: DEC-042 confirmed user approval.
+- This session handoff.
+
+**Binding closure rule:** A WP closes only on PASS after all mandatory deliverables and acceptance criteria are evidenced, required WP-level non-live verification passes, blocking critical/high defects are absent, carry-forward matters have approved ownership/disposition, dependencies/handover are recorded, and the user accepts the formal exit audit. CONDITIONAL and FAIL both leave the WP OPEN. One planned completion review and one formal exit audit are allowed; failed criteria receive targeted correction/recheck, not repeated whole-package audits. Reopen a closed WP only for new material evidence or an approved scope change, and only for the affected criterion/deliverable.
+
+**Fixed WP boundaries:** WP-01 architecture/database foundation; WP-02 identity/security/permissions; WP-03 portfolio/project management; WP-04 WBS/scheduling; WP-05 Gantt/progress/milestones; WP-06 project controls; WP-07 administration/agreed finance; WP-08 governance/reporting; WP-09 final integrated/live testing and acceptance. Detailed in-scope deliverables and exclusions are in the Work Package register.
+
+**Retrospective WP-01 disposition:** The framework does not close WP-01 or waive its genuine foundation feasibility gates. Existing completed Dxx reviews and synthetic evidence must be reused, not repeated. Work belonging to later WPs must be transferred rather than expanding WP-01. WP-02 remains gated until WP-01 receives a user-accepted PASS exit audit; WP-09 remains final.
+
+**Safety/cost:** Documentation-only repository changes on `development`. No branch created, no production deployment/data access, no Google resources, sharing changes, live tests, paid service or billing activation.
