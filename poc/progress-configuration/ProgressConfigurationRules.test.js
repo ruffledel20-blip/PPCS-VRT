@@ -140,4 +140,4 @@ test('method category mismatch fails closed', () => {
   notResolved(resolve(input({ catalogue: wrong })));
 });
 
-process.stdout.write('\\n' + passed + '/23 progress configuration tests passed.\\n');
+process.stdout.write('\\n' + passed + '/24 progress configuration tests passed.\\n');
