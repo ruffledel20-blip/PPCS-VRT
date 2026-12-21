@@ -12,6 +12,7 @@
 var PPCS_POC = Object.freeze({
   SPREADSHEET_PROPERTY: 'PPCS_POC_SPREADSHEET_ID',
   ALLOWED_SUBJECTS_PROPERTY: 'PPCS_POC_ALLOWED_SUBJECT_FINGERPRINTS',
+  EXPECTED_AUDIENCE_PROPERTY: 'PPCS_POC_EXPECTED_ID_TOKEN_AUDIENCE',
   REQUIRED_WORKBOOK_PREFIX: '[PPCS SYNTHETIC TEST]',
   REQUIRED_SHEET_NAME: 'PPCS_POC_TEST',
   REQUIRED_MARKER: 'PPCS POC ONLY - SYNTHETIC DATA',
@@ -48,33 +49,48 @@ function getIdentityDiagnostic() {
     var subjectPresent = typeof claims.sub === 'string' &&
       claims.sub.length > 0;
 
+    // Require an explicitly configured audience. Presence alone is insufficient.
+    var expectedAudience = PropertiesService.getScriptProperties()
+      .getProperty(PPCS_POC.EXPECTED_AUDIENCE_PROPERTY);
+    var audienceValid = !!expectedAudience &&
+      typeof claims.aud === 'string' &&
+      claims.aud === expectedAudience;
+
     var activeEmail = Session.getActiveUser().getEmail();
     var effectiveEmail = Session.getEffectiveUser().getEmail();
     var tokenEmail = typeof claims.email === 'string' ? claims.email : '';
 
     var effectiveUserMatchesToken = !!(tokenEmail && effectiveEmail) &&
       tokenEmail.toLowerCase() === effectiveEmail.toLowerCase();
+    var activeUserMatchesToken = activeEmail
+      ? !!tokenEmail && tokenEmail.toLowerCase() === activeEmail.toLowerCase()
+      : null;
+    var activeUserConsistent = activeUserMatchesToken !== false;
+
+    var emailVerified = claims.email_verified === true;
+    var identityConfirmed = issuerValid && expirationValid &&
+      subjectPresent && audienceValid && emailVerified &&
+      effectiveUserMatchesToken && activeUserConsistent;
 
     return {
-      status: issuerValid && expirationValid && subjectPresent &&
-        effectiveUserMatchesToken
-          ? 'identity-context-confirmed'
-          : 'identity-context-not-confirmed',
+      status: identityConfirmed
+        ? 'identity-context-confirmed'
+        : 'identity-context-not-confirmed',
       subjectPresent: subjectPresent,
       subjectFingerprint: subjectPresent
         ? fingerprintSubject_(claims.sub)
         : null,
       issuerValid: issuerValid,
       expirationValid: expirationValid,
-      audiencePresent: typeof claims.aud === 'string' && claims.aud.length > 0,
+      audienceConfigured: !!expectedAudience,
+      audienceValid: audienceValid,
       emailClaimPresent: !!tokenEmail,
-      emailVerified: claims.email_verified === true,
+      emailVerified: emailVerified,
       activeUserEmailAvailable: !!activeEmail,
       effectiveUserEmailAvailable: !!effectiveEmail,
-      tokenEmailMatchesActiveUser: !!(tokenEmail && activeEmail) &&
-        tokenEmail.toLowerCase() === activeEmail.toLowerCase(),
+      tokenEmailMatchesActiveUser: activeUserMatchesToken,
       tokenEmailMatchesEffectiveUser: effectiveUserMatchesToken,
-      note: 'Only a masked subject fingerprint is returned. The raw token, sub and email are not returned or stored.'
+      note: 'Only a masked subject fingerprint is returned. The raw token, sub, email and audience are not returned or stored.'
     };
   } catch (error) {
     return {
