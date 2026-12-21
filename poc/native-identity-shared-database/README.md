@@ -2,7 +2,7 @@
 
 **Status:** Source prepared only. Not deployed, not executed, and not proof of authentication.  
 **Work package:** WP-01  
-**Related decisions:** DEC-034, DEC-036, DEC-037  
+**Related decisions:** DEC-034, DEC-036, DEC-037, DEC-038  
 **Acceptance criteria:** AC-56 and AC-57
 
 ## Purpose
@@ -63,8 +63,8 @@ Only after a separate test workbook is explicitly authorized and created:
 4. Run the identity check. Record whether a token was issued, whether sub was present, the masked subject fingerprint, issuer/expiry checks, and whether the token email matched the active/effective account. Never record the raw token or full sub.
 5. Repeat with synthetic Google account A in a new session. The fingerprint should match.
 6. Repeat with synthetic Google account B. Its fingerprint should differ from account A.
-7. Share the dummy workbook with account A as Editor. Run the workbook access check and the explicit dummy write test. Confirm B2:C2 changed as expected.
-8. Test an account without workbook permission. Workbook access and write must fail.
+7. Give account A and account B only the Web App URL, not the dummy spreadsheet URL. Run the workbook access check and explicit dummy write test. Confirm B2:C2 changed as expected for both accounts.
+8. Test a control account that does not have the dummy workbook URL permission. Workbook access and write must fail. Separately, verify that a person who has the dummy workbook URL can open/edit the dummy workbook directly; record this as the expected direct-edit consequence.
 9. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
 10. Record exact settings, scopes, errors and results in the evidence template.
 
@@ -80,3 +80,8 @@ Only after a separate test workbook is explicitly authorized and created:
 ## Current result
 
 Not run. No Apps Script project, test spreadsheet, synthetic account, deployment or sharing change has been created. No production data has been accessed. AC-56 and AC-57 remain Pending.
+
+
+## Intended sharing arrangement (DEC-038)
+
+The user intends to configure the PPCS Sheets database as **Anyone with the link — Editor**, but will distribute only the Web App URL and will not intentionally distribute the spreadsheet URL. The reason is to provide external users with spreadsheet permission when the Web App executes as the accessing user. This is a deliberate trade-off: anyone who obtains the spreadsheet URL and meets Google's access requirements can directly edit the workbook and bypass the Web App's controls. The POC must reproduce this setting on the dummy workbook only. Never change the real PPCS workbook sharing setting as part of this test.
