@@ -80,6 +80,10 @@ testCase('accepts a real ISO calendar date', () => valid({ Date: '2024-02-29' },
 testCase('rejects an impossible ISO calendar date', () => invalid({ Date: '2025-02-29' }, {
   Date: { type: 'date', required: true }
 }, 'Date', 'INVALID_DATE'));
+testCase('applies Gregorian leap-year rules to century years', () => {
+  valid({ Date: '2000-02-29' }, { Date: { type: 'date', required: true } });
+  invalid({ Date: '1900-02-29' }, { Date: { type: 'date', required: true } }, 'Date', 'INVALID_DATE');
+});
 testCase('rejects a non-ISO date string', () => invalid({ Date: '02/29/2024' }, {
   Date: { type: 'date', required: true }
 }, 'Date', 'INVALID_DATE'));
@@ -98,6 +102,10 @@ testCase('rejects a timestamp without explicit timezone', () => invalid({ At: '2
 testCase('rejects an invalid timestamp date', () => invalid({ At: '2026-02-30T10:20:30Z' }, {
   At: { type: 'timestamp', required: true }
 }, 'At', 'INVALID_TIMESTAMP'));
+testCase('rejects an invalid timestamp clock or UTC offset', () => {
+  invalid({ At: '2026-12-21T25:20:30Z' }, { At: { type: 'timestamp', required: true } }, 'At', 'INVALID_TIMESTAMP');
+  invalid({ At: '2026-12-21T10:20:30+14:01' }, { At: { type: 'timestamp', required: true } }, 'At', 'INVALID_TIMESTAMP');
+});
 testCase('accepts arrays and plain objects only for matching types', () => valid({
   Items: [1, 2], Metadata: { source: 'test' }
 }, {
