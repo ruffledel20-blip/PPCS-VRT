@@ -593,3 +593,36 @@ Each notification must identify the resource, measured usage, applicable limit, 
 Generate an alert when a resource first crosses each threshold. Avoid repeated duplicate alerts while it remains in the same threshold band; retain alert history and notify again when it crosses the next higher threshold. A recovery notification may be issued after measured usage falls below a previously crossed threshold. At 100%, block only operations that would exceed the limit or risk failure/data loss, where technically enforceable; preserve safe reads and recovery/administrative access where possible. Do not silently delete data or change retention to free capacity.
 
 This is an approved design requirement, not implemented or tested behavior. Detailed measurement feasibility, notification channel, monitoring frequency, alert persistence and operation-specific safeguards are implementation design items. Do not introduce paid monitoring, paid quotas, storage purchases or billing activation. If any measurement or implementation path may incur cost or has unclear cost, stop and seek user approval. WP-01/G04 remains OPEN until bounded zero-cost feasibility and monitoring design are documented; implementation is assigned to the appropriate later work package after WP-01 exit acceptance. WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-051 — progress capture, complete baseline snapshots and history retention (2026-12-21)
+
+The user accepted all three recommendations for closing the material WP-01 capacity-model design gaps.
+
+### 1. Progress observation and recalculation policy
+
+- Create a Progress_Observations record when a user submits a progress update for a Module, Activity, Task or Sub_Task. Do not create a no-change observation automatically for every work item each week.
+- Weekly remains the reporting cadence; it does not force a weekly record where no update was submitted.
+- Each correction or supersession creates a traceable new observation; do not overwrite the prior submitted observation.
+- A relevant submitted progress update or changed progress input triggers recalculation of the affected item and all affected ancestors in the hierarchy (Task → Activity → Module → Project as applicable). Respect the existing progress-method assignment, formula-version, scope and roll-up rules; do not double-count descendants.
+- Append a Progress_Calculation_History record for each calculation result produced by that recalculation, preserving its formula/configuration version and reproducible input/child snapshot. Do not rewrite earlier calculation results. The exact treatment of rejected/draft observations and failed/not-calculable calculation events remains subject to the existing workflow contract; do not create extra records by assumption.
+
+### 2. Complete immutable baseline snapshot
+
+- Each baseline version captures every in-scope Project, Module, Activity, Task, Sub_Task and Milestone entity at the baseline capture point, including entities whose planned dates, duration, weight or cost fields are blank/not applicable. Baseline_Items is a complete scope snapshot, not a selection of only populated items.
+- Capture every active in-scope dependency in a separate immutable Baseline_Dependencies table, including source dependency ID for traceability, typed predecessor/successor IDs, relationship type, lag and capture timestamp. A baseline's dependency snapshot must remain unchanged when live dependencies are later edited, removed or archived.
+- Baseline_Dependencies is a new physical table with 10 ordered columns: Baseline_Dependency_ID, Baseline_ID, Source_Dependency_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag_Days, Snapshot_At. Each row belongs to one baseline; its baseline and both endpoints must resolve to the same project. Snapshot rows are immutable.
+- The approved baseline count remains 10 versions per project and 5 active projects. Under the maximum-density WBS assumptions, Baseline_Items remains 8,422,550 rows across all 50 versions; up to 5,000 Baseline_Dependencies rows are implied by 100 dependencies/project × 5 projects × 10 versions. These are conditional maximum-density calculations, not expected usage or capacity proof.
+- This decision adds the new table to the logical/physical design. It does not authorize running SetupDatabase against an existing workbook or production database. Any existing workbook migration must be separately planned, backed up and explicitly authorized.
+
+### 3. History retention and archival
+
+- Retain five years of Security_Audit, Access_Audit, Operation_Journal, Operation_Events, Cost_Transactions and Project_Reports in the active history horizon. Document_Access_Events and Progress_Observations/Progress_Calculation_History retain their already-approved five-year history horizon.
+- Retain Auth_Sessions history indefinitely; do not physically delete session records.
+- For records older than the applicable five-year active horizon, prepare an archive copy in existing free Google Drive storage only when actual available storage is measured and sufficient. Verify archive integrity and retrievability before any source cleanup is considered.
+- Do not automatically delete records. Retain source records until an explicitly authorized, controlled archival/cleanup process defines and approves whether and when an archived copy may replace the active-workbook copy. If free storage is insufficient or cannot be measured, stop archival and preserve the source records; notify the Administrator. No paid storage, billing activation or shortened retention is permitted.
+- The 12-week backup-copy retention remains separate from application-record retention. This decision does not assign numeric retention to User_Status_History, Baseline_Approvals, Deliverable_Reviews, User_Permission_Overrides or other unlisted history categories; preserve existing append-only/archival protections and do not infer a period.
+
+### Capacity and implementation disposition
+
+The 45-table/455-column physical inventory becomes 46 tables/465 columns after adding Baseline_Dependencies. The full-density Baseline_Items scenario remains far above the Google Sheets 20-million-cell file limit; the new dependency snapshot table does not change that conclusion. The approved thresholds in DEC-050 remain unchanged. WP-01/G04 must now use these rules for its expected-density model and bounded zero-cost feasibility assessment. This is a design decision, not implementation or test evidence. No Google resource, live test, deployment, production change, paid service or billing activation is authorized.
