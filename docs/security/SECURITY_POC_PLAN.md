@@ -108,3 +108,16 @@ The proposed access model and test cases are documented in `docs/security/WP-01_
 The POC must prove that owner-private files can be served only after server-side authorization; two synthetic users cannot cross-read each other's projects; Client access requires active membership and explicit Client_Visible; disabled users and revoked memberships are denied; known or tampered file IDs and replayed URLs do not bypass authorization; and no Drive sharing URL, owner credential or reusable token is exposed. Verify transfer behavior and quotas with small synthetic files first, then larger synthetic samples only within existing free-account limits.
 
 **Stop condition:** If secure transfer requires public/broad Drive sharing, browser-trusted identity, exposing owner credentials, an unverified token mechanism, or paid services, do not implement it. Record the limitation and ask the user before considering any cost-bearing alternative. These are isolated non-live feasibility checks; final integrated/live validation remains WP-09.
+
+
+## 9. Detailed identity and file-delivery feasibility gate (2026-12-21)
+
+See `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md` for the current official Google documentation review and detailed test matrix.
+
+Important additional POC requirements:
+- Test GIS double-submit-cookie CSRF protection against the actual Apps Script request event. Apps Script's documented web-app event fields expose request parameters and POST body, but do not document a general incoming-header interface. Do not assume the cookie can be read.
+- Verify ID-token signature using Google's rotating public keys and validate exact audience, issuer and expiry. A decoded JWT payload or Google's tokeninfo debugging endpoint is not acceptable production verification.
+- Use verified `sub` to link an identity. Never auto-link solely by email.
+- Test server-side session expiry, logout, rotation, replay and revocation. Every protected operation must re-check current user status, membership and permission.
+- Test private file delivery using small synthetic files and bounded server-mediated transfer only. Apps Script ContentService is textual; `google.script.run` supports primitive/string/object values but not arbitrary binary Blob return values. Base64 delivery is a test hypothesis, not an accepted design.
+- No POC or deployment was performed by this research update. AC-24, AC-25 and AC-27 remain Pending.
