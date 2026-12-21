@@ -89,3 +89,8 @@ The schema reconciliation also normalized permissions: the legacy generic Permis
 ## Additional schema reconciliation — project controls and governance records
 
 Aligned the main schema inventory with the project-controls field dictionary for risks, issues, deliverables and reviews, change requests, budgets, cost transactions and project reports. Added field-level dictionary definitions for milestones and backup events. These remain logical design records, not implemented tables. AC-30 remains Pending.
+
+
+## WP-01 cross-table relationship integrity
+
+Added a field-level relationship and integrity section covering the full Project → Module → Activity → Task → Sub-Task chain; project membership and scoped role assignments; polymorphic references; calendar and baseline versions; dependencies; progress history; document revisions; budgets/cost adjustments; and historical audit retention. Added AC-31. The design explicitly records that Sheets lacks native foreign keys and LockService does not make multi-sheet updates transactional. AC-31 remains Pending until design review and isolated feasibility evidence.
