@@ -4,8 +4,8 @@
 
 | WP | Scope | Current status | Exit condition |
 |---|---|---|---|
-| WP-01 | Architecture and database foundation | In progress — design documents drafted; validation evidence outstanding | Architecture, schema, feasibility evidence and formal exit audit accepted |
-| WP-02 | Security and user permissions | Not started | Identity, roles, project access and security controls accepted |
+| WP-01 | Architecture and database foundation | **Closed — Exit Audit accepted by user (2026-12-22)** | Bounded WP-01 Exit Audit accepted; carry-forwards transferred to their owning WPs |
+| WP-02 | Security and user permissions | **Authorized to start — bounded scope (2026-12-22)** | Identity, roles, project access, server-side authorization and security controls accepted at WP-02 exit |
 | WP-03 | Portfolio and project management | Not started | Portfolio/project functions and acceptance evidence complete |
 | WP-04 | WBS and scheduling | Not started | Project → Module → Activity → Task → Sub-Task and schedule rules accepted |
 | WP-05 | Gantt, progress and milestones | Not started | Visualization, progress calculations and milestone controls accepted |
@@ -1263,3 +1263,14 @@ This section is the current controlling WP-01 status and supersedes earlier curr
 **Handover:** WP-02 receives authentication/session/permission implementation using the supplied working program as a reference, Google identity linking, client/project/action authorization, document-link enforcement, and manual backup/restore implementation after the trusted security foundation. WP-03 through WP-08 retain their existing bounded functional scopes. WP-09 remains final integrated/live testing, verification and acceptance. No WP-02 work may be treated as formally started until this audit is explicitly accepted by the user.
 
 No application code, Google resource, account, workbook, Drive folder, backup, restore, deployment, production data or billing was changed/accessed. No tests were run in this reconciliation. No cost incurred.
+
+
+## 71. User acceptance — WP-01 closed; WP-02 authorized (2026-12-22)
+
+The user explicitly accepted the consolidated WP-01 Exit Audit in section 70 of `WP-01_EXIT_AUDIT_TEMPLATE.md`. **WP-01 is CLOSED** for the bounded scope and evidence stated in that audit. **WP-02 is authorized to start** under its existing approved security/identity scope; this authorization does not mean its implementation or tests are complete.
+
+This section is the current controlling work-package status and supersedes earlier statements in this register that WP-01 remains open or WP-02 remains gated. Historical entries remain as evidence of their original status. WP-01 carry-forwards remain assigned, not erased: reference authentication adaptation and security verification, full server-side identity/session/permission enforcement, external-link authorization, and manual backup/restore implementation after the trusted security foundation. Creation of the separate synthetic restore resource/rehearsal still requires the user's explicit authorization for the exact no-cost test setup.
+
+WP-02 must remain within its documented scope and use the supplied working `Security.gs` and `index.html` as reference material rather than rebuilding authentication. Do not use the reference's email-only identity mapping, custom KDF parameters or browser `sessionStorage` bearer token as approved drop-in controls. WP-09 remains the only stage for final integrated/live testing, verification and user acceptance. All zero-cost, single-`development`-branch and no-production-change-without-explicit-authorization rules remain binding.
+
+No application code, Google resource, account, workbook, Drive folder, backup, restore, deployment, production data or billing was changed/accessed by this acceptance record. No tests were run. No cost incurred.
