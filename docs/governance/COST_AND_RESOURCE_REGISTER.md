@@ -48,3 +48,14 @@ Before using a new service or enabling a feature:
 ## 6. Current cost position
 
 No paid service has been selected or activated as part of this design work. This register does not guarantee that all proposed Google services will remain free under every account, usage pattern or future policy change. Validate before implementation and again before deployment.
+
+
+
+## 7. Research update — platform quotas and capacity
+
+Official Google documentation reviewed for WP-01:
+- Apps Script quotas differ by account type and can change; ordinary script executions have a six-minute limit in the current published quota table, and simultaneous execution limits apply. These are constraints, not a capacity guarantee.
+- Sheets API has per-minute request quotas and recommends backoff/retry for quota responses. Google states Sheets API use is available at no additional cost, but quotas and account restrictions still apply.
+- A personal Google account has up to 15 GB shared across Drive, Gmail and Photos; PPCS does not receive a dedicated 15 GB allocation.
+
+No maximum PPCS users, projects or records has been approved. Capacity must be tested with synthetic data against expected workload. Do not request paid upgrades or quota increases as part of this programme.
