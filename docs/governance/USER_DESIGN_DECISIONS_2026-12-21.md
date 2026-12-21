@@ -90,3 +90,14 @@ This is a confirmed product/security requirement. Technical feasibility within e
 ## 8. Initial active-project workload assumption (DEC-046)
 
 The user estimates that PPCS will handle fewer than 10 active projects at a time. For conservative capacity planning, represent this as up to 9 active projects organization-wide in the expected and peak scenarios; the low scenario remains TBD. This is an initial planning assumption only, not a tested capacity limit or performance guarantee. Other workload dimensions—including user counts, portfolio counts, WBS records per project, retained history, concurrent users, document volumes and attachment storage—remain TBD and must not be inferred from the project count. No capacity test or Google resource creation is authorized by this planning input.
+
+
+## 9. Approved workload and backup/recovery assumptions (DEC-047)
+
+The user accepted: 20 internal accounts; 20 external Client accounts; 20 concurrent users; 5 portfolios; 10 active projects; 20 Modules/project; 20 Activities/Module; 20 Tasks/Activity; 20 Sub-Tasks/Task; 30 milestones/project; 100 dependencies/project; weekly progress reporting; 5-year progress history; 10 baseline versions/project; 100 risks and 100 issues/project; 100 deliverables/project; 50 change requests/project; 100 cost transactions/project/month; 52 reports/project/year; 200 documents/project; 15 versions/document; 200 document access events/project/month; 15 MB maximum attachment size; and 5-year document/access history.
+
+Backup policy: weekly manual initiation, 12-week retention, RPO 7 days, RTO 2 business days, existing free Google Drive storage only, no additional purchase.
+
+These are planning assumptions, not proven technical limits or performance guarantees. The compounded WBS maximum is an extreme upper-bound stress case and must be distinguished from realistic expected workload. The approved 10 active projects supersedes DEC-046's earlier up-to-9 value. Dual classification does not necessarily mean two separate PPCS accounts.
+
+Weekly manual backup does not guarantee a backup exists every seven days; missed backups can breach the 7-day RPO. Confirm actual free Drive storage headroom before any backup/restore activity. No storage purchase, paid service, resource creation, capacity test, backup/restore execution, deployment or production change is authorized.
