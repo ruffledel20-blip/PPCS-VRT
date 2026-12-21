@@ -62,6 +62,16 @@ The gate must:
 
 For spreadsheet capacity, use the actual allocated grid across all tabs, and calculate the proposed new grid before creating tabs or expanding row/column counts. The system must stop before the operation that would cross the boundary, not after a failed partial expansion.
 
+### 4.1 Exact stop boundary and preflight decision
+
+For every resource with a reliable numeric hard limit, calculate utilization as measured usage divided by that resource's applicable limit. The 70%, 80%, 90% and 95% bands are notification levels; **100% is the hard stop**. Do not invent a lower operational stop percentage or a reserve percentage without a separately approved decision.
+
+For the Google Sheets workbook, the measured allocation is the sum of `getMaxRows() × getMaxColumns()` across every worksheet. Before a mutation that can increase allocation, calculate the projected post-operation allocation. If current allocation is already at or above the applicable hard limit, or the projected allocation would reach or exceed that limit, transition to STOPPED and reject the operation **before its first mutation**. Do not allow an operation to consume the final available cells and only then attempt to record its result. The same preflight principle applies to a file upload or backup when its known/owner-confirmed size would reach or exceed available storage.
+
+If a resource's exact usage cannot be measured reliably, it remains UNAVAILABLE; do not substitute an estimate or percentage. For that resource, stop on an authoritative quota/limit exception and do not retry or continue the affected transaction. A failed required measurement is not zero usage.
+
+**Resume boundary:** after a stop caused by a measurable resource reaching 100%, an Administrator may request recovery only after a fresh, correct-context measurement proves utilization is **below 95%** and the next intended operation fits without reaching 100%. This uses the already approved 95% critical-warning band as the recovery clearance boundary; it does not change the 100% stop threshold. For an opaque quota, recovery requires evidence that the Google quota condition has cleared and the intended operation can proceed safely; a presumed daily reset alone is insufficient. All partial-operation and journal reconciliation checks remain mandatory.
+
 ## 5. CAPACITY STOP state and effects
 
 Use an explicit server-side state machine:
