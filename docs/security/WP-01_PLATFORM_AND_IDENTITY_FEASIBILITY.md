@@ -319,3 +319,58 @@ The architecture must implement that expectation on the server:
 The Anyone-with-the-link Editor setting is still a Google file permission, not a PPCS permission. It does not prevent a person who obtains the spreadsheet URL from editing the workbook directly. The user accepts that residual direct-edit risk; backups, integrity checks, recovery and user notice remain required. This decision does not extend to Drive documents, which remain separately protected.
 
 The synthetic POC has been updated with a test-only server-side allowlist so it can demonstrate that an unlisted control account is denied by the application even when the workbook uses link-based Editor sharing. This is not the production permission engine and is not runtime proof. AC-56, AC-57, AC-59 and the application-authorization test remain pending until the explicitly authorized synthetic run. No Google resource, deployment, sharing change, billing activation or paid service has been created.
+
+
+## 11. Zero-cost alternative platform screening — research only (2026-12-21)
+
+**Purpose:** Identify a plausible free relational application platform after the conditional maximum-density Google Sheets no-go finding. This is a desk review of published free-plan terms, not a platform selection, account setup, proof-of-concept, capacity result or authorization to migrate.
+
+### Candidate A — Cloudflare Workers Free + D1
+
+Published free allowances reviewed:
+- Workers Free: 100,000 Worker requests/day, 10 ms CPU time per HTTP request, 128 MB memory and 50 subrequests per invocation. Static asset requests are free and unlimited.
+- D1 Free: 500 MB maximum per database, 5 GB total account storage, 10 databases, 5 million rows read/day and 100,000 rows written/day.
+- D1 query limits are enforced: when daily read/write limits are reached, queries fail until the daily reset; storage exhaustion prevents further inserts and schema/index changes until space is freed or the account is upgraded. Do not upgrade.
+- D1 supports prepared statements and `batch()`; a batch executes in one SQLite transaction and rolls back as a unit if a statement fails.
+- D1 supports manual SQL export through Wrangler. The free Time Travel window is 7 days, shorter than the approved 12-week backup-copy retention; therefore, an independent manual export and off-platform retention process would still be required.
+- Cloudflare Workers Free is $0; Workers Paid starts at $5/month. Remain strictly on Free and do not activate Paid, request limit increases or enable billing-dependent features.
+
+**Assessment:** Best current candidate for bounded feasibility because it combines a server-side JavaScript execution layer with a relational SQLite database and atomic multi-statement batches. It avoids the Google Sheets cell ceiling as a cell-count metric. It does not eliminate capacity limits: 500 MB per database, 5 GB account storage, daily row-read/write quotas and the 10 ms CPU ceiling may be material. The 10 ms CPU budget must be tested with the real PPCS request patterns, including credential verification and authorization. D1's batch transaction boundary must be mapped to PPCS multi-step workflows; separate batches are not one transaction. Manual export/restore, data integrity, identity verification, Drive document access and the 12-week backup policy remain unproven.
+
+### Candidate B — Supabase Free (PostgreSQL)
+
+Published free allowances reviewed:
+- $0/month; 500 MB database per project, 50,000 monthly active users, 5 GB egress and 1 GB file storage.
+- Free projects may be paused after a week of low activity. Automatic backups are not included in the Free plan.
+- Pro starts at $25/month. Do not upgrade or enable paid features.
+
+**Assessment:** PostgreSQL and integrated authentication are attractive for relational data, but the inactivity pause and absence of included automatic backups conflict with a dependable always-available operating system and the current backup/recovery expectations. Retain as a secondary research candidate only, not the preferred candidate.
+
+### Candidate C — Firebase Spark + Cloud Firestore
+
+Published free allowances reviewed:
+- Firestore: 1 GiB stored data, 50,000 document reads/day, 20,000 writes/day, 20,000 deletes/day and 10 GiB outbound transfer/month.
+- Firebase Authentication (most methods) is listed as no-cost. On Spark, exceeding a product's no-cost quota shuts that product off for the remainder of the calendar month; it does not automatically bill overage.
+- Linking a Cloud Billing account changes the project to Blaze. Cloud Functions and several Google Cloud services are unavailable on Spark.
+
+**Assessment:** The free ceiling is explicit and avoids automatic overage billing while remaining on Spark, but Firestore is document-oriented rather than relational. PPCS has many typed relationships, cross-record validation and transactional workflows. Implementing these with denormalized documents and security rules requires a separate architecture proof; the absence of Cloud Functions on Spark limits a conventional trusted backend. Do not link a billing account or upgrade to Blaze.
+
+### Preliminary disposition
+
+1. Keep Google Apps Script + Sheets as the current candidate, but do not declare it suitable until the complete workbook expected-density and grid model is defensible. The maximum-density complete-baseline scenario is a conditional no-go.
+2. Advance **Cloudflare Workers Free + D1** as the first *research candidate* for a zero-cost relational backend feasibility comparison. This is not an approved technology change or final selection.
+3. Keep Supabase Free and Firebase Spark as secondary comparators only.
+4. Before any platform can be selected, assess: server-side Google identity verification and account linking; role/feature/action/project authorization; document-link authorization and destination access; all 46 table mappings and data preservation; complete row/byte workload; 20 concurrent users; backup export/restore and 12-week retention; recovery objectives; quotas and safe-stop behavior; and maintainability.
+5. No account creation, resource creation, deployment, API activation, billing setup, data transfer, production change or test is authorized by this research. Any later synthetic proof requires separate explicit user authorization and a confirmed $0 path. Stop if a payment method, billing account, paid plan or uncertain charge is required.
+
+### Official references reviewed
+
+- Cloudflare Workers pricing and limits: https://developers.cloudflare.com/workers/platform/limits/ and https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/
+- Cloudflare D1 pricing and limits: https://developers.cloudflare.com/d1/platform/pricing/ and https://developers.cloudflare.com/d1/platform/limits/
+- Cloudflare D1 batch transactions: https://developers.cloudflare.com/d1/worker-api/d1-database/
+- Cloudflare D1 export: https://developers.cloudflare.com/d1/best-practices/import-export-data/
+- Supabase pricing and pausing: https://supabase.com/pricing and https://supabase.com/docs/guides/platform/free-project-pausing
+- Firebase Spark pricing and billing behavior: https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
+- Firestore free quota: https://firebase.google.com/docs/firestore/quotas
+
+**Status:** Research-only comparison complete; no platform selected or proven.
