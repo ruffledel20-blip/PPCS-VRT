@@ -1051,3 +1051,9 @@ undefined
 **Status:** AC-29 Pending (no backup/restore rehearsal); AC-32 Pending (no approved workload, thresholds, sizing or capacity test); AC-33 Partial source design only (no actual adapter/runtime/concurrency proof); AC-31 remains incomplete. WP-01 remains OPEN; WP-02 gated; WP-09 reserved for final integrated/live validation and acceptance.
 
 **Cost/safety:** No Google resource, backup, restore, deployment, sharing change, production data, billing activation or paid service was used. No test resources were created. Continue with schema/column reconciliation and WP-01 exit-evidence consolidation; do not advance to WP-02 until the formal exit audit is completed and accepted.
+
+## 18. WP-01 canonical capacity inventory reconciliation — 2026-12-21
+
+Compared the canonical physical column register, SetupDatabase.gs PPCS_TABLE_HEADERS and the workload-plan table inventory. Verified 44 table keys in the register and initializer, no missing/extra names, 446 total header columns, and all 44 tables represented in the capacity inventory. Recorded as WP01-D63 in WORK_PACKAGES.md and the WP-01 Exit Audit template.
+
+This is source-level reconciliation only. It does not establish the actual allocated spreadsheet grid cell count, expected row volumes, retained-history growth, storage use or runtime capacity. No workbook was created or accessed. AC-32 remains Pending; WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
