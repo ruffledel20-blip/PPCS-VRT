@@ -209,3 +209,30 @@ The controls must remain separate:
 - This preference does not authorize public or broad Drive sharing. Document files and folders remain private; a Drive file ID is only an internal locator and is never authorization.
 
 No actual sharing settings have been changed. Any test of link-editable database sharing must use a separate synthetic spreadsheet and must be explicitly authorized before changing that test resource's sharing setting. AC-25 and AC-27 remain Pending.
+
+## 13. Execution-identity conflict and native Drive ACL alternative review (2026-12-21)
+
+A repository-wide source review and official Google documentation check identified a fundamental conflict between the current native identity candidate and the proposed private-Drive mediation design:
+
+- With `USER_ACCESSING`, Apps Script executes with the visitor's authority. The visitor does not automatically gain access to the owner's private Drive files or folders. The native identity POC's shared-Sheets arrangement does not change Drive permissions.
+- With `USER_DEPLOYING`, Apps Script executes with the deployer's authority and can access the deployer's private Drive resources, but `Session.getEffectiveUser()` and `ScriptApp.getIdentityToken()` identify the effective user (the deployer), not the external visitor. The current POC therefore cannot simply be switched to owner execution to solve private Drive access.
+- The repository contains no implemented Drive document service or Drive file-access source code. The document model and mediation approach remain design-only.
+
+**A separate Google-native alternative exists, but it changes the user experience:** an owner-authorized process can grant an explicitly selected Client Google account Viewer permission on each approved file, without sharing the containing project folder. Drive then enforces that account's file-level permission even when the person opens the file URL outside PPCS. The permission can be removed later. This is not server-mediated PPCS delivery: the Client accesses the file directly in Drive, and access remains until the Drive permission is revoked. It also requires reliable mapping from the verified PPCS account to the Google account email used for the Drive ACL.
+
+Important controls and limitations if this alternative is ever considered:
+- Grant Viewer only to the individually selected Client account and only to the specific approved file/version; never share a project folder or use Anyone/Anyone-with-link.
+- Keep each version's permissions separately tracked. A newly uploaded version does not inherit the intended PPCS visibility automatically; old versions and direct permissions must be handled explicitly.
+- Revocation must remove every direct file permission previously granted to that Client and verify the resulting ACL. Removing a parent-folder permission does not remove separate direct permissions on child files.
+- Drive links are not secret or PPCS-only. A Client with Viewer permission can open the file directly in Drive, subject to Google's file controls. This does not meet a strict requirement that all viewing occur inside the PPCS Web App.
+- The owner-executed permission-management operation still needs a trustworthy external-user identity and a safe authorization path. The current native POC does not provide that under owner execution.
+
+**Current engineering conclusion:** Neither server-mediated private Drive delivery nor automated owner-managed per-file ACL sharing is proven end-to-end under the currently selected Apps Script identity approach. Do not implement either by assuming that Sheets sharing grants Drive access. Keep documents private and defer the document upload/preview/download implementation until the identity and execution-authority boundary is resolved. If the user later prefers direct Drive Viewer access for approved files, record that as a separate explicit product/security decision before implementation.
+
+Official references reviewed:
+- Apps Script Web Apps — execution as owner versus accessing user: https://developers.google.com/apps-script/guides/web
+- Apps Script `ScriptApp.getIdentityToken()` — token is for the effective user: https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
+- Apps Script Drive `File` — individual viewer/editor permissions and removal: https://developers.google.com/apps-script/reference/drive/file
+- Google Drive API — per-file ACLs, inherited permissions, direct permission revocation: https://developers.google.com/workspace/drive/api/guides/manage-sharing
+
+No Drive resource, permission, sharing setting, deployment, production data or paid service was created, changed or accessed.
