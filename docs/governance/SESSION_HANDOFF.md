@@ -191,3 +191,14 @@ No application source files have been generated yet. Begin source-code work when
 - Added explicit Milestones and Backup_Events field definitions to the core data dictionary.
 - Recorded an unresolved approval-policy conflict: the baseline design reserves approval to designated Management, while the wider permission model allows project-record approvals to be explicitly assigned to Project Leads. Baseline approval authority must be confirmed; no assumption made.
 - AC-30 remains Pending. WP-01 remains open. No application source code, POC, live test, deployment, production data operation, backup/restore execution or paid service used.
+
+
+## 20. WP-01 cross-table relationship and integrity review
+
+- Rechecked development branch before work; it was unchanged from the last verified commit, with main still inactive.
+- Removed the obsolete Progress display/source field from Task and Sub_Task dictionary definitions. Progress inputs remain in Progress_Observations and calculated outputs/history remain in Progress_Calculation_History.
+- Added Project_ID to Dependencies and documented that both typed endpoints must belong to that same project.
+- Added detailed cross-table rules for the Project → Module → Activity → Task → Sub-Task chain, user membership and scoped roles, permission scopes, polymorphic references, calendars/holidays, baselines, progress, documents, budgets/costs, deliverable reviews and historical records.
+- Explicitly documented Sheets foreign-key and multi-sheet transaction limitations; LockService alone is not transactional. Added AC-31, pending design and isolated synthetic platform evidence.
+- Recorded open decision on mandatory Portfolio_ID and Project_Code uniqueness scope. Recommended one portfolio per project and organization-wide unique project codes, but awaiting user confirmation.
+- No source code, POC, tests, live validation, deployment, production data operation, backup/restore execution or paid services used. WP-01 remains open; WP-09 remains final live testing/acceptance.
