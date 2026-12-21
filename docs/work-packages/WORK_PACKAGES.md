@@ -187,3 +187,10 @@ Recorded WP01-D16 / AC-43 in the exit audit. Proposed sibling Sequence_No unique
 
 
 **WP-01 defect disposition update:** WP01-OPEN-05 is closed at design-decision level by DEC-027 (exactly one Portfolio per Project). WP01-OPEN-06 is partially resolved by DEC-029 for baseline submitter self-approval; the broader permission matrix and workflow-specific controls remain open. These dispositions are reflected in the WP-01 Exit Audit template. Neither item represents implementation or test evidence.
+
+
+## First principal source file — safe database initializer (2026-12-21)
+
+Added `SetupDatabase.gs` at the repository root, generated from the reconciled `PHYSICAL_COLUMN_REGISTER.md`. It defines the exact 44 worksheet names and 444 ordered headers, with `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` functions. The first manual setup creates a separate development spreadsheet; subsequent runs resume/verify without clearing rows or deleting unexpected tabs. Header mismatches stop processing rather than being silently corrected. It does not configure sharing, deploy the Web App, add sample records or access production data.
+
+Recorded WP01-D17 / AC-44 in the exit audit. This is source preparation only: the file has not been executed in Apps Script, and no spreadsheet, OAuth client, Drive folder or deployment has been created. Identity/security and document isolation remain unproven; this file does not implement those controls. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
