@@ -320,3 +320,15 @@ No application source files have been generated yet. Begin source-code work when
 - No application code or migration was created; no Google resource, deployment, sharing change, production access or live test occurred. No paid service or cost incurred.
 - WP-01 remains open. Physical schema/table specification, relationship/cascade reconciliation, identity/CSRF/session authorization, private document delivery, capacity/concurrency and operation recovery evidence remain pending. WP-02 remains gated by formal WP-01 exit audit and user acceptance; WP-09 remains final live testing and acceptance.
 - Next: reconcile mandatory Portfolio_ID and calendar Effective_To in the canonical schema/dictionary and continue the physical schema specification.
+
+
+## 27. Physical database specification — first mapping draft (2026-12-21)
+
+- Reverified `development` at the beginning of this continuation: head was `9ddeb9f66ca0091bb7d8595c92d4fda0a6c675b7`; branch list was `development` and inactive `main` only.
+- Found and corrected stale contradictions in `DATABASE_SCHEMA.md`: portfolio cardinality and baseline self-approval now align with DEC-027 and DEC-029. The open design question list no longer treats those resolved decisions as open. Updated `ADMINISTRATOR_PERMISSION_MODEL.md` to clarify that baseline submitter self-approval is allowed when the user has explicit project-scoped Approve Baseline permission; other workflows may define their own approved separation-of-duties rule.
+- Created `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md`, draft v0.1, mapping 44 logical tables to Google Sheets worksheet names. It defines primary keys, known uniqueness rules, application lookup paths, relationship/archive behaviour, header conventions and known implementation blockers. It does not claim Sheets has relational indexes, foreign keys or transactions.
+- Added WP01-D13 and AC-40 to the WP-01 exit audit template; updated the reconciliation register and work-package register.
+- Physical mapping is preliminary. Remaining gaps include exact idempotency composite key, effective-period overlap rules for permission/method assignments, WBS sequence uniqueness, dependency duplicate semantics, retention periods, full field-by-field type/validation reconciliation, identity/CSRF/session proof, private document delivery, capacity/concurrency and recovery evidence.
+- No application code, spreadsheet workbook, Google resource, deployment, sharing change, production access or live test was created or run. No paid service or cost incurred.
+- WP-01 remains open; WP-02 has not started. WP-09 remains reserved for final integrated/live testing and acceptance.
+- Next: perform field-by-field reconciliation of the 44-table registry against canonical dictionaries, correct any duplicate/omitted/ambiguous columns, and produce the final typed column register plus exact unique/relationship rules before implementation preparation.
