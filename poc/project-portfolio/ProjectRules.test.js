@@ -30,10 +30,11 @@ test('existing project with unknown portfolio fails closed',()=>bad(PPCS_validat
 test('existing project with blank Project_Code fails closed',()=>bad(PPCS_validateProjectPortfolio_(candidate('PR3','P1','X'),portfolios,[{Project_ID:'PR4',Portfolio_ID:'P1',Project_Code:' '}]),'INVALID_EXISTING_PROJECT'));
 test('duplicate existing codes in one Portfolio fail closed',()=>bad(PPCS_validateProjectPortfolio_(candidate('PR3','P1','X'),portfolios,[{Project_ID:'PR1',Portfolio_ID:'P1',Project_Code:'ABC'},{Project_ID:'PR2',Portfolio_ID:'P1',Project_Code:'ABC'}]),'DUPLICATE_EXISTING_PROJECT_CODE'));
 test('duplicate existing codes across different Portfolios are allowed',()=>ok(PPCS_validateProjectPortfolio_(candidate('PR3','P1','XYZ'),portfolios,[{Project_ID:'PR1',Portfolio_ID:'P1',Project_Code:'ABC'},{Project_ID:'PR2',Portfolio_ID:'P2',Project_Code:'ABC'}])));
-test('project code duplicate check ignores candidate project ID only',()=>bad(PPCS_validateProjectPortfolio_(candidate('PR1','P1','ABC'),portfolios,[{Project_ID:'PR1',Portfolio_ID:'P1',Project_Code:'ABC'},{Project_ID:'PR2',Portfolio_ID:'P1',Project_Code:'ABC'}]),'DUPLICATE_EXISTING_PROJECT_CODE'));
+test('project update cannot retain a code used by another Project',()=>bad(PPCS_validateProjectPortfolio_(candidate('PR1','P1','ABC'),portfolios,[{Project_ID:'PR1',Portfolio_ID:'P1',Project_Code:'ABC'},{Project_ID:'PR2',Portfolio_ID:'P1',Project_Code:'ABC'}]),'PROJECT_CODE_CONFLICT'));
+test('project update can repair its own pre-existing duplicate code',()=>ok(PPCS_validateProjectPortfolio_(candidate('PR1','P1','NEW'),portfolios,[{Project_ID:'PR1',Portfolio_ID:'P1',Project_Code:'ABC'},{Project_ID:'PR2',Portfolio_ID:'P1',Project_Code:'ABC'}])));
 test('no mutation of supplied rows',()=>{const p=JSON.stringify(projects),r=PPCS_validateProjectPortfolio_(candidate('PR3','P1','XYZ'),portfolios,projects);ok(r);assert.strictEqual(JSON.stringify(projects),p);});
 test('handles prototype-like Portfolio IDs safely',()=>ok(PPCS_validateProjectPortfolio_(candidate('PR3','__proto__','X'),[{Portfolio_ID:'__proto__'}],[])));
 test('detects duplicate prototype-like Portfolio IDs',()=>bad(PPCS_validateProjectPortfolio_(candidate('PR3','P1','X'),[{Portfolio_ID:'__proto__'},{Portfolio_ID:'__proto__'}],[]),'DUPLICATE_PORTFOLIO_ID'));
 test('handles prototype-like existing Project IDs safely',()=>ok(PPCS_validateProjectPortfolio_(candidate('PR3','P1','X'),portfolios,[{Project_ID:'__proto__',Portfolio_ID:'P1',Project_Code:'Y'}])));
 
-console.log(passed+'/27 synthetic Project/Portfolio cases passed.');if(passed!==27)process.exitCode=1;
+console.log(passed+'/28 synthetic Project/Portfolio cases passed.');if(passed!==28)process.exitCode=1;
