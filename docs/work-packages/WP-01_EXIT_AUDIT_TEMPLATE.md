@@ -970,7 +970,7 @@ Acceptance status: source inventory only. These gaps remain WP-01 design/impleme
 
 **Evidence reviewed:** `PortfolioProjectReferenceRules.gs`, `PortfolioProjectValidationRules.gs`, `ProjectRules.gs` and their synthetic harnesses.
 
-**Result:** Portfolio candidate checks now combine documented field rules, active owner reference and server-resolved create/update ID integrity. Project candidate checks combine all documented field rules/date order, Portfolio existence, portfolio-scoped Project_Code uniqueness, Project_ID create/update semantics and active Project Manager user/membership. Existing Project rows with malformed Portfolio_ID/Project_Code or duplicate same-Portfolio Project_Code fail closed; cross-Portfolio code reuse remains allowed.
+**Result:** Portfolio candidate checks now combine documented field rules, active owner reference and server-resolved create/update ID integrity. Project candidate checks combine all documented field rules/date order, Portfolio existence, portfolio-scoped Project_Code uniqueness, Project_ID create/update semantics and active Project Manager user/membership. Existing Project rows with malformed Portfolio_ID/Project_Code or duplicate same-Portfolio Project_Code among unaffected rows fail closed. An update may repair its own duplicate by changing the target code, while the proposed code is checked against every other row; cross-Portfolio code reuse remains allowed.
 
 **Synthetic results:** 19/19 reference cases, 23/23 composed candidate cases and 28/28 strengthened ProjectRules cases passed. With generic field-shape and Portfolio/Project field-rule harnesses, current pure validation evidence totals 127/127 isolated V8 cases.
 
