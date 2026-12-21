@@ -612,7 +612,7 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - Added post-write assignment read-back failure cases and pre-write correlated-audit, key-audit and catalogue read failure cases.
 - Tests assert that ambiguous assignment mutations do not claim success, are not blindly replayed, and remain blocked for manual review; a persisted commit is recognized idempotently.
 
-**Acceptance status:** **Partial — not passed.** The cases are present in the harness but have not been executed after the additions. Node CLI, Apps Script, Sheets, real repository adapter, LockService, concurrency and live integration remain untested.
+**Acceptance status:** **Partial — isolated synthetic tests passed.** The 31 service cases passed 31/31 in an isolated JavaScript runtime. The companion resolver, write-planner and recovery-planner suites passed 24/24, 34/34 and 23/23 respectively (112/112 total). Node CLI, Apps Script, Sheets, real repository adapter, LockService, concurrency and live integration remain untested.
 
 **Defects / risks / dependencies remaining:**
 - No production or development Google Sheets adapter exists.
