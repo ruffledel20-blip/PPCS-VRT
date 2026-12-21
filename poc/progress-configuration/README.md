@@ -184,3 +184,25 @@ The fake repository supplies the new envelope; this is not evidence that a real 
 
  
 **Mapping integrity correction:** The assignment read validator now also rejects duplicate logical Assignment_ID values and requires the logical row ID set to match the physical mapping ID set exactly. Added a regression case. Updated results: finalizer 18/18; service 39/39; planner 31/31; classifier 24/24; combined **112/112** isolated JavaScript cases. No real adapter or Google runtime was tested.
+
+## Atomic service orchestration integration (2026-12-21)
+
+The outer ProgressConfigurationService.gs now supports a trusted server-side `commitStrategy` setting. When set to `ATOMIC_BATCH`, it requires the candidate atomic finalizer, trusted development spreadsheet/sheet IDs and the repository batchUpdate port. Missing pieces fail closed. The service retains identity verification, account status, permission/scope checks, lock acquisition/release, request idempotency, unresolved-key recovery checks and PREPARED audit creation. After PREPARED, it invokes the atomic finalizer under the same lock. It does not invoke the staged Draft/close/activate/commit methods and has no staged fallback in atomic mode.
+
+The integrated synthetic tests now cover:
+- New assignment and replacement, both committed by one batch.
+- Confirmation of a lost batch response through authoritative read-back, without replay.
+- Same-request idempotency and rejection of changed request details.
+- Verified identity and permission gates.
+- Lock contention and guaranteed release after acquired lock.
+- Missing atomic adapter and invalid physical mapping fail-closed behavior.
+- Rejected batch outcome, recovery marker and no staged fallback.
+
+Updated isolated JavaScript results:
+- Integrated service: **49/49**
+- Batch planner: **31/31**
+- Batch classifier: **24/24**
+- Atomic finalizer: **18/18**
+- **Combined: 122/122**
+
+This is synthetic service integration only. The fake repository simulates Sheets batch behavior and physical row mapping. No Node CLI, Apps Script, real Sheets API, real adapter, LockService, concurrency test or Google resource was used. The external identity/private central data access blocker and direct-editor concurrency limitation remain unresolved. No production data, deployment, sharing change or paid service was used.
