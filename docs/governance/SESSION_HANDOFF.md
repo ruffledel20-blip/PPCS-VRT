@@ -1399,3 +1399,10 @@ Supabase Free (500 MB PostgreSQL) can pause after seven days of low activity and
 **Disposition:** Cloudflare Workers Free + D1 is a candidate for the next bounded architecture comparison only. No platform selected, account created, resource provisioned, billing linked, deployment performed, data transferred or test run. No charge incurred. Do not upgrade or enable billing. A synthetic proof requires separate explicit user authorization and a confirmed $0 route.
 
 WP-01/G04 remains OPEN pending complete expected-density and storage-byte modelling, identity/authorization and document-access feasibility, backup/restore feasibility, and bounded evidence. WP-01 remains OPEN; WP-02 remains gated by the formal user-accepted WP-01 Exit Audit; WP-09 remains the final integrated live testing and acceptance stage. Continue on development only; main remains untouched.
+
+
+## 50. WP-01 10-baseline density sensitivity — 2026-12-21
+
+The capacity plan now also applies the approved 10 baseline versions/project (50 complete baselines) to the illustrative uniform WBS occupancy factors. The ten-table subtotal is 99,892 cells at 10%, 665,542 at 25%, 8,462,692 at 50%, 41,022,592 at 75%, and 127,223,992 at 100%. The 75% case exceeds the 20-million-cell Sheets limit before the other 36 tables, retained history and allocated grids are included. The 50% case is not a pass; omitted components remain unquantified. These are sensitivity calculations, not an expected-use forecast.
+
+The one-baseline sensitivity remains separately documented as a break-even view. Use the 10-baseline table as the primary sensitivity because 10 versions/project is the approved workload assumption. WP-01/G04 remains OPEN. No capacity test, account/resource creation, deployment, migration, production change, billing or paid service occurred.
