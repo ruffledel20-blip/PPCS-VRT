@@ -620,3 +620,14 @@ The candidate finalizer is not integrated into ProgressConfigurationService.gs. 
 **Service integration disposition:** Do not replace the staged service yet. Preserve its verified identity/authorization, script lock and finally release, request idempotency, unresolved-key checks and PREPARED audit creation. Integration requires a verified physical row-mapping contract, explicit outcome translation and no staged-write fallback. The candidate finalizer remains separate.
 
 WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
+
+## WP-01 candidate physical row-mapping envelope (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D57 | Define and enforce the candidate adapter's physical row-mapping envelope, binding a prior assignment ID to its physical row index from the same authoritative read | ProgressConfigurationBatchCommitService.gs; persistence contract section 23; fake-repository harness | Complete — source boundary defined; actual adapter absent |
+| AC-83 | Require exact spreadsheet/sheet identity, canonical ordered headers, matching read ID, one-to-one record/row mappings and unique physical row indices; derive the prior row index from the same preflight envelope rather than caller input | Candidate finalizer 17/17; existing service 39/39; batch planner 31/31; batch classifier 24/24 (111/111 total) in isolated JavaScript runtime | Partial — fake-repository envelope only; actual adapter and Google runtime remain unverified |
+
+**AC-83 evidence boundary:** The finalizer now checks the spreadsheet ID, assignment and audit sheet IDs, header row, exact 15-column assignment and 9-column audit header order, physical mapping count, unique record IDs/row indices and mapping read IDs. The prior row index is derived from the same assignment read envelope. The fake repository constructs these fields; no real adapter has demonstrated that it reads and maps the actual workbook correctly. A direct Editor can still alter rows after preflight. No Node CLI, Apps Script, Sheets API, LockService or concurrent-edit test was performed.
+
+WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
