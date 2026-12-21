@@ -1521,3 +1521,11 @@ The proposed expected-density/alternative-platform questionnaire is withdrawn. A
 - Reaffirmed accepted DEC-038/DEC-039 direct-edit risk and DEC-045 external link destination-permission boundary.
 - Transferred production sessions/full permissions to WP-02; portfolio/project operations to WP-03; WBS/scheduling to WP-04; progress to WP-05; controls to WP-06; finance to WP-07; reporting to WP-08; final integrated/live acceptance to WP-09.
 - **WP01-G07 is PASS** for named ownership and destination completeness. The underlying user dependencies remain open at G03/G04/G05. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+
+## 61. WP-01-G04 exact capacity-stop boundary clarification (2026-12-21)
+
+- Tightened the Google-native capacity-stop design and synthetic plan without changing DEC-050/DEC-052: 70/80/90/95% remain warning bands; 100% or the applicable hard limit is the stop.
+- Defined preflight: reject before the first mutation when current usage is at the hard limit or projected post-operation usage would reach/exceed it. For Sheets, calculate allocated cells across every tab and projected grid after the proposed expansion; do not consume the final capacity and then attempt a success/audit write.
+- Defined measurable-resource recovery clearance: fresh correct-context measurement below 95% plus enough headroom for the next intended operation. Opaque Apps Script quotas remain UNAVAILABLE; require evidence the quota condition cleared rather than assuming reset.
+- No workload, retention, platform, cost, or approved maximum changed. No runtime test or live Google measurement was performed. WP01-G04 remains OPEN pending user review/acceptance of the design and evidence boundary; WP-01 remains OPEN, WP-02 gated, WP-09 final.
