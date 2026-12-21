@@ -694,3 +694,12 @@ The approved backup policy remains weekly manual initiation, 12-week retention, 
 - No automatic backup deletion is authorized. At 12 weeks, packages are flagged for owner review; manual deletion requires a newer verified backup and explicit confirmation of exact package(s).
 
 This is a technical clarification of the existing zero-cost backup decision, not a change to DEC-047 or DEC-052. No API was enabled, no account storage was measured, and no backup/restore was run.
+
+
+## DEC-052 implementation evidence disposition — user reaffirmation (2026-12-21)
+
+The user reaffirmed that the MASTER PROMPT controls: PPCS must use only Google Apps Script, Google Sheets, existing Google Drive capacity and GitHub Free. No alternative platform, paid service, storage/quota purchase, billing activation, retention reduction or scope reduction is permitted. The application must notify at the approved thresholds where resource usage is reliably measurable and cease normal operations at the applicable hard limit through CAPACITY STOP.
+
+The WP-01 capacity evidence is closed as a bounded documentary feasibility finding, not as a capacity guarantee. The approved maximum-density WBS plus one complete baseline per project exceeds the 20-million-cell Sheets ceiling before the remaining tables/history/grid are counted. This is a conditional upper-bound NO-GO, not a typical-use forecast. No typical density or unsupported performance threshold is invented. Actual operations must preflight measured and projected capacity; opaque Apps Script quotas remain UNAVAILABLE and stop on authoritative quota errors. The earlier unapproved proposal to require recovery below 95% is withdrawn; recovery requires fresh evidence that the applicable hard-limit condition has cleared and the next projected operation fits.
+
+This disposition does not authorize source implementation, account inspection, resource creation, backup/restore, deployment, production data access/change, billing or paid services. WP01-G04 is PASS for bounded documentary feasibility/design only; runtime performance/concurrency and final integrated/live validation remain in the authorized sequence/WP-09. The designated backup-owner's actual total Google Account storage remains unverified pending owner-provided evidence under BACKUP_AND_RECOVERY_DESIGN.md section 16; WP01-G05 remains OPEN.
