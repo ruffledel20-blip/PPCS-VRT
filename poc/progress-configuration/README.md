@@ -181,3 +181,6 @@ Updated combined isolated JavaScript results:
 - **Total: 111/111**
 
 The fake repository supplies the new envelope; this is not evidence that a real Google Sheets adapter has correctly mapped records to physical rows. The adapter must build logical rows and physicalRows from the same authoritative sheet scan. Direct spreadsheet Editors can still change or insert rows after preflight; no compare-and-swap guarantee exists. The candidate remains separate from the existing staged service. No Node CLI, Apps Script, Google API request, real adapter, workbook, deployment, production data or paid service was used.
+
+ 
+**Mapping integrity correction:** The assignment read validator now also rejects duplicate logical Assignment_ID values and requires the logical row ID set to match the physical mapping ID set exactly. Added a regression case. Updated results: finalizer 18/18; service 39/39; planner 31/31; classifier 24/24; combined **112/112** isolated JavaScript cases. No real adapter or Google runtime was tested.
