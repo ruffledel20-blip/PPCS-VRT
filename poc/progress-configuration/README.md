@@ -13,3 +13,6 @@ The resolver expects a trusted server adapter to load the relevant rows and supp
 The method catalogue's `Is_Active` flag controls whether a method/version may be newly assigned. An already-active assignment may continue to use its pinned catalogue version if that version remains present; deactivating a catalogue entry must not silently rewrite existing history. Assignment status must be Active and the assignment must be effective on the reporting date.
 
 This is isolated synthetic source evidence only. Apps Script runtime, Sheets integration, authorization, locking/concurrency, migration and WP-09 live validation remain untested.
+
+
+The current harness contains 24 cases. They were executed against the actual resolver and test body in an isolated JavaScript runtime. The Node CLI command is documented but has not yet been run in a Node process.
