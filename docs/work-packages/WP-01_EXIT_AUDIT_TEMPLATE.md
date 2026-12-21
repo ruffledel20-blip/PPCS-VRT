@@ -927,3 +927,14 @@ Result: pure helpers exist for project/portfolio integrity, WBS sibling sequence
 Gaps: no dedicated validator/service found for identity/user lifecycle, roles/membership/permission scope, calendar/holiday administration, milestone lifecycle, baseline snapshots/approval transitions, document/version access, project-controls/finance, backup/restore or general operation-journal recovery. Project date/status/manager membership and complete WBS parent-chain validation also need explicit coverage.
 
 Acceptance status: source inventory only. These gaps remain WP-01 design/implementation work. No live or integrated test was performed; WP-01 remains OPEN and WP-02 remains gated.
+
+
+## WP-01 Exit Audit — database integrity and validator-to-test matrix (2026-12-21)
+
+**Evidence reviewed:** `docs/database/WP-01_DATABASE_INTEGRITY_VALIDATION_MATRIX.md`, both canonical data dictionaries, `PHYSICAL_COLUMN_REGISTER.md`, `SetupDatabase.gs`, and the existing validator source inventory.
+
+**Result:** an initial source-derived matrix now covers all 44 physical tables. It maps documented identifiers, explicit unique/composite keys, relationships, conditional fields, date/effective-period and workflow rules, current helper coverage, missing server-side service areas and minimum synthetic positive/negative test cases. Cross-table requirements for typed references, same-project ownership, role/membership separation, append-only history, immutable snapshots, lock/re-read concurrency, idempotency and recovery are also recorded.
+
+**Limitations / open items:** this is an initial design inventory, not a fully approved implementation specification. Unspecified natural keys, maximum text lengths, numeric precision, enum/catalogue governance, risk scoring, deliverable/review workflows, milestone rules, adjustment uniqueness and other listed decisions remain open. No new validator was implemented and no synthetic test was executed. The matrix does not establish a working Sheets-backed service.
+
+**Audit conclusion:** WP01-D68 is complete as a documentation inventory only. WP-01 remains OPEN; this entry does not pass the formal WP-01 exit audit or authorize WP-02. WP-09 remains reserved for final integrated/live testing and acceptance. No Google resource, runtime, deployment, production data or paid service was used.
