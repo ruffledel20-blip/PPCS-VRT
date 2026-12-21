@@ -123,3 +123,10 @@ AC-28 remains Pending. A documented data model is not proof of secure identity v
 | AC-29 | User-initiated backup package, independent manifest, verification checks, safe test restore and explicit production-restore authorization are defined and demonstrated in a non-live environment | `docs/governance/BACKUP_AND_RECOVERY_DESIGN.md`, Backup_Events schema/data dictionary and non-live restore evidence | Pending |
 
 AC-29 remains Pending. The design document is not evidence that a backup or restore has been performed. Backup frequency, retention duration and recovery objectives remain open user decisions.
+
+
+## Additional WP-01 acceptance criterion — canonical schema reconciliation
+
+| AC-30 | Database schema, field dictionary and supporting design documents use one consistent canonical definition for every table, field, relationship, status and calculation input, with superseded/duplicate definitions explicitly retired | Reconciled `DATABASE_SCHEMA.md`, `DATA_DICTIONARY.md`, project-controls dictionary, progress framework, scheduling design and documented schema review | Pending |
+
+AC-30 remains Pending until the canonical inventory and field-level definitions are fully reconciled and reviewed. This documentation check is not application testing.
