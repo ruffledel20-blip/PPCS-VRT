@@ -695,10 +695,18 @@ undefined
 - Rechecked live `development` branch before continuing; at session start it was `cc042eafcc19a33f49aded3fed63e014a050f2a6`. Branch list remained `development` plus inactive `main`; no additional branch used.
 - Reviewed the progress configuration persistence contract and actual physical schemas for Feature_Catalog, Action_Catalog, Permission_Catalog, Security_Audit and Progress_Method_Assignments.
 - Added `ProgressConfigurationRecoveryRules.gs`, a pure recovery planner for prepared transactions. It classifies fresh rows into Record Failed, Close Prior, Activate New, Append Commit, Already Committed/Failed, or Manual Review. It detects duplicate/missing rows, changed prepared values, wrong actors/correlation, unexpected prior end dates, unresolved audit states and unexpected active overlaps.
-- Added `poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js`. Twenty-two synthetic cases executed against the actual helper and test body in an isolated JavaScript runtime: 22/22 passed. Source and harness syntax parsed. This was not Node CLI, Apps Script, Sheets, LockService or recovery execution.
+- Added `poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js`. Twenty-two synthetic cases executed against the actual helper and test body in an isolated JavaScript runtime: 23/23 passed. Source and harness syntax parsed. This was not Node CLI, Apps Script, Sheets, LockService or recovery execution.
 - Defined the progress configuration permission pair as Feature_Code `PROGRESS` + Action_Code `CONFIGURE`, represented by exactly one active Permission_Catalog Feature_ID/Action_ID combination. Permission_ID must be resolved from the actual row, not hard-coded. The pair is separate from ordinary progress viewing, editing or submitting and remains subject to project membership and mandatory restrictions.
 - Updated `docs/architecture/PROGRESS_CONFIGURATION_PERSISTENCE_CONTRACT.md`, `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`, progress POC README, Work Package register and WP-01 Exit Audit with WP01-D43 / AC-70 and WP01-D44 / AC-71.
 - No catalogue rows were inserted. No Apps Script service, Google resource, workbook, deployment, sharing setting or script property was created or modified. No production data accessed; no paid service or billing activation.
 - WP-01 remains open and not ready for exit. WP-02 remains gated; WP-09 remains final live testing/verification/acceptance.
 
 **Next step:** Perform a design consistency review across the progress resolver, write planner, recovery helper, persistence contract and physical schema. Resolve any mismatch before beginning an isolated server adapter. Keep Google resource creation, Apps Script integration and any deployment on hold until the identity/data-access blocker is resolved and the user explicitly approves a zero-cost test.
+
+
+## 59. Progress configuration recovery cross-check (2026-12-21)
+
+- Hardened `ProgressConfigurationRecoveryRules.gs` so all audit events sharing a Correlation_ID are bound to the exact expected Assignment_ID and `Resource_Type=Progress_Method_Assignment`; a correlation reused for a different assignment is rejected.
+- Added a synthetic mismatch case. The recovery harness now passes 23/23 cases in an isolated JavaScript runtime.
+- Re-ran all progress configuration helper harnesses together: resolver 24/24, write planner 34/34, recovery planner 23/23. All three source files and harnesses passed syntax parsing. These remain isolated JavaScript runtime checks, not Node CLI, Apps Script, Sheets, LockService or live tests.
+- The current design pair remains `PROGRESS + CONFIGURE`; no Permission_Catalog rows were inserted. WP-01 remains open and WP-02 gated.
