@@ -78,7 +78,7 @@ function _ppcsBatchRecoveryPreparedValid_(event, tx) {
       event.Actor_User_ID !== tx.actorUserId) return false;
   var details = _ppcsBatchRecoveryDetails_(event);
   var saved = details && details.Transaction;
-  return !!details && details.State === 'PREPARED' && !!saved &&
+  return !!details && details.Stage === 'PREPARED' && !!saved &&
     saved.Correlation_ID === tx.correlationId &&
     saved.Actor_User_ID === tx.actorUserId &&
     saved.New_Assignment &&
@@ -94,7 +94,7 @@ function _ppcsBatchRecoveryCommittedValid_(event, tx) {
       event.Actor_User_ID !== tx.actorUserId) return false;
   var details = _ppcsBatchRecoveryDetails_(event);
   var saved = details && details.Transaction;
-  return !!details && details.State === 'COMMITTED' && !!saved &&
+  return !!details && details.Stage === 'COMMITTED' && !!saved &&
     saved.Correlation_ID === tx.correlationId &&
     saved.Actor_User_ID === tx.actorUserId &&
     saved.New_Assignment &&
