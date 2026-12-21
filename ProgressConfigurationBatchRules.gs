@@ -35,6 +35,17 @@ function _ppcsProgressBatchValidId_(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function _ppcsProgressBatchValidDate_(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  var parts = value.split('-').map(Number);
+  var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  return date.getUTCFullYear() === parts[0] && date.getUTCMonth() === parts[1] - 1 && date.getUTCDate() === parts[2];
+}
+
+function _ppcsProgressBatchValidTimestamp_(value) {
+  return typeof value === 'string' && value.trim().length > 0 && Number.isFinite(Date.parse(value));
+}
+
 function _ppcsProgressBatchRow_(record, headers, numericFields) {
   if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
   var keys = Object.keys(record);
@@ -113,12 +124,14 @@ function planPpcsProgressConfigurationFinalBatch(input) {
       !_ppcsProgressBatchValidId_(assignment.Assignment_Scope) ||
       !_ppcsProgressBatchValidId_(assignment.Method_Code) ||
       !_ppcsProgressBatchValidId_(assignment.Formula_Version) ||
-      !_ppcsProgressBatchValidId_(assignment.Effective_From) ||
+      (!_ppcsProgressBatchValidDate_(assignment.Effective_From)) ||
+      (assignment.Effective_To !== '' && !_ppcsProgressBatchValidDate_(assignment.Effective_To)) ||
+      (assignment.Effective_To && assignment.Effective_To < assignment.Effective_From) ||
       !Number.isInteger(assignment.Configuration_Version) ||
       assignment.Configuration_Version < 1 ||
       !_ppcsProgressBatchValidId_(assignment.Configured_By) ||
       assignment.Configured_By !== input.actorUserId ||
-      !_ppcsProgressBatchValidId_(assignment.Configured_At)) {
+      !_ppcsProgressBatchValidTimestamp_(assignment.Configured_At)) {
     return _ppcsProgressBatchFailure_('The new assignment is incomplete, not Active, or has invalid trusted actor/version fields.');
   }
   if (assignment.Target_Type === 'Project' && _ppcsProgressBatchText_(assignment.Target_ID) !== '') {
@@ -134,10 +147,23 @@ function planPpcsProgressConfigurationFinalBatch(input) {
       event.Resource_Type !== 'Progress_Method_Assignment' ||
       event.Resource_ID !== assignment.Assignment_ID ||
       event.Result !== 'Success' ||
-      !_ppcsProgressBatchValidId_(event.Event_At) ||
+      !_ppcsProgressBatchValidTimestamp_(event.Event_At) ||
       event.Correlation_ID !== input.correlationId ||
-      !_ppcsProgressBatchValidId_(event.Safe_Details)) {
+      typeof event.Safe_Details !== 'string' || !event.Safe_Details.trim()) {
     return _ppcsProgressBatchFailure_('The COMMITTED audit event does not exactly identify the new assignment, actor and request.');
+  }
+
+  var safeDetails;
+  try { safeDetails = JSON.parse(event.Safe_Details); }
+  catch (ignore) { return _ppcsProgressBatchFailure_('The COMMITTED audit details are not valid JSON.'); }
+  var savedTransaction = safeDetails && safeDetails.Transaction;
+  if (!safeDetails || safeDetails.State !== 'COMMITTED' || !savedTransaction ||
+      savedTransaction.Correlation_ID !== input.correlationId ||
+      savedTransaction.Actor_User_ID !== input.actorUserId ||
+      !savedTransaction.New_Assignment ||
+      savedTransaction.New_Assignment.Assignment_ID !== assignment.Assignment_ID ||
+      !_ppcsProgressBatchSameKey_(savedTransaction.New_Assignment, assignment)) {
+    return _ppcsProgressBatchFailure_('The COMMITTED audit details do not contain the matching transaction snapshot.');
   }
 
   var assignmentCells = _ppcsProgressBatchRow_(
@@ -160,8 +186,7 @@ function planPpcsProgressConfigurationFinalBatch(input) {
         old.Project_ID !== assignment.Project_ID ||
         !_ppcsProgressBatchSameKey_(old, assignment) ||
         _ppcsProgressBatchText_(old.Effective_To) !== _ppcsProgressBatchText_(prior.expectedEffectiveTo) ||
-        typeof prior.newEffectiveTo !== 'string' ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(prior.newEffectiveTo) ||
+        !_ppcsProgressBatchValidDate_(prior.newEffectiveTo) ||
         prior.newEffectiveTo >= assignment.Effective_From) {
       return _ppcsProgressBatchFailure_('The prior assignment row mapping, key, status or expected close-date precondition is invalid.');
     }
