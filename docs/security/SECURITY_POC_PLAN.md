@@ -121,3 +121,18 @@ Important additional POC requirements:
 - Test server-side session expiry, logout, rotation, replay and revocation. Every protected operation must re-check current user status, membership and permission.
 - Test private file delivery using small synthetic files and bounded server-mediated transfer only. Apps Script ContentService is textual; `google.script.run` supports primitive/string/object values but not arbitrary binary Blob return values. Base64 delivery is a test hypothesis, not an accepted design.
 - No POC or deployment was performed by this research update. AC-24, AC-25 and AC-27 remain Pending.
+
+
+## 10. Public Web App and link-editable database preference — synthetic assessment extension
+
+The user prefers the Web App to be accessible to anyone with its link and is willing to configure the Google Sheets database as Anyone with the link — Editor, while not intentionally giving the spreadsheet URL to users. Assess this as a separate design option; do not assume it removes the need for authentication or authorization.
+
+Required synthetic checks:
+- PUB-01: A visitor opens the public Web App URL without an authenticated session. Only the application shell/sign-in entry point is returned; no user, portfolio, project, document or database data is exposed.
+- PUB-02: A valid registered synthetic user receives only the data permitted by current server-side membership and feature/action permissions.
+- PUB-03: Unknown, disabled, suspended and expired-session visitors receive no protected data.
+- PUB-04: Inspect browser source, client-side state, network responses and safe logs to confirm the spreadsheet URL, owner credentials, tokens and unrestricted Drive URLs are not exposed.
+- PUB-05: Attempt browser-tampered User_ID, role, Project_ID and record IDs; the server must ignore untrusted identity/scope values and deny unauthorized access.
+- PUB-06: If, and only if, the user separately authorizes changing the sharing setting on a dedicated synthetic spreadsheet, demonstrate that anyone obtaining its URL can directly edit it outside PPCS. Do not use the real database. Record the exact consequences and restore/delete only test resources created for this isolated experiment, subject to the user's authorization and safe cleanup.
+
+A link-editable spreadsheet is not protected by the Web App's login or permission checks. Not distributing its URL is not an access-control mechanism. No production sharing settings may be changed as part of this POC. No test resource sharing setting may be changed without explicit user authorization.
