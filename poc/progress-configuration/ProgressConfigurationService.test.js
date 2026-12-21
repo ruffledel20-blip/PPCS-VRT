@@ -11,6 +11,12 @@ function _ppcsServiceTestAssert_(condition, message) {
   if (!condition) throw new Error('FAIL: ' + message);
 }
 
+function _ppcsServiceTestRead_(rows, name) {
+  return { rows: rows, complete: true, source: 'AUTHORITATIVE',
+    readId: 'SYNTHETIC-' + name + '-' + String(rows.length),
+    readAt: '2026-12-21T10:00:00.000Z' };
+}
+
 function _ppcsServiceTestPorts_(options) {
   options = options || {};
   var state = { assignments: (options.assignments || []).map(function(x) { return Object.assign({}, x); }), events: [], readAssignmentsCalls: 0 };
@@ -39,21 +45,21 @@ function _ppcsServiceTestPorts_(options) {
         if (options.failReadAssignmentsAtCall === state.readAssignmentsCalls) {
           throw new Error('Synthetic assignment read failure at call ' + state.readAssignmentsCalls);
         }
-        return state.assignments.map(function(x) { return Object.assign({}, x); });
+        return _ppcsServiceTestRead_(state.assignments.map(function(x) { return Object.assign({}, x); }), 'assignments');
       },
       readCatalogue: function() {
         if (options.failReadCatalogue) throw new Error('Synthetic catalogue read failure');
-        return (options.catalogue || [{
+        return _ppcsServiceTestRead_((options.catalogue || [{
         Method_Code: 'AUTOMATIC_WEIGHTED',
         Formula_Version: '1.0',
         Method_Category: 'ROLLUP',
         Is_Active: true
-      }]).map(function(x) { return Object.assign({}, x); });
+      }]).map(function(x) { return Object.assign({}, x); }), 'catalogue');
       },
       readAuditEvents: function(correlationId) {
         if (options.failReadAuditEvents) throw new Error('Synthetic correlated audit read failure');
-        return state.events.filter(function(x) { return x.Correlation_ID === correlationId; })
-          .map(function(x) { return Object.assign({}, x); });
+        return _ppcsServiceTestRead_(state.events.filter(function(x) { return x.Correlation_ID === correlationId; })
+          .map(function(x) { return Object.assign({}, x); }), 'correlation-audit');
       },
       readAuditEventsForKey: function(projectId, targetType, targetId, scope) {
         if (options.failReadAuditEventsForKey) throw new Error('Synthetic key audit read failure');
@@ -69,9 +75,9 @@ function _ppcsServiceTestPorts_(options) {
           return row.Project_ID === projectId && row.Target_Type === targetType &&
             (row.Target_ID || '') === (targetId || '') && row.Assignment_Scope === scope;
         }).map(function(event) { return event.Correlation_ID; });
-        return state.events.filter(function(event) {
+        return _ppcsServiceTestRead_(state.events.filter(function(event) {
           return correlations.indexOf(event.Correlation_ID) >= 0;
-        }).map(function(x) { return Object.assign({}, x); });
+        }).map(function(x) { return Object.assign({}, x); }), 'key-audit');
       },
       appendAssignment: function(row) {
         state.assignments.push(Object.assign({}, row));
@@ -129,6 +135,33 @@ function _ppcsServiceTestRequest_(overrides) {
 function runPpcsProgressConfigurationServiceTests() {
   var passed = 0;
   function test(name, fn) { fn(); passed += 1; }
+
+  test('plain-array repository responses are rejected as unverifiable', function() {
+    var f = _ppcsServiceTestPorts_();
+    f.ports.repository.readAuditEvents = function() { return []; };
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ARRAY-READ' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'plain array cannot certify complete audit history');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment may be written');
+  });
+  test('repository read explicitly marked incomplete is rejected before writes', function() {
+    var f = _ppcsServiceTestPorts_();
+    f.ports.repository.readAuditEvents = function() {
+      return { rows: [], complete: false, source: 'AUTHORITATIVE', readId: 'R1', readAt: '2026-12-21T10:00:00.000Z' };
+    };
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-INCOMPLETE-READ' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'incomplete history must stop processing');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment may be written');
+  });
+  test('repository read without read identity or timestamp is rejected', function() {
+    var f = _ppcsServiceTestPorts_();
+    f.ports.repository.readAuditEvents = function() {
+      return { rows: [], complete: true, source: 'AUTHORITATIVE' };
+    };
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-UNATTESTED-READ' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'unattested read must stop processing');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment may be written');
+  });
+
   test('commits a new assignment in staged order', function() {
     var f = _ppcsServiceTestPorts_();
     var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_(), f.ports);
