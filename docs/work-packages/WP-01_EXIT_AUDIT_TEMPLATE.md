@@ -938,3 +938,16 @@ Acceptance status: source inventory only. These gaps remain WP-01 design/impleme
 **Limitations / open items:** this is an initial design inventory, not a fully approved implementation specification. Unspecified natural keys, maximum text lengths, numeric precision, enum/catalogue governance, risk scoring, deliverable/review workflows, milestone rules, adjustment uniqueness and other listed decisions remain open. No new validator was implemented and no synthetic test was executed. The matrix does not establish a working Sheets-backed service.
 
 **Audit conclusion:** WP01-D68 is complete as a documentation inventory only. WP-01 remains OPEN; this entry does not pass the formal WP-01 exit audit or authorize WP-02. WP-09 remains reserved for final integrated/live testing and acceptance. No Google resource, runtime, deployment, production data or paid service was used.
+
+
+## WP-01 Exit Audit — generic record-shape validator (2026-12-21)
+
+**Evidence reviewed:** `RecordValidationRules.gs`, `poc/record-validation/RecordValidationRules.test.js` and `docs/database/RECORD_VALIDATION_CONTRACT.md`.
+
+**Result:** a reusable pure helper now validates candidate record shape against a non-empty server-owned field specification. It supports required/optional fields, nullability, blank text, exact scalar types, finite numbers and configured bounds, integer constraints, text lengths when explicitly supplied, exact enum membership, Gregorian dates, ISO timestamps with explicit timezone, array/object shape and unknown-field rejection. No coercion or normalization is performed.
+
+**Synthetic result:** 39/39 cases passed in an isolated JavaScript V8 runtime using the exact committed source and harness with minimal Node built-in shims.
+
+**Limitations:** no table-specific schemas were added. The helper does not validate foreign keys, same-project ownership, composite uniqueness, effective periods, workflow transitions, authorization, locking, persistence, audit or Sheets adapters. No Apps Script or Google service execution occurred. This does not pass any table's complete integrity gate or the formal WP-01 exit audit.
+
+**Audit conclusion:** WP01-D69 is complete for the reusable pure validation helper and its synthetic cases only. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
