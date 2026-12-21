@@ -1007,3 +1007,24 @@ undefined
 **Validation boundary:** Source review only. No Apps Script execution, synthetic A/B/C account test, spreadsheet read/write, independent signature verification, deployment, OAuth client creation, resource creation, sharing change, production access or paid service was performed. Expected audience must be obtained from the exact project's OAuth configuration, never guessed; if that requires billing or a paid resource, stop and ask. The stable subject fingerprint is exposed only in this synthetic POC for account comparison and allowlist setup; it is not a production credential.
 
 **WP-01 status:** OPEN. Identity runtime proof, workbook access, external document isolation, capacity/concurrency and backup/recovery evidence remain pending. WP-02 remains gated. WP-09 remains reserved for final integrated/live validation and acceptance. Continue source-only checks and design until the user explicitly authorizes any separate free synthetic Google setup/deployment.
+
+## 16. WP-01 Drive document isolation and execution-authority review — 2026-12-21
+
+**Repository check:** Rechecked `development` before continuing. Live head at review start was `1c7ef3ebcf820c43a4290fece9477fda5df94969`; the recursive tree was complete at 87 entries; branches remain `development` and inactive `main`; no open pull requests were found. The review reused the existing document-isolation and identity-feasibility documents rather than creating duplicate designs.
+
+**Branch-wide source finding:** No Drive document service or source implementation was found in the current repository tree/search. The Drive document model, authorization rules and transfer approach are design-only.
+
+**Technical finding:** The native identity POC proposes `USER_ACCESSING`. Apps Script then runs under the visitor's authority; the visitor does not automatically gain access to the owner's private Drive files. Switching to `USER_DEPLOYING` gives the script owner Drive authority, but the effective user and runtime-issued identity token identify the deployer, not the external visitor. The current POC does not solve this combined identity/Drive-authority problem.
+
+**Alternative assessed:** Google Drive supports individual Viewer permissions on specific files and later removal. This could provide a direct-Drive model for individually approved Client-visible files without sharing a project folder. It is not an in-Web-App-only experience: the Client can open the file directly in Drive, and access remains until all direct permissions are revoked. Each version and each direct grant must be tracked; inherited folder access and residual direct child permissions must be considered. This is not approved as a change to the current design and requires an explicit user decision.
+
+**Documentation updated on `development`:**
+- `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` section 13.
+- `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md` section 18.
+- `docs/work-packages/WORK_PACKAGES.md` WP01-D61.
+
+**Current recommendation:** Keep Drive files/folders private. Do not implement document upload/preview/download or direct ACL sharing until the identity and execution-authority design is resolved. Do not infer Drive access from the link-editable Sheets database.
+
+**Validation/cost boundary:** Official documentation and repository source review only. No Drive resource, file permission, ACL, sharing change, Apps Script project, deployment, production data, paid service or billing activation was used. No live testing was performed.
+
+**Next step:** Continue WP-01 with the remaining non-live architecture gates (capacity/concurrency and backup/recovery reconciliation), then consolidate the evidence and blockers into the WP-01 Exit Audit. Do not start WP-02 until the formal exit audit is documented and accepted. Keep WP-09 for final integrated/live validation and acceptance.
