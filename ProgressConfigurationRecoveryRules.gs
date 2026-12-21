@@ -135,7 +135,7 @@ function planPpcsProgressConfigurationRecovery(input) {
 
   var sameKeyRows = input.currentAssignments.filter(function(a) {
     return a && _ppcsRecoverySameKey_(a, expected) &&
-      a.Assignment_ID !== expected.Assignment_ID && a.Status === 'Active';
+      a.Assignment_ID !== expected.Assignment_ID && a.Assignment_ID !== tx.Prior_Assignment_ID && a.Status === 'Active';
   });
   var prior = null;
   if (tx.Prior_Assignment_ID) {
