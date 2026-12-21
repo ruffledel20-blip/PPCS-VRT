@@ -21,7 +21,7 @@ Do not silently invent these values. Record low, expected and peak values separa
 | External Client users | Client accounts with restricted project access | TBD | TBD | TBD |
 | Concurrent active users | Users performing actions at the same time | TBD | TBD | TBD |
 | Portfolios | Total portfolios in the organization | TBD | TBD | TBD |
-| Active projects (organization-wide) | User-approved planning input; fewer than 10 active projects, represented as a maximum of 9 for sizing. This is an assumption, not a proven capacity limit. Archived-project retention remains a separate row-volume input. | TBD | Up to 9 | Up to 9 |
+| Active projects (organization-wide) | Current user-approved planning assumption: 5 active projects. This is an assumption, not a proven capacity limit. Archived-project retention remains a separate row-volume input. | TBD | 5 | 5 |
 | Modules per project | Average and peak | TBD | TBD | TBD |
 | Activities per Module | Average and peak | TBD | TBD | TBD |
 | Tasks per Activity | Average and peak | TBD | TBD | TBD |
@@ -131,7 +131,7 @@ No numerical pass threshold is assumed here. Select thresholds based on the user
 
 ## 9. Current status
 
-- Workload assumptions: Active project planning input supplied — fewer than 10 active projects organization-wide (use 9 as the conservative planning ceiling for expected and peak scenarios). Other workload inputs remain TBD.
+- Workload assumptions: Current approved planning input is 1 Portfolio and 5 active Projects organization-wide (DEC-049); other workload and retention inputs remain as recorded in DEC-047 unless superseded.
 - Row/cell estimate: Not calculated; the project-count input alone is insufficient without user, WBS, history, document and retention volumes.
 - Synthetic test environment: Not created.
 - Capacity tests: Not run.
@@ -142,7 +142,7 @@ No numerical pass threshold is assumed here. Select thresholds based on the user
 
 ## 10. Next required input
 
-The active-project input is now approved for planning: fewer than 10 active projects organization-wide, represented by a maximum of 9 in expected and peak sizing scenarios. Low active-project volume and all other workload dimensions remain TBD. Do not infer user counts, WBS volumes, concurrency, retention, attachment storage or numeric performance thresholds from this project count. This assumption is not a guaranteed supported capacity. Remaining inputs must be supplied or explicitly approved before a numeric row/cell forecast or capacity test.
+The current approved active-project planning input is 5 projects in 1 Portfolio organization-wide (DEC-049). The earlier DEC-046/047 assumptions are retained for traceability only. Do not infer a guaranteed supported capacity from this count; continue modelling all other approved WBS, history, document, concurrency and backup dimensions separately.
 
 ## 11. Operation journal sizing and test coverage
 
@@ -232,7 +232,7 @@ Source review confirms that `previewDatabaseSetup()` performs inspection only an
 
 The earlier DEC-046 assumption of up to 9 active projects is retained for traceability only. The user's later consolidated response approved 10 active projects organization-wide. DEC-047 is controlling; do not use 9 in current expected or peak sizing.
 
-## 17. User-approved workload assumptions — DEC-047 (2026-12-21)
+## 17. Original consolidated workload assumptions — DEC-047 (2026-12-21; portfolio/project counts later superseded)
 
 | Dimension | Approved value |
 |---|---:|
@@ -262,11 +262,11 @@ The earlier DEC-046 assumption of up to 9 active projects is retained for tracea
 | Maximum attachment size | 15 MB |
 | Document/access history | 5 years |
 
-These are approved planning assumptions, not technical limits or performance guarantees. The internal and external account populations are planning categories; dual classification does not necessarily create a second PPCS account. Concurrent users are independent of total account count.
+These are the original DEC-047 planning assumptions, not technical limits or performance guarantees. The portfolio and active-project counts in this historical baseline were subsequently superseded by DEC-048 and DEC-049. The current controlling counts are 1 Portfolio and 5 active Projects. All other values remain in force. The internal and external account populations are planning categories; dual classification does not necessarily create a second PPCS account. Concurrent users are independent of total account count.
 
 ### WBS compounding and scenario treatment
 
-The approved WBS maxima apply independently at each parent level. If every parent were populated to its maximum, the arithmetic upper bound per project would be 20 Modules, 400 Activities, 8,000 Tasks and 160,000 Sub-Tasks. Across 10 active projects, that is 1,600,000 Sub-Tasks before audit/history and other related records. This is a severe stress bound, not a forecast or evidence that Sheets can support it. Model realistic expected density separately; do not silently reduce approved maxima. If the resulting platform feasibility is unacceptable, return with evidence and a clear decision.
+The approved WBS maxima apply independently at each parent level. If every parent were populated to its maximum, the arithmetic upper bound per project would be 20 Modules, 400 Activities, 8,000 Tasks and 160,000 Sub-Tasks. Across 5 active projects under DEC-049, that is 800,000 Sub-Tasks before audit/history and other related records. This is a severe stress bound, not a forecast or evidence that Sheets can support it. Model realistic expected density separately; do not silently reduce approved maxima. If the resulting platform feasibility is unacceptable, return with evidence and a clear decision.
 
 Map each approved input to actual physical tables, calculate table-specific rows including retained history/audit records, multiply by verified column counts, and separately account for allocated sheet grid cells and Drive attachment bytes. Do not equate header count with allocated cells or claim capacity until quota/stop-threshold analysis and authorized synthetic evidence support it.
 
@@ -346,3 +346,39 @@ The user clarified that the 10 active Projects are all contained in **1 Portfoli
 The row subtotal is four lower than section 18; the cell subtotal is 16 lower because the Portfolio table has four fewer data rows at four columns each. All other table counts are unchanged. The result still excludes the other 37 tables, allocated blank grid cells, formulas/formatting overhead and retained history.
 
 The conditional complete baseline snapshot calculation in section 18 is unchanged: it does not include Portfolio rows. This remains a maximum-density arithmetic scenario, not a forecast or capacity test. Do not treat the revised subtotal as a complete workbook forecast or as evidence that Google Sheets can support the workload. G04 remains OPEN.
+
+
+## 20. DEC-049 reduced active-project count — source-only recalculation (2026-12-21)
+
+The user narrowed the current workload assumption to **1 Portfolio containing 5 active Projects organization-wide**. This supersedes DEC-048's 10-project planning count and DEC-047's original 5-Portfolio / 10-project count for current capacity modelling. Every Project still belongs to exactly one Portfolio. All per-parent WBS maxima and all other DEC-047 workload, history, document, backup and recovery assumptions remain unchanged.
+
+### Full-density live-record calculation
+
+| Table | Full-density data rows | Columns | Cells including one header row |
+|---|---:|---:|---:|
+| Portfolios | 1 | 4 | 8 |
+| Projects | 5 | 10 | 60 |
+| Modules | 100 | 6 | 606 |
+| Activities | 2,000 | 6 | 12,006 |
+| Tasks | 40,000 | 11 | 440,011 |
+| Sub_Tasks | 800,000 | 11 | 8,800,011 |
+| Milestones | 150 | 7 | 1,057 |
+| Dependencies | 500 | 9 | 4,509 |
+| **Subtotal — these tables only** | **842,756** | — | **9,258,268** |
+
+This subtotal excludes the other 37 tables, allocated blank grid cells, formulas/formatting overhead and retained history. It is not a complete spreadsheet forecast.
+
+### Conditional full baseline snapshot scenario
+
+If each of 10 retained baseline versions in each of 5 projects snapshots every Project, Module, Activity, Task, Sub_Task and Milestone at full WBS density:
+
+- Snapshot entities per project: **168,451**.
+- Baseline_Items rows: 168,451 × 10 versions × 5 projects = **8,422,550 rows**.
+- Baseline_Items columns: **14**.
+- Baseline_Items cells including one header: **117,915,711**.
+
+This is a conditional maximum-density stress case, not a forecast. It still exceeds the 20-million-cell Google Sheets ceiling by a wide margin. The reduced live-table subtotal is below 20 million in isolation, but the remaining 37 tables, baseline snapshots, history and allocated blank grid cells must still be included before any capacity conclusion.
+
+Do not silently reduce per-parent WBS maxima, baseline versions, history or retention. Model realistic expected density separately and use the 20-million-cell limit as a hard boundary, not a target. No capacity test or Google resource operation is authorized by this calculation.
+
+**Gate:** WP01-G04 remains OPEN. AC-32 remains not demonstrated. WP-01 remains OPEN; WP-02 remains gated by the formal user-accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
