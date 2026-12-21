@@ -1349,3 +1349,14 @@ The model identifies material unresolved drivers rather than inventing expected 
 DEC-050 alert thresholds are approved, but performance-test stop criteria remain separate and unapproved. No Apps Script execution, Google resource creation, capacity test, deployment, production change or paid service was used. WP01-G04 remains OPEN; WP-01 is not ready for exit; WP-02 remains gated by accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
 
 Next action: inspect existing repository design/source for the three material unresolved multipliers (progress observation/calculation granularity, baseline snapshot selection, and audit/operation-history retention) before asking the user for any remaining decisions. Continue on development only; leave main untouched.
+
+
+## 44. WP-01 continuation — progress/baseline/history design gaps isolated (2026-12-21)
+
+A focused repository-wide review of the progress framework, data dictionary, baseline/scheduling design and operation persistence contract found that weekly reporting does not itself require one progress observation for every WBS item every week. Progress_Observations are dated user inputs at Module/Activity/Task/Sub_Task level; Progress_Calculation_History is append-only per calculated/approved result, with no fixed weekly calculation trigger. Therefore the 208.0m Sub_Task-only and 218.4m Task-plus-Sub_Task figures remain conditional stress cases, not forecasts.
+
+The current baseline design defines immutable Baseline_Items for Project, Module, Activity, Task, Sub_Task and Milestone. It does not close whether every entity is always included; 8,422,550 rows remains conditional on full-density snapshots for all 10 versions across 5 projects. The schedule design expects dependency relationship/lag preservation in baselines, but the current physical Baseline_Items schema does not visibly contain those fields or a separate baseline-dependency table. This requires reconciliation before schema approval.
+
+Auth_Sessions are explicitly retained and not physically deleted. Several other event/history tables have append-only or historical semantics but no approved numeric retention period. Access_Audit is for Administrator role/permission/scope changes; Document_Access_Events is the separate document access log. Twelve-week backup retention is not application-record retention.
+
+Next bounded action: prepare one consolidated decision set only for the remaining material gaps: progress capture trigger/granularity, baseline snapshot inclusion and dependency representation, and history retention/archival. WP01-G04 remains OPEN; no capacity test, runtime resource, deployment, production change or paid service used.
