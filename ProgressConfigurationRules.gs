@@ -201,7 +201,8 @@ function resolvePpcsProgressConfiguration(input) {
     return _ppcsProgressConfigNotResolved_('Configuration_Version must be a positive whole number.');
   }
 
-  var methodError = _ppcsProgressConfigValidateMethod_(selected, input.catalogue, requiredScope);
+  var expectedCategory = requiredScope === 'LEAF_DEFAULT' ? 'LEAF' : 'ROLLUP';
+  var methodError = _ppcsProgressConfigValidateMethod_(selected, input.catalogue, expectedCategory);
   if (methodError) return _ppcsProgressConfigNotResolved_(methodError);
 
   return {
