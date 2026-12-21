@@ -368,3 +368,21 @@ The selected architecture is the user's accepted DEC-038/DEC-039 model: Apps Scr
 DEC-045 defines the document-link model: PPCS authorizes a specific external repository/document link before showing it to a Client; the Client opens the destination directly, and the destination's own login/file permissions continue to apply. This does not require PPCS to expose its private central Drive or make destination links public.
 
 **WP-01-G03 feasibility disposition: PASS recommended.** The synthetic evidence supports the selected zero-cost identity + link-editable Sheets access path and the external-link authorization/display boundary. It is not a production security certification, does not prove Restricted-workbook access, and does not close WP-02 or WP-09. The real database sharing settings remain unchanged. No production data, paid service or billing activation was used.
+
+
+## 20. DEC-055 — username/password and Google-account Client access (2026-12-22)
+
+The user clarified that external Clients are not required to all use Google accounts. The Administrator identifies the sign-in identity for each Client PPCS account and assigns its Client role and permissions. Required sign-in options are PPCS-managed username/password and a verified Google account identity.
+
+The existing POC evidence in section 19 remains valid only for the tested signed-in Google-account configuration. It does not demonstrate:
+- a Client signing in with a PPCS username/password and no Google account;
+- anonymous access to the Apps Script Web App;
+- a deployment setting that admits username/password-only users;
+- safe database access when the request has no Google identity under USER_ACCESSING; or
+- an alternative owner-executed model with complete server-side identity/session/permission enforcement.
+
+G03 must now assess these deployment and execution dependencies for both methods within the fixed Google Apps Script + Google Sheets + existing Drive + GitHub Free stack. A login form by itself does not prove the Apps Script Web App can be reached without Google sign-in. Do not change the accepted stack or silently drop username/password. If the fixed stack cannot support one of the required methods safely at zero cost, present the exact technical no-go and trade-off for user decision.
+
+For username/password, no plaintext or reversibly encrypted password storage is permitted. Before implementation, define a vetted salted, deliberately expensive password-hashing/KDF method and the associated reset, throttling/lockout, session expiry, logout, revocation and audit controls. A fast unsalted digest is not acceptable. No specific algorithm is selected here.
+
+**Status:** Product requirement confirmed; technical feasibility for username/password-only entry remains unproven. The Google-account POC remains bounded evidence only. G03 is therefore OPEN pending a documented feasibility/no-go disposition for both paths. No implementation, live Google resource, deployment, production data, billing or paid service was used.
