@@ -257,7 +257,7 @@ Synthetic evidence: 18/18 table-specific cases passed; combined generic and Port
 
 Added `PortfolioProjectReferenceRules.gs` and `PortfolioProjectValidationRules.gs`. Portfolio candidate validation now composes field shape, active owner reference, existing Portfolio_ID integrity and create/update ID semantics. Project candidate validation composes all ten field rules, Start_Date/Finish_Date ordering, the existing Portfolio reference and portfolio-scoped Project_Code uniqueness rules, Project_ID create/update semantics, and active Project Manager user plus active same-project membership checks.
 
-Strengthened `ProjectRules.gs`: every authoritative Project row must reference an existing Portfolio and have a non-empty Project_Code; duplicate existing Project_Code values within the same Portfolio now fail closed. The same code remains reusable in different portfolios.
+Strengthened `ProjectRules.gs`: every authoritative Project row must reference an existing Portfolio and have a non-empty Project_Code; duplicate existing Project_Code values among unaffected rows within the same Portfolio fail closed. An update can repair its own pre-existing duplicate by changing its code; the proposed code is still checked against every other row. The same code remains reusable in different portfolios.
 
 Project Manager membership is not an action permission. The composed helper signals that separate permission authorization is required. Arrays and update IDs must be server-resolved. These remain pure helpers: no actor authorization, organization context, lock/re-read, Sheets persistence or audit.
 
