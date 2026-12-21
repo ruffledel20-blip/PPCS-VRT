@@ -38,10 +38,10 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Project_Baselines` | `Baseline_ID` | Project_ID + Baseline_Version | Project_ID + Baseline_Status + Baseline_Version |
 | `Baseline_Items` | `Baseline_Item_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID; Entity_Type + Entity_ID |
 | `Baseline_Approvals` | `Baseline_Approval_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID + Action_At |
-| `Modules` | `Module_ID` | Proposed: Project_ID + Sequence_No among siblings | Project_ID + Sequence_No |
-| `Activities` | `Activity_ID` | Proposed: Module_ID + Sequence_No among siblings | Module_ID + Sequence_No |
-| `Tasks` | `Task_ID` | Proposed: Activity_ID + Sequence_No among siblings | Activity_ID + Sequence_No; Status; Owner_User_ID |
-| `Sub_Tasks` | `Sub_Task_ID` | Proposed: Task_ID + Sequence_No among siblings | Task_ID + Sequence_No; Status; Owner_User_ID |
+| `Modules` | `Module_ID` | Confirmed: Project_ID + Sequence_No among siblings (DEC-031) | Project_ID + Sequence_No |
+| `Activities` | `Activity_ID` | Confirmed: Module_ID + Sequence_No among siblings (DEC-031) | Module_ID + Sequence_No |
+| `Tasks` | `Task_ID` | Confirmed: Activity_ID + Sequence_No among siblings (DEC-031) | Activity_ID + Sequence_No; Status; Owner_User_ID |
+| `Sub_Tasks` | `Sub_Task_ID` | Confirmed: Task_ID + Sequence_No among siblings (DEC-031) | Task_ID + Sequence_No; Status; Owner_User_ID |
 | `Dependencies` | `Dependency_ID` | Proposed: Project_ID + directed predecessor + directed successor + Relationship_Type among Active rows | Project_ID + predecessor endpoint; successor endpoint |
 | `Progress_Method_Catalog` | `Method_Code` | Primary key only; additional business uniqueness not yet approved | Method_Category + Is_Active |
 | `Progress_Method_Assignments` | `Assignment_ID` | No overlapping active periods for same Project_ID + Target_Type + normalized Target_ID | Project_ID + Target_Type + Target_ID + effective period |
@@ -130,7 +130,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 ## 7. Outstanding decisions and implementation blockers
 
 - Complete exact specifications for composite/polymorphic fields not yet fully typed in the dictionaries.
-- Confirm acceptance of proposed sibling Sequence_No uniqueness and dependency duplicate semantics.
+- Implement DEC-031 sibling Sequence_No uniqueness and finalize dependency duplicate semantics.
 - Confirm archive/restore and retention rules by entity, including when permanent destruction is necessary.
 - Define measurable Sheets quota, size, concurrency, lock-wait and recovery pass/fail gates using synthetic workload.
 - Prove identity, CSRF, session expiry/revocation and server-side authorization in the isolated synthetic POC.
@@ -139,6 +139,6 @@ The ordered physical column names and dictionary types/required rules for all 44
 
 ## 8. Status and limitations
 
-The `Project_Code` uniqueness scope is resolved by DEC-030: enforce (`Portfolio_ID`, `Project_Code`) and permit reuse in different portfolios. Effective-period overlap rules and operation idempotency scope are now specified in the core dictionary. The operation journal uses (`Actor_User_ID`, `Operation_Type`, `Idempotency_Key`) plus a server-computed `Intent_Fingerprint` to reject key reuse for a different intent. Proposed sibling Sequence_No uniqueness and dependency duplicate semantics remain subject to review; retention periods remain open.
+The `Project_Code` uniqueness scope is resolved by DEC-030: enforce (`Portfolio_ID`, `Project_Code`) and permit reuse in different portfolios. Effective-period overlap rules and operation idempotency scope are now specified in the core dictionary. The operation journal uses (`Actor_User_ID`, `Operation_Type`, `Idempotency_Key`) plus a server-computed `Intent_Fingerprint` to reject key reuse for a different intent. DEC-031 sibling Sequence_No uniqueness is confirmed; implementation remains pending. Dependency duplicate semantics remain subject to review; retention periods remain open.
 
 This is a first physical mapping specification, not a final migration script, a created Google Sheets workbook, a deployed app or a passed security/capacity test. The dictionaries remain authoritative for detailed field types and rules. Proposed or unresolved rules remain pending. WP-01 cannot exit until formal exit criteria and user acceptance are met.
