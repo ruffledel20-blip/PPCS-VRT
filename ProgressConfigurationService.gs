@@ -331,19 +331,27 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       });
       var resourceEvents = committed.concat(failed, recoveryFlags, preparedEvents);
       if (resourceEvents.some(function(event) {
-        return event.Resource_Type !== 'Progress_Method_Assignment' ||
-          !event.Resource_ID || (assignmentId && event.Resource_ID !== assignmentId);
+        return event.Resource_Type !== 'Progress_Method_Assignment';
       })) {
-        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains a conflicting resource identity.');
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains a conflicting resource type.');
       }
-      if (committed.some(function(event) { return event.Result !== 'Success'; }) ||
+      if (committed.some(function(event) { return event.Result !== 'Success' || !event.Resource_ID; }) ||
           failed.some(function(event) { return event.Result !== 'Failed'; }) ||
-          recoveryFlags.some(function(event) { return event.Result !== 'Failed'; })) {
-        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains an invalid event result.');
+          recoveryFlags.some(function(event) { return event.Result !== 'Failed' || !event.Resource_ID; }) ||
+          preparedEvents.some(function(event) { return event.Result !== 'Success' || !event.Resource_ID; })) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains an invalid event result or resource ID.');
       }
       if (committed.length > 1 || failed.length > 1 ||
           (committed.length && failed.length)) {
         return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains duplicate or conflicting terminal events.');
+      }
+      if (preparedEvents.length > 1) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'Multiple prepare events exist for this request ID.');
+      }
+      if (preparedEvents.length === 1 && resourceEvents.some(function(event) {
+        return event.Resource_ID !== preparedEvents[0].Resource_ID;
+      })) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains conflicting assignment IDs.');
       }
       if (committed.length === 1) {
         if (preparedEvents.length !== 1 ||
@@ -363,10 +371,7 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       if (recoveryFlags.length) {
         return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'This request is already marked for manual recovery.');
       }
-      if (preparedEvents.length > 1) {
-        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'Multiple prepare events exist for this request ID.');
-      }
-      var preparedEvent = preparedEvents.length === 1 && preparedEvents[0].Result === 'Success'
+      var preparedEvent = preparedEvents.length === 1
         ? preparedEvents[0] : null;
       if (preparedEvent) {
         var preparedDetails = typeof preparedEvent.Safe_Details === 'string'
