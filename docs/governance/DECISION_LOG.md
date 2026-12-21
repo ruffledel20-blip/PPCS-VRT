@@ -198,3 +198,8 @@ Official Google references:
 ## DEC-029 — Baseline submitter may also approve when authorized (2026-12-21)
 
 **Status: Confirmed by user.** Independent second-person approval is not mandatory. The same user who submitted a baseline may approve it, provided that user has the explicit server-enforced, project-scoped Approve Baseline permission and the baseline is in Submitted state. A Project Lead is not automatically granted approval solely by title. Record submitter, approver, timestamps, decision and baseline version, even when submitter and approver are the same user. This is not automatic approval; the explicit permission and workflow-state checks remain mandatory.
+
+
+## DEC-030 — Project Code is unique within its portfolio (2026-12-21)
+
+**Status: Confirmed by user.** `Project_Code` must be unique within its assigned Portfolio, not across the entire organization. Different Portfolios may reuse the same Project_Code. Enforce the composite business key (`Portfolio_ID`, `Project_Code`). Since every Project belongs to exactly one Portfolio under DEC-027, the portfolio scope is mandatory. Reject duplicate codes within the same Portfolio; allow the same code in different Portfolios. Portfolio reassignment must revalidate the destination Portfolio's code uniqueness and remain controlled, authorized and audited. Do not treat Project_Code alone as globally unique.
