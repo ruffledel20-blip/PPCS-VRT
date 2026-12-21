@@ -46,6 +46,13 @@ function committedEvent() {
     Result: 'Success', Event_At: '2026-12-21T10:00:01.000Z',
     Correlation_ID: 'REQ-2', Safe_Details: txDetails('COMMITTED') };
 }
+function recoveryEvent(overrides) {
+  return Object.assign({ Event_ID: 'EV-3', Actor_User_ID: 'U1',
+    Event_Type: 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED',
+    Resource_Type: 'Progress_Method_Assignment', Resource_ID: 'ASG-2',
+    Result: 'Failed', Event_At: '2026-12-21T10:00:02.000Z',
+    Correlation_ID: 'REQ-2', Safe_Details: txDetails('RECOVERY_REQUIRED') }, overrides || {});
+}
 function priorDescriptor() {
   return { record: priorAssignment(), expectedEffectiveTo: '', newEffectiveTo: '2026-06-30' };
 }
@@ -128,12 +135,32 @@ testCase('duplicate committed events are manual review', function() {
   }));
   assert(r.action === 'MANUAL_REVIEW');
 });
-testCase('recovery-required event blocks classification', function() {
-  var recovery = Object.assign({}, committedEvent(), {
-    Event_ID: 'EV-3', Event_Type: 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED', Result: 'Failed'
-  });
+testCase('valid recovery marker with no visible batch writes classifies NOT_APPLIED', function() {
   var r = classifyPpcsProgressConfigurationBatchOutcome(input({
-    auditRead: envelope([preparedEvent(), recovery], 'E')
+    auditRead: envelope([preparedEvent(), recoveryEvent()], 'E')
+  }));
+  assert(r.action === 'NOT_APPLIED' && r.retryAllowed === false);
+});
+testCase('valid recovery marker may coexist with an atomically committed batch', function() {
+  var p = priorAssignment(); p.Effective_To = '2026-06-30';
+  var r = classifyPpcsProgressConfigurationBatchOutcome(input({
+    assignmentsRead: envelope([p, newAssignment()], 'A'),
+    auditRead: envelope([preparedEvent(), committedEvent(), recoveryEvent()], 'E')
+  }));
+  assert(r.action === 'ALREADY_COMMITTED' && r.retryAllowed === false);
+});
+testCase('mismatched recovery marker is manual review', function() {
+  var marker = recoveryEvent({ Actor_User_ID: 'U2' });
+  var r = classifyPpcsProgressConfigurationBatchOutcome(input({
+    auditRead: envelope([preparedEvent(), marker], 'E')
+  }));
+  assert(r.action === 'MANUAL_REVIEW');
+});
+testCase('duplicate recovery markers are manual review', function() {
+  var marker = recoveryEvent();
+  var duplicate = recoveryEvent({ Event_ID: 'EV-4' });
+  var r = classifyPpcsProgressConfigurationBatchOutcome(input({
+    auditRead: envelope([preparedEvent(), marker, duplicate], 'E')
   }));
   assert(r.action === 'MANUAL_REVIEW');
 });
