@@ -391,3 +391,19 @@ Requirements:
 - This applies to the PPCS Sheets development database only. It does not make Drive document folders/files link-editable, deploy the Web App, change anonymous Web App access, or authorize changes to an existing production spreadsheet.
 
 The user has already accepted the direct-edit risk under DEC-038/DEC-039. This decision records the required automation; it does not claim the code has been run or that Google account/administrator policies will permit the setting. Apps Script runtime verification remains pending.
+
+
+## DEC-041 — Approve scoped progress assignments and formula version pinning (2026-12-21)
+
+**Status: Confirmed user approval.**
+
+The user approved the proposed correction to the progress configuration schema:
+
+- Add `Assignment_Scope` to `Progress_Method_Assignments`, with `LEAF_DEFAULT`, `ROLLUP_DEFAULT` and `ENTITY_OVERRIDE` values.
+- Add `Formula_Version` to `Progress_Method_Assignments` so every assignment pins the exact formula version it uses.
+- Treat (`Method_Code`, `Formula_Version`) as the unique method-catalogue key. `Method_Code` identifies a stable method family; a formula version is immutable once used by an assignment or calculation history.
+- Project defaults use `Target_Type=Project`, blank `Target_ID`, and either LEAF_DEFAULT or ROLLUP_DEFAULT. Item overrides use the exact WBS entity and ENTITY_OVERRIDE; overrides do not cascade to descendants.
+- Configuration versions increment within (`Project_ID`, `Target_Type`, `Target_ID`, `Assignment_Scope`). Inclusive active effective-date ranges for the same key must not overlap.
+- Resolve an exact item override first, then the appropriate Project default based on the server-resolved WBS shape. Missing, overlapping, inactive or incompatible configuration must fail closed as Not calculable; never guess a method or formula version.
+
+The physical column register and `SetupDatabase.gs` have been updated together. The expected schema is 44 tables and 446 columns. The offline schema consistency harness was updated to check the new ordered headers and total. This is a source-level development change only: no Google workbook was migrated, no spreadsheet was created or modified, and no deployment, production access, paid service or billing activation occurred. A controlled, backup-first migration is still required before applying the new schema to any already-created development workbook. Resolver implementation and synthetic tests remain WP-01 work. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
