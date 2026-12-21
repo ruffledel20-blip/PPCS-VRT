@@ -116,3 +116,24 @@ No application source files have been generated yet. Begin source-code work when
 2. Reconcile calendar/dependency additions into final column-level schema and baseline snapshot definitions.
 3. Continue outstanding identity, Sheets capacity/concurrency, Drive isolation and backup feasibility design.
 4. Complete and obtain acceptance of the formal WP-01 Exit Audit before WP-02. Keep live testing and final validation in WP-09 only.
+
+
+
+## 13. Platform and identity feasibility research update
+
+- Reverified development at the start of this continuation: head 18df0af8a6078bd76a8a13e01588365cba800b14.
+- Reviewed the security proof-of-concept plan, Administrator permission model, cost register and backup design.
+- Reviewed current official Google documentation on Apps Script execution identity, Session email availability, Google ID token verification, Apps Script quotas, Sheets API limits and personal-account storage.
+- Added docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md and updated the security POC plan, architecture baseline, cost/resource register, WP-01 exit audit and decision log.
+- Finding: owner execution may not expose visitor email; accessing-user execution uses visitor authority and does not automatically give safe access to central data. Token verification must be server-side; tokeninfo is a debugging endpoint. Identity and project/document isolation remain unproven.
+- Current published quota guidance includes a six-minute ordinary Apps Script execution limit and 30 simultaneous executions per user; Sheets API request quotas apply. Personal-account storage up to 15 GB is shared across Drive, Gmail and Photos. These are constraints, not PPCS capacity proof.
+- No deployment, test, production access, paid service or source-code creation occurred.
+
+## 14. Next WP-01 actions
+
+1. Design a supported zero-cost server-side Google identity verification/session approach; do not rely on active-user email in owner mode or tokeninfo as production verification.
+2. Define how external Client data and Drive files remain isolated without sharing the central spreadsheet or internal folder.
+3. Ask the user for expected scale only when required to establish a realistic synthetic capacity test; no scale limits should be invented.
+4. Reconcile manual backup storage with the actual free storage remaining in the owner's account; do not purchase additional storage.
+5. Continue other WP-01 closure work and keep AC-24 to AC-26 pending until evidenced.
+6. Complete and obtain acceptance of the WP-01 Exit Audit before WP-02. WP-09 remains the only live/integrated testing stage.
