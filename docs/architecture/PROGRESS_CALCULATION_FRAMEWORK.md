@@ -243,3 +243,11 @@ Effective dates are inclusive. A proposed active period that overlaps an active 
 A change to method, formula version or weighting basis requires `Change_Reason`. The planner returns a new assignment row plus explicit prior-row close instructions, and does not mutate inputs or persist either change.
 
 Source: `ProgressConfigurationWriteRules.gs`; synthetic harness: `poc/progress-configuration/ProgressConfigurationWriteRules.test.js`. Thirty-four synthetic cases passed in an isolated JavaScript runtime. The planner is pure and does not read/write Sheets, authorize users, verify cross-project target ownership, acquire locks, append audit history or guarantee atomic persistence. The future server service must authorize the actor, validate target ownership, acquire a lock, reload rows and catalogue under the lock, verify the expected prior end date, apply the close and insert with recovery handling, and append an audit event. Node CLI, Apps Script, Sheets integration and live validation remain untested; live validation remains reserved for WP-09.
+
+
+
+### Server-side persistence contract
+
+The service-level sequence for configuration changes is specified in `docs/architecture/PROGRESS_CONFIGURATION_PERSISTENCE_CONTRACT.md`. The browser supplies business inputs only; identity, actor, project/target ownership, permission, child shape, catalogue rows, assignment ID, version, status and timestamp are resolved by the server. The service acquires a script-wide lock, reloads authoritative rows under the lock, and uses the pure write planner.
+
+Because Sheets has no multi-row transaction, the contract stages a new row as Draft, closes only the explicitly identified prior period when necessary, then activates the new row and appends a committed Security_Audit event. Prepared/committed/failed events are tied by Correlation_ID. Recovery is fail-closed and never silently restores or overwrites unexpected data. The script lock does not prevent direct spreadsheet editors from bypassing application controls; this remains an explicit limitation of the Anyone-with-link Editor design.
