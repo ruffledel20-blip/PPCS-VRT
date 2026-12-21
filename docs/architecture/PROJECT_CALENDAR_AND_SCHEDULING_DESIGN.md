@@ -260,3 +260,14 @@ The approved rules in Section 12 are binding for the initial release. Implementa
 - Critical-path calculations, resource leveling, partial-day scheduling, multiple simultaneous calendars within one Project, negative lag, automatic date shifting and probabilistic scheduling remain deferred.
 
 **Verification status:** DEC-033 is a confirmed design decision. No schedule engine test, Apps Script test, Google Sheets test, integration test or live test was performed by recording this decision.
+
+
+## 17. Pure schedule-rules helper preparation (WP-01, 2026-12-21)
+
+Added root-level `ScheduleRules.gs` and the offline harness in `poc/schedule-rules/`. The helper validates inclusive whole-working-day schedules, derives missing start/finish from a date and duration, rejects inconsistent inputs and non-working dates, checks calendar effective periods, assesses FS/SS/FF/SF constraints without moving dates, and derives parent summaries from immediate children.
+
+The trusted server adapter supplies the correct calendar version, holidays, effective period, normalized `Working_Weekdays` (ISO Monday=1 through Sunday=7) and server-derived `Project_ID`. The weekday array is an in-memory adapter representation of stored `Working_Days`, not a new database field. Never trust browser-supplied calendar or Project scope. Milestone adapters map the authoritative forecast date to both schedule endpoints.
+
+**Schema boundary:** Tasks/Sub_Tasks currently store planned start/finish but no persisted `Planned_Duration`; Modules/Activities do not currently store planned date fields. The helper calculates duration and parent summaries in memory only. This work does not add or authorize stored columns. Resolve the persistence/derived-field design before integration. The helper does not implement calendar activation, schedule writes, authorization, concurrency locks, impact-confirmation workflow or audit history.
+
+**Node.js evidence:** `node poc/schedule-rules/ScheduleRules.test.js` is the offline test command. The 29 synthetic cases passed in the isolated Node.js test run during preparation. This is not Apps Script, Sheets, security, integration, concurrency, production or WP-09 live-test evidence.
