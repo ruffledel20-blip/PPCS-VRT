@@ -128,3 +128,7 @@ Prepared `poc/security-identity/README.md`, `Code.gs` and `Index.html` as a synt
 ## WP-01 security probe source review and evidence log (2026-12-21)
 
 Reviewed the repository-only probe and corrected the diagnostic wording: the event parameter map observation does not prove a named field originated in the POST body. The probe reports only limited request metadata, never reads headers/cookies, and never verifies CSRF. Added `poc/security-identity/EVIDENCE_LOG_TEMPLATE.md` with pending shell, server-call and harmless dummy POST checks. No test/deployment or Google resource creation occurred. No security gate is passed; WP-01 remains open.
+
+## WP-01 database and architecture reconciliation (2026-12-21)
+
+Added `docs/database/WP-01_DATABASE_ARCHITECTURE_RECONCILIATION.md` after comparing the schema, core data dictionary, project-controls dictionary, progress framework and calendar/scheduling design. Corrected the fixed-five-role wording and field restriction so the Roles table supports reusable built-in and Administrator-managed custom role templates; user-level feature/action permissions remain independently configurable. Logged unresolved portfolio assignment cardinality, calendar effective-period representation and baseline approver/separation-of-duties decisions. The reconciliation is document-level only; no application schema migration or tests occurred. WP-01 remains in progress.
