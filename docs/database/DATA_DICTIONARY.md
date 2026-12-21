@@ -767,3 +767,8 @@ These rules are design constraints, not evidence that Google Sheets can safely e
 ### DEC-033 schedule-helper implementation boundary
 
 The pure `ScheduleRules.gs` helper accepts `Planned_Duration` as an in-memory calculation input/output. This does **not** add a `Planned_Duration` column to Tasks or Sub_Tasks. The current dictionaries still store their planned start/finish dates only; Modules and Activities do not currently store planned date fields. Any persistence change must be reconciled against the physical column register and approved first. The helper's normalized `Working_Weekdays` array is an adapter representation of `Project_Calendars.Working_Days`, not a new database column.
+
+
+### Schedule duration and parent summary persistence recommendation
+
+The recommended no-schema-change implementation is to derive live Task/Sub_Task Planned_Duration from the existing Planned_Start and Planned_Finish using the referenced Project calendar. A duration entered by the user may be used transiently to calculate the missing date; persist only the existing date fields. Module and Activity schedule summaries should be derived from immediate children rather than stored in new columns. `Baseline_Items.Planned_Duration` remains available to preserve the calculated duration in an approved snapshot. This is a technical recommendation, not a new business decision.
