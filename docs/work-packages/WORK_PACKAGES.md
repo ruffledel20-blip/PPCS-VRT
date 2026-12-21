@@ -634,3 +634,14 @@ WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains
 
  
 **AC-83 correction:** The physical mapping validator now rejects duplicate logical Assignment_ID values and mismatched logical/physical ID sets. The candidate finalizer suite is 18/18 and the combined isolated JavaScript total is 112/112 (service 39, planner 31, classifier 24, finalizer 18). AC-83 remains Partial because the actual Sheets adapter is not implemented or tested.
+
+## WP-01 atomic service orchestration integration (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D58 | Integrate the candidate atomic finalizer into the progress-configuration application service behind an explicit trusted server-side commit strategy, retaining identity, authorization, idempotency, lock and PREPARED controls | ProgressConfigurationService.gs; ProgressConfigurationBatchCommitService.gs; integrated service synthetic harness | Complete — source integration and fake-repository test path |
+| AC-84 | In ATOMIC_BATCH mode, the outer service must verify identity and exact permission/scope, acquire/release the script lock, enforce request idempotency and unresolved-key recovery, persist PREPARED, call the atomic finalizer, return success only after exact read-back confirmation, and never fall back to staged writes | Integrated service 49/49; planner 31/31; classifier 24/24; finalizer 18/18 (122/122 combined isolated JavaScript cases) | Partial — synthetic fake-repository integration; no real Google adapter/runtime |
+
+**AC-84 evidence boundary:** New assignment and replacement flows use one candidate batch in the fake repository; lost-response read-back, identity/permission denial, lock contention/release, idempotency, missing adapter, rejected batch and invalid physical mapping are covered. The strategy and spreadsheet/sheet IDs are supplied through trusted server ports, not browser input. The existing staged mode remains for compatibility; ATOMIC_BATCH has no staged fallback. No real Sheets adapter, Node CLI, Apps Script, Sheets API, LockService or concurrent-editor test was performed. The direct spreadsheet Editor limitation remains under DEC-038.
+
+WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
