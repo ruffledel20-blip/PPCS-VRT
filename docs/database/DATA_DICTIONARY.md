@@ -671,7 +671,7 @@ The following constraints apply to every server-side create, update, archive, re
 | Project_Documents → Document_Versions → Drive | Every version belongs to one document; Current_Version_ID must belong to that document. Document and version must share the owning project. Drive_File_ID is a private locator only, never an access grant. |
 | Budget / Cost_Transactions → Project | Every transaction belongs to exactly one project and uses the project's approved currency or a separately approved conversion record. Adjustment_Of_Transaction_ID must point to an Actual transaction in the same project and currency; reject adjustment chains/cycles unless a later explicit design allows them. |
 | Deliverables → Deliverable_Reviews | Every review belongs to one deliverable; review version must refer to the deliverable version being reviewed. Reviews are append-only. |
-| Audit/history records → actor and target | Retain the actor and target IDs as historical references even if the account or source record is later disabled/archived. Do not cascade-delete audit, approval, observation, calculation or access-event history. |
+| Operation_Events → Operation_Journal | Every event references one existing operation; event history is append-only. The operation actor, project scope and affected record references must match the server-resolved operation. |\n| Audit/history records → actor and target | Retain the actor and target IDs as historical references even if the account or source record is later disabled/archived. Do not cascade-delete audit, approval, observation, calculation or access-event history. |
 
 ### General enforcement rules
 
@@ -684,3 +684,52 @@ The following constraints apply to every server-side create, update, archive, re
 7. On restore, re-run uniqueness, relationship, scope and schema-version checks before the restored copy can be considered usable.
 
 These rules are design constraints, not evidence that Google Sheets can safely enforce the required workload. Capacity, concurrent-write behavior and consistency must be validated with synthetic data in the isolated feasibility stage before selecting Sheets as the production store.
+
+
+## 12. Multi-step operation journal (proposed)
+
+### Operation_Journal
+
+| Field | Type | Required | Rule |
+|---|---|---|---|
+| Operation_ID | Text ID | Yes | Server-generated immutable primary key |
+| Idempotency_Key | Text | Yes | Unique within the approved actor/operation scope; prevents duplicate application on retry |
+| Operation_Type | Enum/Text | Yes | Server-allowlisted business operation code; never a browser-supplied function or table name |
+| Actor_User_ID | Text ID | Yes | Server-verified initiating PPCS user |
+| Project_ID | Text ID | Conditional | Required for project-scoped operation; must match every affected project record |
+| Status | Enum | Yes | Prepared, Applied, Failed, Recovery_Required, Recovered, Abandoned; server-controlled transitions |
+| Started_At | Timestamp | Yes | Server timestamp |
+| Updated_At | Timestamp | Yes | Server timestamp on each state change |
+| Completed_At | Timestamp | Conditional | Set only after all steps and final verification succeed |
+| Attempt_Count | Integer | Yes | Non-negative count of execution attempts |
+| Schema_Version | Text | Yes | Schema version used when the operation was prepared |
+| Error_Code | Text | Conditional | Safe, non-secret diagnostic code; no credential or token |
+| Recovery_Required | Boolean | Yes | True when partial work needs controlled recovery |
+
+### Operation_Events
+
+| Field | Type | Required | Rule |
+|---|---|---|---|
+| Operation_Event_ID | Text ID | Yes | Server-generated immutable primary key |
+| Operation_ID | Text ID | Yes | Must reference one Operation_Journal record |
+| Step_Code | Text | Yes | Server-allowlisted step identifier |
+| Event_Type | Enum | Yes | Prepared, Step_Started, Step_Applied, Step_Failed, Verification_Passed, Verification_Failed, Recovery_Started, Recovery_Completed, Recovery_Failed, Abandoned |
+| Event_At | Timestamp | Yes | Server timestamp |
+| Outcome | Enum/Text | Yes | Controlled result code |
+| Affected_Record_References | Text | Conditional | Internal typed IDs only; no secrets, tokens or full request payload |
+| Error_Code | Text | Conditional | Safe diagnostic code |
+| Notes | Text | Conditional | Minimal operational note; must not contain credentials, tokens or sensitive document contents |
+
+**Integrity and processing rules**
+
+1. One Operation_Journal record may have many Operation_Events. Events are append-only; corrections are new events.
+2. Operation_ID and Idempotency_Key must be unique according to the approved uniqueness scope. The same idempotency key with different operation intent is rejected.
+3. Every event must reference an existing operation. Actor and Project_ID must be consistent with the operation and affected records.
+4. The operation type and step codes are server allowlists. Browser input cannot select arbitrary tables, functions or write destinations.
+5. A completed operation is never silently applied again. A retry returns its known result; a partial operation returns its current recovery state.
+6. The application must not report success until all required writes and post-write relationship checks have passed.
+7. A failure after a partial write must set Recovery_Required and append an event. Recovery is separately controlled, idempotent and auditable.
+8. Compensation must not overwrite newer user changes or reverse unrelated operations. If safe compensation cannot be guaranteed, stop and require controlled reconciliation.
+9. The journal does not make multiple Sheets writes atomic. It makes partial execution detectable and supports recovery; this distinction must remain visible to users and operators.
+10. Do not store full request bodies, credentials, identity tokens, access tokens, passwords or document contents in the journal.
+
