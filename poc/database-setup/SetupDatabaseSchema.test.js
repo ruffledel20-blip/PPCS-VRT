@@ -103,10 +103,10 @@ assert.deepStrictEqual(
 );
 
 const assignmentSection = dictionary.match(
-  /### Progress_Method_Assignments\\s+([\\s\\S]*?)(?=\\n### |\\n## )/
+  /### Progress_Method_Assignments\s+([\s\S]*?)(?=\n### |\n## )/
 );
 assert.ok(assignmentSection, 'Canonical dictionary must define Progress_Method_Assignments');
-const dictionaryAssignmentFields = [...assignmentSection[1].matchAll(/^\\|\\s*([^|]+?)\\s*\\|/gm)]
+const dictionaryAssignmentFields = [...assignmentSection[1].matchAll(/^\|\s*([^|]+?)\s*\|/gm)]
   .map((match) => match[1].trim())
   .filter((field) => field !== 'Field' && field !== '---');
 assert.deepStrictEqual(
