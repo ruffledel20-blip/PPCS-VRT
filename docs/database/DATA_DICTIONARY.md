@@ -663,13 +663,14 @@ See `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` for operation-by-o
 A successful copy operation is not a valid recovery point until verification succeeds. Production_Restore is blocked unless the user separately authorizes that specific production operation immediately beforehand. Backup and restore are manually initiated; no automatic retention/deletion is implied.
 
 
-### Effective-period and ordering integrity rules (proposed WP-01 design)
+### Effective-period and ordering integrity rules (WP-01 design; confirmed decisions noted)
 
 - All Effective_From/Effective_To intervals in User_Roles, User_Permission_Overrides and Progress_Method_Assignments are inclusive. Effective_To may be blank to mean no scheduled end; if present it must be on or after Effective_From.
 - User_Roles: prevent overlapping active periods for the same user, role template and exact scope. Different role templates may be active simultaneously; applicable role permissions combine. Direct user Deny, scope specificity and mandatory security guardrails remain governed by the Administrator Permission Model.
 - User_Permission_Overrides: prevent overlapping active periods for the same user, permission and exact scope, regardless of Effect. Close the previous interval before creating a replacement; never allow simultaneous Allow and Deny rows for the same permission/scope.
 - Progress_Method_Assignments: prevent overlapping active periods for the same target. Project default and more-specific work-item assignments are different targets; the most-specific applicable assignment wins. Configuration versions increase per target.
 - WBS Sequence_No (DEC-031): unique non-negative integer among siblings sharing the same immediate parent. Enforce (`Project_ID`, `Sequence_No`) for Modules, (`Module_ID`, `Sequence_No`) for Activities, (`Activity_ID`, `Sequence_No`) for Tasks and (`Task_ID`, `Sequence_No`) for Sub_Tasks. Values may be reused under different parents. Create/update/reorder validation is server-side; reordering must not change record IDs or rewrite approved baseline snapshots.
+- Dependencies (DEC-032): within the same Project, the directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days. Reject a second matching dependency even when its lag differs; change lag by updating the existing dependency. Reverse direction is distinct, but reject any edge that creates a cycle. Enforce duplicate/cycle checks server-side and coordinate concurrent writes safely; application enforcement and synthetic verification remain pending.
 
 ## 11. Cross-table relationship and integrity rules (proposed)
 
