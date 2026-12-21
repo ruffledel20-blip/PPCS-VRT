@@ -443,6 +443,66 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'retry must not resume a recovery-required transaction');
   });
 
+
+  test('conflicting COMMITTED and FAILED events for one request require manual review', function() {
+    var f = _ppcsServiceTestPorts_();
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-CONFLICT-TERMINALS' });
+    executePpcsProgressConfiguration(request, f.ports);
+    var commit = f.state.events.filter(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; })[0];
+    f.state.events.push(Object.assign({}, commit, {
+      Event_ID: 'EVENT-CONFLICT-FAILED',
+      Event_Type: 'PROGRESS_CONFIG_WRITE_FAILED',
+      Result: 'Failed'
+    }));
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'conflicting terminal events must stop');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'conflicting history must not create another assignment');
+  });
+
+  test('duplicate COMMITTED events for one request require manual review', function() {
+    var f = _ppcsServiceTestPorts_();
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-DUPLICATE-COMMIT' });
+    executePpcsProgressConfiguration(request, f.ports);
+    var commit = f.state.events.filter(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; })[0];
+    f.state.events.push(Object.assign({}, commit, { Event_ID: 'EVENT-DUPLICATE-COMMIT' }));
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'duplicate commits must stop');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'duplicate history must not create another assignment');
+  });
+
+  test('malformed prepared event in key-scoped history blocks a different request', function() {
+    var f = _ppcsServiceTestPorts_();
+    var first = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-MALFORMED-KEY-PREPARED' });
+    executePpcsProgressConfiguration(first, f.ports);
+    f.state.events = f.state.events.filter(function(e) { return e.Event_Type !== 'PROGRESS_CONFIG_WRITE_COMMITTED'; });
+    var prepared = f.state.events.filter(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; })[0];
+    prepared.Safe_Details = JSON.stringify({ Request_Descriptor: 'corrupt-without-transaction' });
+    var second = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
+      Correlation_ID: 'REQ-AFTER-MALFORMED-PREPARED',
+      Effective_From: '2027-01-01'
+    }), f.ports);
+    _ppcsServiceTestAssert_(second.status === 'MANUAL_REVIEW', 'malformed prepared history must block new write');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'no new assignment may be created');
+  });
+
+  test('conflicting COMMITTED and FAILED events in key history block a different request', function() {
+    var f = _ppcsServiceTestPorts_();
+    var first = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-KEY-CONFLICT' });
+    executePpcsProgressConfiguration(first, f.ports);
+    var commit = f.state.events.filter(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; })[0];
+    f.state.events.push(Object.assign({}, commit, {
+      Event_ID: 'EVENT-KEY-CONFLICT-FAILED',
+      Event_Type: 'PROGRESS_CONFIG_WRITE_FAILED',
+      Result: 'Failed'
+    }));
+    var second = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
+      Correlation_ID: 'REQ-KEY-CONFLICT-NEXT',
+      Effective_From: '2027-01-01'
+    }), f.ports);
+    _ppcsServiceTestAssert_(second.status === 'MANUAL_REVIEW', 'conflicting key audit history must block');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'conflicting history must not allow another assignment');
+  });
+
   return { passed: passed, failed: 0 };
 }
 
