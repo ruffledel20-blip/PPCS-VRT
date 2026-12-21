@@ -270,3 +270,22 @@ No OAuth client, Apps Script project, spreadsheet, deployment or test account ha
 Official references:
 - https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
 - https://developers.google.com/identity/openid-connect/reference
+
+
+
+## 19. Native identity and shared-database POC source scaffold (2026-12-21)
+
+Added a separate source-only POC folder: poc/native-identity-shared-database/.
+
+Files:
+- Code.gs — obtains the identity token directly from ScriptApp.getIdentityToken(), decodes it server-side, checks issuer/expiry/sub presence, compares the token email with the effective user's email, and returns only a short subject fingerprint and non-secret diagnostic flags. The raw token, full sub and email are not returned, logged or persisted.
+- Index.html — diagnostic screen for identity, dummy workbook access and a deliberate write check.
+- appsscript.json — candidate openid, userinfo.email and spreadsheets scopes; Web App access ANYONE (signed-in Google accounts) and USER_ACCESSING execution.
+- README.md — setup, synthetic test sequence, safety limits and interpretation.
+- EVIDENCE_LOG_TEMPLATE.md — records results without personal data, workbook IDs, URLs or tokens.
+
+The workbook helper requires a script property named PPCS_POC_SPREADSHEET_ID, a workbook title beginning with [PPCS SYNTHETIC TEST], a tab named PPCS_POC_TEST, and an exact synthetic marker in A1. The write operation is limited to B2:C2 after a deliberate UI confirmation and checks for unexpected content/formulas first.
+
+Static checks completed: Code.gs parses as JavaScript in an isolated V8 syntax check; appsscript.json parses as valid JSON. Source review confirms no UrlFetch/external verifier, no Drive access, no production ID, no token logging/persistence/return, and no deployment or resource-creation action.
+
+**Evidence boundary:** static parsing and source review are not Apps Script runtime evidence. The POC has not been imported, deployed or executed. No dummy spreadsheet, Apps Script project, synthetic account or sharing change has been created. AC-56 and AC-57 remain Pending until an explicitly authorized synthetic run. This is WP-01 non-live feasibility work, not WP-09 live testing.
