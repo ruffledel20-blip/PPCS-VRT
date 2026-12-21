@@ -99,6 +99,16 @@ The WP-01 database schema and data dictionary are undergoing canonical reconcili
 
 ## Initial source code — database foundation
 
-`SetupDatabase.gs` is the first principal source file. It provides `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` for the 44-table / 444-column development database layout. The initializer creates a separate development spreadsheet only when the user manually runs it, stores its ID in Script Properties, preserves existing rows and unexpected tabs, and stops on header mismatches. It does not configure sharing, deploy the Web App, add sample data or access production records.
+`SetupDatabase.gs` provides `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` for the current 44-table / 446-column development database layout. The initializer creates a separate development spreadsheet only when the user manually runs it, stores its ID in Script Properties, preserves existing rows and unexpected tabs, and stops on header mismatches. In accordance with DEC-040, it is designed to configure and verify **Anyone with the link — Editor** on the specifically marked development spreadsheet only. It does not deploy the Web App, add sample data, change Drive document/folder sharing or access production records.
 
-**Status:** source prepared in the `development` branch; not executed in Apps Script. No Google spreadsheet or other Google resource has been created by this repository change. The database schema remains a WP-01 draft and must not be used as a production database.
+**Status:** source prepared in the `development` branch; not executed in Apps Script. No Google spreadsheet or other Google resource has been created by this repository change. An older 444-column workbook must not be passed to the revised initializer until the approved backup-first migration is completed. The database schema remains a WP-01 draft and must not be used as a production database.
+
+
+## Progress configuration source components
+
+The repository now contains pure progress calculation/configuration helpers and a source-only orchestration service:
+- `ProgressRules.gs`, `ProgressConfigurationRules.gs`, `ProgressConfigurationWriteRules.gs` and `ProgressConfigurationRecoveryRules.gs` contain calculation, configuration resolution, write planning and recovery classification rules.
+- `ProgressConfigurationService.gs` coordinates a protected write through injected identity, authorization, lock, repository, audit, clock and ID interfaces. It has no Google API adapter and fails closed when trusted adapters are absent.
+- Synthetic harnesses are under `poc/progress` and `poc/progress-configuration`. The service's 17 synthetic cases passed in an isolated JavaScript runtime; Node CLI and Apps Script/Sheets integration remain untested.
+
+The service is not ready for real data or protected writes. Native external-user identity/data-access feasibility and actual authorization, lock and repository adapters remain unresolved. No Google resource or deployment has been created.
