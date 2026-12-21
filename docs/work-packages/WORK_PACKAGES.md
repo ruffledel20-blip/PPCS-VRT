@@ -746,3 +746,16 @@ WP-01 remains OPEN and not ready for exit. WP-02 remains gated. WP-09 remains re
 **Finding:** previewDatabaseSetup() is read-only. setupDatabase() writes sequentially and is not an all-or-nothing transaction. A later mismatch/service failure can leave earlier missing worksheets or headers created. Existing data rows are not cleared; a corrected rerun is intended to resume safely. Operators must inspect the setup result and run verifyDatabaseSchema() before treating setup as complete.
 
 **Follow-up:** a future migration runner should preflight every existing worksheet/header before performing any writes, record a planned change set, and provide explicit resumable recovery. No migration runner or runtime proof exists. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 field-level dictionary reconciliation (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D66 | Reconcile detailed dictionary field lists against the physical column register and initializer | DATA_DICTIONARY.md, PROJECT_CONTROLS_DATA_DICTIONARY.md, PHYSICAL_COLUMN_REGISTER.md and SetupDatabase.gs source comparison | Complete — source-level field-set review |
+
+**Finding:** the only material field-set mismatch was the stale 13-field Progress_Method_Assignments definition in DATA_DICTIONARY.md. The physical register and initializer already contained 15 fields, including DEC-041's Assignment_Scope and Formula_Version. The dictionary is now aligned; no physical schema change is required. Paired logical field labels are intentionally expanded into separate physical columns.
+
+**Control boundary:** field-level validation, conditional requirements, foreign keys, composite uniqueness and effective-date overlap rules must be enforced by trusted server-side application services; Sheets formatting or client-side validation is not an authorization/integrity control. Detailed type/length/precision review and validator-to-test mapping remain open. WP-01 remains OPEN; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
+
+**Evidence boundary:** repository source review only. No Apps Script execution, workbook, migration, deployment, production data or paid service was used.
