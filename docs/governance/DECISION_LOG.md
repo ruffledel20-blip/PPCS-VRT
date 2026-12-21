@@ -500,3 +500,53 @@ The user estimates that PPCS will handle fewer than 10 active projects at a time
 This is an initial workload assumption, not a tested system limit, capacity guarantee or performance commitment. It does not determine portfolio count, archived-project retention, internal/external user counts, WBS records per project, history/retention volumes, concurrent users, document volumes or attachment storage. Those inputs remain TBD and must not be invented. A project-count assumption alone is insufficient to calculate row/cell sizing or approve capacity.
 
 The assumption authorizes documentation/planning only. It does not authorize synthetic Google resource creation, capacity testing, deployment, production changes, paid services or billing activation. The existing zero-additional-cost, single-\`development\`-branch, no-production-change-without-explicit-authorization and WP-09 final integrated/live testing controls remain in force. WP-01 remains OPEN.
+
+
+## DEC-047 — Approved initial workload and backup/recovery planning assumptions (2026-12-21)
+
+**Status: Confirmed by user.**
+
+The user accepted the WP-01 workload and backup/recovery questionnaire:
+
+| Dimension | Approved assumption |
+|---|---:|
+| Internal user accounts | 20 |
+| External Client user accounts | 20 |
+| Concurrent users | 20 |
+| Portfolios | 5 |
+| Active projects organization-wide | 10 |
+| Modules per project | 20 |
+| Activities per Module | 20 |
+| Tasks per Activity | 20 |
+| Sub-Tasks per Task | 20 |
+| Milestones per project | 30 |
+| Dependencies per project | 100 |
+| Progress reporting frequency | Weekly |
+| Progress history | 5 years |
+| Baseline versions per project | 10 |
+| Risks per project | 100 |
+| Issues per project | 100 |
+| Deliverables per project | 100 |
+| Change Requests per project | 50 |
+| Cost transactions per project/month | 100 |
+| Reports per project/year | 52 |
+| Documents per project | 200 |
+| Versions per document | 15 |
+| Document access events per project/month | 200 |
+| Maximum attachment size | 15 MB |
+| Document/access history | 5 years |
+| Backup frequency | Weekly, manual initiation |
+| Backup retention | 12 weeks |
+| Recovery Point Objective (RPO) | 7 days |
+| Recovery Time Objective (RTO) | 2 business days |
+| Backup destination | Existing free Google Drive storage only; no additional purchase |
+
+These are user-approved planning assumptions, not proven technical limits, quota approvals, performance guarantees or capacity-test results. WBS values are per-parent planning maxima. Multiplying every maximum through every hierarchy level is a severe upper-bound stress scenario, not a prediction that every project will routinely contain that many records. Do not treat this compounded bound as achievable Google Sheets capacity.
+
+**Supersession:** DEC-047 replaces DEC-046's earlier up-to-9 active-project assumption with 10 active projects. DEC-046 remains for traceability but is no longer controlling.
+
+The 20 internal and 20 external accounts are planning populations; an explicitly approved dual-classified person may be one PPCS account, not two. Do not infer that 40 distinct accounts must exist. Concurrent users are a separate dimension.
+
+Weekly manual backup does not guarantee a recovery point every seven days. If the owner misses a backup, the 7-day RPO may not be met. Retention, RPO and RTO are policy targets, not demonstrated recovery performance. Confirm actual free Drive storage headroom before any backup or restore; stop if storage is insufficient, a purchase is suggested, or cost is unclear.
+
+No storage purchase, paid service, resource creation, capacity test, backup execution, restore, deployment or production change is authorized by this decision. Update the capacity plan, backup/recovery design, WP-01 gate register, user design decisions and session handoff. WP-01 remains OPEN; WP-02 remains gated pending accepted WP-01 exit audit; WP-09 remains final integrated/live testing and acceptance.
