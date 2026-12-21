@@ -569,3 +569,14 @@ The approved inputs define per-parent maxima, not average occupancy. To show how
 **Interpretation and limitations:** These are arithmetic sensitivity cases, not measured or approved expected-density profiles. The same factor is applied at each WBS level, so lower-level counts compound non-linearly. The 100% case reproduces the maximum-density one-baseline calculation above. Even the 10% case is **not a whole-workbook forecast**: it excludes the other 36 physical tables, additional baseline versions, five-year history, other retained records, blank allocated sheet grids, formulas/formatting and Drive attachment bytes. The table therefore cannot establish that Google Sheets is suitable at any listed factor. It only quantifies the ten-table component under explicit assumptions.
 
 The next required capacity input is a user-confirmed operating-density profile or observed synthetic profile for each WBS level, alongside defensible multipliers for the remaining 36 tables and actual allocated grid dimensions. Do not label any sensitivity row as expected use without user confirmation or measured evidence. No test or resource operation is authorized by this model.
+
+
+## 27. Zero-cost backend platform screening (research-only disposition, 2026-12-21)
+
+A desk review of current official free-plan limits identifies Cloudflare Workers Free + D1 as the leading candidate for a bounded relational-backend feasibility comparison, not as an approved replacement. Published limits include 100,000 Worker requests/day, 10 ms CPU per request, 500 MB per D1 database, 5 GB total D1 account storage, 5 million rows read/day and 100,000 rows written/day. Static asset requests are free/unlimited. Daily D1 quota exhaustion causes queries to fail until reset; storage exhaustion prevents new writes/schema growth. D1 supports atomic statement batches and manual SQL export, but its 7-day Time Travel window does not satisfy the approved 12-week backup-copy retention by itself.
+
+Supabase Free offers 500 MB PostgreSQL/project but may pause after seven days of low activity and does not include automatic backups. Firebase Spark/Firestore offers 1 GiB, 50,000 reads/day and 20,000 writes/deletes/day; over-quota service is shut off for the rest of the month, and linking Cloud Billing upgrades to Blaze. Both remain secondary comparators.
+
+The detailed limits, caveats and official references are in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 11 and docs/governance/COST_AND_RESOURCE_REGISTER.md section 17. No account, billing, resource, deployment, data transfer or test was created. No platform is selected. Any later synthetic proof requires explicit user authorization and must remain at $0; do not upgrade to a paid tier or link billing.
+
+**Gate:** WP01-G04 remains OPEN. The complete 46-table expected-density/byte model, identity and authorization feasibility, document access, backup/restore and bounded test evidence remain outstanding.
