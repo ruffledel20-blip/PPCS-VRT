@@ -44,12 +44,12 @@ Not every table needs every common field. Event and history tables should preser
 | User_Identities | User_Identity_ID, User_ID, Identity_Provider, Provider_Subject, Verified_Email, Email_Verified, Identity_Status | Link one or more verified external identities to a PPCS user |
 | User_Status_History | Status_Event_ID, User_ID, Previous_Status, New_Status, Changed_By, Changed_At, Reason | Preserve account activation, suspension and disablement history |
 | Roles | Role_ID, Role_Name, Description | Define the five application roles |
-| Permissions | Permission_ID, Resource, Action, Description | Define individual permitted actions |
+
 | Role_Permissions | Role_ID, Permission_ID | Assign default permissions to roles |
 | User_Roles | User_Role_ID, User_ID, Role_ID, Scope_Type, Scope_ID, Status, Effective_From, Effective_To | Assign one or more role templates to a user at Global, Portfolio or Project scope |
 | Feature_Catalog | Feature_ID, Feature_Code, Feature_Name, Parent_Feature_ID, Is_Active | Define configurable application features/tabs |
 | Action_Catalog | Action_ID, Action_Code, Action_Name, Is_Active | Define configurable actions |
-| Permission_Catalog | Permission_ID, Feature_ID, Action_ID, Is_Active | Define feature/action permissions |
+| Permission_Catalog | Permission_ID, Feature_ID, Action_ID, Description, Status | Define the canonical feature/action permission combinations |
 | User_Permission_Overrides | Override_ID, User_ID, Permission_ID, Effect, Scope_Type, Scope_ID, Effective_From, Effective_To, Reason | Store per-user Allow/Deny exceptions with scope and audit fields |
 | Access_Audit | Access_Audit_ID, Actor_User_ID, Target_User_ID, Permission_ID, Scope_Type, Scope_ID, Change_Type, Changed_At | Preserve permission and access-configuration changes |
 | Project_Members | Project_Member_ID, Project_ID, User_ID, Membership_Status, Start_Date, End_Date | Grant a user membership in a particular project; roles are assigned separately in User_Roles |
