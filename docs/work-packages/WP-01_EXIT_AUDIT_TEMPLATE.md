@@ -544,7 +544,7 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | ID | Deliverable / criterion | Evidence | Status |
 |---|---|---|---|
 | WP01-D43 | Prepare a pure recovery planner for interrupted progress configuration writes | `ProgressConfigurationRecoveryRules.gs`; `poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js` | Complete — source prepared |
-| AC-70 | Verify Draft/prior unchanged, Draft/prior closed, Active/prior closed, missing/duplicate rows, unexpected values, audit terminal states, correlation mismatch, overlap and fail-closed handling | 22 synthetic cases executed in isolated JavaScript runtime; 22/22 passed; syntax parsed | Partial — no Node CLI, Apps Script, Sheets or actual recovery execution |
+| AC-70 | Verify Draft/prior unchanged, Draft/prior closed, Active/prior closed, missing/duplicate rows, unexpected values, audit terminal states, correlation mismatch, overlap and fail-closed handling | 23 synthetic cases executed in isolated JavaScript runtime; 23/23 passed; syntax parsed | Partial — no Node CLI, Apps Script, Sheets or actual recovery execution |
 
 **AC-70 evidence boundary:** The helper only classifies a fresh trusted snapshot. It never writes, changes statuses, closes a prior period, appends audit rows or acquires a lock. The server service must execute a returned action only after fresh reads while holding the script lock.
 
