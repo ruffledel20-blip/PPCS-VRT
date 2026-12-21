@@ -553,3 +553,15 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **AC-77 evidence boundary:** The helper builds the candidate request body only. It does not read/write Google Sheets, acquire a lock, prove preflight freshness, protect against direct Editors, or integrate with the existing staged service. The 31/31 result is isolated JavaScript evidence only.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+## WP-01 candidate atomic-batch outcome classification (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D51 | Add a pure classifier for ambiguous candidate atomic-batch outcomes | ProgressConfigurationBatchRecoveryRules.gs; poc/progress-configuration/ProgressConfigurationBatchRecoveryRules.test.js; persistence contract section 19 | Complete — source and synthetic harness added |
+| AC-78 | Verify strict ALREADY_COMMITTED, NOT_APPLIED and MANUAL_REVIEW classification; reject duplicate/malformed events, partial writes, changed prior rows, overlaps and incomplete reads; prohibit automatic replay | 21/21 synthetic classifier tests passed; candidate batch planner 31/31; service 39/39 (91 total) in isolated JavaScript runtime | Partial — isolated synthetic tests passed; real Sheets adapter and runtime remain unverified |
+
+**AC-78 evidence boundary:** NOT_APPLIED explicitly does not permit retry. The helper never writes or repairs. ALREADY_COMMITTED requires the complete matching assignment/audit state and prior closure where applicable. Mixed or contradictory evidence is MANUAL_REVIEW. No Google API request, Apps Script, actual workbook, LockService or concurrency test was performed.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
