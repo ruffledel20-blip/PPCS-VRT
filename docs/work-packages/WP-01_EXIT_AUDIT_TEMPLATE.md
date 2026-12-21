@@ -1292,3 +1292,23 @@ The user approved Option B. **WP01-G05 is PASS for the bounded design/contract a
 The executable manual backup service and synthetic restore rehearsal transfer to the first bounded WP-02 application-security/integration scope, after the trusted server-side identity/session and permission foundation exists. The implementation must retain all DEC-053 safeguards and may not trust client-supplied identity or client-side role state. The exact synthetic test resource still requires separate explicit user authorization; production restore remains prohibited without separate authorization.
 
 No backup, restore, Google resource, deployment, production change or runtime test occurred as part of this approval. WP-01 remains OPEN pending its remaining gates, formal Exit Audit and user acceptance. WP-02 remains gated by the accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 Exit Audit evidence update — current gate reconciliation after DEC-052 and DEC-054 (2026-12-21)
+
+This is a current-status reconciliation, not the formal WP-01 Exit Audit and not user acceptance. It supersedes older current-status statements in this template that still list G04 or G05 as open.
+
+| Gate | Current disposition | Evidence boundary / outstanding condition |
+|---|---|---|
+| WP01-G01 | PASS | Architecture/schema source-document reconciliation; no live workbook or runtime validation. |
+| WP01-G02 | PASS | 138/138 isolated synthetic foundational helper cases; no persistence/security integration. |
+| WP01-G03 | CONDITIONAL | User-run signed-in Google identity/shared-Sheets POC supports bounded feasibility; Restricted rerun failure is not a pass. Await user confirmation that all intended external Clients can sign in with Google accounts. Production session lifecycle/full permissions transfer to WP-02. |
+| WP01-G04 | PASS — documentary design only | Closed under DEC-052 and the user's accepted Google-native capacity-stop direction. Not runtime-tested and not a capacity/performance guarantee. |
+| WP01-G05 | PASS — design/contract and transfer only | Closed under DEC-054. Executable manual backup and synthetic restore rehearsal transfer to WP-02 after trusted session/permission foundations; separate authorization for the exact no-cost synthetic test resource remains required. |
+| WP01-G06 | PASS | Source review and isolated synthetic setup/sharing checks only; no live Apps Script or Drive test. |
+| WP01-G07 | PASS | Decision and dependency ownership/handover recorded. |
+| WP01-G08 | NOT PERFORMED | Formal consolidated exit audit and user acceptance still required. |
+
+**Audit preparation rule:** do not reopen completed G01/G02/G04/G05/G06/G07 evidence absent new contradictory material information. Resolve or explicitly disposition G03, compile the one formal audit with all evidence limitations, unresolved defects/risks and WP-02 carry-forwards, then submit it for the user's acceptance. WP-01 remains OPEN and WP-02 remains gated until that acceptance. WP-09 remains final integrated/live testing, verification and acceptance.
+
+No application source code, Google resource, workbook, Drive access, backup, restore, deployment, production data, billing or paid service was used for this reconciliation. No tests were run.
