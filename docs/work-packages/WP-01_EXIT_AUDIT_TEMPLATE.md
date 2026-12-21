@@ -1338,16 +1338,16 @@ This closes only the G03 feasibility question. It does not close WP-01 or approv
 
 ## 70. Formal WP-01 Exit Audit — submitted for user acceptance (2026-12-22)
 
-**Audit status:** PREPARED AND SUBMITTED — user acceptance pending.  
+**Audit status:** ACCEPTED BY USER — WP-01 CLOSED (2026-12-22).  
 **Scope control:** Apply DEC-042 and the current bounded WP-01 gate definition. Historical AC-01 through AC-86 rows remain traceability records; pending items whose implementation is assigned to WP-02 through WP-09 are not WP-01 exit blockers. This audit supersedes the original template's unqualified “NOT READY FOR EXIT” conclusion and all earlier current-status tables that show G03 conditional or G04/G05 open.  
 **Auditor/reviewer:** Repository evidence reconciliation assisted by ChatGPT; no independent external auditor represented.  
-**User acceptance:** PENDING — no advancement to WP-02 until the user explicitly accepts this audit.
+**User acceptance:** ACCEPTED — the user explicitly accepted this consolidated audit on 2026-12-22; WP-01 is closed and WP-02 is authorized to start within its approved scope.
 
 ### 1. Audit scope and decision
 
 The audit covers only WP-01 architecture/database foundation, source/document schema reconciliation, bounded foundational integrity, zero-cost platform feasibility, capacity/concurrency feasibility design, backup/recovery design/contract, decision ownership and handover. It does not require production application implementation, live Google resources, runtime security certification, live concurrency/performance testing, operational backup/restore or final integrated acceptance. Those are assigned to later WPs and WP-09 under the approved sequence.
 
-**Recommendation: PASS, subject to explicit user acceptance.** All seven substantive WP-01 gates (G01–G07) have a recorded bounded PASS disposition. G08 is prepared and submitted but cannot be considered accepted until the user confirms. Therefore WP-01 remains OPEN and WP-02 remains GATED at the time of this audit submission.
+**Decision: PASS — accepted by the user.** All seven substantive WP-01 gates (G01–G07) have a recorded bounded PASS disposition. G08 is accepted following the user's explicit confirmation on 2026-12-22. WP-01 is CLOSED for the bounded scope described here; WP-02 is authorized to start.
 
 ### 2. Gate-by-gate audit result
 
@@ -1360,7 +1360,7 @@ The audit covers only WP-01 architecture/database foundation, source/document sc
 | WP01-G05 Backup/recovery | PASS — design/contract and transfer only | DEC-053/054 define manual user-initiated backups to the user's existing private free Drive, storage preflight at request time, fail-closed behavior, verification, no automatic copies/deletion and explicit restore authorization. Executable backup service and synthetic restore rehearsal transfer to WP-02 after trusted security foundation. No backup/restore performed; synthetic test resource requires separate explicit no-cost authorization. |
 | WP01-G06 Setup/zero-cost boundary | PASS — source review and isolated synthetic checks only | SetupDatabase.gs and schema reconciled; isolated schema/dictionary check and mocked Drive-sharing helper checks (7/7) recorded. No live Apps Script runtime, actual sharing mutation, workbook creation or production setup. |
 | WP01-G07 Decisions/handover | PASS | Decisions, accepted residual risks, platform limits, open operational dependencies and destination WPs are documented. User-driven backup storage check and test-resource authorization are WP-02 point-of-action dependencies, not WP-01 design blockers. |
-| WP01-G08 Formal exit | PREPARED — awaiting user acceptance | This consolidated audit is the single formal submission. User acceptance is outstanding. |
+| WP01-G08 Formal exit | PASS — accepted by user (2026-12-22) | The user explicitly accepted this consolidated audit; WP-01 is closed for its bounded scope and WP-02 is authorized to start. |
 
 ### 3. Deliverable review
 
@@ -1414,3 +1414,16 @@ User acceptance record: PENDING. No acceptance is inferred from the user's instr
 ### 7. Audit execution record
 
 This was a repository/document evidence reconciliation only. The current development branch was freshly checked before changes; main was not changed. No application code, Google resource, account, workbook, Drive folder, backup, restore, deployment, production data, billing or paid service was accessed or changed. No tests were run during this audit-preparation session. No cost incurred.
+
+
+## 71. User acceptance record — WP-01 Exit Audit (2026-12-22)
+
+**Acceptance:** The user explicitly replied **“accept”** to the consolidated WP-01 Exit Audit submitted in section 70.
+
+**Disposition:** WP-01 is **CLOSED** for the bounded architecture/database foundation, source/schema reconciliation, foundational integrity, zero-cost feasibility/design and dependency-transfer scope. WP01-G08 is **PASS — accepted by user**. WP-02 is **AUTHORIZED TO START** within its existing approved security/identity scope.
+
+**Acceptance boundary:** This is not acceptance of application implementation, PPCS production security, live Google deployment, runtime performance/concurrency, operational backup/restore, private Drive document delivery, or final integrated behavior. The unresolved risks and explicit WP-02 carry-forwards listed in section 70 remain binding. The separate synthetic backup/restore test resource still requires explicit user authorization for the exact no-cost setup. Production restore, deployment and production data changes remain separately prohibited absent explicit authorization.
+
+**Sequence:** WP-02 may now begin; WP-03 through WP-08 remain sequential and each requires its own documented and user-accepted Work Package Exit Audit before the next WP. WP-09 remains reserved for final integrated/live testing, verification and acceptance. Do not repeat WP-01 evidence absent contradictory material information.
+
+No application code, Google resource, account, workbook, Drive folder, backup, restore, deployment or production data was changed/accessed by this acceptance record. No tests were run. No cost incurred.
