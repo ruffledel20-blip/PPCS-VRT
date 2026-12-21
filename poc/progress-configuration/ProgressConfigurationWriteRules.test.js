@@ -91,7 +91,7 @@ test('duplicate existing IDs are rejected', () => rejected(run(assignment(), [pr
 test('duplicate existing configuration versions for key are rejected', () => rejected(run(assignment(), [prior(), prior({ Assignment_ID: 'OLD-2' })])));
 test('invalid existing configuration version is rejected', () => rejected(run(assignment(), [prior({ Configuration_Version: 0 })])));
 test('non-overlap can be scheduled without closing prior row', () => {
-  const r = run(assignment({ Effective_From: '2027-01-01' }), [prior()]);
+  const r = run(assignment({ Effective_From: '2027-01-01' }), [prior({ Effective_To: '2026-12-31' })]);
   accepted(r, 2); assert.strictEqual(r.plan.assignmentsToClose.length, 0);
 });
 test('leaf method cannot be assigned to Project roll-up default', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT' }))));
