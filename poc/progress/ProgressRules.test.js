@@ -114,5 +114,5 @@ test('automatic roll-up rejects duplicate child IDs', () => notCalculable(api.au
   { id: 'A', plannedWorkingDays: 1, percentage: 60 }
 ], 'Duration')));
 
-process.stdout.write('\n' + passed + '/27 progress rule tests passed.\n');
+process.stdout.write('\n' + passed + '/28 progress rule tests passed.\n');
 if (failures.length) process.exitCode = 1;
