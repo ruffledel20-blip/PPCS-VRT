@@ -385,7 +385,7 @@ Requirements:
 - When `setupDatabase()` creates the PPCS development database, it must set the spreadsheet's general access to `DriveApp.Access.ANYONE_WITH_LINK` and permission to `DriveApp.Permission.EDIT`.
 - On a safe rerun, the setup must inspect the stored development workbook and ensure the same target setting is present.
 - The initializer must verify the resulting permission and stop with a clear error if Google Drive or an organization policy prevents it. It must not silently continue as if link-editor access had been configured.
-- Sharing changes are limited to the spreadsheet named exactly `PPCS Database - Development` and referenced by the initializer's own `PPCS_DATABASE_ID` Script Property. A differently named workbook is rejected before sharing is changed.
+- Sharing changes are limited to the spreadsheet named exactly `PPCS Database - Development`, carrying the Drive description marker `PPCS-VRT:DEVELOPMENT-DATABASE:SETUP-OWNED:V1`, and referenced by the initializer's own `PPCS_DATABASE_ID` Script Property. A differently named or unmarked workbook is rejected before schema inspection or sharing is changed. The marker is an accidental-wrong-file guard, not a security boundary.
 - Preview remains read-only and reports the intended/current sharing state without changing it.
 - The script must request the Google Drive OAuth scope required for `DriveApp.setSharing` when an explicit OAuth manifest is used.
 - This applies to the PPCS Sheets development database only. It does not make Drive document folders/files link-editable, deploy the Web App, change anonymous Web App access, or authorize changes to an existing production spreadsheet.
