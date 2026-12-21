@@ -53,7 +53,7 @@ The Project is the root record; it is not a separate WBS table. Each child must 
 
 ## 5. Items still required before WP-01 exit
 
-1. Reconcile the physical specification against all detailed dictionary fields and resolve remaining uniqueness/effective-period/idempotency questions.
+1. Complete field-by-field reconciliation and verify the confirmed DEC-030/031/032 business keys in application code; implement and synthetically verify remaining effective-period and operation-idempotency enforcement.
 2. Complete field-by-field type/length/precision and serialized snapshot limits review.
 3. Complete synthetic identity, CSRF/session, authorization, private document delivery, capacity/concurrency and operation-recovery feasibility evidence.
 4. Complete the formal WP-01 Exit Audit and obtain user acceptance.
@@ -76,7 +76,7 @@ These resolve the three previously open decisions at design level only. They do 
 
 Added `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md`, a first-pass physical mapping of the logical model to 44 Google Sheets worksheet/table names. It records primary keys, known uniqueness rules, main lookup paths, relationship/archive policy, server-side validation and implementation blockers. It explicitly states that Sheets has no native relational indexes, foreign keys or multi-sheet transactions; listed lookup paths are application query patterns, not physical indexes.
 
-The mapping is deliberately a draft, not an implementation-ready schema. Outstanding items include implementation verification of the idempotency composite/fingerprint, effective-period overlap rules for permission/method assignments, WBS sequence uniqueness, DEC-032 dependency duplicate/cycle enforcement, retention periods, and complete field-by-field validation/type reconciliation. The core and project-controls dictionaries remain authoritative for detailed field definitions. No workbook or application code was created.
+The mapping is deliberately a draft, not an implementation-ready schema. Outstanding items include implementation verification of the idempotency composite/fingerprint, effective-period overlap rules for permission/method assignments, DEC-031 WBS sequence enforcement, integration and concurrency-safe DEC-032 dependency enforcement, retention periods, and complete field-by-field validation/type reconciliation. A pure dependency validation helper and offline synthetic harness have since been added; no database workbook or integrated application backend has been created. The core and project-controls dictionaries remain authoritative for detailed field definitions.
 
 
 ## 9. Consolidated physical column register (2026-12-21)
@@ -93,7 +93,7 @@ The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Secti
 - Project membership and role assignment: membership and role records remain separate; project-scoped role assignment requires active membership in that exact project.
 - Scoped and polymorphic references: resolve the declared type to an allowlisted table, verify the record exists, and verify the same project/portfolio scope; browser-provided type or ID is not trusted.
 - Calendar and baseline versions: calendar periods do not overlap; baseline items and approval events belong to one baseline/project; snapshots remain historical after source archival.
-- Dependencies: typed endpoints must exist, be eligible schedule entities, be in the same project and not be identical; cycle and ancestor/descendant checks apply. Duplicate-edge and reverse-edge policy remains open.
+- Dependencies: typed endpoints must exist, be eligible schedule entities, be in the same project and not be identical; cycle and ancestor/descendant checks apply. Duplicate and reverse-edge semantics are confirmed by DEC-032; application integration and concurrency-safe enforcement remain pending.
 - Progress: observations and calculations resolve to the exact entity/project; source observation links are same-entity/project/date where applicable; calculation snapshots are immutable.
 - Documents, deliverables, finance and operations: versions/reviews/events belong to their owning parent; adjustments reference an Actual in the same project/currency; operation events reference the matching operation; Drive IDs remain private locators.
 - Audit/history: retain historical actor/target IDs; no cascade deletion of audit, approval, observation, calculation, document-version or access-event history.
@@ -101,7 +101,7 @@ The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Secti
 ### Unresolved relationship/key rules — do not infer
 
 2. WBS sibling `Sequence_No` uniqueness is confirmed by DEC-031 and reflected in the canonical dictionaries/physical specification; implementation and synthetic validation remain pending.
-4. Dependency duplicate and reverse-direction rules are confirmed by DEC-032; server-side enforcement, concurrency handling and synthetic verification remain pending.
+4. Dependency duplicate and reverse-direction rules are confirmed by DEC-032. A pure validator and 21 offline synthetic cases are prepared/passed; server-side integration, Apps Script runtime verification, concurrency handling and audit persistence remain pending.
 6. Retention periods and permanent-destruction eligibility remain open; no automatic deletion is assumed.
 
 ### Defect found and corrected
@@ -151,4 +151,4 @@ The user approved unique `Sequence_No` among siblings at all four WBS levels. En
 
 The user approved the directed dependency uniqueness and cycle policy. Enforce one dependency per Project + directed predecessor type/ID + directed successor type/ID + Relationship_Type, irrespective of Lag_Days. Lag changes are updates to the existing dependency. Reverse direction is a distinct edge but must be rejected if it closes a cycle. The same-project, endpoint eligibility, self-link and ancestor/descendant validations remain applicable. Concurrent create/update operations must not bypass uniqueness or cycle checks.
 
-The business decision is closed. No application enforcement, concurrency test or synthetic dependency test has yet been executed.
+The business decision is closed. `DependencyRules.gs` provides a pure validation helper; 21 synthetic cases passed in an isolated JavaScript runtime. This is not an Apps Script runtime or Sheets integration test. Concurrency-safe read/validate/write, authorization, audit persistence and full application enforcement remain pending.
