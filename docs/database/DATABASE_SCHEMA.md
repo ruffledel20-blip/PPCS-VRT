@@ -109,7 +109,7 @@ Document access must be independently enforced and tested. Storing a Drive file 
 ## 4. Relationships
 
 - One Portfolio can contain many Projects.
-- One Project belongs to one Portfolio, unless a later approved design explicitly supports a different model.
+- Every Project belongs to exactly one Portfolio; `Projects.Portfolio_ID` is mandatory and must reference an existing Portfolio (`DEC-027`).
 - One Project contains many Modules.
 - One Module contains many Activities.
 - One Activity contains many Tasks.
@@ -130,7 +130,7 @@ Document access must be independently enforced and tested. Storing a Drive file 
 4. The minimum captured planning values are planned start, planned finish, planned duration, planned weight and budgeted cost where applicable. A field that does not apply to an entity may be blank, but its meaning must be documented.
 5. Proposed status transitions are Draft → Submitted → Approved or Rejected; Submitted → Withdrawn is also allowed. Rejected and Withdrawn versions are terminal and cannot be edited back into an active submission. A revised proposal is created as a new version. An Approved version remains current until a later version is approved; at that point the earlier version is marked Superseded by a controlled event. The implementation must reject all other transitions.
 6. Approval and rejection are recorded as append-only Baseline_Approvals events, including actor, timestamp and comments. Each event must be checked against the permitted transition and the actor's server-verified permission.
-7. Proposed separation of duties: the Project Lead prepares and submits a baseline; a designated Management approver approves or rejects it. The submitter must not approve their own baseline. Administrator access alone must not imply approval authority. The final approver assignment is a WP-02 permissions design item and requires user approval.
+7. Confirmed approval rule (`DEC-029`): the baseline submitter may also approve the same baseline version when that verified user has explicit project-scoped Approve Baseline permission and the baseline is in Submitted state. An independent second approver is not mandatory. A role title or Administrator status alone does not grant approval authority; the action must be explicitly authorized and audited.
 8. Approved baseline headers and items are read-only to ordinary application operations. A correction must be traceable; a changed plan is issued as a new version. No silent edits to approved values are allowed.
 9. Actual progress, actual dates and actual costs are not rewritten into the baseline snapshot.
 10. Schedule and cost variance calculations must identify the approved baseline version and reporting date used.
@@ -240,7 +240,7 @@ Logical entities:
 - User_Permission_Overrides — per-user Allow or Deny at defined scope.
 - Access_Audit — append-only history of administrative access changes.
 
-Effective access is calculated on the server. Direct Deny overrides inherited Allow; absent Allow means Deny. User overrides cannot bypass mandatory Client view-only restrictions, project membership, record state, approval separation or identity checks. Administrator feature visibility settings do not replace server-side authorization.
+Effective access is calculated on the server. Direct Deny overrides inherited Allow; absent Allow means Deny. User overrides cannot bypass mandatory Client view-only restrictions, project membership, record state or identity checks. Any separation-of-duties restriction applies only where the approved workflow explicitly requires it; baseline submitter self-approval is permitted under DEC-029 when the submitter has the explicit Approve Baseline permission. Administrator feature visibility settings do not replace server-side authorization.
 
 
 ## WP-01 calendar and scheduling design addendum (proposed)
