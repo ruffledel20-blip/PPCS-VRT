@@ -177,3 +177,10 @@ Prepared `ScheduleRules.gs` and the offline synthetic harness. The helper consum
 **Schema gap before integration:** Tasks/Sub_Tasks store `Planned_Start` and `Planned_Finish`, but no `Planned_Duration`; Modules/Activities do not store planned dates; Milestones expose `Forecast_Date` and need a trusted adapter mapping to both schedule endpoints. The helper calculates duration and parent summaries in memory only, and verifies dependency Project scope plus positive calendar version. Do not add columns or persist derived parent values without schema reconciliation and approval.
 
 The helper does not read/write Sheets, activate calendars, authorize users, lock concurrent updates, persist impact previews/reschedule confirmations or append audit history. The isolated Node.js synthetic result is not Apps Script, Google integration, security or live-test evidence. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 14. Recommended no-schema-change treatment for schedule duration and parent summaries (2026-12-21)
+
+The apparent schedule-field gap can be handled without adding columns. Recommended approach: live Task/Sub_Task rows continue storing their existing Planned_Start and Planned_Finish; Planned_Duration is a transient/derived value calculated from those dates and the selected calendar. If a user enters start + duration or finish + duration, the server derives the missing date and persists only the existing date fields. Module and Activity schedule summaries are calculated from immediate children and are not stored as new columns. Baseline_Items already contains Planned_Duration, so the approved snapshot can preserve the calculated value with its dates and calendar version.
+
+This is a technical implementation recommendation, not an additional user-approved business decision. Do not change the physical column register unless a later requirement proves a persisted value is necessary and the user has reviewed the schema impact.
