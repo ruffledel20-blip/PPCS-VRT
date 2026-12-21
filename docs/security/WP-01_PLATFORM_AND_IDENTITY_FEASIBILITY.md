@@ -90,7 +90,7 @@ The proof must be stopped if any step requires sharing the full central database
 - Apps Script has execution time and service quotas. Current official documentation lists a six-minute execution limit for consumer accounts and Workspace accounts for ordinary scripts, and 30 simultaneous executions per user; quotas can change and are not a capacity guarantee.
 - Sheets API documentation lists per-minute request quotas and recommends retry/backoff after quota responses. It states Sheets API use is available at no additional cost; this does not remove the need to design for quota limits or account-level service restrictions.
 - A personal Google account includes up to 15 GB shared across Drive, Gmail and Photos. The amount available to PPCS depends on the owner's existing usage and is not reserved for application data or backups.
-- Google Sheets has practical performance and collaboration constraints beyond API request quotas. Actual row counts, concurrent use, formulas, data shape and workload must be measured with synthetic data before selecting it as the long-term database.
+- Google Sheets has a current 20-million-cell-per-spreadsheet ceiling (announced September 2026), but that is not an operational capacity target. Sheets API quotas, payload guidance and request timeout also apply. Actual row counts, concurrent use, formulas, data shape and workload must be measured with synthetic data before selecting it as the long-term database.
 
 No specific maximum user/project/record capacity is approved by this research. Define expected workload with the user and run non-live capacity checks later. Do not request quota increases or enable paid tiers as a workaround.
 
@@ -114,3 +114,33 @@ No specific maximum user/project/record capacity is approved by this research. D
 ## 9. Acceptance status
 
 **Not passed.** This document is a research assessment, not a successful proof-of-concept or security certification. AC-identity/security feasibility remains open. No app code, test deployment, production access or live test was performed.
+
+
+## 10. Updated Sheets and Apps Script capacity assessment (2026-12-21)
+
+Google's current published Sheets limit is 20 million cells per spreadsheet, following its September 2026 announcement. The limit applies to personal Google accounts and Workspace customers. It must not be interpreted as a promise that a PPCS workbook with millions of cells will remain responsive or reliable.
+
+Published Sheets API limits are 300 read and 300 write requests per minute per Cloud project, and 60 read and 60 write requests per minute per user per project. Google recommends keeping payloads around 2 MB and documents a 180-second processing timeout. A single API request is atomic, but a multi-request workflow is not automatically atomic. The API is documented as available at no additional cost.
+
+Apps Script ordinary executions have a six-minute limit; published simultaneous execution limits are 30 per user and 1,000 per script. These limits and other service quotas can change without notice. LockService provides mutual exclusion for selected script sections; a global script lock can become a throughput bottleneck and does not make several sheet writes transactional.
+
+**Candidate operating design (not yet proven):**
+- Keep Sheets private to the application owner and access it only through server-side application services; direct user edits would bypass application validation and audit controls.
+- Use batch operations and bounded range reads/writes; avoid cell-by-cell access and routine full-sheet scans.
+- Use server-side pagination/filtering and avoid loading whole project histories into the browser.
+- Keep script-lock sections short and limited to shared writes requiring serialization.
+- For multi-sheet operations, use a journaled, idempotent operation protocol with a recovery/compensation path. A partially completed operation must be detectable and must not be reported as successful.
+- Apply bounded retry/backoff only to retryable quota/transient failures; never blindly repeat a non-idempotent write.
+- Establish warning and stop thresholds well below the 20-million-cell hard limit, based on measured response time, errors and available storage.
+
+**Not yet demonstrated:** realistic multi-user throughput, concurrent writes, recovery from interruption between sheet writes, Apps Script execution headroom, spreadsheet recalculation performance, actual available Drive storage, or suitability for the user's eventual organization/project/record volume. No capacity test has been executed. No maximum user/project/record count is approved.
+
+### Required synthetic capacity evidence before architecture approval
+
+A non-live test must record dataset size (rows and cells by table), request and operation mix, concurrent users, p50/p95 response time, error and retry rates, script runtime, quota use, lock wait time, partial-operation recovery, duplicate prevention, and relationship/history integrity after load. Test sizes must be selected only after the expected workload is established. The test must use a separate dummy spreadsheet and dummy accounts, with no production data, no billing activation and no paid service.
+
+Official references:
+- https://workspaceupdates.googleblog.com/2026/09/doubled-cell-limits-in-google-sheets-now-generally-available.html
+- https://developers.google.com/workspace/sheets/api/limits
+- https://developers.google.com/apps-script/guides/services/quotas
+- https://developers.google.com/apps-script/reference/lock/lock-service
