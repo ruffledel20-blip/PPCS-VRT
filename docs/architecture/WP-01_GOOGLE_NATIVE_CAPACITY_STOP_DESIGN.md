@@ -70,7 +70,7 @@ For the Google Sheets workbook, the measured allocation is the sum of `getMaxRow
 
 If a resource's exact usage cannot be measured reliably, it remains UNAVAILABLE; do not substitute an estimate or percentage. For that resource, stop on an authoritative quota/limit exception and do not retry or continue the affected transaction. A failed required measurement is not zero usage.
 
-**Proposed resume boundary for review:** after a stop caused by a measurable resource reaching 100%, an Administrator would request recovery only after a fresh, correct-context measurement proves utilization is **below 95%** and the next intended operation fits without reaching 100%. This uses the already approved 95% critical-warning band as a proposed recovery clearance boundary; it does not change the 100% stop threshold. This recovery clearance is a design proposal pending user acceptance, not a newly approved business rule. For an opaque quota, recovery requires evidence that the Google quota condition has cleared and the intended operation can proceed safely; a presumed daily reset alone is insufficient. All partial-operation and journal reconciliation checks remain mandatory.
+**Recovery boundary:** normal operations remain stopped until a fresh measurement in the correct resource/owner context confirms that the applicable hard-limit condition has cleared and the next intended operation, including projected growth, fits below the hard limit. For opaque quotas, require authoritative evidence that the quota condition has cleared; a presumed daily reset alone is insufficient. Do not impose an additional percentage clearance threshold that has not been approved. All partial-operation and journal reconciliation checks remain mandatory.
 
 ## 5. CAPACITY STOP state and effects
 
@@ -124,7 +124,7 @@ The current Drive stress case (15,000 retained revisions × 15 MB = approximatel
 Only an Administrator with explicit capacity-recovery permission may request recovery. The process must:
 1. Keep ordinary operations blocked.
 2. Obtain a fresh measurement for the resource that caused the stop, from the correct owner/account context.
-3. Verify that usage is below the applicable safe threshold and that sufficient headroom exists for the intended next operation.
+3. Verify that usage is below the applicable hard limit and that the intended next operation, including projected growth, fits without reaching or exceeding that limit.
 4. Confirm that no partial operation, orphaned file, incomplete baseline, or unresolved journal entry requires reconciliation.
 5. Record the recovery decision and evidence in the available control/audit store.
 6. Change state from RECOVERY_PENDING to NORMAL only after all checks pass.
@@ -169,3 +169,10 @@ Official references:
 - https://support.google.com/drive/answer/9312312
 
 No API was enabled, no account storage was measured and no backup was created. This is a design correction only.
+
+
+## 12. User reaffirmation and bounded feasibility disposition (2026-12-21)
+
+The user reaffirmed the MASTER PROMPT and the fixed Google-only stack: Apps Script backend, Sheets database, existing Drive storage and GitHub Free. No alternative platform, paid service, storage purchase, billing activation, retention reduction or scope reduction is permitted. The application must notify at the approved thresholds where measurable and cease normal operations at the applicable hard limit.
+
+The recovery rule is therefore expressed only as a verified clearance of the applicable hard-limit condition plus sufficient projected headroom for the next operation. The earlier proposed below-95% recovery clearance is withdrawn; it was not approved and is not required. Opaque Apps Script quotas remain UNAVAILABLE until an authoritative quota error/clearance can be evidenced. This remains design only: no source implementation, live measurement, runtime test, deployment or production change occurred.
