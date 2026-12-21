@@ -398,3 +398,13 @@ Added poc/progress-configuration/ProgressConfigurationBatchCommitService.test.js
 Regression results after these additions: existing progress-configuration service 39/39; batch outcome classifier 24/24; candidate atomic-commit fake-repository suite 8/8. These are isolated JavaScript tests, not Node CLI, Apps Script, Google Sheets API, actual adapter, LockService, concurrency or live integration.
 
 **Boundary:** The candidate finalizer is not yet integrated into the existing service. The existing service still uses the staged Draft/close/activate/commit repository methods. No real Google adapter was created. The identity/data-access blocker remains unresolved, and direct spreadsheet Editors remain outside LockService. The fake repository proves only the candidate orchestration contract under its simulated all-or-none behavior.
+
+
+
+### Section 21 correction — prepared snapshot and conflicting-state handling
+
+A further review found two safeguards needed strengthening in the candidate finalizer:
+- It must compare the complete prepared assignment snapshot and prior-period fields with the supplied transaction, not merely compare assignment ID/key. The finalizer now rejects a changed method/formula/date/configuration row even if the assignment ID is reused.
+- A transport/API error must not downgrade a classifier result of MANUAL_REVIEW to INCOMPLETE. Conflicting or partial authoritative state remains MANUAL_REVIEW regardless of whether the batch call also threw.
+
+Two additional fake-repository regression cases cover these conditions. The candidate finalizer suite is now 10/10, while the existing service remains 39/39 and the batch classifier 24/24 in isolated JavaScript execution. This remains fake-repository/source-only evidence.
