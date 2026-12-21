@@ -678,7 +678,7 @@ The following constraints apply to every server-side create, update, archive, re
 ### General enforcement rules
 
 1. Use server-generated immutable primary keys; enforce uniqueness for IDs and declared business keys.
-2. Use composite uniqueness where the business key is scoped, such as Project_Code within the organization (or within a portfolio only if that policy is explicitly selected), Calendar_Version within Project_ID, Baseline_Version within Project_ID, Revision_No within Document_ID, and active membership within Project_ID + User_ID.
+2. Use composite uniqueness only where the scope is defined: Calendar_Version within Project_ID, Baseline_Version within Project_ID, Revision_No within Document_ID, and active membership within Project_ID + User_ID. Project_Code is required, but its uniqueness scope (organization-wide or portfolio-wide) remains unapproved; do not enforce a business-key uniqueness rule until confirmed.
 3. Use explicit foreign-key validation in the application because Google Sheets does not provide relational database foreign-key enforcement. A failed lookup or ambiguous polymorphic reference must reject the write; never accept an unverified ID.
 4. For polymorphic references (Entity_Type + Entity_ID, Scope_Type + Scope_ID, Predecessor_Type + Predecessor_ID), validate that the type maps to exactly one permitted table and that the record exists in the expected scope. Never use a free-form table name from the browser.
 5. Archive is not physical deletion. Preserve immutable IDs and history; permanent deletion is a separate restricted process and is not part of the initial design.
