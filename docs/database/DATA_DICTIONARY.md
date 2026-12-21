@@ -72,14 +72,9 @@ Account status changes must append a history event. Revoking a linked identity a
 | Is_System_Role | Boolean | Yes | Protect built-in roles from accidental removal |
 | Status | Enum | Yes | Active, Inactive |
 
-### Permissions
+### Permission catalogue supersession
 
-| Field | Type | Required | Rule |
-|---|---|---:|---|
-| Permission_ID | Text ID | Yes | Unique |
-| Resource | Enum/Text | Yes | Application resource identifier |
-| Action | Enum/Text | Yes | View, Create, Edit, Submit, Review, Approve, Archive, Restore, Administer |
-| Description | Text | Yes | Explicit meaning and scope |
+The former generic `Permissions` table is superseded by `Feature_Catalog`, `Action_Catalog` and `Permission_Catalog`. The canonical `Permission_Catalog` row uniquely identifies a Feature_ID + Action_ID combination and is the Permission_ID referenced by Role_Permissions and User_Permission_Overrides. Do not create both a generic Permissions table and a Permission_Catalog table.
 
 ### Role_Permissions
 
