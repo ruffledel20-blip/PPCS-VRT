@@ -79,3 +79,8 @@ The manual backup design now proposes a private backup package containing a full
 ## WP-01 canonical database schema reconciliation (2026-12-21)
 
 The schema review found inconsistent and duplicated definitions across the logical schema and supporting dictionaries. Corrections made: removed the obsolete compact Project_Documents inventory row and marked the duplicate project-controls definition as superseded by Project_Documents + Document_Versions + Document_Access_Events; aligned dependency Lag_Days to a non-negative whole working-day integer; expanded Project_Calendars with version/time-zone/effective/status fields; added user role, feature, action, permission and override entities to the schema inventory; and superseded the compact Progress_History table with Progress_Observations and Progress_Calculation_History. Added AC-30. The complete schema remains a draft and AC-30 is Pending.
+
+
+## WP-01 permission catalogue normalization (2026-12-21)
+
+The legacy generic Permissions table is superseded by Feature_Catalog + Action_Catalog + Permission_Catalog. Permission_Catalog provides the canonical Permission_ID referenced by Role_Permissions and User_Permission_Overrides. Do not implement duplicate generic and feature/action permission tables. AC-30 remains Pending.
