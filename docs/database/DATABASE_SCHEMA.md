@@ -67,7 +67,8 @@ The provider subject (for Google, the verified `sub` claim) is the stable extern
 | Portfolios | Portfolio_ID, Portfolio_Name, Owner_User_ID, Status | Group and oversee projects |
 | Projects | Project_ID, Portfolio_ID, Project_Name, Client_Reference, Start_Date, Finish_Date, Status | Main project register |
 | Project_Baselines | Baseline_ID, Project_ID, Baseline_Version, Baseline_Status, Project_Calendar_ID, Project_Calendar_Version, Created_At, Created_By | Preserve baseline version headers, lifecycle and the calendar version used for PV |
-| Baseline_Items | Baseline_Item_ID, Baseline_ID, Entity_Type, Entity_ID, Parent_Entity_ID, Planned_Start, Planned_Finish, Planned_Duration, Planned_Weight, Budgeted_Cost | Preserve the approved planned values for individual project work items |
+| Baseline_Items | Baseline_Item_ID, Baseline_ID, Entity_Type, Entity_ID, Parent_Entity_ID, Planned_Start, Planned_Finish, Planned_Duration, Planned_Weight, Budgeted_Cost | Preserve every in-scope Project/WBS item/milestone, including items with blank optional planning fields |
+| Baseline_Dependencies | Baseline_Dependency_ID, Baseline_ID, Source_Dependency_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag_Days, Snapshot_At | Preserve every active dependency and lag as an immutable baseline snapshot |
 | Baseline_Approvals | Baseline_Approval_ID, Baseline_ID, Action, Actor_User_ID, Action_At, Comments | Preserve submission, approval, rejection and withdrawal events |
 | Project_Calendars | Calendar_ID, Project_ID, Calendar_Name, Calendar_Version, Working_Days, Hours_Per_Day, Time_Zone, Effective_From, Effective_To, Calendar_Status | Define versioned project working time |
 | Project_Holidays | Holiday_ID, Calendar_ID, Holiday_Date, Description | Record non-working dates |
@@ -120,8 +121,8 @@ Document access must be independently enforced and tested. Storing a Drive file 
 - One Activity contains many Tasks.
 - One Task contains many Sub-Tasks.
 - One Project can have many Project Members, Risks, Issues, Deliverables, Milestones, Baselines, Budgets, Cost Transactions, Reports and Documents.
-- One Project_Baseline has many Baseline_Items and many Baseline_Approvals.
-- Each Baseline_Item belongs to exactly one Baseline version and identifies one source work item or milestone.
+- One Project_Baseline has many Baseline_Items, Baseline_Dependencies and Baseline_Approvals.
+- Each Baseline_Item belongs to exactly one Baseline version and identifies one source work item or milestone. Each Baseline_Dependency belongs to exactly one baseline and connects two captured Baseline_Items.
 - One User can be a member of multiple Projects.
 - One Role can have many Permissions through Role_Permissions.
 - One Deliverable can have many review events.
@@ -130,8 +131,8 @@ Document access must be independently enforced and tested. Storing a Drive file 
 ## 5. Baseline rules
 
 1. A baseline version is created from a defined project planning state.
-2. The system copies the approved planning fields into Baseline_Items. It must not rely on the live task records remaining unchanged.
-3. Baseline_Items must identify the source item using Entity_Type and Entity_ID and retain the parent reference needed to reconstruct the hierarchy as it stood at baseline time.
+2. The system snapshots every in-scope Project, Module, Activity, Task, Sub_Task and Milestone into Baseline_Items, including rows whose optional planning/cost fields are blank or not applicable. It snapshots every active project dependency into Baseline_Dependencies. It must not rely on live records remaining unchanged.
+3. Baseline_Items must identify the source item using Entity_Type and Entity_ID and retain the parent reference needed to reconstruct the hierarchy as it stood at baseline time. Baseline_Dependencies must preserve source dependency ID, typed endpoints, relationship type and lag; both endpoints must exist in the same baseline's Baseline_Items.
 4. The minimum captured planning values are planned start, planned finish, planned duration, planned weight and budgeted cost where applicable. A field that does not apply to an entity may be blank, but its meaning must be documented.
 5. Proposed status transitions are Draft → Submitted → Approved or Rejected; Submitted → Withdrawn is also allowed. Rejected and Withdrawn versions are terminal and cannot be edited back into an active submission. A revised proposal is created as a new version. An Approved version remains current until a later version is approved; at that point the earlier version is marked Superseded by a controlled event. The implementation must reject all other transitions.
 6. Approval and rejection are recorded as append-only Baseline_Approvals events, including actor, timestamp and comments. Each event must be checked against the permitted transition and the actor's server-verified permission.
