@@ -155,3 +155,16 @@ The following must be resolved before the relevant validators can be finalized:
 This matrix establishes the initial design inventory across 44 physical tables. It does **not** mean all detailed rules are approved or implemented. Current helpers cover only a subset of pure rules; the missing server-side services remain implementation work. Type/length/precision review, unresolved business decisions, synthetic test execution, Apps Script adapter, concurrency evidence, capacity/recovery evidence and identity/document feasibility remain open.
 
 **WP-01 remains OPEN. WP-02 remains gated until WP-01's formal exit audit is completed and accepted. WP-09 remains reserved for final integrated/live testing, verification and acceptance.**
+
+
+## 8. WP01-D69 — generic record-shape validator added (2026-12-21)
+
+Added `RecordValidationRules.gs` and a synthetic harness at `poc/record-validation/`. The helper accepts only a non-empty server-owned field specification and checks required/optional presence, nullability, blank text, exact scalar types, finite numeric values, configured numeric/text bounds, integer constraints, exact enum membership, valid Gregorian dates, ISO timestamps with explicit timezone, array/object shape and unknown-field rejection.
+
+The helper performs no coercion or normalization and does not infer field lengths, precision, enum values or table rules. Its field specification must never come from the browser. Unknown candidate fields are rejected to reduce mass-assignment risk, but this is not authorization.
+
+**Coverage effect:** the generic helper now supplies a reusable field-shape/type layer for future table validators. It does not close any table's complete validation requirement and does not implement foreign keys, same-project ownership, composite uniqueness, effective periods, workflows, permissions, locks, persistence, audit or a Sheets adapter.
+
+**Synthetic evidence:** 39/39 cases passed in an isolated JavaScript V8 runtime using the exact committed helper and harness with minimal Node built-in shims. No Apps Script runtime, Google service, database adapter or live data was used. See `docs/database/RECORD_VALIDATION_CONTRACT.md` for the contract and limitations.
+
+WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
