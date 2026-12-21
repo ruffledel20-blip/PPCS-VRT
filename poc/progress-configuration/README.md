@@ -78,3 +78,12 @@ The latest isolated JavaScript run passed:
 - **Total: 117/117**
 
 This is not a Node CLI run, Apps Script execution, Google Sheets test, real repository adapter, concurrency test or deployment. The repository adapter must surface malformed PREPARED audit rows rather than silently omit them. No Google resource, production data or paid service was used.
+
+
+## Repository read-envelope hardening (2026-12-21)
+
+The service now rejects bare-array repository reads. Each repository read must return an envelope containing `rows`, `complete: true`, `source: 'AUTHORITATIVE'`, a nonblank `readId` and a valid ISO `readAt` timestamp. This applies to assignment, catalogue, correlated audit, key-scoped audit and post-write read-back calls.
+
+The updated service harness contains **39 synthetic cases**; **39/39 passed** in an isolated JavaScript runtime. Three new cases verify that bare arrays, explicitly incomplete reads and missing read-attestation metadata stop the process before assignment writes.
+
+This only validates the service boundary. The future adapter must scan complete audit history, surface malformed rows, bypass caches and perform a new source read after each mutation. The adapter's own completeness/freshness assertions are not independent proof, and actual Google Sheets consistency remains untested. No Node CLI, Apps Script, Sheets adapter, Google resource, deployment, production data or paid service was used.
