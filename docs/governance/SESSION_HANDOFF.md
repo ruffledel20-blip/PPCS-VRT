@@ -1089,3 +1089,16 @@ Reviewed existing pure helper files and the canonical data dictionary. Confirmed
 No dedicated validator/service found for identity/user lifecycle, roles/membership/permission scope, calendar/holiday version administration, milestone lifecycle, baseline snapshot/approval transitions, document/version access, project-controls/finance, backup/restore or general operation-journal recovery. Project date/status/manager membership and full WBS parent-chain checks also require explicit coverage.
 
 Recorded as WP01-D67. Source review only; no runtime, Google resources, production data, deployment or paid service. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+
+## 23. WP-01 database integrity and validator-to-test matrix — 2026-12-21
+
+Rechecked the live `development` branch before work: head `9e9be89eaabd5faf3f0d6cdd7a4b8a2a7a7aee8a`, recursive tree matched the head with 87 entries and was not truncated; branches remain `development` and inactive `main`; no open PRs.
+
+Added `docs/database/WP-01_DATABASE_INTEGRITY_VALIDATION_MATRIX.md` as WP01-D68. It covers all 44 physical tables and maps documented record identifiers, explicit relationships/composite keys, conditional fields, workflow/effective-period rules, current validator scope and minimum synthetic test cases. It distinguishes confirmed rules from open decisions; no unspecified natural keys, field lengths, numeric scales or workflow states were silently invented.
+
+The matrix records cross-table controls for typed references, server-derived project/portfolio context, membership/role separation, inclusive periods, append-only audit/history, immutable snapshots, concurrency-safe lock/re-read, idempotency and recovery. Existing pure helpers are not described as complete Sheets-backed services.
+
+**Next work:** turn the matrix into bounded implementation-ready validator/service specifications, beginning with the shared record-validation contract and foundational organization/portfolio/project/user/membership relationships. Resolve open design questions only where necessary; do not start WP-02 until WP-01 Exit Audit is passed.
+
+**Status and evidence:** WP01-D68 is documentation inventory only. No validators were implemented and no test was executed. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance. No Google resource, Apps Script runtime, deployment, production data or paid service was used.
