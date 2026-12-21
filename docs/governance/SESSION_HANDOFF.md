@@ -1536,3 +1536,28 @@ The proposed expected-density/alternative-platform questionnaire is withdrawn. A
 Updated the current WP01-G04 status row, capacity-plan section 21 and WP-01 Exit Audit design-result note to reflect the official Google storage measurement distinction: DriveApp.getStorageUsed() is Drive-only; Drive API v3 about.get provides storageQuota.usage across services, plus usageInDrive/usageInDriveTrash/limit. Use aggregate values only in the designated backup-owner context and only if the Advanced Drive Service is available/authorized without cost; otherwise require owner confirmation. DriveApp File.getSize() returns 0 for Google Workspace application files and is not a native Sheets backup-size estimate.
 
 This wording correction avoids implying that DriveApp alone can measure total Drive+Gmail+Photos headroom. No API was enabled, no account storage was measured and no backup was created. G04/G05 remain open pending their stated user decisions/evidence.
+
+
+## 63. Current-session handoff — capacity feasibility and backup-owner storage (2026-12-21)
+
+### Live repository state
+- Repository: `ruffledel20-blip/PPCS-VRT`.
+- Sole programme branch: `development`.
+- `development` was freshly checked at session start: `f1313c5782cd6031be8d72dc0fa4171f19688dfb` (subsequent documentation commits from this session advance it; refresh before next work).
+- `main` was checked and remains `1f521f5d96f33549e0cbb269734b4daf71d8539d`; do not use it.
+
+### Capacity disposition
+- User reaffirmed the MASTER PROMPT and DEC-052: Google Apps Script + Google Sheets + existing Google Drive + GitHub Free only; no alternative platform or cost. Notify at approved measurable thresholds and cease normal operations at the applicable hard limit.
+- WP01-G04 is recorded PASS for bounded documentary feasibility/design only. Approved workload maxima are not treated as typical-use assumptions. The full-density WBS plus one complete baseline per project exceeds the 20-million-cell Sheets ceiling before remaining tables/history/grid; this is a conditional maximum-density NO-GO, not a forecast.
+- No expected-density questionnaire is required. Actual operations must preflight measured and projected resource use. Opaque Apps Script quotas remain UNAVAILABLE until authoritative quota errors. No runtime performance/concurrency test or supported-volume guarantee is claimed; final integrated/live validation remains WP-09.
+- The previously proposed below-95% recovery clearance was withdrawn as unapproved. Recovery requires fresh evidence that the applicable hard-limit condition has cleared and the next projected operation fits below it.
+
+### Backup-owner dependency
+- BACKUP_AND_RECOVERY_DESIGN.md section 16 defines the owner evidence protocol. Actual total Google Account storage and designated-owner/folder identity remain NOT YET VERIFIED.
+- User must provide redacted total storage used/quota or free amount, observation timestamp, confirmation the same account will execute backup and own the private backup folder, and attestation that one complete copy plus manifest/verification artefacts fits without buying storage or deleting older verified backups.
+- No account, workbook, Drive folder, backup or restore was accessed/created. Synthetic restore still requires explicit authorization for the exact free test resource.
+
+### Session boundary
+- No application source code changed. No runtime tests were run. No Google resource, deployment, production data, billing or paid service was used.
+- WP-01 remains OPEN; WP-02 remains gated by accepted formal WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+- Next action: receive the designated backup-owner storage evidence; then assess it against the documented gate. Do not infer account capacity or mark G05 PASS from a policy document alone.
