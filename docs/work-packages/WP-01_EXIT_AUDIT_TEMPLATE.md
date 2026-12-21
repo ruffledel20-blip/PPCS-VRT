@@ -312,3 +312,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | AC-48 | Initial scheduling requirements are unambiguous and consistently documented: inclusive whole working-day duration; reject non-working planned dates; one active project calendar version for new planning; FS/SS/FF/SF with non-negative whole-working-day lag; no automatic successor date movement; parent schedule summaries derived from immediate children; critical path deferred | DEC-033 and scheduling design Sections 12 and 16 | Complete — user approval recorded; application implementation and verification remain pending |
 
 **AC-48 boundary:** This is design approval only. No scheduling engine, calendar calculation, impact preview, rescheduling workflow or application validation was implemented or tested by this decision. WP-01 remains in progress. Do not close WP-01 or advance to WP-02 until every exit criterion, evidence item, defect/risk/dependency disposition and required approval is completed and the formal exit audit is accepted. WP-09 remains the only stage for final integrated/live testing and acceptance.
+
+
+## WP-01 schedule-rules helper preparation — DEC-033 implementation evidence (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D22 | Prepare pure schedule/calendar validation helpers and offline synthetic checks for DEC-033 | `ScheduleRules.gs`; `poc/schedule-rules/ScheduleRules.test.js`; README; scheduling design Section 17 | Complete — source and harness prepared |
+| AC-49 | Inclusive working-day calculation, non-working date rejection, calendar effective-period checks, FS/SS/FF/SF impact, no automatic movement, parent roll-up and Project scope are synthetically verified | 29 synthetic cases; `node poc/schedule-rules/ScheduleRules.test.js` | Partial — isolated synthetic checks passed; Apps Script, Sheets, authorization, persistence, concurrency and audit integration unverified |
+
+**AC-49 evidence boundary:** Tests use synthetic in-memory records. They do not prove Apps Script compatibility, Google integration, authorization, concurrency protection, audit persistence, Web App operation or live acceptance. `Working_Weekdays` and `Project_ID` are trusted server-adapter inputs, not browser authority. The current schema has no persisted `Planned_Duration` on Tasks/Sub_Tasks and no planned-date fields on Modules/Activities; no columns were added. Resolve this before integration. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
