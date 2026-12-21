@@ -210,3 +210,36 @@ Within one Project, the dependency uniqueness key is the directed predecessor en
 | DEP-11 | Two concurrent create requests for the same directed endpoints and relationship type | At most one active dependency is created; the other request receives a duplicate/conflict result |
 
 DEC-032 confirms the business rule only. These expected outcomes have not been executed against application code; server-side enforcement, concurrency handling and synthetic verification remain WP-01 work.
+
+
+## 15. Dependency validator source preparation (WP-01, 2026-12-21)
+
+Added `DependencyRules.gs` as a pure server-side validation helper and
+`poc/dependency-rules/DependencyRules.test.js` as an offline synthetic test
+harness. The helper accepts a candidate dependency, current dependency rows and
+server-derived endpoint metadata. It checks:
+
+- eligible endpoint types (Activity, Task, Sub_Task and Milestone);
+- existence and same-Project_ID scope of both endpoints;
+- self-links and WBS parent/descendant links;
+- FS/SS/FF/SF relationship type and non-negative whole-day lag;
+- DEC-032 duplicate uniqueness, excluding Lag_Days;
+- update-by-existing-Dependency_ID semantics; and
+- cycle creation, including reverse-direction and multi-edge paths.
+
+Cycle detection uses an iterative graph traversal rather than recursive calls,
+to avoid unnecessary call-stack growth on larger project graphs.
+
+**Integration boundary:** this helper does not read or write Sheets, authenticate
+or authorize users, calculate schedule dates, apply project-calendar lag, or
+write audit events. Its `Ancestors` metadata must be built by the trusted
+server from the validated WBS parent chain; never accept it from the browser.
+The eventual create/update service must perform permission and workflow checks,
+then re-read the relevant rows and run validation inside a concurrency-safe
+server-side critical section before writing. A pure validator alone cannot
+prevent two simultaneous requests from passing against the same old snapshot.
+
+**Offline synthetic check:** the Node.js test harness uses only built-in modules
+and synthetic records. The expected test result is recorded in the WP-01
+tracking and exit-audit evidence after execution. This is not a live test,
+Google-resource test, security proof, integration test or WP-09 acceptance.
