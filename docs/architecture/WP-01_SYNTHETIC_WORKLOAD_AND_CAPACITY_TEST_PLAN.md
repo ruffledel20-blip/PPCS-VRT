@@ -72,7 +72,7 @@ At minimum, count rows and columns for:
 - Progress: Progress_Method_Catalog, Progress_Method_Assignments, Progress_Observations, Progress_Calculation_History.
 - Controls: Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests.
 - Finance/reporting: Budgets, Cost_Transactions, Project_Reports.
-- Documents/backup/operations: Project_Documents, Document_Versions, Document_Access_Events, Backup_Events, and proposed operation journal/recovery records.
+- Documents/backup/operations: Project_Documents, Document_Versions, Document_Access_Events, Backup_Events, Operation_Journal and Operation_Events.
 
 Reconcile this list against the latest canonical schema and dictionaries before calculating a final total. Do not size from an obsolete table list.
 
