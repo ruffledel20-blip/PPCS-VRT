@@ -607,3 +607,16 @@ The candidate finalizer is not integrated into ProgressConfigurationService.gs. 
 | AC-81 | Reject changed transaction values even when identity/key match; never downgrade partial/conflicting state to INCOMPLETE because the batch call threw | Two new regression scenarios; finalizer suite 10/10 | Partial — fake repository only |
 
 **AC-81 evidence boundary:** Existing service 39/39, batch classifier 24/24 and candidate finalizer 10/10 passed in isolated JavaScript execution. No Node CLI, Apps Script, Sheets API, actual adapter, LockService or concurrency test. Candidate finalizer remains separate from the existing staged service. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing.
+
+## WP-01 candidate atomic-finalizer preflight hardening (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D56 | Strengthen the candidate finalizer with persisted PREPARED verification and complete pre-batch assignment/audit checks | ProgressConfigurationBatchCommitService.gs; candidate fake-repository harness; persistence contract section 22 | Complete — candidate source and harness updated |
+| AC-82 | Before a candidate batch, verify the exact persisted PREPARED event, request/resource identity, complete Project-scoped assignment read, exact-correlation audit read, absence of terminal/recovery events, new-ID uniqueness, unchanged prior record and absence of overlapping Active assignments | Candidate finalizer suite 15/15; existing service 39/39; batch planner 31/31; batch classifier 24/24 (109/109 total) in isolated JavaScript runtime | Partial — candidate fake-repository evidence only; physical row mapping, actual adapter and Google runtime remain unverified |
+
+**AC-82 evidence boundary:** The candidate finalizer now rejects missing/duplicate PREPARED events, stale prior snapshots, existing active overlaps and unscoped/cross-Project read results before batch submission. The existing service's identity, authorization, lock, idempotency and recovery controls remain separate and have not been integrated with this finalizer. The physical row index is still supplied through a mapping input and is not independently proven by the logical row list. The adapter must bind that row index to the same authoritative source scan and canonical headers. Preflight does not provide compare-and-swap against direct spreadsheet Editors. No Node CLI, Apps Script, Sheets API, real adapter, LockService or concurrency test was performed.
+
+**Service integration disposition:** Do not replace the staged service yet. Preserve its verified identity/authorization, script lock and finally release, request idempotency, unresolved-key checks and PREPARED audit creation. Integration requires a verified physical row-mapping contract, explicit outcome translation and no staged-write fallback. The candidate finalizer remains separate.
+
+WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
