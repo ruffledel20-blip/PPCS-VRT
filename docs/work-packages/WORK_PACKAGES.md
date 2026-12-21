@@ -209,3 +209,14 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Updated the Decision Log, scheduling design, architecture baseline, DATABASE_SCHEMA.md, Data Dictionary, Physical Database Specification, architecture reconciliation register and WP-01 Exit Audit (WP01-D19 / AC-46).
 - Business decision closed. Server-side enforcement, concurrency-safe duplicate/cycle checks and synthetic verification (DEP-07 to DEP-11) remain pending.
 - No application test, live test, Google resource, deployment, production data access, sharing-setting change or paid service was used. WP-01 remains in progress; WP-02 remains gated by the formal WP-01 Exit Audit and acceptance; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 35. Dependency validation source preparation and offline synthetic checks (2026-12-21)
+
+- Added `DependencyRules.gs`, a pure validation helper for dependency create/update candidates. It checks eligible endpoint types, endpoint existence, same-project scope, self-links, WBS parent/descendant restrictions, FS/SS/FF/SF relationship type, non-negative whole-day lag, DEC-032 duplicate uniqueness, update-by-existing-ID and cycle prevention.
+- Added `poc/dependency-rules/DependencyRules.test.js` and README. The harness uses synthetic in-memory records and Node built-ins only; no Google service, network, credential, database or paid dependency is required.
+- Executed 21 synthetic cases against the helper source in an isolated JavaScript runtime: **21/21 passed**. This was not an Apps Script runtime test, Google Sheets integration test, security proof or live test.
+- The helper does not authenticate/authorize users, read/write Sheets, calculate schedule dates, apply calendar lag, lock concurrent writes or append audit events. It must receive endpoint metadata derived from trusted server-side records, not browser input.
+- Before integration, the server service must authorize the actor, re-read current dependencies/endpoints under a suitable lock, validate and write inside the protected section, then append an audit event. Concurrent-write safety remains pending.
+- Updated DEC-032 dictionary wording and scheduling design; added WP01-D20 / AC-47 to the WP-01 Exit Audit.
+- WP-01 remains in progress. WP-02 remains gated by the formal exit audit and user acceptance; WP-09 remains the final integrated/live testing and acceptance stage. No Google resource, deployment, production data or paid service was used.
