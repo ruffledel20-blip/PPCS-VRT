@@ -26,6 +26,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Users` | `User_ID` | Primary key only; additional business uniqueness not yet approved | Account_Status; Email (lookup only) |
 | `User_Identities` | `User_Identity_ID` | Identity_Provider + Provider_Subject | User_ID; Identity_Provider + Provider_Subject; Identity_Status |
 | `User_Status_History` | `Status_Event_ID` | Primary key only; additional business uniqueness not yet approved | User_ID + Changed_At |
+| `Auth_Sessions` | `Session_ID` | `Token_Hash` is unique; multiple active sessions per User_ID are allowed | User_ID + Status; Expires_At; Token_Hash |
 | `Roles` | `Role_ID` | Role_Name | Status + Role_Name |
 | `Role_Permissions` | `Role_Permission_ID` | Role_ID + Permission_ID + Scope | Role_ID + Status |
 | `Project_Members` | `Project_Member_ID` | One active row per Project_ID + User_ID | Project_ID + User_ID + Membership_Status |
@@ -68,7 +69,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Project_Reports` | `Report_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Reporting_Period_Start + Reporting_Period_End |
 | `Backup_Events` | `Backup_Event_ID` | Primary key only; additional business uniqueness not yet approved | Backup_ID + Status + Started_At |
 
-**Registry count:** 44 logical tables/sheets across core, project controls, document control, backup and operation journaling. This is a design inventory, not evidence that a workbook exists.
+**Registry count:** 45 logical tables/sheets across core identity/access, project controls, document control, backup and operation journaling. This is a design inventory, not evidence that a workbook exists.
 
 ## 3. Unique-key rules
 
@@ -95,6 +96,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 |---|---|---|
 | Portfolios → Projects | One Portfolio to many Projects; every Project has exactly one Portfolio (`DEC-027`) | Do not hard-delete a referenced Portfolio; close/archive only after controlled project disposition. Reassignment is audited. |
 | Projects → Modules → Activities → Tasks → Sub_Tasks | Exact hierarchy: Project → Module → Activity → Task → Sub-Task | Validate parent chain and same-project ownership. Never cascade-delete descendants/history. |
+| Users → Auth_Sessions | One user may have many concurrent sessions; each session belongs to one user | Revoke individual sessions on logout; authorized Administrator may revoke one/all; account suspension/disablement invalidates all; retain session history. |
 | Projects → Project_Members / User_Roles | Membership and role assignment are separate records | End membership and expire/revoke project-scoped roles; retain history. |
 | Projects → Calendars → Holidays | Calendar versions belong to one project; holidays belong to one version | Activated/referenced versions and holidays are immutable; create a new version for changes. |
 | Projects → Baselines → Baseline_Items / Baseline_Approvals | One baseline has many frozen items and append-only approval events | Never delete approved snapshots or approval events. |
