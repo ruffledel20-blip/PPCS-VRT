@@ -332,3 +332,12 @@ No application source files have been generated yet. Begin source-code work when
 - No application code, spreadsheet workbook, Google resource, deployment, sharing change, production access or live test was created or run. No paid service or cost incurred.
 - WP-01 remains open; WP-02 has not started. WP-09 remains reserved for final integrated/live testing and acceptance.
 - Next: perform field-by-field reconciliation of the 44-table registry against canonical dictionaries, correct any duplicate/omitted/ambiguous columns, and produce the final typed column register plus exact unique/relationship rules before implementation preparation.
+
+
+## 28. Consolidated physical column register (2026-12-21)
+
+- Created `docs/database/PHYSICAL_COLUMN_REGISTER.md` from `DATA_DICTIONARY.md` and `PROJECT_CONTROLS_DATA_DICTIONARY.md`.
+- The register covers 44 logical tables, 438 logical field rows and 442 physical columns after splitting paired dictionary fields (for example Created_By and Created_At) into separate headers. It records ordered column names, source data types, required flags and validation rules.
+- Updated `PHYSICAL_DATABASE_SPECIFICATION.md` to use the column register for ordered headers and field types. Added WP01-D14 and AC-41 to the exit audit template and updated the reconciliation/work-package registers.
+- These documents are still draft v0.1; no spreadsheet workbook, schema migration or application code exists. No type/size test, capacity test, security POC or live test has been run.
+- Remaining WP-01 work: validate safe text lengths and numeric precision, serialized snapshot size, all polymorphic field types, uniqueness/relationship/retention rules, idempotency key scope, permission/method effective periods, dependency duplicates, and Google platform identity/security/document/capacity/recovery feasibility.
