@@ -913,3 +913,18 @@ undefined
 - Updated the persistence contract, POC README, WP register and WP-01 exit audit template. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Define the physical row-mapping/read-envelope adapter contract and add service-level fake-repository tests that exercise the existing identity/authorization/lock/idempotency/PREPARED path through the candidate finalizer. Do not create a real Google adapter or resource until the external identity/private-data-access blocker is resolved and a zero-cost synthetic test is explicitly authorized.
+
+## 72. Candidate physical row-mapping envelope (2026-12-21)
+
+- Continued from session 71 without changing the programme branch strategy or creating external resources.
+- Identified that accepting a supplied rowIndex, even after comparing the logical prior record against a fresh read, leaves the physical row association outside the finalizer's own evidence.
+- Changed the candidate input contract: caller supplies the prior logical record and date preconditions, not an authoritative row index.
+- Added strict assignment read-envelope checks for trusted spreadsheet ID, assignment sheet ID, header/data row positions, exact canonical 15-column header order and a one-to-one physicalRows sidecar. Each physical mapping contains recordId, zero-based rowIndex and the same readId as the parent envelope.
+- Added corresponding audit read checks for spreadsheet ID, audit sheet ID, header row and exact canonical 9-column audit header order.
+- The finalizer now derives the prior row index from the same preflight assignment envelope and passes that derived mapping to the batch planner and outcome classifier.
+- Added two regression tests for wrong assignment sheet identity and non-canonical headers. Candidate finalizer passed 17/17; existing service 39/39; batch planner 31/31; batch classifier 24/24. Total 111/111 isolated JavaScript cases passed.
+- The physical row mapping is only simulated by the fake repository. A real adapter has not been built and must obtain logical records and physical mappings from the same actual sheet scan. Direct Editors can still change/insert rows after preflight; no compare-and-swap is provided.
+- Updated persistence contract section 23, POC README, WP register and WP-01 exit audit template. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+- No Node CLI, Apps Script, Sheets API, real adapter, LockService, concurrent-edit test, Google resource, workbook, OAuth, deployment, sharing change, production data or paid service was used.
+
+**Next step:** Add service-level fake-repository integration tests that exercise identity, authorization, lock acquisition/release, idempotency, PREPARED persistence and finalizer outcome handling as one flow, while retaining the no-fallback rule. Keep the real adapter and all Google resource creation disabled until the external identity/private-data-access blocker is resolved and a zero-cost synthetic test is explicitly authorized.
