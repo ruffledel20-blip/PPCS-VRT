@@ -74,7 +74,7 @@ The repository contains the reconciled 46-table / 465-column database foundation
 
 ## Calendar and scheduling design
 
-`docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` records the proposed project calendar, working-day date calculations, dependency rules, calendar versioning and baseline preservation. These rules remain under WP-01 review and are not yet approved implementation requirements. Its synthetic examples are design checks, not executed application tests.
+`docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` records the proposed project calendar, working-day date calculations, dependency rules, calendar versioning and baseline preservation. WP-01's accepted closure does not itself approve every later scheduling behavior for implementation; detailed WBS/scheduling rules remain within the bounded WP-04 scope and must pass that package's review and Exit Audit. Its synthetic examples are design checks, not executed application tests.
 
 
 
