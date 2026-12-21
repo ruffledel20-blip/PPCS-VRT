@@ -218,3 +218,13 @@ These decisions close DBR-02, DBR-04 and DBR-05 only. They do not pass applicati
 | AC-40 | Physical mapping reconciles with the canonical dictionaries and does not misrepresent Google Sheets as a relational database | Physical specification v0.1; schema/dictionary references | Partial — mapping prepared; detailed types, constraints, workload and recovery remain unverified |
 
 WP01-D13 and AC-40 are not exit approvals. No spreadsheet workbook has been created, no schema migration or application code has been run, and no capacity/security test has passed.
+
+
+## Additional WP-01 physical column register deliverable (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D14 | Consolidated ordered physical column register derived from canonical dictionaries | `docs/database/PHYSICAL_COLUMN_REGISTER.md` — 44 tables, 438 logical field rows expanded to 442 physical columns, with field names, types, required flags and validation rules | Draft prepared; detailed type/limit review pending |
+| AC-41 | Every physical sheet column has a distinct header; grouped dictionary pairs are expanded; header order is traceable to canonical dictionaries | Physical column register v0.1 and physical database specification | Partial — documentation reconciled; no workbook or migration has been created or validated |
+
+WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, security, capacity, concurrency or recovery gates.
