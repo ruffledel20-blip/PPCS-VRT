@@ -64,3 +64,12 @@ The Project is the root record; it is not a separate WBS table. Each child must 
 ## 6. Evidence boundary
 
 This review is a source-document consistency review only. It is not a schema migration, application test, capacity test, security proof, deployment or production validation. No application source code or live data was changed by this reconciliation.
+
+
+## 7. User-confirmed decision closure (2026-12-21)
+
+- **DBR-02 / DEC-027 — Resolved:** Every Project belongs to exactly one Portfolio. `Projects.Portfolio_ID` is mandatory and must reference one existing Portfolio in the same organization. Unassigned and multi-portfolio projects are not supported in the initial design. Reassignment is controlled and audited.
+- **DBR-04 / DEC-028 — Resolved:** Calendar versions have explicit inclusive `Effective_From` and `Effective_To`; only the current open-ended version may have a blank end date. Periods must not overlap. Schedule calculations and baselines retain the exact calendar version used, whose effective period must cover the governed schedule dates.
+- **DBR-05 / DEC-029 — Resolved:** An independent second-person baseline approver is not mandatory. The submitter may also approve when explicitly granted the project-scoped Approve Baseline permission and the baseline is in Submitted state. Submitter/approver identity and timestamps remain audited.
+
+These resolve the three previously open decisions at design level only. They do not close WP-01. The physical table/column specification, relationship/cascade reconciliation and outstanding identity, document, capacity and recovery feasibility evidence remain open.
