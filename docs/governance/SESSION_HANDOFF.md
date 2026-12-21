@@ -447,3 +447,6 @@ No application source files have been generated yet. Begin source-code work when
 - Schema gap: Tasks/Sub_Tasks have Planned_Start/Planned_Finish but no persisted Planned_Duration; Modules/Activities have no planned-date fields. No columns added. Milestone Forecast_Date requires a trusted adapter mapping. The helper also checks dependency Project scope and positive calendar version.
 - Evidence is isolated Node.js synthetic evidence only, not Apps Script, Sheets, authorization, concurrency, audit, integration, production or WP-09 live testing.
 - No Google resources, deployments, production data access, sharing changes or paid services used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+**Schedule persistence recommendation:** The apparent schema gap can likely be avoided: calculate live Task/Sub_Task duration from existing start/finish dates; derive Module/Activity summaries from immediate children; use the existing Baseline_Items.Planned_Duration for the approved snapshot. No new columns have been added. Treat this as a technical recommendation, not an additional user-approved decision.
