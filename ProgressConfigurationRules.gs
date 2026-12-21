@@ -55,7 +55,7 @@ function _ppcsProgressConfigExpectedCategory_(methodCode) {
   return null;
 }
 
-function _ppcsProgressConfigValidateMethod_(assignment, catalogue) {
+function _ppcsProgressConfigValidateMethod_(assignment, catalogue, requiredScope) {
   if (!Array.isArray(catalogue)) return 'The method catalogue is unavailable.';
   var matches = [];
   for (var i = 0; i < catalogue.length; i++) {
@@ -69,8 +69,11 @@ function _ppcsProgressConfigValidateMethod_(assignment, catalogue) {
   var methodCategory = String(matches[0].Method_Category || '').trim().toUpperCase();
   var expectedCategory = _ppcsProgressConfigExpectedCategory_(assignment.Method_Code);
   if (!expectedCategory) return 'The assigned method is not supported.';
-  if (methodCategory !== expectedCategory && methodCategory !== (expectedCategory === 'LEAF' ? 'LEAF' : 'ROLLUP')) {
-    return 'The method category is incompatible with the selected work-item shape.';
+  if (methodCategory !== expectedCategory) {
+    return 'The method catalogue category does not match the method family.';
+  }
+  if (expectedCategory !== requiredScope) {
+    return 'The assigned method category is incompatible with the selected work-item shape.';
   }
 
   var basis = assignment.Weight_Basis === null || assignment.Weight_Basis === undefined
@@ -198,7 +201,7 @@ function resolvePpcsProgressConfiguration(input) {
     return _ppcsProgressConfigNotResolved_('Configuration_Version must be a positive whole number.');
   }
 
-  var methodError = _ppcsProgressConfigValidateMethod_(selected, input.catalogue);
+  var methodError = _ppcsProgressConfigValidateMethod_(selected, input.catalogue, requiredScope);
   if (methodError) return _ppcsProgressConfigNotResolved_(methodError);
 
   return {
