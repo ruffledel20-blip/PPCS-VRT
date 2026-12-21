@@ -141,42 +141,76 @@ function _ppcsProgressServiceParseAuditDetails_(event) {
 function _ppcsProgressServiceFindUnresolvedKeyTransaction_(events, key) {
   if (!Array.isArray(events)) return { error: 'The key-scoped audit query returned invalid data.' };
   var preparedByCorrelation = Object.create(null);
-  events.forEach(function(event) {
-    if (!event || !event.Correlation_ID) return;
-    if (event.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED' && event.Result === 'Success') {
-      var details = _ppcsProgressServiceParseAuditDetails_(event);
-      var tx = details && details.Transaction;
-      var row = tx && tx.New_Assignment;
-      if (row && _ppcsProgressServiceSameKey_(row, key)) {
-        preparedByCorrelation[event.Correlation_ID] = { event: event, transaction: tx };
+  for (var i = 0; i < events.length; i++) {
+    var event = events[i];
+    if (!event || typeof event !== 'object' ||
+        typeof event.Correlation_ID !== 'string' || !event.Correlation_ID.trim()) {
+      return { error: 'The key-scoped audit query contains a malformed event or missing correlation ID.' };
+    }
+    if (event.Event_Type !== 'PROGRESS_CONFIG_WRITE_PREPARED') continue;
+    if (event.Result !== 'Success' ||
+        event.Resource_Type !== 'Progress_Method_Assignment' ||
+        typeof event.Resource_ID !== 'string' || !event.Resource_ID) {
+      return { error: 'A prepared audit event has an invalid result or resource identity.' };
+    }
+    var details = _ppcsProgressServiceParseAuditDetails_(event);
+    var tx = details && details.Transaction;
+    var row = tx && tx.New_Assignment;
+    if (!tx || tx.Correlation_ID !== event.Correlation_ID ||
+        tx.Actor_User_ID !== event.Actor_User_ID || !row ||
+        row.Assignment_ID !== event.Resource_ID ||
+        !_ppcsProgressServiceSameKey_(row, key)) {
+      return { error: 'A prepared audit event does not contain a complete matching transaction for this configuration key.' };
+    }
+    if (preparedByCorrelation[event.Correlation_ID]) {
+      return { error: 'Multiple prepared events exist for one correlation ID.' };
+    }
+    preparedByCorrelation[event.Correlation_ID] = { event: event, transaction: tx };
+  }
+
+  var correlations = Object.keys(preparedByCorrelation);
+  for (var j = 0; j < correlations.length; j++) {
+    var correlationId = correlations[j];
+    var prepared = preparedByCorrelation[correlationId];
+    var related = events.filter(function(item) { return item.Correlation_ID === correlationId; });
+    var commits = [];
+    var failures = [];
+    var recoveryFlags = [];
+    for (var k = 0; k < related.length; k++) {
+      var relatedEvent = related[k];
+      if (relatedEvent.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED' ||
+          relatedEvent.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' ||
+          relatedEvent.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED') {
+        if (relatedEvent.Resource_Type !== 'Progress_Method_Assignment' ||
+            relatedEvent.Resource_ID !== prepared.event.Resource_ID) {
+          return { error: 'A terminal or recovery event has a conflicting assignment resource identity.' };
+        }
+      }
+      if (relatedEvent.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED') {
+        if (relatedEvent.Result !== 'Success') return { error: 'A commit event has an invalid result.' };
+        commits.push(relatedEvent);
+      } else if (relatedEvent.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED') {
+        if (relatedEvent.Result !== 'Failed') return { error: 'A failure event has an invalid result.' };
+        failures.push(relatedEvent);
+      } else if (relatedEvent.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED') {
+        if (relatedEvent.Result !== 'Failed') return { error: 'A recovery-required event has an invalid result.' };
+        recoveryFlags.push(relatedEvent);
       }
     }
-  });
-  var correlations = Object.keys(preparedByCorrelation);
-  for (var i = 0; i < correlations.length; i++) {
-    var correlationId = correlations[i];
-    var related = events.filter(function(event) { return event && event.Correlation_ID === correlationId; });
-    var hasCommit = related.some(function(event) {
-      return event.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED' && event.Result === 'Success';
-    });
-    var hasFailure = related.some(function(event) {
-      return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' && event.Result === 'Failed';
-    });
-    var hasRecoveryFlag = related.some(function(event) {
-      return event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
-    });
-    if (!hasCommit && !hasFailure) {
+    if (commits.length > 1 || failures.length > 1 || (commits.length && failures.length)) {
+      return { error: 'Conflicting or duplicate terminal audit events exist for one transaction.' };
+    }
+    if (!commits.length && !failures.length) {
       return {
         correlationId: correlationId,
-        transaction: preparedByCorrelation[correlationId].transaction,
+        transaction: prepared.transaction,
         auditEvents: related,
-        recoveryRequired: hasRecoveryFlag
+        recoveryRequired: recoveryFlags.length > 0
       };
     }
   }
   return null;
 }
-
 function _ppcsProgressServiceSameKey_(a, b) {
   return a.Project_ID === b.Project_ID &&
     a.Target_Type === b.Target_Type &&
@@ -284,35 +318,56 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
         return _ppcsProgressServiceResult_('REJECTED', 'This request ID was previously used for different configuration details.');
       }
       var committed = correlated.filter(function(event) {
-        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED' &&
-          event.Result === 'Success' && event.Resource_Type === 'Progress_Method_Assignment';
+        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED';
       });
+      var failed = correlated.filter(function(event) {
+        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED';
+      });
+      var recoveryFlags = correlated.filter(function(event) {
+        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
+      });
+      var preparedEvents = correlated.filter(function(event) {
+        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED';
+      });
+      var resourceEvents = committed.concat(failed, recoveryFlags, preparedEvents);
+      if (resourceEvents.some(function(event) {
+        return event.Resource_Type !== 'Progress_Method_Assignment' ||
+          !event.Resource_ID || (assignmentId && event.Resource_ID !== assignmentId);
+      })) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains a conflicting resource identity.');
+      }
+      if (committed.some(function(event) { return event.Result !== 'Success'; }) ||
+          failed.some(function(event) { return event.Result !== 'Failed'; }) ||
+          recoveryFlags.some(function(event) { return event.Result !== 'Failed'; })) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains an invalid event result.');
+      }
+      if (committed.length > 1 || failed.length > 1 ||
+          (committed.length && failed.length)) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request audit history contains duplicate or conflicting terminal events.');
+      }
       if (committed.length === 1) {
+        if (preparedEvents.length !== 1 ||
+            committed[0].Resource_ID !== preparedEvents[0].Resource_ID) {
+          return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The commit event has no unique matching prepare event.');
+        }
         return _ppcsProgressServiceResult_('ALREADY_COMMITTED', 'The matching request was already committed; no duplicate assignment was created.', {
           Assignment_ID: committed[0].Resource_ID
         });
       }
-      if (committed.length > 1) {
-        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'Multiple commit events exist for this request ID.');
-      }
-      if (correlated.some(function(event) { return event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; })) {
-        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'This request is already marked for manual recovery.');
-      }
-      // A PREPARED append can persist and still report an error. In that
-      // specific pre-write path, the catch handler records FAILED because no
-      // assignment mutation has started. Classify that terminal event before
-      // looking for PREPARED; otherwise a safe failed request is misreported
-      // as an unresolved transaction.
-      if (correlated.some(function(event) {
-        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' &&
-          event.Result === 'Failed' &&
-          event.Resource_Type === 'Progress_Method_Assignment';
-      })) {
+      if (failed.length === 1) {
+        if (recoveryFlags.length) {
+          return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request is marked both failed and recovery-required.');
+        }
         return _ppcsProgressServiceResult_('ALREADY_FAILED', 'The matching request was previously recorded as failed. Use a new request ID for a new intentional attempt.');
       }
-      var preparedEvent = correlated.find(function(event) {
-        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED' && event.Result === 'Success';
-      });
+      if (recoveryFlags.length) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'This request is already marked for manual recovery.');
+      }
+      if (preparedEvents.length > 1) {
+        return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'Multiple prepare events exist for this request ID.');
+      }
+      var preparedEvent = preparedEvents.length === 1 && preparedEvents[0].Result === 'Success'
+        ? preparedEvents[0] : null;
       if (preparedEvent) {
         var preparedDetails = typeof preparedEvent.Safe_Details === 'string'
           ? JSON.parse(preparedEvent.Safe_Details) : preparedEvent.Safe_Details;
