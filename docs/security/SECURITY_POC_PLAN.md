@@ -176,3 +176,22 @@ The POST diagnostic reports only body presence/length, content-type availability
 The request-shape probe and instructions were refined after source review. `doPost(e)` now reports only whether `postData` exists, body character length, content-type availability and whether the event parameter map contains a field named `g_csrf_token`. It does not parse, store, log or echo the body. It does not establish whether that field originated in the body or URL parameters, and it cannot inspect request headers or cookies. It always reports CSRF verification as false.
 
 Added `poc/security-identity/EVIDENCE_LOG_TEMPLATE.md` with separate pending checks for static shell, server call and harmless dummy POST formats. The dummy marker is explicitly not a valid token and must never be treated as CSRF evidence. No test has been run; all identity, CSRF, session, authorization, document-delivery and capacity gates remain Pending.
+
+## 14. Apps Script V8 token-verification capability gate (2026-12-21)
+
+Before writing an Apps Script JWT verifier, resolve the documented runtime limitation: Apps Script V8 does not expose the standard `crypto` or `SubtleCrypto` APIs. Several other standard browser/Node APIs commonly used by JWT libraries are also unavailable. `Utilities` supplies selected cryptographic methods, but no public-key JWT verification solution has yet been demonstrated.
+
+Required next steps:
+1. Inspect candidate maintained pure-JavaScript verifier libraries for license, provenance, maintenance, RSA/SHA-256 implementation, JWK parsing/key rotation, Apps Script V8 compatibility and dependency footprint. Do not copy an unreviewed crypto implementation into the application.
+2. If a candidate passes source review, build a standalone synthetic test suite using fixed, non-secret test keys and tokens: valid signature, altered payload, altered signature, wrong key, unknown key ID, key rotation, wrong issuer, wrong audience, expired/not-yet-valid token, malformed token and algorithm-confusion attempts.
+3. Confirm that the implementation uses a strict allow-list for the expected signing algorithm and does not trust token-provided key URLs or algorithm selection.
+4. Test actual Apps Script V8 compatibility only in an isolated project after setup is confirmed free and explicitly authorized. A Node.js-only pass is not Apps Script evidence.
+5. Separately prove the GIS CSRF request flow and session lifecycle; successful token verification does not prove those controls.
+6. If the only workable verifier requires paid hosting, billing activation, paid quotas or an unclear recurring cost, stop and present alternatives.
+
+No verifier library or external provider has been selected. No authentication source or deployment is authorized by this plan. Token verification, CSRF, session, authorization and document-delivery gates remain Pending.
+
+Official references:
+- https://developers.google.com/apps-script/guides/v8-runtime
+- https://developers.google.com/apps-script/reference/utilities/utilities
+- https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
