@@ -81,3 +81,8 @@ The repository has been initialized. Architecture and database design are in pro
 ## External identity and platform feasibility
 
 The proposed Apps Script/Sheets/Drive architecture remains subject to external identity, document isolation, quota and capacity proof. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. No production deployment or identity proof-of-concept has been performed.
+
+
+## Document access isolation design
+
+`docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` defines the proposed document metadata and revision model, explicit Client visibility, server-side authorization for every document operation, private Drive storage and synthetic security scenarios. Secure external identity and authenticated file delivery remain unproven; the design is not approved for implementation and WP-01 remains open.
