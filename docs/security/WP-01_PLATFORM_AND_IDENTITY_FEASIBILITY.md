@@ -301,3 +301,21 @@ The user confirmed the intended Google Sheets sharing arrangement: **Anyone with
 This is a deliberate usability-versus-exposure trade-off. Any person who obtains the spreadsheet URL and meets Google's access requirements can edit the workbook directly. Not distributing the URL does not prevent forwarding, accidental disclosure or direct edits. Direct Editors can bypass application-level permission checks, validations, workflows, locks and audit events. Do not claim the Web App protects the underlying Sheet from a person who has the Sheet URL.
 
 The POC must test the dummy workbook configured with Anyone with the link — Editor, while test users receive only the Web App URL. Test two distinct external Google accounts, direct read/write through the Web App, and a control account that does not have the link permission. Do not change the real database sharing setting. Drive documents remain private and separately controlled. No production sharing change, deployment, billing activation or paid resource is authorized by this clarification.
+
+
+## 18. Web App application-permission boundary clarified (DEC-039, 2026-12-21)
+
+The user confirmed that the selected database-sharing arrangement is acceptable because PPCS users are expected to work through the Web App, where the application limits available features and actions.
+
+The architecture must implement that expectation on the server:
+
+- Every server-callable operation that reads or changes protected data must obtain the accessing user's identity from the trusted Apps Script execution context.
+- Resolve the user's current account status and effective feature/action permissions from authoritative server-side records.
+- For project-scoped operations, confirm active membership, applicable scoped role/overrides, record ownership or scope, and workflow state.
+- Reject requests when the user is inactive, unlinked, lacks an applicable Allow, supplies an invalid scope, or attempts an action not permitted in the current workflow state.
+- Do not rely on hidden/disabled browser controls. Do not trust browser-supplied User_ID, role, permissions, Project_ID or record IDs as proof of authority.
+- Apply authorization inside every callable server function, not only in the page-loading function. A direct google.script.run call must receive the same authorization checks as a button-driven action.
+
+The Anyone-with-the-link Editor setting is still a Google file permission, not a PPCS permission. It does not prevent a person who obtains the spreadsheet URL from editing the workbook directly. The user accepts that residual direct-edit risk; backups, integrity checks, recovery and user notice remain required. This decision does not extend to Drive documents, which remain separately protected.
+
+The synthetic POC has been updated with a test-only server-side allowlist so it can demonstrate that an unlisted control account is denied by the application even when the workbook uses link-based Editor sharing. This is not the production permission engine and is not runtime proof. AC-56, AC-57, AC-59 and the application-authorization test remain pending until the explicitly authorized synthetic run. No Google resource, deployment, sharing change, billing activation or paid service has been created.
