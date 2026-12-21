@@ -102,6 +102,24 @@ function _ppcsBatchRecoveryCommittedValid_(event, tx) {
     _ppcsBatchRecoverySameKey_(saved.New_Assignment, tx.newAssignment);
 }
 
+
+function _ppcsBatchRecoveryMarkerValid_(event, tx) {
+  if (!event || event.Event_Type !== 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED' ||
+      event.Result !== 'Failed' ||
+      event.Resource_Type !== 'Progress_Method_Assignment' ||
+      event.Resource_ID !== tx.newAssignment.Assignment_ID ||
+      event.Actor_User_ID !== tx.actorUserId ||
+      event.Correlation_ID !== tx.correlationId) return false;
+  var details = _ppcsBatchRecoveryDetails_(event);
+  var saved = details && details.Transaction;
+  return !!details && details.Stage === 'RECOVERY_REQUIRED' && !!saved &&
+    saved.Correlation_ID === tx.correlationId &&
+    saved.Actor_User_ID === tx.actorUserId &&
+    saved.New_Assignment &&
+    saved.New_Assignment.Assignment_ID === tx.newAssignment.Assignment_ID &&
+    _ppcsBatchRecoverySameKey_(saved.New_Assignment, tx.newAssignment);
+}
+
 /**
  * input:
  * {
@@ -142,15 +160,20 @@ function classifyPpcsProgressConfigurationBatchOutcome(input) {
   var committed = correlated.filter(function(event) {
     return event.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED';
   });
-  var terminalOther = correlated.filter(function(event) {
-    return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' ||
-      event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
+  var failedEvents = correlated.filter(function(event) {
+    return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED';
+  });
+  var recoveryMarkers = correlated.filter(function(event) {
+    return event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
   });
   if (prepared.length !== 1 || !_ppcsBatchRecoveryPreparedValid_(prepared[0], tx)) {
     return _ppcsBatchRecoveryManual_('Exactly one valid matching PREPARED event is required.');
   }
-  if (terminalOther.length || committed.length > 1) {
-    return _ppcsBatchRecoveryManual_('Conflicting, duplicate or recovery audit events exist for this batch.');
+  if (failedEvents.length || recoveryMarkers.length > 1 || committed.length > 1) {
+    return _ppcsBatchRecoveryManual_('Conflicting, duplicate or failed audit events exist for this batch.');
+  }
+  if (recoveryMarkers.length === 1 && !_ppcsBatchRecoveryMarkerValid_(recoveryMarkers[0], tx)) {
+    return _ppcsBatchRecoveryManual_('The recovery-required marker does not match the prepared transaction.');
   }
   if (committed.length === 1 && !_ppcsBatchRecoveryCommittedValid_(committed[0], tx)) {
     return _ppcsBatchRecoveryManual_('The COMMITTED event does not match the prepared transaction.');
