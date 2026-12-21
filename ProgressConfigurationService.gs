@@ -68,6 +68,25 @@ function _ppcsProgressServiceValidatePorts_(ports) {
   return '';
 }
 
+
+
+/**
+ * Require an explicit complete authoritative repository read envelope.
+ * A plain array is insufficient: it cannot distinguish an empty result from
+ * a truncated, filtered, cached or otherwise incomplete repository response.
+ */
+function _ppcsProgressServiceReadRows_(result, label) {
+  if (!result || typeof result !== 'object' || Array.isArray(result) ||
+      result.complete !== true || result.source !== 'AUTHORITATIVE' ||
+      typeof result.readId !== 'string' || !result.readId.trim() ||
+      typeof result.readAt !== 'string' || !result.readAt.trim() ||
+      !Number.isFinite(Date.parse(result.readAt)) ||
+      !Array.isArray(result.rows)) {
+    throw new Error((label || 'Repository') + ' read was not explicitly confirmed complete and authoritative.');
+  }
+  return result.rows;
+}
+
 function _ppcsProgressServiceNormalizeRequest_(request) {
   if (!request || typeof request !== 'object') return null;
   var keys = [
@@ -298,8 +317,9 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       return _ppcsProgressServiceResult_('DENIED', 'The user does not have the exact server-verified permission and target scope.');
     }
 
-    var priorAudit = ports.repository.readAuditEvents(request.Correlation_ID);
-    if (!Array.isArray(priorAudit)) throw new Error('Audit adapter returned an invalid result.');
+    var priorAudit = _ppcsProgressServiceReadRows_(
+      ports.repository.readAuditEvents(request.Correlation_ID), 'Correlated audit'
+    );
     var correlated = priorAudit.filter(function(event) {
       return event && event.Correlation_ID === request.Correlation_ID;
     });
@@ -387,7 +407,9 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
         var preparedDetails = typeof preparedEvent.Safe_Details === 'string'
           ? JSON.parse(preparedEvent.Safe_Details) : preparedEvent.Safe_Details;
         var savedTx = preparedDetails && preparedDetails.Transaction;
-        var freshRows = ports.repository.readAssignments(normalized.Project_ID);
+        var freshRows = _ppcsProgressServiceReadRows_(
+          ports.repository.readAssignments(normalized.Project_ID), 'Recovery assignment'
+        );
         var recovery = planPpcsProgressConfigurationRecovery({
           transaction: savedTx,
           currentAssignments: freshRows,
@@ -401,10 +423,10 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
     }
 
 
-    var keyAudit = ports.repository.readAuditEventsForKey(
+    var keyAudit = _ppcsProgressServiceReadRows_(ports.repository.readAuditEventsForKey(
       normalized.Project_ID, normalized.Target_Type, normalized.Target_ID,
       normalized.Assignment_Scope
-    );
+    ), 'Key-scoped audit');
     var unresolved = _ppcsProgressServiceFindUnresolvedKeyTransaction_(keyAudit, {
       Project_ID: normalized.Project_ID,
       Target_Type: normalized.Target_Type,
@@ -415,7 +437,9 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       return _ppcsProgressServiceResult_('MANUAL_REVIEW', unresolved.error);
     }
     if (unresolved) {
-      var rowsForRecovery = ports.repository.readAssignments(normalized.Project_ID);
+      var rowsForRecovery = _ppcsProgressServiceReadRows_(
+        ports.repository.readAssignments(normalized.Project_ID), 'Key recovery assignment'
+      );
       var recoveryPlan = planPpcsProgressConfigurationRecovery({
         transaction: unresolved.transaction,
         currentAssignments: rowsForRecovery,
@@ -426,11 +450,12 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
         { recovery: recoveryPlan, Correlation_ID: unresolved.correlationId });
     }
 
-    var existing = ports.repository.readAssignments(normalized.Project_ID);
-    var catalogue = ports.repository.readCatalogue();
-    if (!Array.isArray(existing) || !Array.isArray(catalogue)) {
-      throw new Error('Repository adapter returned invalid authoritative rows.');
-    }
+    var existing = _ppcsProgressServiceReadRows_(
+      ports.repository.readAssignments(normalized.Project_ID), 'Assignment'
+    );
+    var catalogue = _ppcsProgressServiceReadRows_(
+      ports.repository.readCatalogue(), 'Method catalogue'
+    );
 
     assignmentId = ports.ids.newAssignmentId();
     var configuredAt = ports.clock.now();
@@ -487,7 +512,9 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
 
     var draft = Object.assign({}, finalRow, { Status: 'Draft' });
     ports.repository.appendAssignment(draft);
-    var afterInsert = ports.repository.readAssignments(normalized.Project_ID);
+    var afterInsert = _ppcsProgressServiceReadRows_(
+      ports.repository.readAssignments(normalized.Project_ID), 'Draft read-back'
+    );
     var draftRows = afterInsert.filter(function(row) { return row && row.Assignment_ID === assignmentId; });
     if (draftRows.length !== 1 || !_ppcsProgressServiceAssignmentMatches_(draftRows[0], draft)) {
       throw new Error('The staged Draft assignment did not verify exactly.');
@@ -502,7 +529,9 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       ports.repository.updateAssignment(priorClosure.Assignment_ID, {
         Effective_To: priorClosure.newEffective_To
       }, { Status: 'Active', Effective_To: priorClosure.expectedPreviousEffective_To });
-      var afterClose = ports.repository.readAssignments(normalized.Project_ID);
+      var afterClose = _ppcsProgressServiceReadRows_(
+        ports.repository.readAssignments(normalized.Project_ID), 'Prior-close read-back'
+      );
       var closedRows = afterClose.filter(function(row) { return row && row.Assignment_ID === priorClosure.Assignment_ID; });
       if (closedRows.length !== 1 || closedRows[0].Status !== 'Active' ||
           closedRows[0].Effective_To !== priorClosure.newEffective_To) {
@@ -511,7 +540,9 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
     }
 
     ports.repository.updateAssignment(assignmentId, { Status: 'Active' }, { Status: 'Draft' });
-    var finalRows = ports.repository.readAssignments(normalized.Project_ID);
+    var finalRows = _ppcsProgressServiceReadRows_(
+      ports.repository.readAssignments(normalized.Project_ID), 'Activation read-back'
+    );
     var activeRows = finalRows.filter(function(row) { return row && row.Assignment_ID === assignmentId; });
     if (activeRows.length !== 1 || !_ppcsProgressServiceAssignmentMatches_(activeRows[0], finalRow)) {
       throw new Error('The new Active assignment did not verify exactly.');
