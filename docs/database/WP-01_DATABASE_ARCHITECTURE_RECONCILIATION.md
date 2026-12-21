@@ -100,10 +100,8 @@ The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Secti
 
 ### Unresolved relationship/key rules — do not infer
 
-2. WBS `Sequence_No` is non-negative and controls ordering; uniqueness among siblings is not explicitly defined.
-3. `User_Roles`, `User_Permission_Overrides` and `Progress_Method_Assignments` need complete effective-period overlap and precedence rules.
+2. Proposed WBS sibling `Sequence_No` uniqueness is documented in Section 11; user acceptance remains pending.
 4. Dependency duplicate and reverse-direction equivalence rules remain open, independently of self-link/cycle rejection.
-5. `Operation_Journal` idempotency uniqueness needs its exact composite key and same-key/different-intent behavior translated into enforceable columns.
 6. Retention periods and permanent-destruction eligibility remain open; no automatic deletion is assumed.
 
 ### Defect found and corrected
@@ -116,3 +114,29 @@ The original Section 2 and Section 5 of this register still described DEC-027, D
 ### DEC-030 application to relationship integrity
 
 `Projects` has a mandatory `Portfolio_ID` (DEC-027), and `Project_Code` is unique only within that portfolio (DEC-030). Enforce the composite business key (`Portfolio_ID`, `Project_Code`) on create and update. Duplicate codes within the same portfolio are rejected; the same code in different portfolios is valid. A portfolio reassignment must check for a conflicting code in the destination portfolio before saving and must be authorized and audited. The previous Project_Code uniqueness blocker is closed; all other unresolved key rules remain unchanged.
+
+
+## 11. Effective-period, ordering and idempotency rule reconciliation (2026-12-21)
+
+### Effective-period collision rules now specified
+
+All intervals use inclusive Effective_From/Effective_To dates; a blank Effective_To means no scheduled end. A present end date cannot precede the start date.
+
+- `User_Roles`: prohibit overlapping active intervals only for the same User_ID + Role_ID + Scope_Type + normalized Scope_ID. Different role templates may overlap intentionally. Applicable role Allows combine; explicit direct Deny, most-specific scope and mandatory security restrictions continue to follow `ADMINISTRATOR_PERMISSION_MODEL.md`.
+- `User_Permission_Overrides`: prohibit overlapping active intervals for the same User_ID + Permission_ID + Scope_Type + normalized Scope_ID, regardless of Effect. End the prior row before creating a replacement. Different scopes may overlap; evaluate the most-specific applicable scope. Conflicting direct overrides are rejected, not resolved by row order.
+- `Progress_Method_Assignments`: prohibit overlapping active intervals for the same Project_ID + Target_Type + normalized Target_ID. The project default (Project target with blank Target_ID) and work-item-specific targets are distinct; the most-specific applicable assignment overrides the project default. Configuration versions increase per target and historical calculations retain their original configuration.
+
+### Idempotency key and intent fingerprint now specified
+
+`Operation_Journal` composite uniqueness is (`Actor_User_ID`, `Operation_Type`, `Idempotency_Key`). The client-generated high-entropy key is reused only for retrying the same logical action. Add required `Intent_Fingerprint`, a server-computed 64-character SHA-256 digest of the canonical, allowlisted operation intent. Include project/record scope and normalized business inputs as applicable; exclude credentials, tokens, secrets and sensitive document content. Same key + same fingerprint returns the known result/recovery state; same key + different fingerprint is rejected. This makes the existing same-intent retry rule enforceable without storing the raw request body. The digest is not an authorization credential.
+
+### Remaining proposed ordering/dependency rules
+
+- WBS sibling ordering proposal: `Sequence_No` is unique among records sharing the same immediate parent. Reordering is controlled, server-side and audited; IDs and approved baseline snapshots do not change. This remains subject to user acceptance.
+- Dependency duplicate proposal: same project + same directed predecessor type/ID + same directed successor type/ID + same Relationship_Type is a duplicate regardless of Lag_Days. Change lag through a controlled update. Reverse direction is distinct, but any edge creating a cycle is rejected. This remains subject to user acceptance.
+
+### Physical column update
+
+Added `Intent_Fingerprint` to `Operation_Journal` and the physical column register. The inventory is now 44 logical tables, 439 logical field rows and 443 physical columns. The canonical dictionaries remain authoritative. Retention periods and permanent-destruction eligibility remain open; no automatic purge is permitted.
+
+**Evidence boundary:** source-document design reconciliation only. No application code, workbook, migration, synthetic operation test, security POC, deployment or live test was executed.
