@@ -184,6 +184,18 @@ const PPCS_TABLE_HEADERS = {
     "Currency",
     "Snapshot_At"
   ],
+  "Baseline_Dependencies": [
+    "Baseline_Dependency_ID",
+    "Baseline_ID",
+    "Source_Dependency_ID",
+    "Predecessor_Type",
+    "Predecessor_ID",
+    "Successor_Type",
+    "Successor_ID",
+    "Relationship_Type",
+    "Lag_Days",
+    "Snapshot_At"
+  ],
   "Baseline_Approvals": [
     "Baseline_Approval_ID",
     "Baseline_ID",
