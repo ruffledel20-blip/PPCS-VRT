@@ -1161,3 +1161,16 @@ The user approved the fixed-scope and measurable-closure framework, recorded as 
 **Retrospective WP-01 disposition:** The framework does not close WP-01 or waive its genuine foundation feasibility gates. Existing completed Dxx reviews and synthetic evidence must be reused, not repeated. Work belonging to later WPs must be transferred rather than expanding WP-01. WP-02 remains gated until WP-01 receives a user-accepted PASS exit audit; WP-09 remains final.
 
 **Safety/cost:** Documentation-only repository changes on `development`. No branch created, no production deployment/data access, no Google resources, sharing changes, live tests, paid service or billing activation.
+
+
+## 28. WP-01 Users and Project_Members foundational validation — WP01-D72 (2026-12-21)
+
+Repository-wide startup check confirmed the live `development` head was `46f93d6cf3fb53a9ce4f0182f43a62436b115d22`, the recursive tree matched the head with 102 entries and was not truncated, branches remain `development` and inactive `main`, and there are no open pull requests. The repository default branch remains `main`; all programme writes continue to target `development` explicitly.
+
+Added `UserMembershipFieldRules.gs`, `UserMembershipReferenceRules.gs`, and `poc/record-validation/UserMembershipRules.test.js`. Users field/reference candidates validate the dictionary-defined eight fields, supported account statuses, User_ID uniqueness and immutable create/update ID. Project_Members candidates validate six fields, supported membership statuses, Start_Date ≤ End_Date, existing Project and Active User references, immutable ID, duplicate record IDs and one Active membership per Project/User pair. Membership is not a role or permission.
+
+**Evidence:** 39/39 synthetic cases passed in isolated JavaScript V8 execution against the exact committed source. No Apps Script/Sheets runtime, live database, deployment, production data or paid service was used.
+
+**Boundary/limitations:** email syntax, normalization algorithm and uniqueness are not specified and were not invented; the conditional Email trigger is unresolved. Account/membership transitions, identity proof/linking, actor-reference policy, role assignments, permissions, authorization and full service persistence/audit are outside this tranche. No identity/session work was started. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next bounded step:** continue the WP-01 foundational data-integrity matrix only where a requirement is explicitly within the approved architecture/database scope. Do not start WP-02 or build user authentication/permission workflows before WP-01 exit acceptance. Reuse existing synthetic evidence; rerun a harness only when its source changes.

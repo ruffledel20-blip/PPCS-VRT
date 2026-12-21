@@ -1053,3 +1053,16 @@ Each WP receives one planned completion review and one formal exit audit. A fail
 ### Current WP-01 application
 
 DEC-042 does not itself close WP-01. Reuse all existing WP01-Dxx source reviews and synthetic evidence. Do not repeat them merely to satisfy the new framework. Reclassify items that belong to WP-02 through WP-08 as handover/carry-forward entries, while retaining genuine foundation dependencies in WP-01. WP-01 remains OPEN until all mandatory WP-01 exit criteria are met and the user accepts a PASS audit. WP-02 remains gated; WP-09 remains the final integrated/live testing and acceptance stage.
+
+
+## WP-01 Exit Audit — D72 / Users and Project_Members foundational validation (2026-12-21)
+
+**Evidence reviewed:** `UserMembershipFieldRules.gs`, `UserMembershipReferenceRules.gs`, and `poc/record-validation/UserMembershipRules.test.js`; canonical Users and Project_Members definitions in `DATA_DICTIONARY.md` and `PHYSICAL_COLUMN_REGISTER.md`.
+
+**Result:** Users field-shape rules cover all eight documented fields and exact Account_Status values; User_ID create uniqueness and update immutability are checked. Project_Members field-shape rules cover all six documented fields, exact Membership_Status values and Start_Date ≤ End_Date. Candidate integrity checks require an existing Project and Active PPCS User, enforce unique Project_Member_ID and immutable update identity, and prevent duplicate Active membership for the same Project/User pair. Non-active historical rows remain permitted.
+
+**Synthetic evidence:** 39/39 isolated JavaScript V8 cases passed against the exact committed source.
+
+**Limitations:** no email syntax/normalization/uniqueness was inferred; conditional Email trigger remains unspecified. Account/membership status transitions, identity proof/linking, actor-reference authorization, role assignment, permission enforcement, trusted service loading, lock/re-read, persistence, audit and Sheets integration remain outside this tranche. These helpers do not prove a secure identity or access-control system.
+
+**Audit conclusion:** WP01-D72 is complete for foundational Users/Project_Members pure candidate validation only. It does not pass the overall WP-01 exit audit. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.

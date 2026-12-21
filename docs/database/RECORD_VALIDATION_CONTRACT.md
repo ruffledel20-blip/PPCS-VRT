@@ -110,3 +110,18 @@ For updates, `currentPortfolioId` / `currentProjectId` must be derived from the 
 A successful Project Manager membership check is **not** an action permission. The result explicitly signals that a separate permission check is still required. Neither composed candidate validator authenticates/authorizes the actor, establishes organization scope, locks, writes, or audits.
 
 **Synthetic evidence:** reference harness 19/19, composed candidate harness 23/23, and ProjectRules harness 28/28. Together with the earlier generic (39) and table-field (18) harnesses, current pure validation evidence is 127/127 isolated V8 cases. This is not Apps Script/Sheets integration or live concurrency proof.
+
+
+## 10. Users and Project_Members field/reference candidates
+
+Added `UserMembershipFieldRules.gs` and `UserMembershipReferenceRules.gs` with the synthetic harness `poc/record-validation/UserMembershipRules.test.js`.
+
+The Users field specification covers User_ID, conditional Email, Display_Name, Account_Status, Created_At, Created_By, Updated_At and Updated_By. It validates the exact documented account-status values and scalar types. Email is treated only as conditional contact data; no email syntax, normalization algorithm or uniqueness constraint is inferred. Optional actor fields accept omission or explicit null; trusted services remain responsible for populating and validating server-managed actor context.
+
+The Project_Members field specification covers Project_Member_ID, Project_ID, User_ID, Membership_Status, Start_Date and End_Date. It enforces the documented status catalogue and Start_Date ≤ End_Date when both dates are present. The reference candidate helper checks existing Project and Active User references, immutable membership ID, duplicate record IDs and the unique-active-membership rule for each Project_ID + User_ID pair. Non-active historical membership rows remain allowed.
+
+The Users candidate helper checks duplicate User_ID and server-resolved create/update identity semantics. It does not enforce account-status transitions or identity linking. The Project_Members helper does not assign User_Roles, grant permissions or authorize project actions. Membership and permission remain separate.
+
+All authoritative arrays and update IDs must be resolved server-side and re-read under the eventual service lock. The helpers do not authenticate/authorize, lock, persist, audit or connect to Sheets.
+
+**Synthetic evidence:** 39/39 isolated JavaScript V8 cases passed. This is not Node CLI, Apps Script, Sheets integration, concurrency or live testing.

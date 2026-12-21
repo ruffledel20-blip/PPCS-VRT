@@ -880,3 +880,14 @@ A WP is eligible for **PASS / CLOSED** only when all of the following are eviden
 ### Retrospective application to WP-01
 
 The framework applies immediately to WP-01. Existing completed source reviews, reconciliations and synthetic test evidence must be reused rather than repeated. Work belonging to WP-02 through WP-08 must be transferred to the relevant WP where it is not a WP-01 foundation deliverable. WP-01 remains **OPEN** until its remaining mandatory foundation deliverables and feasibility gates are satisfied and its formal exit audit receives user acceptance. This framework does not waive unresolved identity, document-access, capacity, backup/recovery or other mandatory WP-01 acceptance requirements.
+
+
+## WP-01 Users and Project_Members validation — WP01-D72 (2026-12-21)
+
+Added the foundational Users and Project_Members field/reference candidates and a 39-case synthetic harness. The Users helper validates the dictionary's eight fields and account-status values, with unique immutable User_ID create/update checks. The Project_Members helper validates the six fields, status values and date order, requires an existing Project and Active User, and enforces unique active membership per Project/User while allowing historical non-active rows.
+
+This is deliberately bounded to WP-01's database foundation. It does not implement identity proof, account or membership transition workflows, role assignment, permission enforcement, authorization, locking, persistence, audit or Google service integration. Email format/normalization/uniqueness and actor-reference policy were not guessed.
+
+**Evidence:** 39/39 isolated JavaScript V8 synthetic cases passed. No Apps Script/Sheets runtime, Google resource, deployment, production data or paid service was used.
+
+**Status:** WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
