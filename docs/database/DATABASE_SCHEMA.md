@@ -43,6 +43,7 @@ Not every table needs every common field. Event and history tables should preser
 | Users | User_ID, Email, Display_Name, Account_Status, Created_At, Updated_At | Store the PPCS user profile and account lifecycle |
 | User_Identities | User_Identity_ID, User_ID, Identity_Provider, Provider_Subject, Verified_Email, Email_Verified, Identity_Status | Link one or more verified external identities to a PPCS user |
 | User_Status_History | Status_Event_ID, User_ID, Previous_Status, New_Status, Changed_By, Changed_At, Reason | Preserve account activation, suspension and disablement history |
+| Auth_Sessions | Session_ID, User_ID, Token_Hash, Created_At, Expires_At, Last_Seen_At, Revoked_At, Revocation_Reason, Status | Maintain separate, revocable application sessions for each successful login; multiple concurrent sessions per user are permitted |
 | Roles | Role_ID, Role_Name, Description, Is_System_Role, Status | Define reusable role templates, including protected built-in defaults and Administrator-managed custom templates; templates are not the sole permission mechanism |
 
 | Role_Permissions | Role_ID, Permission_ID | Assign default permissions to roles |
@@ -54,6 +55,8 @@ Not every table needs every common field. Event and history tables should preser
 | Access_Audit | Access_Audit_ID, Actor_User_ID, Target_User_ID, Permission_ID, Scope_Type, Scope_ID, Change_Type, Changed_At | Preserve permission and access-configuration changes |
 | Project_Members | Project_Member_ID, Project_ID, User_ID, Membership_Status, Start_Date, End_Date | Grant a user membership in a particular project; roles are assigned separately in User_Roles |
 | Security_Audit | Event_ID, Actor_User_ID, Event_Type, Resource_Type, Resource_ID, Result, Event_At | Record important security and access events |
+
+Each successful login creates a separate Auth_Sessions record. Token_Hash stores only the server-computed hash of a high-entropy opaque application session token; the raw token is never stored in the workbook. Multiple active sessions per user are permitted. Logout revokes the current session; an authorized Administrator may revoke one or all sessions for a user. Suspended or Disabled users must be rejected on every protected request, and all their active sessions must be revoked as part of the controlled status-change operation. Last_Seen_At is operational metadata and must not cause a spreadsheet write on every request; its update interval is an implementation detail for WP-02.
 
 The provider subject (for Google, the verified `sub` claim) is the stable external identity key and must be unique with its Identity_Provider. Email addresses can change and must not be used as the permanent identity key. A user profile may exist before an identity is linked, but no sign-in is permitted until a supported identity is verified and linked by an authorized process.
 
