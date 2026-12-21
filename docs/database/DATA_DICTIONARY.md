@@ -148,14 +148,17 @@ A unique active membership rule must prevent duplicate active membership rows fo
 
 | Field | Type | Required | Rule |
 |---|---|---:|---|
-| Calendar_ID | Text ID | Yes | Unique immutable ID |
-| Project_ID | Text ID | Yes | Must reference one project |
-| Calendar_Name | Text | Yes | Non-empty |
-| Calendar_Version | Integer | Yes | Sequential version within the project |
-| Working_Days | Text/List | Yes | Explicit weekdays treated as working days |
-| Hours_Per_Day | Decimal | Yes | Positive working-day hours |
-| Status | Enum | Yes | Draft, Active, Superseded |
+| Calendar_ID | Text ID | Yes | Unique calendar identity |
+| Project_ID | Text ID | Yes | Exactly one owning project |
+| Calendar_Name | Text | Yes | Non-empty name |
+| Calendar_Version | Integer | Yes | Sequential within project; unique per project |
+| Working_Days | Set/Enum | Yes | At least one selected weekday |
+| Hours_Per_Day | Decimal | Yes | Greater than zero and within the approved safe range |
+| Time_Zone | Text | Yes | Valid IANA time-zone identifier |
+| Effective_From | Date | Yes | Date the version becomes effective |
+| Calendar_Status | Enum | Yes | Draft, Active, Superseded |
 
+An activated or baseline-referenced version is immutable. Changes create a new version. Only one active version per project may govern new planning at a time.
 ### Project_Holidays
 
 | Field | Type | Required | Rule |
@@ -286,7 +289,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Successor_Type | Enum | Yes | Activity, Task, Sub_Task, Milestone |
 | Successor_ID | Text ID | Yes | Must exist in matching entity table |
 | Relationship_Type | Enum | Yes | FS, SS, FF, SF |
-| Lag_Days | Decimal | Yes | May be negative only if approved scheduling rules permit it |
+| Lag_Days | Integer | Yes | Whole working days; must be zero or greater. Negative lead and fractional-day lag are not supported in the initial release |
 | Status | Enum | Yes | Active, Removed |
 
 Reject self-dependencies and any dependency that creates a circular path.
