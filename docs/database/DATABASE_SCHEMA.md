@@ -43,7 +43,7 @@ Not every table needs every common field. Event and history tables should preser
 | Users | User_ID, Email, Display_Name, Account_Status, Created_At, Updated_At | Store the PPCS user profile and account lifecycle |
 | User_Identities | User_Identity_ID, User_ID, Identity_Provider, Provider_Subject, Verified_Email, Email_Verified, Identity_Status | Link one or more verified external identities to a PPCS user |
 | User_Status_History | Status_Event_ID, User_ID, Previous_Status, New_Status, Changed_By, Changed_At, Reason | Preserve account activation, suspension and disablement history |
-| Roles | Role_ID, Role_Name, Description | Define the five application roles |
+| Roles | Role_ID, Role_Name, Description, Is_System_Role, Status | Define reusable role templates, including protected built-in defaults and Administrator-managed custom templates; templates are not the sole permission mechanism |
 
 | Role_Permissions | Role_ID, Permission_ID | Assign default permissions to roles |
 | User_Roles | User_Role_ID, User_ID, Role_ID, Scope_Type, Scope_ID, Status, Effective_From, Effective_To | Assign one or more role templates to a user at Global, Portfolio or Project scope |
