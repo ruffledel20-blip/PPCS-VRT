@@ -854,3 +854,20 @@ undefined
 
 
 **Section 67 correction:** A direct comparison with `_ppcsProgressServiceAuditDetails_()` found that the service writes the lifecycle marker under `Stage`, not `State`. Corrected both candidate helpers and their synthetic fixtures to use the actual service field. Reran the service (39/39), batch planner (31/31) and batch outcome classifier (21/21): 91/91 passed. This source compatibility check still does not mean the candidate protocol is integrated.
+
+
+## 68. Atomic-batch classifier and staged-service reconciliation (2026-12-21)
+
+- Rechecked the live repository before this work. development was at 9c29508f6b645cc42f533049302c4ac6f1430b05; branch list remained development and inactive main only. After the source changes, the branch advanced through the two classifier commits; the latest head must be re-read at the next session start.
+- Reviewed the complete service write sequence, write planner, staged recovery helper, candidate batch planner, candidate batch classifier, service test harness, persistence contract and WP tracking.
+- Confirmed the current service still writes PREPARED, appends and verifies Draft, closes and verifies the prior period, activates and verifies the new assignment, checks overlap, then appends COMMITTED. The candidate one-batch planner is not integrated.
+- Found a compatibility gap: after PREPARED, the existing service catch path appends a RECOVERY_REQUIRED event (Result=Failed, Safe_Details.Stage=RECOVERY_REQUIRED). The candidate batch classifier rejected every such event, so it could not recognize a fully committed atomic batch after an ambiguous API response.
+- Updated the candidate classifier to accept at most one matching recovery marker only when actor, resource type/ID, correlation ID and transaction snapshot all match. The exact assignment and COMMITTED event evidence remain mandatory for ALREADY_COMMITTED. A fully visible no-op can be classified NOT_APPLIED but never retried automatically. Mismatched/duplicate markers, failed events and partial states remain MANUAL_REVIEW.
+- Added/revised four synthetic scenarios. The revised 24-case harness has **not yet been executed**; do not claim a new pass result until rerun.
+- Documented the minimum migration: preserve identity/authorization/lock/idempotency/preflight/PREPARED; replace Draft/close/activate/commit staged mutations with one repository atomic-batch operation; perform complete authoritative read-back and classify; fail closed if batch operation unavailable; do not retain staged-write fallback.
+- Identified adapter mapping requirement: current service receives logical rows only, while the candidate planner requires exact assignment/audit sheet IDs, physical column mapping and prior assignment row index.
+- Explicit limitation: no documented compare-and-swap guard protects the prior row index/value. LockService excludes script executions only, not direct spreadsheet Editors. User's link-Editor model remains a known direct-edit risk if the sheet URL is obtained.
+- No actual Google adapter, Google API request, workbook, OAuth client, deployment, sharing change, production data or paid service was used. No billing activation.
+- WP-01 remains OPEN and not ready for exit; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Execute the updated 24-case batch recovery harness and inspect any failures; then add service-level fake-repository tests for the proposed one-batch port before considering any source integration. Keep all real Google adapters and resource creation disabled until identity/data-access feasibility is resolved and a zero-cost test is explicitly authorized.
