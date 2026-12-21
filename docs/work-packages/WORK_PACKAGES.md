@@ -527,3 +527,17 @@ WP-01 remains open and is not ready for exit. WP-02 remains gated. WP-09 remains
 **AC-75 evidence boundary:** The service now requires `{rows, complete, source, readId, readAt}` envelopes for assignments, catalogue, correlated/key-scoped audit history and post-write read-backs. The service rejects bare arrays, incomplete reads and missing/invalid attestation metadata. A read timestamp is not proof of freshness; the real adapter must perform a new uncached authoritative source read and must fail rather than return partial pages. The 39 service tests passed in isolated JavaScript runtime. No real repository adapter or Google resource was used.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+## WP-01 Google Sheets adapter feasibility review (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D49 | Assess official Google Sheets API atomicity, Apps Script locking, API cost/quotas and direct-collaborator limitations for progress-configuration persistence | Progress configuration persistence contract section 17; official Google Sheets API and Apps Script documentation | Complete — documented technical review |
+| AC-76 | Establish whether a Sheets adapter can provide transactional final-state writes and database-style concurrency protection under the approved link-Editor sharing model | Official documentation confirms atomic batch subrequests and script locks, but warns collaborator changes can alter state; standard REST batch request has no required-revision precondition | Partial — technical constraints established; no adapter or live test |
+
+**AC-76 finding:** A candidate single spreadsheets.batchUpdate can combine prior assignment closure, new assignment activation and COMMITTED audit append in one atomic batch. A PREPARED event remains separate. Apps Script script lock serializes PPCS script executions only. Direct spreadsheet Editors remain outside that lock, and the standard Sheets REST batch request has no documented compare-and-swap revision guard. Drive revision history is not a reliable substitute. The user-approved link-Editor sharing model therefore retains direct-edit interference risk. Google documents Sheets API usage as no additional cost, subject to quotas.
+
+**Evidence boundary:** Official documentation review only. No API request, Apps Script execution, test workbook, repository adapter, deployment or live data was used. The candidate atomic-batch approach is not implemented or approved as a change to the existing service contract.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
