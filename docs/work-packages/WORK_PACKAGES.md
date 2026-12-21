@@ -148,3 +148,10 @@ DBR-02, DBR-04 and DBR-05 are resolved at design-decision level. This is not a W
 Created `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md` with an initial 44-table/sheet registry derived from the core and project-controls dictionaries. It defines sheet/header conventions, primary-key mapping, known unique constraints, lookup/query paths, relationship and archive rules, and explicit unresolved constraints. Google Sheets is correctly treated as a flat worksheet store: it does not provide native foreign keys, relational indexes or multi-sheet transactions.
 
 The physical mapping is draft v0.1 only. It does not create a workbook or authorize implementation. Field-level type/validation reconciliation, idempotency scope, effective-period overlap rules, WBS sequence/dependency uniqueness, retention, security feasibility and synthetic capacity/recovery evidence remain pending. WP-01 stays in progress.
+
+
+## WP-01 physical column register — first consolidated draft (2026-12-21)
+
+Created `docs/database/PHYSICAL_COLUMN_REGISTER.md` from the canonical core and project-controls dictionaries. It contains 44 logical tables, 438 logical field rows and 442 separate physical columns after expanding grouped pairs such as Created_By/Created_At. Each column has an ordered header, source data type, required status and validation rule. The physical database specification now points to this register.
+
+This remains a documentary draft. Safe maximum lengths, precision, serialized snapshot limits, retention, polymorphic validation and source rules still marked Proposed require review. No Google Sheets workbook or migration was created; no implementation or live test was performed.
