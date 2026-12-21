@@ -103,3 +103,10 @@ AC-23 is not passed by the existence of the design document alone. User review/a
 | AC-26 | Apps Script/Sheets/Drive capacity and quotas are assessed against an agreed synthetic workload and existing free-account limits | Quota review, workload assumptions and non-live capacity evidence | Pending |
 
 AC-24 through AC-26 are not passed. Current research identifies constraints but does not prove a secure architecture or usable capacity. No deployment, live test or production data access has occurred.
+
+
+## Additional WP-01 acceptance criterion — document access isolation
+
+| AC-27 | Document metadata, versioning, Client visibility, server-side operation checks, Drive privacy and authenticated file delivery are defined and proven feasible without exposing central Sheets/Drive resources | `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`, reconciled schema/data dictionary and isolated synthetic POC evidence for DOC-SEC-01 through DOC-SEC-15 | Pending |
+
+AC-27 remains Pending. The design document alone does not prove Apps Script identity propagation or secure server-mediated file transfer. No live or production test has been performed.
