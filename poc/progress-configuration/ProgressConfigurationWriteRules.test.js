@@ -98,4 +98,4 @@ test('leaf method cannot be assigned to Project roll-up default', () => rejected
 test('automatic roll-up requires explicit supported weight basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Weight_Basis: '' }))));
 test('manual weighted roll-up requires Manual basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'MANUAL_WEIGHTED', Weight_Basis: 'Duration' }))));
 test('Change_Reason not required when method settings are unchanged', () => accepted(run(assignment(), [prior()], { closeAssignmentId: 'OLD-1' }), 2));
-process.stdout.write('\n' + passed + '/33 progress configuration write tests passed.\n');
+process.stdout.write('\n' + passed + '/34 progress configuration write tests passed.\n');
