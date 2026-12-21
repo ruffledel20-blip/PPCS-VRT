@@ -1614,3 +1614,15 @@ The current live development branch was rechecked. This note supersedes older ha
 **Next bounded action:** resolve the one explicit G03 user confirmation, then compile and present the formal WP-01 Exit Audit using existing evidence. Do not repeat accepted tests or reopen G04/G05 without new contradictory evidence. WP-01 remains OPEN; WP-02 remains gated by the accepted exit audit; WP-09 remains final integrated/live testing and acceptance.
 
 No application source code, Google resource, workbook, Drive folder, backup, restore, deployment, production data or billing was accessed or changed. No tests were run in this reconciliation. No cost incurred.
+
+
+## 68. User decision — Administrator-controlled Client identity methods (DEC-055, 2026-12-22)
+
+- User clarified that not every external Client must have a Google account. The Administrator identifies which sign-in identity belongs to each Client PPCS account and assigns the Client role and permissions.
+- Required sign-in options: (1) PPCS-managed username/password, and (2) verified Google account identity. Both must resolve to the exact active PPCS User_ID before server-side role, membership, feature/action, scope and workflow authorization.
+- Authentication does not automatically grant Client role. No Gmail/email-only role assignment or identity auto-linking is permitted.
+- Existing POC evidence supports only the tested signed-in Google-account path. It does not prove username/password-only Web App entry or safe Sheets access for users without a Google identity.
+- WP01-G03 is OPEN for technical feasibility reassessment of both methods within the fixed zero-cost Apps Script/Sheets stack. Determine deployment access mode and trusted database execution model; if either path is infeasible, present the exact technical limitation and choices. Do not silently drop either path or introduce another platform.
+- Username/password requires a vetted salted, deliberately expensive password-hashing/KDF design and reset, throttling/lockout, session expiry, logout, revocation and audit controls. Never store plaintext/reversible passwords or use a fast unsalted digest.
+- WP-01 remains OPEN; formal G08 Exit Audit cannot yet pass. WP-02 remains gated by user acceptance of the formal WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+- No application code, Google resource, account, workbook, deployment, production data, billing or paid service was changed or used. No tests were run; no cost incurred.
