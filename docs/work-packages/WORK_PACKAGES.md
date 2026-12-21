@@ -417,3 +417,20 @@ The user approved DEC-041. Updated `Progress_Method_Assignments` with `Assignmen
 ## WP-01 progress configuration resolver (2026-12-21)
 
 Added `ProgressConfigurationRules.gs` and its offline synthetic harness. The resolver applies exact item override precedence, otherwise chooses the Project leaf or roll-up default based on server-resolved WBS shape; Project results use the roll-up default. It pins the selected formula version, uses inclusive effective dates and rejects overlapping active assignments, missing or duplicate method-version keys, invalid configuration and method-category/shape mismatches. Twenty-four synthetic cases passed in an isolated JavaScript runtime. The helper is not connected to Sheets and does not authorize users, lock writes, persist records or migrate existing workbooks. Added WP01-D39 / AC-66; AC-66 is partial pending Node CLI, Apps Script and integration verification. AC-65 source-level schema comparison passed: 44 tables / 446 ordered columns, no mismatches. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## WP-01 controlled progress assignment writes and migration design (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D40 | Add a pure planner for new progress configuration assignment versions, exact-scope version increments, active-period overlap checks and explicit prior-period closure | `ProgressConfigurationWriteRules.gs`; `poc/progress-configuration/ProgressConfigurationWriteRules.test.js`; planner README | Complete — source planner prepared |
+| AC-67 | Verify Project-default and exact WBS-override target rules, active method/formula selection, version sequence per exact four-part key, immutable IDs, inclusive date checks, explicit close behavior, retroactive/multiple-overlap rejection, change reason and non-mutation | 34 synthetic cases executed against the actual resolver + planner + test body in an isolated JavaScript runtime; 34/34 passed; source and harness syntax parsed | Partial — pure planner behavior passed; Node CLI, Apps Script, Sheets, authorization, locking/concurrency and persistence remain pending |
+| WP01-D41 | Design a backup-first, non-destructive migration path for the earlier development assignment schema | `docs/database/DEVELOPMENT_DATABASE_MIGRATION_PLAN.md` | Complete — design documented only |
+| AC-68 | Confirm deterministic mapping of old assignments to new scope/formula fields, fail-closed preflight, preservation of IDs/history, candidate-first migration, rollback and stop conditions | Migration plan identifies old 444-column layout, maps scope only from target type and unique catalogue category, maps formula version only from one exact catalogue row, and blocks ambiguous mappings/overlaps | Partial — design only; no workbook inspection, copy, migration code or runtime evidence |
+
+**AC-67 evidence boundary:** The planner returns a write plan only. It does not write Sheets, authorize users, verify project/target ownership, lock concurrent requests, persist audit events or guarantee atomic persistence. The future service must re-read authoritative data under a lock, verify expected prior values, apply the close and insert with recovery handling, and append audit history.
+
+**AC-68 evidence boundary:** The migration plan is not authorization to inspect or modify a Google workbook. The original development workbook must remain unchanged; any later migration requires explicit approval, a separate candidate, free-quota confirmation, a full dry-run report and candidate verification. The revised initializer must not be run directly against an older workbook. No Google resources, sharing changes, deployments, production access, paid services or billing activation occurred.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
