@@ -657,3 +657,19 @@ undefined
 - WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Review and implement the controlled assignment-write rules (version increment within exact target/scope, effective-period closure and overlap prevention) as a pure helper and synthetic tests, then design a backup-first migration for any existing development workbook before Apps Script integration.
+
+
+
+## 56. Controlled progress assignment writes and development migration plan (2026-12-21)
+
+- Rechecked the live repository before continuing: at session start, `development` was at `659fdcc9ba6db399b5d17b694a817b76147ae3c1`; branches remained `development` and inactive `main` only. No other branch was created or used.
+- Reviewed the existing progress resolver, its 24-case harness, progress framework, logical/physical schema, WP register and WP-01 Exit Audit. Confirmed DEC-041 already requires versioning within the exact four-part assignment key and non-overlapping inclusive effective periods.
+- Added `ProgressConfigurationWriteRules.gs`, a pure assignment write planner. It validates Project default versus exact WBS override targets, catalogue method/formula pair and active status, category/target-shape compatibility, effective dates, immutable assignment IDs, existing version integrity, and exact-scope version increment (maximum existing version + 1).
+- The planner rejects overlapping active periods unless one exact prior assignment is explicitly identified. It proposes closing that prior period on the calendar day before the new start; it rejects ambiguous/multiple overlaps and retroactive replacement. It requires `Change_Reason` when method, formula version or weight basis changes. It does not mutate input rows or write Sheets.
+- Added `poc/progress-configuration/ProgressConfigurationWriteRules.test.js` and `WRITE_PLANNER_README.md`; linked the test from the existing progress-configuration README. Executed 34 synthetic cases against the actual resolver + planner + test body in an isolated JavaScript runtime: 34/34 passed. Source and harness syntax parsing passed. This was not the Node CLI, Apps Script or Sheets integration.
+- Added `docs/database/DEVELOPMENT_DATABASE_MIGRATION_PLAN.md`. Reviewed the earlier assignment layout in historical repository snapshot `d16b700081aef1629f73d2eab76c143bac52511f`: the earlier assignment table has no `Assignment_Scope` or assignment-level `Formula_Version`. The plan maps scope only from target type plus the unique catalogue category, maps formula version only from one unique catalogue row, and blocks ambiguous target/category/date/version cases. It keeps the original workbook untouched and requires a separately authorized candidate-first migration.
+- Updated `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`, `docs/work-packages/WORK_PACKAGES.md`, and `docs/work-packages/WP-01_EXIT_AUDIT_TEMPLATE.md` with WP01-D40 / AC-67 and WP01-D41 / AC-68. AC-67 is Partial (pure planner evidence only); AC-68 design is documented, but no workbook has been inspected or migrated.
+- No Google workbook, Apps Script project, Drive folder, OAuth client or deployment was created. No sharing setting, script property or production data was changed. No paid service, billing activation or charge occurred.
+- WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+**Next step:** Continue WP-01 by designing the server-side persistence contract for progress configuration writes (identity/permission gate, target/project verification, lock and fresh-read sequence, write recovery and append-only audit), while keeping actual Apps Script/Sheets integration and synthetic Google resource creation on hold until separately authorized and confirmed free of charge. Do not run the revised initializer against an older workbook.
