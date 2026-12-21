@@ -122,3 +122,8 @@ The service is not ready for real data or protected writes. Native external-user
 ## Portfolio and Project field rules
 
 `PortfolioProjectFieldRules.gs` defines the initial server-owned field specifications for Portfolio and Project records and validates the documented Project date order. It composes the generic `RecordValidationRules.gs` helper. It does not yet perform trusted foreign-key lookups, active-user/member checks, uniqueness checks, authorization or database writes. Its 18 synthetic cases passed in isolated JavaScript V8 execution; Apps Script/Sheets integration remains untested.
+
+
+## Portfolio and Project candidate integrity
+
+`PortfolioProjectReferenceRules.gs` validates active Portfolio owners and active same-project Project Manager membership. `PortfolioProjectValidationRules.gs` composes these checks with field rules, Project-to-Portfolio existence, portfolio-scoped Project_Code uniqueness and create/update ID integrity. Project Manager membership is not a permission grant; the calling service must separately authorize actions. These helpers are pure and do not read/write Sheets, lock, or audit. Their synthetic cases are documented in `docs/database/RECORD_VALIDATION_CONTRACT.md`.
