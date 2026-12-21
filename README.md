@@ -117,3 +117,8 @@ The service is not ready for real data or protected writes. Native external-user
 ## Generic record validation foundation
 
 `RecordValidationRules.gs` provides a pure reusable record-shape/type validator for future server-side table services. Its server-owned field specifications can define required/optional fields, scalar types, numeric/text bounds, enum values and date/timestamp formats. It rejects unknown fields and does not coerce or normalize values. It is not a complete database integrity service: foreign keys, authorization, composite uniqueness, workflow, locking, persistence and audit remain separate work. See `docs/database/RECORD_VALIDATION_CONTRACT.md`. Its 39 synthetic cases passed in an isolated JavaScript V8 run; Apps Script/Sheets integration remains untested.
+
+
+## Portfolio and Project field rules
+
+`PortfolioProjectFieldRules.gs` defines the initial server-owned field specifications for Portfolio and Project records and validates the documented Project date order. It composes the generic `RecordValidationRules.gs` helper. It does not yet perform trusted foreign-key lookups, active-user/member checks, uniqueness checks, authorization or database writes. Its 18 synthetic cases passed in isolated JavaScript V8 execution; Apps Script/Sheets integration remains untested.
