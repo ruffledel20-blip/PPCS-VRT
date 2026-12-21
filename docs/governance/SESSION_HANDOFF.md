@@ -266,3 +266,11 @@ No application source files have been generated yet. Begin source-code work when
 - Added DEC-025 and AC-34; AC-34 is Pending. Updated architecture, identity/document-delivery, document-isolation, security POC and cost/resource records.
 - No actual sharing settings, synthetic test resources, production data, deployment or paid services were changed or created.
 - Continue WP-01; do not start WP-02 until the formal WP-01 Exit Audit is complete and accepted. WP-09 remains the final integrated/live testing and acceptance stage.
+## 22. Apps Script Web App access-level distinction (2026-12-21)
+
+- Official Google documentation confirms `ANYONE` means any logged-in Google user, while `ANYONE_ANONYMOUS` includes visitors who are not signed in.
+- `USER_DEPLOYING` and `USER_ACCESSING` are separate execution identity choices and have different central-data access implications.
+- "Anyone with the link" is not precise enough to select anonymous versus Google-account-gated access. Do not assume; assess both in a free, isolated synthetic feasibility exercise where possible.
+- Neither entry setting authenticates a PPCS account or authorizes project records. Server-side verified identity, membership and feature/action permission remain mandatory.
+- Added DEC-026 and AC-35 (Pending); updated architecture, identity feasibility, security POC and WP-01 Exit Audit.
+- No deployment, Google setting change, production data access or paid resource was used.
