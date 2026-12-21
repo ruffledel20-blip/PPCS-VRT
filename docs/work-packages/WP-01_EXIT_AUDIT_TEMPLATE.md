@@ -160,3 +160,6 @@ AC-32 remains Pending. The 20-million-cell Google Sheets ceiling is not a capaci
 | AC-33 | Multi-step write operations have a canonical journal/event schema, idempotency rules, controlled state transitions, partial-failure detection and safe recovery/compensation rules; the design explicitly does not claim multi-sheet transaction atomicity | Operation_Journal and Operation_Events definitions in DATABASE_SCHEMA.md and DATA_DICTIONARY.md; interrupted-write synthetic evidence required before AC-32 can pass | Pending |
 
 AC-33 remains Pending. A documented journal is not proof of correct recovery; isolated synthetic failure/retry testing is required.
+
+
+**AC-24 / AC-25 / AC-27 / AC-28 security evidence update (2026-12-21):** Added `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md` based on current official Google documentation. The review clarifies ID-token signature/key-rotation, issuer/audience/expiry, `sub`, GIS CSRF, Apps Script request-interface and RPC/content-response constraints. It defines a detailed isolated synthetic test matrix. It does not prove the implementation. AC-24, AC-25, AC-27 and AC-28 remain Pending; no POC or deployment has been performed.
