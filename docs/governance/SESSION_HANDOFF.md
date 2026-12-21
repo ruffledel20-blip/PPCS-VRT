@@ -1584,3 +1584,15 @@ This wording correction avoids implying that DriveApp alone can measure total Dr
 - No source behavior changed; no tests ran; no Google account, workbook, Drive folder, backup, restore, deployment, production data or billing was accessed or changed. No cost incurred.
 - **WP01-G05 remains OPEN; WP-01 remains OPEN; WP-02 remains gated pending user acceptance of the formal WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.**
 - **Owner decision required:** decide whether to (a) keep WP01-G05 as a strict WP-01 exit blocker and implement only after an explicitly authorized minimal trusted session/security foundation is available within WP-01's approved scope, or (b) revise the WP-01 gate to close on the approved backup design/contract and transfer executable backup implementation plus synthetic restore rehearsal to the first bounded application-security/integration package after WP-01. No gate is changed by this handoff; user approval is required.
+
+
+
+## 66. User approval — DEC-054 WP-01-G05 design closure and WP-02 transfer (2026-12-21)
+
+- User approved Option B. WP01-G05 is now **PASS for bounded design/contract and dependency-transfer scope only**; it is not evidence of an implemented or tested backup/recovery service.
+- The executable user-initiated backup service and synthetic restore rehearsal are transferred to the first bounded WP-02 application-security/integration scope, after trusted server-side identity/session and permission foundations exist.
+- Preserve DEC-053: user's existing free Google Drive, private destination, manual initiation only, owner/effective-identity and server-side Administrator checks, point-of-action storage preflight, fail closed on uncertainty/insufficient capacity, independent package verification, no automatic backup/retry/deletion.
+- The synthetic restore resource still requires separate explicit authorization for the exact no-cost test setup. No production restore is authorized.
+- No Google account/resource, workbook, Drive folder, backup, restore, deployment, production data or billing was accessed or changed. No tests were run; no cost incurred.
+- WP-01 remains OPEN pending remaining gates and the formal Exit Audit/user acceptance. WP-02 remains gated by that accepted Exit Audit. WP-09 remains final integrated/live testing and acceptance.
+- Next: reconcile remaining WP-01 gate evidence and prepare the single bounded formal WP-01 Exit Audit; do not reopen completed evidence without new contradictory information.

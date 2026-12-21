@@ -286,4 +286,12 @@ The existing `Backup_Events` table is an event register, not a substitute for th
 
 ### 18.2 Current gate disposition
 
-The owner/destination policy and storage-at-request rule are resolved by DEC-053. The repository does not yet contain the trusted application entry point/session contract required to enforce the manual action safely. No backup code, Google resource, Drive access, backup, restore, deployment or runtime test was performed in this review. WP01-G05 therefore remains OPEN. The remaining sequencing decision is recorded in the current session handoff; do not close G05 or bypass WP-02's security boundary by trusting client-supplied identity.
+The owner/destination policy and storage-at-request rule are resolved by DEC-053. The user approved Option B under DEC-054: WP01-G05 is PASS only for the bounded design/contract and transfer scope. The executable manual backup service and synthetic restore rehearsal are transferred to the first bounded WP-02 application-security/integration scope after the trusted server-side identity/session and permission foundation exists. This is a sequencing transfer, not implementation acceptance or proof of recovery capability. The exact no-cost synthetic test resource still requires separate explicit user authorization. Do not bypass WP-02's security boundary by trusting client-supplied identity.
+
+
+
+## 19. DEC-054 — approved WP-01-G05 disposition (2026-12-21)
+
+The user approved closing WP01-G05 on the bounded backup/recovery design and implementation contract, and transferring executable implementation plus synthetic restore rehearsal to the first bounded WP-02 application-security/integration scope after trusted server-side identity/session and permissions exist.
+
+This does not authorize a backup, restore, synthetic spreadsheet/resource creation, production restore, deployment, account access, paid service or billing. The separate synthetic test resource requires explicit authorization for the exact no-cost setup. All DEC-053 manual-only, private free-Drive, storage preflight, identity, authorization, verification and no-automatic-deletion constraints remain binding.
