@@ -982,7 +982,7 @@ The corrected simultaneous full-density subtotal for Portfolios, Projects, Modul
 
 For current capacity modelling, use **1 Portfolio containing 5 active Projects organization-wide**. This supersedes DEC-048's 10-project assumption and DEC-047's original 5-Portfolio / 10-project counts. The product rule remains that every Project belongs to exactly one Portfolio. Per-parent WBS maxima remain 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task. All other DEC-047 workload, history, document, backup and recovery assumptions remain unchanged.
 
-The corrected source-only simultaneous full-density subtotal for Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies is **842,756 rows and 9,258,268 cells including one header per table**. This excludes the other 37 tables, blank grid allocations and retained history. The conditional complete 10-version baseline snapshot stress scenario is **8,422,550 Baseline_Items rows and 117,915,711 cells**, assuming every retained baseline snapshots every entity at maximum density. This remains an extreme conditional scenario, not a forecast or test result, and exceeds the 20-million-cell Sheets ceiling.
+The corrected source-only simultaneous full-density subtotal for Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies is **842,756 rows and 9,258,268 cells including one header per table**. This excludes the other 37 tables, blank grid allocations and retained history. The conditional complete 10-version baseline snapshot stress scenario is **8,422,550 Baseline_Items rows and 117,915,714 cells**, assuming every retained baseline snapshots every entity at maximum density. This remains an extreme conditional scenario, not a forecast or test result, and exceeds the 20-million-cell Sheets ceiling.
 
 G04 remains OPEN pending the complete expected-density/history model, quota/stop-threshold analysis and any separately authorized synthetic evidence. No approved WBS maximum, baseline version count or history requirement is reduced. WP-01 remains OPEN; WP-02 remains gated pending the formal accepted WP-01 Exit Audit; WP-09 remains reserved for final integrated/live testing and acceptance. No capacity test, resource creation, deployment, production change, paid service or billing activation occurred.
 
@@ -1025,6 +1025,21 @@ The source schema/register/initializer/test contract is reconciled to 46 tables 
 
 ## WP-01-G04 capacity consequence — DEC-051 complete baseline snapshots (2026-12-21)
 
-Applying the approved complete-baseline rule to maximum-density WBS records gives 8,422,550 Baseline_Items rows and up to 5,000 Baseline_Dependencies rows across 50 baselines. Together with the eight directly modelled live tables, this is 127,223,989 cells across only ten tables. Even one complete baseline per project at the same maximum WBS density gives approximately 21,054,849 cells before the other 36 tables, blank grid allocation and retained history. Both exceed the 20-million-cell Sheets file limit.
+Applying the approved complete-baseline rule to maximum-density WBS records gives 8,422,550 Baseline_Items rows and up to 5,000 Baseline_Dependencies rows across 50 baselines. Together with the eight directly modelled live tables, this is 127,223,992 cells across only ten tables. Even one complete baseline per project at the same maximum WBS density gives approximately 21,054,862 cells before the other 36 tables, blank grid allocation and retained history. Both exceed the 20-million-cell Sheets file limit.
 
 Disposition: Google Sheets is no-go for simultaneous maximum-density WBS and even one complete baseline per project. This is a maximum-density conditional result, not a normal-use forecast. Do not reduce the approved scope/history or omit baseline items to force a fit. WP01-G04 remains OPEN pending a defensible typical-density model and zero-cost storage feasibility. Capacity alerts alone do not solve structural over-capacity.
+
+
+## WP-01-G04 follow-up — baseline header arithmetic correction and density sensitivity (2026-12-21)
+
+A source-document arithmetic review found that the earlier Baseline_Items cell totals added only one cell for the header instead of a complete 14-column header row. The corrected totals are:
+
+- Ten complete baseline versions at maximum WBS density: 8,422,550 Baseline_Items data rows × 14 columns, plus the 14-cell header = **117,915,714 cells**.
+- Baseline_Dependencies: 5,000 data rows × 10 columns, plus the 10-cell header = **50,010 cells**.
+- Eight live tables: **9,258,268 cells**.
+- Corrected ten-table subtotal: **127,223,992 cells**.
+- One complete baseline per project at maximum WBS density: 842,255 Baseline_Items data rows plus one 14-cell header, 500 Baseline_Dependencies rows plus one 10-cell header, and the eight live tables = **21,054,862 cells**.
+
+This is a correction to the cell arithmetic only; the maximum-density no-go conclusion is unchanged. The capacity plan now also contains an explicitly illustrative 10%/25%/50%/75%/100% uniform WBS-density sensitivity for the eight live tables and one complete baseline. It excludes the other 36 tables, additional retained history and allocated blank grid cells, and is not a whole-workbook forecast. No actual expected density has been inferred.
+
+WP-01/G04 remains OPEN. No capacity test, runtime resource, migration, deployment, production change, paid service or billing activation occurred.
