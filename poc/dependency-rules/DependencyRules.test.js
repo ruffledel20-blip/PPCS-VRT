@@ -176,6 +176,51 @@ test('rejects invalid existing graph instead of adding more dependencies', () =>
   assert.strictEqual(result.code, 'EXISTING_GRAPH_CYCLIC');
 });
 
+
+test('rejects an update that attempts to move a dependency to another project', () => {
+  const existing = [dep('D-1', 'Task', 'T-1', 'Task', 'T-2', 'FS', 0, 'P-1')];
+  const result = PPCS_validateDependencyCandidate_(
+    Object.assign(candidate('Task', 'T-X', 'Task', 'T-X', 'FS', 0, { Dependency_ID: 'D-1' }), { Project_ID: 'P-2' }),
+    existing,
+    endpoints
+  );
+  assert.strictEqual(result.code, 'DEPENDENCY_UPDATE_PROJECT_MISMATCH');
+});
+
+test('rejects a supplied but blank update ID', () => {
+  const result = PPCS_validateDependencyCandidate_(
+    candidate('Task', 'T-1', 'Task', 'T-2', 'FS', 0, { Dependency_ID: '   ' }),
+    [],
+    endpoints
+  );
+  assert.strictEqual(result.code, 'INVALID_DEPENDENCY_ID');
+});
+
+test('handles a long synthetic dependency chain without recursive cycle traversal', () => {
+  const longEndpoints = [];
+  const longDependencies = [];
+  const count = 1500;
+  for (let i = 0; i <= count; i++) {
+    longEndpoints.push(endpoint('Task', 'LONG-' + i, 'P-1'));
+    if (i < count) {
+      longDependencies.push(dep('LONG-D-' + i, 'Task', 'LONG-' + i, 'Task', 'LONG-' + (i + 1)));
+    }
+  }
+  const result = PPCS_validateDependencyCandidate_(
+    candidate('Task', 'LONG-' + count, 'Task', 'LONG-0'),
+    longDependencies,
+    longEndpoints
+  );
+  assert.strictEqual(result.code, 'DEPENDENCY_CYCLE');
+});
+
+test('rejects an active existing dependency with no ID', () => {
+  const broken = dep('D-1', 'Task', 'T-1', 'Task', 'T-2');
+  delete broken.Dependency_ID;
+  const result = PPCS_validateDependencyCandidate_(candidate('Task', 'T-2', 'Task', 'T-3'), [broken], endpoints);
+  assert.strictEqual(result.code, 'EXISTING_DEPENDENCY_INVALID');
+});
+
 let failures = 0;
 for (const item of tests) {
   try {
