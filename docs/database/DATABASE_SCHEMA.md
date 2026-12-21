@@ -85,6 +85,8 @@ A baseline header identifies a version; its Baseline_Items hold the version's fr
 
 **WBS ordering rule (DEC-031):** `Sequence_No` is a non-negative integer unique among siblings sharing the same immediate parent. The uniqueness keys are (`Project_ID`, `Sequence_No`) for Modules, (`Module_ID`, `Sequence_No`) for Activities, (`Activity_ID`, `Sequence_No`) for Tasks, and (`Task_ID`, `Sequence_No`) for Sub_Tasks. Sequence values may be reused under different parents. Create/update/reorder operations must enforce the relevant parent-scoped key server-side; reordering must not change record IDs or approved baseline snapshots.\n\nThe exact task and sub-task date and progress rules must be defined before implementation. Parent progress should be derived from immediate children using positive sibling-relative weights, rather than adding the same work repeatedly at multiple hierarchy levels. Progress is entered only at leaf work items; parent progress is calculated.
 
+**Dependency integrity rule (DEC-032):** Within one Project, the directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days. A lag change updates the existing dependency; a second matching row with a different lag is rejected. Reverse direction is a distinct edge, but any edge creating a cycle is rejected. Enforce duplicate, scope, endpoint and cycle checks server-side with concurrency-safe writes. Application enforcement and synthetic verification remain pending.
+
 ### D. Project controls
 
 | Table | Key fields | Purpose |
