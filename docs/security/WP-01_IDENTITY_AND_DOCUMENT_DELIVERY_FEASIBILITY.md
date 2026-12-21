@@ -218,3 +218,21 @@ The user declined Cloudflare Workers Free and instructed that security should no
 - The unresolved owner-executed Apps Script visitor-identity limitation remains an engineering issue. Do not bypass it by sharing the central database or exposing internal documents.
 
 The decision is to avoid unnecessary security infrastructure, not to accept cross-project data exposure. No deployment, sharing change, external resource, production access or live test is authorized.
+
+
+## 14. Native Apps Script execution-mode finding (2026-12-21)
+
+Official Google documentation confirms a practical trade-off:
+- Execute as owner: the script can use the owner's private spreadsheet, but Session.getActiveUser().getEmail() may be blank in a web app executing as its owner. A signed-in Google access gate does not itself identify the visitor to PPCS.
+- Execute as accessing user: the visitor's Google identity is available in the authorized execution context, but the script runs under the visitor's authority. The visitor does not automatically gain access to the owner's private central spreadsheet or Drive files.
+- Sharing the central workbook with every user as Editor would expose direct database access and permit bypass of the Web App's feature/action permissions. Hiding the spreadsheet URL is not a security control.
+- A temporary opaque user key is not a verified email or permanent PPCS identity and is not accepted as a substitute.
+
+Result: the current Apps Script + private central Sheets design has no demonstrated native configuration that provides both reliable external-user identity and owner-private central data access. The existing synthetic probe cannot resolve this and remains unexecuted.
+
+No external verifier, deployment, Google resource, database sharing change or live test is authorized. WP-01 remains open. The architecture must not proceed to protected application endpoints until this boundary is resolved without weakening project isolation.
+
+Official references:
+- https://developers.google.com/apps-script/guides/web
+- https://developers.google.com/apps-script/reference/base/session
+- https://developers.google.com/apps-script/guides/services/authorization
