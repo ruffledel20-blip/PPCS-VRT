@@ -117,6 +117,14 @@ function runDummyWriteTest(confirmation) {
     return { status: 'write-not-confirmed', writeVerified: false };
   }
 
+  var identity = getIdentityDiagnostic();
+  if (identity.status !== 'identity-context-confirmed') {
+    return {
+      status: 'write-stopped-identity-not-confirmed',
+      writeVerified: false
+    };
+  }
+
   var opened = openGuardedDummyWorkbook_();
   if (!opened.ok) {
     return { status: opened.status, writeVerified: false };
