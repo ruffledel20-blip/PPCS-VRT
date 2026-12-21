@@ -180,3 +180,10 @@ Do not create separate calendar tables for each schedule entity. One project cal
 6. Confirm whether parent summary dates should follow the immediate-child rules in this document.
 
 Until confirmed, all rules remain Proposed and must not be treated as approved implementation requirements.
+
+
+## 13. Confirmed calendar effective-period rule (DEC-028, 2026-12-21)
+
+The user confirmed that calendar versions should align with the Project Schedule. Each calendar version therefore has an inclusive `Effective_From` and `Effective_To`. The end date may be blank only for the current open-ended version. Versions for one project must not have overlapping effective periods; do not leave an uncovered period for schedule dates that require a project calendar. When a successor version becomes effective, close the previous version at the agreed transition boundary. Each schedule calculation and baseline must retain the exact calendar-version ID used, and that version's effective period must cover the schedule dates it governs. Calendar changes never silently move live schedule dates or rewrite approved baselines.
+
+This resolves the effective-period representation decision only. Other proposed scheduling conventions in this document remain subject to their own design review.
