@@ -1235,7 +1235,7 @@ Dual classification does not bypass portfolio/project scope, membership, Client-
 DEC-044 is confirmed and recorded in the decision log, user design decisions and Administrator permission model. Its implementation is assigned to WP-02. The WP-01 Work Package register and exit-audit template now explicitly carry it forward without adding dual-role implementation to WP-01 acceptance.
 
 Current WP-01 blockers remain unchanged and bounded:
-- G03 identity/data-access feasibility: native external-user identity combined with private owner-controlled Drive delivery is not proven. Existing analysis identifies an execution-authority conflict; direct per-file sharing is only an alternative requiring a separate user decision, not an approved workaround.
+- G03 identity/data-access feasibility: native external-user identity and the PPCS-authorized external document-link model remain unproven. PPCS must authorize each specific link before display; Clients may then open it directly. Destination-side authentication, permissions and revocation remain separate concerns. No public/anonymous link or automatic ACL change is authorized.
 - G04 capacity/concurrency: workload volumes, retention assumptions and numeric thresholds remain unapproved; do not invent values or run a capacity test against guessed workloads.
 - G05 backup/recovery: manual backup is confirmed, but retention, RPO, RTO and minimum storage headroom remain undecided; no backup/restore has run.
 - G06 runtime setup: source review is not Apps Script runtime evidence; synthetic resource creation requires explicit authorization and a confirmed zero-cost path.
@@ -1243,13 +1243,13 @@ Current WP-01 blockers remain unchanged and bounded:
 
 No production resources or data were accessed, no Google resource was created, no deployment or live test was performed, and no paid service or billing activation was used. Only the single development branch was modified.
 
-## 35. DEC-045 — PPCS Web-App-only Client document access — 2026-12-21
+## 35. DEC-045 — PPCS-authorized external document links — corrected 2026-12-21
 
 The user clarified that external repository/document links displayed in the PPCS Web App are accessible to Clients and confirmed that Clients may open those links directly once PPCS has authorized and displayed them. PPCS must perform server-side checks before exposing each link: current account/session status, project scope/membership, feature/action permission, Client visibility and document/version state. The destination may be an external repository; PPCS need not stream the file itself.
 
 This does not imply that every destination is public or anonymous, nor does it automatically grant or broaden external repository permissions. The destination may require its own sign-in or file-level access. Link visibility in PPCS is not proof that downstream access is revoked when PPCS access changes.
 
-This is a binding product/security constraint, not proven feasibility. WP-01 G03 must assess private server-mediated delivery within existing free capabilities; direct Drive sharing is not a fallback. Operational implementation belongs WP-02 after WP-01 exit. If no secure zero-cost solution is demonstrated, defer document access or return the architecture for a user decision. No Google resource, ACL, deployment, production data or live test was changed. WP-01 remains OPEN; WP-02 gated; WP-09 final.
+This is a binding access/display requirement, not proof of feasibility. WP-01 G03 must assess zero-cost link authorization/display and destination-side access/revocation limitations. PPCS need not stream the document itself; direct opening is allowed after PPCS authorization. No public/anonymous link or automatic ACL change is authorized. Operational implementation belongs WP-02 after WP-01 exit. No Google resource, ACL, deployment, production data or live test was changed. WP-01 remains OPEN; WP-02 gated; WP-09 final.
 
 
 DEC-045 correction: Clients may open external repository/document links directly after PPCS authorizes and displays the specific link. This supersedes the Web-App-only interpretation recorded above; destination-side authentication and permissions remain independently applicable.
