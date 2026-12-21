@@ -51,10 +51,14 @@ function getIdentityDiagnostic() {
     var effectiveEmail = Session.getEffectiveUser().getEmail();
     var tokenEmail = typeof claims.email === 'string' ? claims.email : '';
 
+    var effectiveUserMatchesToken = !!(tokenEmail && effectiveEmail) &&
+      tokenEmail.toLowerCase() === effectiveEmail.toLowerCase();
+
     return {
-      status: issuerValid && expirationValid && subjectPresent
-        ? 'identity-token-issued'
-        : 'identity-claims-incomplete',
+      status: issuerValid && expirationValid && subjectPresent &&
+        effectiveUserMatchesToken
+          ? 'identity-context-confirmed'
+          : 'identity-context-not-confirmed',
       subjectPresent: subjectPresent,
       subjectFingerprint: subjectPresent
         ? fingerprintSubject_(claims.sub)
@@ -68,8 +72,7 @@ function getIdentityDiagnostic() {
       effectiveUserEmailAvailable: !!effectiveEmail,
       tokenEmailMatchesActiveUser: !!(tokenEmail && activeEmail) &&
         tokenEmail.toLowerCase() === activeEmail.toLowerCase(),
-      tokenEmailMatchesEffectiveUser: !!(tokenEmail && effectiveEmail) &&
-        tokenEmail.toLowerCase() === effectiveEmail.toLowerCase(),
+      tokenEmailMatchesEffectiveUser: effectiveUserMatchesToken,
       note: 'Only a masked subject fingerprint is returned. The raw token, sub and email are not returned or stored.'
     };
   } catch (error) {
