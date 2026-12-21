@@ -541,3 +541,15 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **Evidence boundary:** Official documentation review only. No API request, Apps Script execution, test workbook, repository adapter, deployment or live data was used. The candidate atomic-batch approach is not implemented or approved as a change to the existing service contract.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+## WP-01 candidate atomic batch planner (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D50 | Add a pure planner for one atomic final Sheets batch: prior Effective_To update (when replacing), new Active assignment append and matching COMMITTED audit append | ProgressConfigurationBatchRules.gs; poc/progress-configuration/ProgressConfigurationBatchRules.test.js; persistence contract section 18 | Complete — source and synthetic harness added |
+| AC-77 | Verify exact 15-column assignment and 9-column audit mappings, operation ordering, prior-key/status/date checks, actor/correlation/event integrity, malformed input rejection and no input mutation | 31/31 synthetic cases passed in isolated JavaScript runtime | Partial — pure planner tests passed; live API request, Apps Script, actual row mapping, LockService and concurrency remain unverified |
+
+**AC-77 evidence boundary:** The helper builds the candidate request body only. It does not read/write Google Sheets, acquire a lock, prove preflight freshness, protect against direct Editors, or integrate with the existing staged service. The 31/31 result is isolated JavaScript evidence only.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
