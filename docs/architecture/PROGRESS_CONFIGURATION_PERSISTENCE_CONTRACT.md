@@ -206,3 +206,8 @@ The service's `repository.readAuditEventsForKey(projectId, targetType, targetId,
 The service also requires `readAuditEvents(correlationId)` to return the complete history for that correlation ID. Both methods must return trusted rows from the configured repository; callers must not pass audit rows from the browser. The service treats missing, malformed or incomplete audit history as a stop condition.
 
 The service's `updateAssignment(id, patch, expectedValues)` adapter must update only the exact immutable Assignment_ID and verify expected old values at write time. It must not perform a broad range update. `appendAssignment` and `appendAuditEvent` must append rather than overwrite. The adapter must re-read rows after each stage because Google Sheets does not provide a multi-row transaction.
+
+
+## 12. Security_Audit result-enum alignment
+
+The physical `Security_Audit.Result` column permits exactly `Success`, `Denied` and `Failed`. The orchestration service must use one of those values for every event; the event type carries the more specific meaning. In particular, `PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED` uses `Result=Failed` and remains non-terminal for recovery classification. `ManualReview` is a recovery decision/status, not a valid `Security_Audit.Result` value. The source audit-event builder rejects any other value before appending an event.
