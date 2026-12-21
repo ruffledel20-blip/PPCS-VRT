@@ -1511,3 +1511,13 @@ The proposed expected-density/alternative-platform questionnaire is withdrawn. A
 - **WP01-G01 is PASS** for source/document architecture and schema reconciliation. This is not a live workbook, migration, relational enforcement or Apps Script runtime test.
 - Current bounded gate positions: G01 PASS; G02 PASS (138/138 isolated synthetic cases); G03 PASS recommended for bounded user-run identity/data-access feasibility; G04 not passed pending capacity-design acceptance/evidence; G05 not passed pending total owner-storage evidence and authorized synthetic backup/restore; G06 PASS for source review and isolated tests; G07 still requires explicit owner/destination disposition of open dependencies; G08 formal exit audit and user acceptance not performed.
 - WP-01 remains OPEN. WP-02 remains gated. WP-09 remains final integrated/live testing and acceptance. No production deployment, live database migration, production sharing change, billing or paid service was used.
+
+
+## 61. WP-01-G07 decision and dependency ownership disposition (2026-12-21)
+
+- Added an open dependency and ownership disposition register to docs/work-packages/WORK_PACKAGES.md and updated the WP-01 Exit Audit.
+- Assigned the remaining user decisions/authorizations: Client Google-account eligibility (G03), capacity design acceptance (G04), designated backup-owner total storage confirmation and synthetic restore resource authorization (G05), and manual review of 12-week backup packages.
+- Recorded the Google platform limitation for opaque Apps Script quotas and platform-level execution failures; no fabricated predictive percentages or guaranteed custom stop page.
+- Reaffirmed accepted DEC-038/DEC-039 direct-edit risk and DEC-045 external link destination-permission boundary.
+- Transferred production sessions/full permissions to WP-02; portfolio/project operations to WP-03; WBS/scheduling to WP-04; progress to WP-05; controls to WP-06; finance to WP-07; reporting to WP-08; final integrated/live acceptance to WP-09.
+- **WP01-G07 is PASS** for named ownership and destination completeness. The underlying user dependencies remain open at G03/G04/G05. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
