@@ -21,15 +21,46 @@
 
 | Field | Type | Required | Rule |
 |---|---|---:|---|
-| User_ID | Text ID | Yes | Unique, immutable PPCS ID |
-| Google_Subject | Text | Yes | Verified identity subject; unique per identity provider |
-| Email | Text | Yes | Verified email claim; normalized for lookup, not used as the permanent identity key |
+| User_ID | Text ID | Yes | Unique, immutable PPCS ID; generated server-side |
+| Email | Text | Conditional | Contact email; normalized; not a permanent identity key or proof of sign-in |
 | Display_Name | Text | Yes | Non-empty display name |
-| Account_Status | Enum | Yes | Pending, Active, Suspended, Disabled |
+| Account_Status | Enum | Yes | Pending, Active, Suspended, Disabled; only Active users may sign in/use PPCS |
 | Created_At | Timestamp | Yes | Server-generated |
-| Created_By | User ID | No | System-generated record may have a system actor |
+| Created_By | User ID | No | Null/system actor for controlled initial provisioning |
 | Updated_At | Timestamp | Yes | Server-generated |
 | Updated_By | User ID | No | Verified actor |
+
+### User_Identities
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| User_Identity_ID | Text ID | Yes | Unique immutable identity-link record |
+| User_ID | Text ID | Yes | Must reference one PPCS user |
+| Identity_Provider | Enum/Text | Yes | Initially Google only, unless another provider is separately approved |
+| Provider_Subject | Text | Yes | Verified stable provider subject; unique with Identity_Provider |
+| Verified_Email | Text | Conditional | Email claim from verified credential; contact attribute only |
+| Email_Verified | Boolean | Yes | Must reflect a server-verified claim |
+| Identity_Status | Enum | Yes | Active, Revoked |
+| Linked_At | Timestamp | Yes | Server-generated |
+| Linked_By | User ID | No | Verified Administrator or controlled system process |
+| Revoked_At | Timestamp | No | Required when revoked |
+| Revoked_By | User ID | No | Required when revoked |
+ 
+A verified provider subject—not email—is the identity key. Never link accounts solely because two records have matching email text. Identity linking or replacement requires re-authentication and an audited, authorized procedure. The initial sign-in provider remains subject to the WP-01 identity feasibility gate.
+
+### User_Status_History
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Status_Event_ID | Text ID | Yes | Unique append-only event |
+| User_ID | Text ID | Yes | Target PPCS user |
+| Previous_Status | Enum | No | Null only for initial provisioning |
+| New_Status | Enum | Yes | Pending, Active, Suspended, Disabled |
+| Changed_By | Text ID | No | Verified Administrator/system actor |
+| Changed_At | Timestamp | Yes | Server-generated |
+| Reason | Text | Yes | Required administrative reason; no secrets or sensitive credentials |
+
+Account status changes must append a history event. Revoking a linked identity and suspending/disabling a user must block subsequent requests after the server's status/session checks. Do not erase historical identity or account events.
 
 ### Roles
 
@@ -594,3 +625,6 @@ See `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` for operation-by-o
 | Correlation_ID | Text | No | Link related server events |
 
 **Security rule:** No document operation may rely on a browser-supplied Drive_File_ID, Project_ID, role or email as proof of access. The server must resolve records and evaluate active user status, project membership, feature/action permission, confidentiality and Client_Visible state on every request. Do not store file contents or identity/access tokens in spreadsheet cells.
+
+
+**Membership/role separation:** Project_Members records membership only. Role_ID must not be stored in this table. User_Roles separately assigns one or more role templates at Global, Portfolio or Project scope. An active project-scoped role requires active membership in that project. A user can be a member without an assigned role while awaiting Administrator configuration; access remains denied until an applicable permission is granted.
