@@ -476,3 +476,12 @@ WP-01 remains open and is not ready for exit. WP-02 remains gated. WP-09 remains
 **AC-72 evidence boundary:** The service has no Google Apps Script, Sheets, Drive, OAuth or production adapter. All identity, authorization, lock, repository, audit, clock and ID operations are injected. Missing adapters fail closed. Tests use an in-memory fake repository and fake lock. The service classifies interrupted writes with the recovery planner but does not automatically execute repair actions; unresolved transactions block subsequent writes for the same configuration key. It does not prove real identity, real permissions, Apps Script lock behavior, simultaneous execution or spreadsheet persistence.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, sharing setting, deployment, production data, paid service or billing activation was used or changed.
+
+
+## WP-01 audit/schema correction — Security_Audit Result enum (2026-12-21)
+
+- Branch-wide source review identified a mismatch in `ProgressConfigurationService.gs`: recovery-required audit events used `Result=ManualReview`, but the physical `Security_Audit.Result` field allows only `Success`, `Denied` and `Failed`.
+- Corrected `PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED` to use `Result=Failed`; its `Event_Type` continues to distinguish the recovery-required state, so it remains non-terminal for transaction recovery classification.
+- Hardened the common audit-event builder to reject any Result value outside the physical enum before returning an event for persistence.
+- Added a regression case for the recovery-required event and a test that invalid `ManualReview` values are rejected. The synthetic test suite now contains 18 cases.
+- This is source-level correction only. No Node CLI, Apps Script, Sheets or live tests are claimed. WP-01 remains open; WP-02 gated; WP-09 reserved for final live testing and acceptance. No Google resources, production data, sharing changes, deployments or paid services were used.
