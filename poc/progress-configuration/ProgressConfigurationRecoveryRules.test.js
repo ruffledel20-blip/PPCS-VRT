@@ -93,4 +93,4 @@ test('Input rows remain unchanged', () => {
   assert.strictEqual(old.Effective_To, '');
   assert.strictEqual(draft.Status, 'Draft');
 });
-process.stdout.write('\n' + passed + '/22 progress configuration recovery tests passed.\n');
+process.stdout.write('\n' + passed + '/23 progress configuration recovery tests passed.\n');
