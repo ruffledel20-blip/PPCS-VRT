@@ -76,6 +76,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 - Every table's declared primary ID is unique and immutable.
 - `User_Identities`: (`Identity_Provider`, `Provider_Subject`) is unique.
 - `Projects`: `Project_Code` is required and unique within its mandatory `Portfolio_ID` (`DEC-027`, `DEC-030`). Enforce the composite key (`Portfolio_ID`, `Project_Code`); permit the same code in different portfolios. A portfolio reassignment must revalidate the destination portfolio for duplicates before the change is accepted.
+- `Modules`: (`Project_ID`, `Sequence_No`) is unique; `Activities`: (`Module_ID`, `Sequence_No`) is unique; `Tasks`: (`Activity_ID`, `Sequence_No`) is unique; `Sub_Tasks`: (`Task_ID`, `Sequence_No`) is unique (`DEC-031`). Sequence_No is a non-negative integer and may be reused under a different parent.
 - `Project_Calendars`: (`Project_ID`, `Calendar_Version`) is unique.
 - `Project_Baselines`: (`Project_ID`, `Baseline_Version`) is unique.
 - `Document_Versions`: (`Document_ID`, `Revision_No`) is unique.
