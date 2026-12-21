@@ -229,3 +229,17 @@ The resolver requires exactly one active assignment effective on the reporting d
 The catalogue `Is_Active` flag controls whether a method/version may be newly assigned. An already-active assignment may continue to use its pinned formula version while that catalogue version remains present; deactivating a catalogue entry must not silently invalidate existing calculations or rewrite history. Assignment status must be Active and effective on the reporting date.
 
 The helper does not read/write Sheets, authorize users, create assignments, enforce sequential version writes, acquire locks, validate every cross-table relationship, persist audit/history, calculate progress, or migrate an existing workbook. The future service must perform those duties, derive WBS shape from trusted records, and re-read/validate under a lock before writes. Synthetic test source is `poc/progress-configuration/ProgressConfigurationRules.test.js`; 24/24 cases passed in an isolated JavaScript runtime. The Node CLI harness and Apps Script/Sheets integration have not been executed.
+
+
+
+## Controlled progress configuration assignment writes (WP-01)
+
+The approved assignment key is `Project_ID + Target_Type + Target_ID + Assignment_Scope`. A new assignment receives the highest existing `Configuration_Version` for that exact key plus one. Existing versions are retained; history is never renumbered. The method catalogue entry must exist exactly once for the selected (`Method_Code`, `Formula_Version`) pair and must be active for a new assignment.
+
+Project defaults use `Target_Type=Project`, blank `Target_ID`, and either `LEAF_DEFAULT` or `ROLLUP_DEFAULT`. WBS item assignments require an exact nonblank target ID and `ENTITY_OVERRIDE`. The selected method category must match the Project default scope or the target's server-derived immediate-child shape. A Sub-Task cannot be treated as a parent.
+
+Effective dates are inclusive. A proposed active period that overlaps an active assignment for the same exact key is rejected unless the caller explicitly identifies the one prior assignment to close. The prior period is closed on the calendar day before the new assignment's `Effective_From`; the old row remains Active for its earlier historical dates. The planner rejects ambiguous/multiple overlaps and retroactive replacements (new start on or before the old start). Corrections to historical periods require a separately designed and approved correction process; no automatic rewrite is allowed.
+
+A change to method, formula version or weighting basis requires `Change_Reason`. The planner returns a new assignment row plus explicit prior-row close instructions, and does not mutate inputs or persist either change.
+
+Source: `ProgressConfigurationWriteRules.gs`; synthetic harness: `poc/progress-configuration/ProgressConfigurationWriteRules.test.js`. Thirty-four synthetic cases passed in an isolated JavaScript runtime. The planner is pure and does not read/write Sheets, authorize users, verify cross-project target ownership, acquire locks, append audit history or guarantee atomic persistence. The future server service must authorize the actor, validate target ownership, acquire a lock, reload rows and catalogue under the lock, verify the expected prior end date, apply the close and insert with recovery handling, and append an audit event. Node CLI, Apps Script, Sheets integration and live validation remain untested; live validation remains reserved for WP-09.
