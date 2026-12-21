@@ -184,3 +184,6 @@ Recorded WP01-D16 / AC-43 in the exit audit. Proposed sibling Sequence_No unique
 
 
 **Physical register numbering correction (2026-12-21):** Normalized the physical column-order numbers in every table so they run consecutively from 1. This corrected numbering gaps in several project-controls tables without changing any field names or field order. Full dictionary-to-register comparison confirms 44 tables and 444 physical columns with no field-order mismatches.
+
+
+**WP-01 defect disposition update:** WP01-OPEN-05 is closed at design-decision level by DEC-027 (exactly one Portfolio per Project). WP01-OPEN-06 is partially resolved by DEC-029 for baseline submitter self-approval; the broader permission matrix and workflow-specific controls remain open. These dispositions are reflected in the WP-01 Exit Audit template. Neither item represents implementation or test evidence.
