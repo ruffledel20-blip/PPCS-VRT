@@ -406,3 +406,14 @@ No application source files have been generated yet. Begin source-code work when
 - Recorded DEC-031 in the Decision Log and updated `DATABASE_SCHEMA.md`, `DATA_DICTIONARY.md`, `PHYSICAL_DATABASE_SPECIFICATION.md`, `PHYSICAL_COLUMN_REGISTER.md`, reconciliation register, Work Package Register and WP-01 Exit Audit (WP01-D18 / AC-45).
 - Business rule confirmed; implementation and synthetic duplicate/reorder/concurrency verification remain pending. Dependency duplicate semantics and retention periods remain open.
 - No workbook, Apps Script project, deployment, production data access, sharing-setting change or paid service was used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 34. DEC-032 — Dependency duplicate and cycle rules (2026-12-21)
+
+- User explicitly approved the dependency duplicate/cycle rule.
+- Within one Project, the directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days. A second matching dependency is rejected even with a different lag; update the existing record to change lag.
+- Reverse direction is distinct, but any dependency that creates a scheduling cycle is rejected. Existing same-project, eligible-endpoint, self-link and ancestor/descendant checks continue.
+- Recorded DEC-032 in the Decision Log and updated the scheduling design, Data Dictionary, Physical Database Specification, architecture reconciliation register, WP-01 Exit Audit (WP01-D19 / AC-46) and Work Package Register.
+- Business decision closed; application enforcement, concurrency-safe duplicate/cycle checks and synthetic cases DEP-07 to DEP-11 remain pending. No application test or live test was run.
+- Repository branch at start of this update: development head bb388c2a86daa6f8b54c6cc4120f5700a687ae8d; branch list remains development and inactive main. All programme edits were made only on development.
+- No Google resources, deployments, production data, sharing settings or paid services were used. WP-01 remains in progress; WP-02 remains gated by the formal WP-01 Exit Audit and acceptance; WP-09 remains the final integrated/live testing and acceptance stage.
