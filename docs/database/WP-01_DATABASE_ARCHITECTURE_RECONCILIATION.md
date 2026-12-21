@@ -73,3 +73,10 @@ This review is a source-document consistency review only. It is not a schema mig
 - **DBR-05 / DEC-029 — Resolved:** An independent second-person baseline approver is not mandatory. The submitter may also approve when explicitly granted the project-scoped Approve Baseline permission and the baseline is in Submitted state. Submitter/approver identity and timestamps remain audited.
 
 These resolve the three previously open decisions at design level only. They do not close WP-01. The physical table/column specification, relationship/cascade reconciliation and outstanding identity, document, capacity and recovery feasibility evidence remain open.
+
+
+## 8. Physical sheet mapping — first draft (2026-12-21)
+
+Added `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md`, a first-pass physical mapping of the logical model to 44 Google Sheets worksheet/table names. It records primary keys, known uniqueness rules, main lookup paths, relationship/archive policy, server-side validation and implementation blockers. It explicitly states that Sheets has no native relational indexes, foreign keys or multi-sheet transactions; listed lookup paths are application query patterns, not physical indexes.
+
+The mapping is deliberately a draft, not an implementation-ready schema. Outstanding items include the idempotency composite key, effective-period overlap rules for permission/method assignments, WBS sequence uniqueness, dependency duplicate semantics, retention periods, and complete field-by-field validation/type reconciliation. The core and project-controls dictionaries remain authoritative for detailed field definitions. No workbook or application code was created.
