@@ -45,7 +45,18 @@ function _ppcsServiceTestPorts_(options) {
         if (options.failReadAssignmentsAtCall === state.readAssignmentsCalls) {
           throw new Error('Synthetic assignment read failure at call ' + state.readAssignmentsCalls);
         }
-        return _ppcsServiceTestRead_(state.assignments.map(function(x) { return Object.assign({}, x); }), 'assignments');
+        var rows = state.assignments.map(function(x) { return Object.assign({}, x); });
+        var read = _ppcsServiceTestRead_(rows, 'assignments');
+        if (!options.atomicBatch) return read;
+        read.spreadsheetId = 'DB-DEV';
+        read.sheetId = 10;
+        read.headerRowIndex = 0;
+        read.dataStartRowIndex = 1;
+        read.headers = PPCS_PROGRESS_BATCH_ASSIGNMENT_HEADERS_.slice();
+        read.physicalRows = options.invalidAtomicPhysicalMap ? [] : rows.map(function(row, index) {
+          return { recordId: row.Assignment_ID, rowIndex: index + 1, readId: read.readId };
+        });
+        return read;
       },
       readCatalogue: function() {
         if (options.failReadCatalogue) throw new Error('Synthetic catalogue read failure');
@@ -58,8 +69,15 @@ function _ppcsServiceTestPorts_(options) {
       },
       readAuditEvents: function(correlationId) {
         if (options.failReadAuditEvents) throw new Error('Synthetic correlated audit read failure');
-        return _ppcsServiceTestRead_(state.events.filter(function(x) { return x.Correlation_ID === correlationId; })
+        var read = _ppcsServiceTestRead_(state.events.filter(function(x) { return x.Correlation_ID === correlationId; })
           .map(function(x) { return Object.assign({}, x); }), 'correlation-audit');
+        if (options.atomicBatch) {
+          read.spreadsheetId = 'DB-DEV';
+          read.sheetId = 11;
+          read.headerRowIndex = 0;
+          read.headers = PPCS_PROGRESS_BATCH_AUDIT_HEADERS_.slice();
+        }
+        return read;
       },
       readAuditEventsForKey: function(projectId, targetType, targetId, scope) {
         if (options.failReadAuditEventsForKey) throw new Error('Synthetic key audit read failure');
@@ -80,10 +98,12 @@ function _ppcsServiceTestPorts_(options) {
         }).map(function(x) { return Object.assign({}, x); }), 'key-audit');
       },
       appendAssignment: function(row) {
+        state.appendAssignmentCalls = (state.appendAssignmentCalls || 0) + 1;
         state.assignments.push(Object.assign({}, row));
         if (options.throwAfterAppendAssignment) throw new Error('Synthetic appendAssignment persisted then threw');
       },
       updateAssignment: function(id, patch, expected) {
+        state.updateAssignmentCalls = (state.updateAssignmentCalls || 0) + 1;
         if (options.failActivate && patch.Status === 'Active') throw new Error('Synthetic activation failure');
         var matches = state.assignments.filter(function(x) { return x.Assignment_ID === id; });
         if (matches.length !== 1) throw new Error('Synthetic update ID mismatch');
@@ -97,6 +117,45 @@ function _ppcsServiceTestPorts_(options) {
         if (patch.Status === 'Active' && options.throwAfterActivate) {
           throw new Error('Synthetic activation persisted then threw');
         }
+      },
+
+      batchUpdate: function(body) {
+        state.batchCalls = (state.batchCalls || 0) + 1;
+        if (options.failAtomicBatchBeforeApply) throw new Error('Synthetic atomic batch rejected');
+        function decode(cells, headers) {
+          var row = {};
+          headers.forEach(function(header, index) {
+            var value = cells[index] && cells[index].userEnteredValue;
+            row[header] = !value ? '' :
+              (value.stringValue !== undefined ? value.stringValue : value.numberValue);
+          });
+          return row;
+        }
+        var nextAssignments = state.assignments.map(function(x) { return Object.assign({}, x); });
+        var nextEvents = state.events.map(function(x) { return Object.assign({}, x); });
+        body.requests.forEach(function(request) {
+          if (request.updateCells) {
+            var start = request.updateCells.start;
+            if (start.sheetId !== 10 || !nextAssignments[start.rowIndex - 1]) {
+              throw new Error('Synthetic physical row mapping is invalid');
+            }
+            nextAssignments[start.rowIndex - 1].Effective_To =
+              request.updateCells.rows[0].values[0].userEnteredValue.stringValue;
+          } else if (request.appendCells) {
+            var target = request.appendCells.sheetId === 10 ? nextAssignments :
+              (request.appendCells.sheetId === 11 ? nextEvents : null);
+            var headers = request.appendCells.sheetId === 10
+              ? PPCS_PROGRESS_BATCH_ASSIGNMENT_HEADERS_ : PPCS_PROGRESS_BATCH_AUDIT_HEADERS_;
+            if (!target) throw new Error('Synthetic batch targeted an unknown sheet');
+            request.appendCells.rows.forEach(function(row) { target.push(decode(row.values, headers)); });
+          } else {
+            throw new Error('Synthetic batch request type is unsupported');
+          }
+        });
+        state.assignments = nextAssignments;
+        state.events = nextEvents;
+        if (options.throwAfterAtomicBatch) throw new Error('Synthetic lost batch response after apply');
+        return { updated: true };
       },
       appendAuditEvent: function(event) {
         if (options.failAuditEventType === event.Event_Type) throw new Error('Synthetic audit append failure: ' + event.Event_Type);
@@ -112,6 +171,14 @@ function _ppcsServiceTestPorts_(options) {
       newEventId: function() { sequence += 1; return 'EVENT-' + sequence; }
     }
   };
+  if (options.atomicBatch) {
+    ports.commitStrategy = 'ATOMIC_BATCH';
+    ports.atomicCommit = {
+      spreadsheetId: 'DB-DEV',
+      assignmentSheetId: 10,
+      auditSheetId: 11
+    };
+  }
   return { ports: ports, state: state, setIdentity: function(v) { identity = v; } };
 }
 
@@ -552,6 +619,94 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'malformed audit details must not permit another write');
   });
 
+
+  test('atomic strategy integrates identity, authorization, lock, PREPARED, batch and read-back', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-SERVICE' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'COMMITTED', 'atomic end-to-end service flow should commit');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Active', 'one Active assignment should exist');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1, 'exactly one atomic batch should be used');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'staged write methods must never be called');
+    _ppcsServiceTestAssert_(f.state.events.filter(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }).length === 1, 'one PREPARED event should be persisted');
+    _ppcsServiceTestAssert_(f.state.events.filter(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }).length === 1, 'one COMMITTED event should be in the batch');
+    _ppcsServiceTestAssert_(f.state.released === true, 'the outer service must release its lock');
+  });
+
+  test('atomic strategy replaces a prior assignment in one batch without staged writes', function() {
+    var old = {
+      Assignment_ID: 'OLD-ATOMIC', Project_ID: 'PROJECT-1', Target_Type: 'Project', Target_ID: '',
+      Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Formula_Version: '1.0',
+      Weight_Basis: 'Duration', Effective_From: '2026-01-01', Effective_To: '',
+      Configuration_Version: 1, Configured_By: 'USER-A', Configured_At: '2026-01-01T00:00:00.000Z',
+      Change_Reason: 'Original', Status: 'Active'
+    };
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, assignments: [old] });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
+      Correlation_ID: 'REQ-ATOMIC-REPLACE', Effective_From: '2027-01-01',
+      Close_Assignment_ID: 'OLD-ATOMIC', Change_Reason: 'Replacement'
+    }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'COMMITTED', 'atomic replacement should commit');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 2, 'new version should be appended');
+    _ppcsServiceTestAssert_(f.state.assignments[0].Effective_To === '2026-12-31', 'prior version should close');
+    _ppcsServiceTestAssert_(f.state.assignments[1].Status === 'Active', 'new version should be Active');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1, 'replacement must use one batch');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged write fallback');
+  });
+
+  test('atomic lost response is confirmed by read-back and never replayed', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, throwAfterAtomicBatch: true });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-LOST' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'COMMITTED', 'complete read-back should prove commit');
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'ALREADY_COMMITTED', 'retry should recognize the persisted commit');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'no duplicate batch or assignment');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged writes');
+  });
+
+  test('atomic rejection is incomplete and never falls back to staged writes', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, failAtomicBatchBeforeApply: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-REJECT' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'unapplied batch must not claim success');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 0, 'one failed attempt, no assignment');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'staged fallback is forbidden');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery marker should exist');
+    _ppcsServiceTestAssert_(f.state.released === true, 'lock must be released on incomplete result');
+  });
+
+  test('atomic authorization denial happens before PREPARED or batch', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, deny: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-DENIED' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'DENIED', 'permission denial must stop');
+    _ppcsServiceTestAssert_(!f.state.events.length && !f.state.batchCalls, 'no prepare or batch after denial');
+    _ppcsServiceTestAssert_(f.state.released === true, 'lock must release');
+  });
+
+  test('atomic lock contention stops before authorization or writes', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, lockAvailable: false });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-BUSY' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'BUSY', 'lock contention should report busy');
+    _ppcsServiceTestAssert_(!f.state.events.length && !f.state.batchCalls, 'no writes while lock is unavailable');
+    _ppcsServiceTestAssert_(!f.state.released, 'a lock not acquired must not be released');
+  });
+
+  test('atomic mode rejects missing atomic adapter without staged fallback', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true });
+    delete f.ports.repository.batchUpdate;
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-NO-ADAPTER' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'DENIED', 'missing atomic adapter must fail closed');
+    _ppcsServiceTestAssert_(!f.state.events.length && !f.state.assignments.length, 'no writes may occur');
+  });
+
+  test('atomic physical mapping failure stops before batch and preserves PREPARED evidence', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, invalidAtomicPhysicalMap: true });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-MAP-FAIL' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'unverified row mapping must stop');
+    _ppcsServiceTestAssert_(!f.state.batchCalls && !f.state.assignments.length, 'batch must not be submitted');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'prepared event remains');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
+  });
+
   return { passed: passed, failed: 0 };
 }
 
@@ -562,6 +717,9 @@ if (typeof module !== 'undefined' && module.exports && typeof require === 'funct
     '../../ProgressConfigurationRules.gs',
     '../../ProgressConfigurationWriteRules.gs',
     '../../ProgressConfigurationRecoveryRules.gs',
+    '../../ProgressConfigurationBatchRules.gs',
+    '../../ProgressConfigurationBatchRecoveryRules.gs',
+    '../../ProgressConfigurationBatchCommitService.gs',
     '../../ProgressConfigurationService.gs'
   ].forEach(function(path) {
     vm.runInThisContext(fs.readFileSync(require('path').join(__dirname, path), 'utf8'));
