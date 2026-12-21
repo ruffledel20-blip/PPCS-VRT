@@ -299,5 +299,14 @@ testCase('non-canonical assignment headers are rejected before batch', function(
   assert(f.state.batchCalls === 0, 'no batch may run');
 });
 
+
+testCase('duplicate logical assignment IDs invalidate the physical row map', function() {
+  var duplicate = oldAssignment();
+  var f = fakeRepository({ assignments: [oldAssignment(), duplicate] });
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE', 'duplicate logical IDs must invalidate the read envelope');
+  assert(f.state.batchCalls === 0, 'no batch may run with duplicate logical IDs');
+});
+
 if (failed) throw new Error(JSON.stringify({ passed: passed, failed: failed, failures: failures }));
 ({ passed: passed, failed: failed });
