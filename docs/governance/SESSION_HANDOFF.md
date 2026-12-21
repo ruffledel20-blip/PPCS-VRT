@@ -479,3 +479,12 @@ No application source files have been generated yet. Begin source-code work when
 - Updated platform/identity feasibility assessment, identity/document-delivery feasibility assessment and SECURITY_POC_PLAN. Added WP01-D25 / AC-52 to the WP-01 Exit Audit and Work Package Register.
 - No JWT verifier library, OAuth client, Apps Script project, Google resource or deployment created. No production data or sharing settings touched; no paid service or billing activation used.
 - AC-52 remains not passed. Next: review maintained pure-JavaScript verifier options for actual Apps Script V8 compatibility and safe JWK rotation, or assess a separate verifier only if it is demonstrably free. Do not use tokeninfo as production verification or implement unreviewed crypto. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 41. External identity verifier candidate research (2026-12-21)
+
+- Continued the identity feasibility investigation after the Apps Script V8 finding. Official Cloudflare documentation confirms Workers has native Web Crypto and RSASSA PKCS1 v1.5 verification; Workers Free is listed at $0/month, 100,000 requests/day and 10 ms CPU/request. Paid tier starts at $5/month.
+- Screened `jsrsasign`; its maintainers announced end of support on 14 August 2026 and npm deprecation, so it is not selected for new production authentication.
+- Added a research-only Cloudflare verifier option to platform/identity assessment and SECURITY_POC_PLAN. Potential boundary keeps all PPCS authorization, sessions and Sheets/Drive access in Apps Script; Worker sees only Google credential and returns a minimal cryptographically bound assertion. Requires replay/CSRF/key-rotation/secret controls and strict free-tier fail-closed behavior.
+- Added WP01-D26 / AC-53 to the WP-01 Exit Audit and Work Package Register. Candidate is not approved; no external account, Worker, API key, DNS or deployment created.
+- No payment, billing activation, production data access or sharing change. Explicit user authorization is required before any external resource setup. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
