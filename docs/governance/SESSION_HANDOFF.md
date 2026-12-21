@@ -775,3 +775,18 @@ undefined
 - WP-01 remains open and not ready for exit. WP-02 remains gated. WP-09 remains final integrated/live testing, verification and acceptance.
 
 **Next step:** Review the complete updated harness for syntax and assertion consistency, then reproduce the checks with the documented Node CLI if a free local Node.js environment is available. Continue source-only checks otherwise; keep Google adapters, resource creation and deployment disabled until identity/data-access feasibility is resolved and a zero-cost test is explicitly approved.
+
+## 63. Progress configuration audit-history integrity (2026-12-21)
+
+- Rechecked the live development branch before work; branch list remained development and inactive main. Current branch head before this session was c921ac9b6c8c02a9e951fc249e4c8e1eeb89f652.
+- Reviewed the progress-configuration service, recovery helper, 31-case service harness and persistence contract.
+- Identified a fail-open classification risk: duplicate or contradictory audit records (for example COMMITTED and FAILED for one request) could be interpreted as a successful commit or terminal state. Key-scoped PREPARED events with malformed details could also be silently skipped by a simplistic reader.
+- Hardened ProgressConfigurationService.gs: conflicting/duplicate terminal events, invalid result values, mismatched resource types/assignment IDs, duplicate PREPARED events, malformed request descriptors and malformed key-scoped PREPARED transactions now stop for MANUAL_REVIEW. COMMITTED is idempotently recognized only with exactly one matching PREPARED event. A recovery-required marker may coexist with a persisted COMMITTED event after an ambiguous commit append.
+- Updated the fake repository so unclassifiable PREPARED records are surfaced to the service validator instead of silently filtered out.
+- Added five synthetic tests. Service harness now contains 36 cases; 36/36 passed in isolated JavaScript runtime. Companion resolver 24/24, write planner 34/34 and recovery planner 23/23 passed (117/117 total).
+- Updated persistence contract section 15, WP01-D47 / AC-74 in WORK_PACKAGES.md, WP-01 Exit Audit, and progress-configuration README.
+- Test boundary: not Node CLI, Apps Script, Sheets, real repository adapter, LockService, concurrency or live integration.
+- No Google resource, workbook, OAuth client, deployment, sharing change, production data or paid service was used. No billing activation.
+- WP-01 remains open and not ready for exit. WP-02 remains gated. WP-09 remains final integrated/live testing, verification and acceptance.
+
+**Next step:** Continue checking adapter-contract assumptions that could still hide audit history or return stale/incomplete reads. Keep real adapters, Google resource creation and deployment disabled until identity/data-access feasibility is resolved and a zero-cost test is explicitly approved.
