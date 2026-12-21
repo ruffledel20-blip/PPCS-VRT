@@ -958,3 +958,18 @@ undefined
 - Updated persistence contract section 25, POC README, WP register, WP-01 exit audit template and this handoff. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
 
 **Next step:** Review the complete atomic-mode trust boundary and error semantics one more time, especially the distinction between a confirmed commit, a recorded recovery marker and an incomplete audit read. Then assess whether WP-01 design is ready for a formal exit audit. Do not create a real Google adapter/resource until external identity/private-data-access is resolved and zero-cost synthetic testing is explicitly authorized.
+
+
+## 75. Atomic read-back physical identity hardening (2026-12-21)
+
+- Reverified the development branch at session start: head e1fc129281e04c5d6fc7ecdd8860314b346a0d9a; branch list remains development and inactive main only.
+- Reviewed the atomic finalizer, outcome classifier, integrated service and existing synthetic tests. Found that post-batch outcome classification checked only the generic complete/authoritative envelope, not the trusted spreadsheet ID, expected sheet ID, canonical headers or assignment physical-row mapping.
+- Hardened ProgressConfigurationBatchCommitService.gs: post-batch assignment and audit reads must pass the same exact physical-table envelope checks as preflight. Assignment read-back must also provide a one-to-one mapping between logical assignment IDs and physical rows tied to that read's readId.
+- Added two regression tests: post-batch assignment read from the wrong sheet, and post-batch audit read with non-canonical headers. Both return INCOMPLETE, add a best-effort recovery marker and never replay the batch.
+- Executed the actual repository batch planner, outcome classifier, finalizer and finalizer test harness in an isolated JavaScript runtime: 20/20 finalizer cases passed.
+- This remains fake-repository evidence. It does not establish that a future adapter truthfully reads the configured workbook, proves freshness or obtains transactionally consistent snapshots. Direct spreadsheet Editors remain outside LockService and may still interfere after preflight.
+- No Node CLI, Apps Script runtime, real Sheets API, actual adapter, LockService, concurrency test, Google resource, workbook, OAuth client, deployment, sharing change, production data or paid service was used.
+- Added WP01-D60 / AC-86 and updated the persistence contract, POC README, Work Package register and WP-01 exit audit template.
+- WP-01 remains OPEN and not ready for exit; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Continue the WP-01 identity/data-access feasibility review and the real-adapter contract only at the design/source level. Do not create a Google resource or connect a real adapter until the external-user identity and central-data access blocker is resolved and the zero-cost synthetic test is explicitly authorized.
