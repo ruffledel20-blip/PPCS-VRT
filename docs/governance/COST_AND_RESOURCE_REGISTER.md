@@ -134,3 +134,13 @@ The user confirmed that the Web App is the intended controlled interface: users 
 - The POC allowlist is source-only until the user separately authorizes creation/deployment of synthetic resources and the free-cost requirements are confirmed.
 - Do not activate billing, add a paid quota, subscribe to a service, or create a resource where cost is uncertain.
 - No production Sheets sharing setting has been changed. The accepted direct-edit risk is recorded in DEC-038/DEC-039.
+
+
+## 14. DEC-040 — SetupDatabase sharing automation (2026-12-21)
+
+The database bootstrap source now configures Anyone with the link — Editor on the named PPCS development spreadsheet. This uses the existing Google Drive sharing capability and requires the Drive OAuth scope when an explicit manifest is used. No new paid product or external service is introduced by the code change.
+
+- The setting is applied only to the `PPCS Database - Development` workbook held in the setup script's `PPCS_DATABASE_ID` property.
+- No production spreadsheet is to be targeted by this initializer. A workbook with a different name is rejected.
+- Google Workspace or Drive policy may prohibit link-editor access; setup must stop and report that restriction rather than bypass it.
+- No spreadsheet, sharing change, Apps Script project or deployment was created/performed in this session. Actual runtime cost/quota and policy behavior remain to be verified before executing setup.
