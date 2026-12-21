@@ -372,3 +372,22 @@ This clarifies the intended operating model under DEC-038:
 - Drive document folders/files remain separately protected. No real sharing setting, deployment, production data access, billing activation or paid service is authorized by this clarification.
 
 This decision does not claim that the native identity/shared-database arrangement has passed runtime testing. AC-56, AC-57, AC-59 and the new application-authorization check remain subject to synthetic evidence. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-040 — SetupDatabase automatically configures database link sharing (2026-12-21)
+
+**Status: Confirmed user requirement.**
+
+The user clarified that the approved **Anyone with the link — Editor** arrangement must be applied by `SetupDatabase.gs` as part of database setup. The user should not need to open Google Drive and manually change the spreadsheet sharing setting.
+
+Requirements:
+
+- When `setupDatabase()` creates the PPCS development database, it must set the spreadsheet's general access to `DriveApp.Access.ANYONE_WITH_LINK` and permission to `DriveApp.Permission.EDIT`.
+- On a safe rerun, the setup must inspect the stored development workbook and ensure the same target setting is present.
+- The initializer must verify the resulting permission and stop with a clear error if Google Drive or an organization policy prevents it. It must not silently continue as if link-editor access had been configured.
+- Sharing changes are limited to the spreadsheet named exactly `PPCS Database - Development` and referenced by the initializer's own `PPCS_DATABASE_ID` Script Property. A differently named workbook is rejected before sharing is changed.
+- Preview remains read-only and reports the intended/current sharing state without changing it.
+- The script must request the Google Drive OAuth scope required for `DriveApp.setSharing` when an explicit OAuth manifest is used.
+- This applies to the PPCS Sheets development database only. It does not make Drive document folders/files link-editable, deploy the Web App, change anonymous Web App access, or authorize changes to an existing production spreadsheet.
+
+The user has already accepted the direct-edit risk under DEC-038/DEC-039. This decision records the required automation; it does not claim the code has been run or that Google account/administrator policies will permit the setting. Apps Script runtime verification remains pending.
