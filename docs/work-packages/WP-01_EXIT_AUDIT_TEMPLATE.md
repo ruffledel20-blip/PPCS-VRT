@@ -1206,3 +1206,17 @@ Executed the exact synthetic test-script contents from the repository in an isol
 The suites cover record shape, required/optional fields, exact types/enums/date validation, unknown-field rejection, Portfolio/Project owner and parent references, project-scoped Project_Code uniqueness, manager membership validation, user status, membership uniqueness and historical non-active memberships. The helpers remain pure candidates; they do not provide authentication/session lifecycle, Administrator permission enforcement, authoritative Sheets reads, locks, persistence or audit integration.
 
 **Gate disposition:** WP01-G02 PASS for the defined foundational data-integrity scope. Do not expand into table-by-table validators or later-WP operational services. No Google resources, deployment, production data, billing or paid service were used.
+
+
+## Repository-wide reconciliation note — 2026-12-21
+
+- Current canonical physical inventory is 46 tables / 465 ordered physical columns, including the DEC-051 Baseline_Dependencies extension. The stale 44-table / 446-column summary in the physical specification/register has been corrected; the logical-field-row subtotal is omitted pending a fresh dictionary-wide recount. Historical audit entries showing earlier counts remain historical evidence only.
+- WP01-G02: PASS for the bounded foundational validator scope (138/138 isolated synthetic cases), as recorded in the latest handoff. This does not implement Sheets persistence, authorization, locking or audit adapters.
+- WP01-G03: PASS recommended for bounded user-run native identity/shared-Sheets feasibility only. The Restricted-workbook RPC failure is not a pass. Production session lifecycle, full permission enforcement and private Drive delivery are not proven here.
+- WP01-G04: OPEN — Google-native capacity-stop design exists, but it is not implemented or runtime-tested; opaque quotas and owner storage headroom remain constrained as documented.
+- WP01-G05: OPEN — no backup/restore rehearsal and no verified total owner storage headroom.
+- WP01-G06: PASS for source review and isolated synthetic schema/sharing harnesses only; no Apps Script runtime or actual Drive sharing test.
+- WP01-G01 remains PARTIAL; WP01-G07 remains PARTIAL; WP01-G08 has not been performed. This document remains an audit template and does not constitute a completed exit audit or user acceptance.
+- Repository source inventory confirms that current root-level files are the database initializer and pure helper/service modules. POC-only web entry files are not the PPCS application. A production application entry point/API adapter, security/session layer and frontend are not yet present at the root. This is an implementation planning boundary, not an instruction to bypass WP-01 or start WP-02 early.
+
+**Overall disposition remains: NOT READY FOR EXIT.** WP-01 stays open; WP-02 remains gated by the accepted formal exit audit; WP-09 remains final integrated/live testing and acceptance.
