@@ -212,3 +212,8 @@ Added `UserMembershipFieldRules.gs` and `UserMembershipReferenceRules.gs`, with 
 **Synthetic evidence:** 39/39 Users/Project_Members cases passed in an isolated JavaScript V8 run against the exact committed source. This is not an Apps Script runtime, Sheets adapter, concurrency or live test.
 
 **WP-01 boundary:** this tranche closes only the foundational Users/Project_Members field and candidate-integrity helpers. User identity proof, account lifecycle transitions, project membership administration, role assignments and permission enforcement remain outside these helpers and are handled under the relevant later-WP scope. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+
+## 12. DEC-042 scope boundary for the 44-table integrity inventory
+
+This matrix remains a complete inventory across the 44 physical tables, but not every workflow in it is a WP-01 deliverable. WP-01 closes the canonical schema, table relationships, foundational field/reference/ID integrity and platform feasibility. Authentication/permission enforcement belongs to WP-02; portfolio/project business operations to WP-03; WBS/dependency/scheduling operations to WP-04; progress calculations/configuration to WP-05; project-control workflows to WP-06; finance workflows to WP-07; and governance/reporting workflows to WP-08. The table inventory is retained as a forward implementation map. Do not treat every row marked Missing/Partial as a WP-01 blocker.

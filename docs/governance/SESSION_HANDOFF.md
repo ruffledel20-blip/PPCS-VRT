@@ -1174,3 +1174,14 @@ Added `UserMembershipFieldRules.gs`, `UserMembershipReferenceRules.gs`, and `poc
 **Boundary/limitations:** email syntax, normalization algorithm and uniqueness are not specified and were not invented; the conditional Email trigger is unresolved. Account/membership transitions, identity proof/linking, actor-reference policy, role assignments, permissions, authorization and full service persistence/audit are outside this tranche. No identity/session work was started. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next bounded step:** continue the WP-01 foundational data-integrity matrix only where a requirement is explicitly within the approved architecture/database scope. Do not start WP-02 or build user authentication/permission workflows before WP-01 exit acceptance. Reuse existing synthetic evidence; rerun a harness only when its source changes.
+
+
+## 29. DEC-042 application — WP-01 scope and exit-gate normalization (2026-12-21)
+
+Applied the approved fixed-scope baseline to the accumulated WP-01 register and Exit Audit. The original WP-01 outstanding list mixed foundation deliverables with later-WP business behavior. Replaced the current outstanding list with the bounded DEC-042 foundation obligations and retained earlier entries as historical evidence.
+
+**Transfers recorded:** WBS/dependency/scheduling helpers and tests to WP-04; progress calculation/configuration and persistence helpers/tests to WP-05; identity/security POC execution and permission enforcement to WP-02; project-control workflows to WP-06; actual-cost/finance workflows to WP-07; reporting/governance behavior to WP-08. Database schemas/dictionaries and foundational record-shape/reference/integrity helpers remain WP-01. Portfolio/project CRUD remains WP-03 while foundational data integrity checks remain WP-01.
+
+The Exit Audit now states that historical Pending AC entries transferred to later WPs do not block WP-01 closure. Current WP-01 closure uses eight bounded gates: architecture/schema, foundational data integrity, platform/identity feasibility, capacity/concurrency, backup/recovery, setup/zero-cost boundary, decisions/risks/handover, and formal user-accepted PASS audit. WP-01 remains OPEN; the scope change does not waive genuine feasibility gates. WP-02 remains gated; WP-09 remains final.
+
+No product requirements were deleted; work and evidence were reassigned to their owning WP to prevent duplicate audits and scope creep. No new branch, Google resource, deployment, production data access or paid service was used.

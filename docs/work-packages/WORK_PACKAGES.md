@@ -24,33 +24,31 @@
 6. Do not deploy to production or modify production data without explicit user authorization.
 7. Do not introduce costs. If cost is unclear, pause and ask.
 
-## WP-01 deliverables
+## WP-01 deliverables — DEC-042 scope baseline
 
-- Architecture baseline draft: `docs/architecture/WP-01_ARCHITECTURE_BASELINE.md`.
-- Logical database schema draft: `docs/database/DATABASE_SCHEMA.md`.
-- Core data dictionary: `docs/database/DATA_DICTIONARY.md`, including progress-method and access-control entities.
-- Selectable progress method framework: `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`.
-- Administrator-configurable permission model: `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`.
-- Project controls and finance data dictionary: `docs/database/PROJECT_CONTROLS_DATA_DICTIONARY.md`.
-- External Google sign-in proof-of-concept plan: `docs/security/SECURITY_POC_PLAN.md`.
-- Zero-cost and resource register: `docs/governance/COST_AND_RESOURCE_REGISTER.md`.
-- Backup and recovery design: `docs/governance/BACKUP_AND_RECOVERY_DESIGN.md`.
-- Formal WP-01 Exit Audit template: `docs/work-packages/WP-01_EXIT_AUDIT_TEMPLATE.md`.
+- Architecture baseline and target hierarchy.
+- Logical database schema, canonical data dictionary and relationship model. Progress, permissions, project-controls and finance entities are included as data-model definitions only; their business workflows belong to later WPs.
+- Physical database specification and ordered column register for all 44 tables.
+- Database initializer, safe setup/preview/sharing boundary and schema verification.
+- Foundational record-shape, reference and database-integrity rules, including organization/portfolio/project/user/membership foundations.
+- Zero-cost platform feasibility, capacity/concurrency and operation-recovery feasibility.
+- Backup and recovery design and safe non-production verification.
+- Technical decision, risk/dependency and WP-01 Exit Audit records.
 
-## WP-01 outstanding work
+Supporting documents may describe later-WP requirements, but their operational feature implementation and acceptance are not WP-01 deliverables.
 
-- External Google account identity verification must be proven with the selected Apps Script deployment model.
-- Document access isolation for external Clients must be designed and tested.
-- Expected data volume and concurrency need to be established before finalizing Google Sheets suitability.
-- Confirmed user direction: one organization with multiple portfolios and projects; finalize the one-project-to-one-portfolio relationship and ownership rules.
-- Detailed permission model drafted in `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md`: Administrator assigns per-user feature visibility and actions, using role templates and scoped user Allow/Deny overrides. Final feature/action catalogue, conflict rules and server-side evidence remain outstanding.
-- The proposed straight-line working-day Planned Value method and project-calendar boundary rules must be confirmed as suitable for the intended project types.
-- Selectable progress method framework and synthetic cases are documented. Recommended initial policy is now proposed for parent manual override, automatic weighting bases, quantity approval, duration-only treatment and cancelled/incomplete children. These recommendations require review/approval; later non-live execution against application code remains outstanding.
-- Actual Cost adjustment rules (signed, linked, approved adjustments; commitments excluded) and Project Lead/Administrator approval permissions require detailed server-side design and non-live evidence.
-- User-directed manual backup/recovery workflow, storage capacity, verification steps and safe restore evidence require definition; user initiates each operation.
-- Final WP-01 exit audit and user acceptance remain outstanding.
+## WP-01 outstanding work — fixed-scope list
 
-**Gate:** WP-01 remains open. WP-02 must not be marked started until the WP-01 Exit Audit is completed and accepted, except for explicitly documented preparatory analysis that does not bypass the gate.
+1. **Architecture/schema closure:** reconcile the canonical logical and physical definitions, relationship constraints, version references and initializer behavior. Reuse the completed 44-table/446-column inventory and prior reconciliation evidence; do not repeat it without a discrepancy.
+2. **Foundational integrity:** finish only the database-level field/reference/ID/uniqueness checks required by the approved schema. The current Users and Project_Members tranche is recorded as WP01-D72.
+3. **Platform feasibility:** close the documented zero-cost feasibility assessment for external identity, central Sheets access and private Drive document delivery. WP-01 must record a viable architecture or a clear no-go/decision dependency; it must not build the full login, session or permission system.
+4. **Capacity/concurrency:** complete workload assumptions and non-live feasibility evidence or record the precise user input/platform limitation that prevents closure. Do not invent workload numbers or performance thresholds.
+5. **Backup/recovery:** complete the user-directed backup/recovery design, storage/retention decisions needed for a safe design, and safe test-restore evidence where feasible. No production restore is authorized.
+6. **Exit audit:** assemble the existing evidence once, apply the DEC-042 WP-01-only acceptance gate, and submit the formal audit for user acceptance.
+
+**Not WP-01 blockers:** permission implementation and authentication/session workflows (WP-02); portfolio/project screens and business operations (WP-03); WBS, dependency and scheduling behavior (WP-04); progress calculations/configuration and milestones (WP-05); project-control workflows (WP-06); financial workflows (WP-07); and reporting/governance features (WP-08). Their existing design/source work is retained for reuse and transferred to the relevant WP below.
+
+**Gate:** WP-01 remains open until its current-scope exit criteria pass and the user accepts the formal Exit Audit. WP-02 must not be marked started before that approval. WP-09 remains final.
 
 
 ## WP-01 calendar and scheduling progress
@@ -891,3 +889,35 @@ This is deliberately bounded to WP-01's database foundation. It does not impleme
 **Evidence:** 39/39 isolated JavaScript V8 synthetic cases passed. No Apps Script/Sheets runtime, Google resource, deployment, production data or paid service was used.
 
 **Status:** WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-042 application — WP-01 scope normalization and work transfer (2026-12-21)
+
+This section controls the interpretation of earlier WP-01 tracking entries. Earlier headings and historical audit records are preserved as an evidence trail; their original WP-01 labels do not override the approved fixed scope. A deliverable transferred below is not a WP-01 closure blocker. Its existing code, design and synthetic evidence are retained for reuse and are not to be repeated.
+
+| Existing work / source artifacts | Current owner WP | WP-01 treatment |
+|---|---|---|
+| Architecture baseline, DATABASE_SCHEMA, DATA_DICTIONARY, PROJECT_CONTROLS_DATA_DICTIONARY, PHYSICAL_DATABASE_SPECIFICATION, PHYSICAL_COLUMN_REGISTER, SetupDatabase.gs, database setup POCs | WP-01 | Retain as foundation deliverables. Project-control/finance dictionaries are schema definitions only. |
+| RecordValidationRules.gs, PortfolioProjectFieldRules.gs, PortfolioProjectReferenceRules.gs, PortfolioProjectValidationRules.gs, ProjectRules.gs, UserMembershipFieldRules.gs, UserMembershipReferenceRules.gs and their tests | WP-01 | Retain the pure foundational field/reference/integrity layer. Full business screens, CRUD services and actor authorization remain later-WP work. |
+| WbsSequenceRules.gs, DependencyRules.gs, ScheduleRules.gs and their POCs/tests | WP-04 | Transfer operational rule implementation and tests. WP-01 retains only the WBS/calendar/dependency schema and relationship definitions. |
+| ProgressRules.gs, ProgressConfiguration*.gs, poc/progress*, poc/progress-configuration*, progress calculation arithmetic, assignment lifecycle and progress persistence services | WP-05 | Transfer operational progress behavior and service implementation. WP-01 retains only schema/data-model consistency and platform-independent relationship definitions. |
+| Identity/security POC execution, authentication, session lifecycle, roles, memberships administration, permission catalog enforcement and access-control tests | WP-02 | Transfer implementation and POC execution. WP-01 retains platform feasibility, identity/data model and known-risk assessment only. |
+| Portfolio/project user-facing workflows and administration | WP-03 | Transfer business functionality. Foundational database integrity rules remain WP-01 evidence. |
+| Risk, issue, change, quality, deliverable and project-control workflows | WP-06 | Transfer workflow implementation; keep dictionary/schema definitions in WP-01. |
+| Budget, actual cost, cost adjustment and finance approval workflows | WP-07 | Transfer financial behavior; keep physical data model definitions in WP-01. |
+| Management dashboards, reports, exports, notifications and governance presentation | WP-08 | Transfer reporting/governance behavior. |
+| Integrated/live validation, end-to-end acceptance and release readiness | WP-09 | Reserved for the final stage only. |
+
+### Historical acceptance-criterion disposition
+
+The original AC-01 through AC-86 entries remain a traceable historical register. For current WP-01 closure, apply the following controlling disposition:
+
+- **Remain WP-01 gates (within the stated foundation/feasibility boundary):** AC-01, AC-02, AC-03 (platform feasibility only), AC-05 through AC-09, AC-10 (schema/snapshot structure only), AC-17 (calendar version data model only), AC-18, AC-24 through AC-26 (feasibility only), AC-27 (document data model/platform feasibility only), AC-28 (data model only), AC-29 through AC-35 (architecture/platform feasibility portions only), AC-37, AC-38 (schema/version reference only), AC-40 through AC-42, AC-44, AC-51 (foundational data-integrity portion), AC-52, AC-54 (decision record), AC-61, AC-62, AC-65 and AC-76 (generic Sheets platform feasibility).
+- **Transfer to WP-02:** AC-04, AC-11 (approval permission/authorization portion), AC-16, AC-20, AC-36, AC-39 (permission enforcement portion), AC-43 (role/override enforcement portion), AC-56 through AC-60, and the implementation/testing portions of AC-25, AC-27, AC-28, AC-34 and AC-35.
+- **Transfer to WP-03:** portfolio/project user-facing workflows and business operations. The existing Project/Portfolio field and reference integrity helpers remain WP-01 foundation evidence.
+- **Transfer to WP-04:** AC-11 (baseline/schedule workflow portion), AC-23, AC-38 (calendar operation portion), AC-39 (baseline workflow portion), and AC-45 through AC-50.
+- **Transfer to WP-05:** AC-12, AC-13, AC-15, AC-19, AC-21, AC-22, AC-43 (method-assignment enforcement portion), AC-63, AC-64, AC-66 through AC-75 and AC-77 through AC-86.
+- **Transfer to WP-07:** AC-14 and the actual-cost/adjustment approval workflow.
+- **Superseded / not a blocker:** AC-53 (Cloudflare Workers candidate rejected by user) and AC-55 (explicitly superseded by later database-sharing decision).
+
+Where one criterion contains both schema design and operational behavior, only its schema/architecture portion remains in WP-01; operational implementation belongs to the listed later WP. A Pending result in a transferred historical AC does not block WP-01 closure. The current WP-01 gate is the bounded list above, not the accumulated historical AC count.

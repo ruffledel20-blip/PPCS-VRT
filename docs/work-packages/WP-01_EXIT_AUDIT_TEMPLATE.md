@@ -18,12 +18,12 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 | WP01-D02 | Logical database schema, including baseline snapshots and proposed approval/EVM rules | `docs/database/DATABASE_SCHEMA.md` | Updated draft |
 | WP01-D03 | Core data dictionary and proposed calculation rules | `docs/database/DATA_DICTIONARY.md` | Updated draft |
 | WP01-D04 | Project controls data dictionary | `docs/database/PROJECT_CONTROLS_DATA_DICTIONARY.md` | Draft |
-| WP01-D05 | External Google sign-in proof-of-concept | `docs/security/SECURITY_POC_PLAN.md` and test evidence | Not performed |
+| WP01-D05 | Zero-cost identity/data-access platform feasibility assessment | `docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md` and related feasibility reviews | Partial; runtime identity/security POC execution transferred to WP-02 |
 | WP01-D06 | Zero-cost and resource register | `docs/governance/COST_AND_RESOURCE_REGISTER.md` | Draft |
 | WP01-D07 | Backup and recovery design | `docs/governance/BACKUP_AND_RECOVERY_DESIGN.md` | Draft |
 | WP01-D08 | WP-01 acceptance and audit record | This document | Pending |
-| WP01-D09 | Selectable progress calculation framework | `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` | Draft; non-live verification pending |
-| WP01-D10 | Administrator-configurable permission model | `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` | Draft; security/permission evidence pending |
+| WP01-D09 | Progress configuration data-model reference | `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` and schema references | Reference only; progress behavior, calculation verification and service implementation transferred to WP-05 |
+| WP01-D10 | Permission data-model reference | `docs/security/ADMINISTRATOR_PERMISSION_MODEL.md` and schema references | Reference only; authentication, role/permission design finalization and enforcement transferred to WP-02 |
 
 ## 3. Acceptance criteria
 
@@ -76,9 +76,9 @@ Verify that WP-01 deliverables are complete, meet their acceptance criteria and 
 
 **Current conclusion: NOT READY FOR EXIT.**
 
-The baseline snapshot, approval-event structure, proposed approval transitions, EVM rules, progress roll-up rules and actual-cost adjustment treatment have been documented. User requirements for selectable progress methods, access roles, configurable calendars and manual backup/recovery have now been recorded. Their detailed specifications and feasibility evidence remain incomplete. Synthetic calculation cases are now documented, but no application code exists to execute them; arithmetic and edge-case behavior still require review and subsequent non-live code verification. The security, capacity, document isolation and recovery evidence is also outstanding.
+Apply the DEC-042 scope normalization at the end of this document. Only WP-01 architecture/database foundation, foundational integrity, zero-cost platform feasibility, capacity/concurrency feasibility, backup/recovery feasibility and the formal exit record are current WP-01 closure obligations. Progress, permission enforcement, WBS/scheduling, project-control, finance and reporting implementation are transferred to their owning later WPs and are not WP-01 blockers.
 
-WP-01 must remain open. WP-02 must not be treated as started until this audit is completed and accepted, except for explicitly approved preparatory analysis that does not bypass the gate.
+The remaining WP-01 blockers are the genuine foundation feasibility and schema/integrity items identified in the current-scope gate. Existing completed reviews and synthetic evidence must be reused. WP-01 remains open until the bounded criteria pass and the user accepts the exit audit; WP-02 remains gated and WP-09 remains final.
 
 ## 6. Approval record
 
@@ -1066,3 +1066,40 @@ DEC-042 does not itself close WP-01. Reuse all existing WP01-Dxx source reviews 
 **Limitations:** no email syntax/normalization/uniqueness was inferred; conditional Email trigger remains unspecified. Account/membership status transitions, identity proof/linking, actor-reference authorization, role assignment, permission enforcement, trusted service loading, lock/re-read, persistence, audit and Sheets integration remain outside this tranche. These helpers do not prove a secure identity or access-control system.
 
 **Audit conclusion:** WP01-D72 is complete for foundational Users/Project_Members pure candidate validation only. It does not pass the overall WP-01 exit audit. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+
+## DEC-042 current WP-01 exit-gate baseline — controlling scope normalization (2026-12-21)
+
+This section is authoritative for WP-01 closure and supersedes the interpretation of older cumulative acceptance-criterion lists above. Historical AC entries remain in the record for traceability. A Pending historical criterion that is transferred or narrowed below is not a WP-01 blocker.
+
+### Current WP-01 mandatory gates
+
+| Gate | Mandatory WP-01 result | Evidence boundary |
+|---|---|---|
+| WP01-G01 Architecture and schema | Target hierarchy, architecture baseline, canonical 44-table schema, dictionaries, relationships, physical column register and setup initializer are reconciled. | Documentary/source review; no live workbook required. |
+| WP01-G02 Foundational data integrity | Required field/reference/ID/uniqueness rules within the database foundation are documented and the bounded pure helpers have appropriate isolated synthetic coverage. | Reuse completed tests; add only missing foundation cases. No full business workflow or authorization implementation. |
+| WP01-G03 Platform/identity feasibility | A viable zero-cost platform path for external identity and central data access is evidenced, or a precise no-go and required user decision is documented. Drive document isolation feasibility and limitations are assessed. | Feasibility only. Authentication, sessions, permission enforcement and runtime security POC execution belong to WP-02. |
+| WP01-G04 Capacity and concurrency | Workload assumptions and platform limits are documented; isolated feasibility evidence or a precise unresolved user-input/platform dependency is recorded. | No invented workload or performance threshold; no production data. |
+| WP01-G05 Backup and recovery | Manual backup/recovery design, storage/retention assumptions, verification and safe test-restore approach are documented and safely evidenced where feasible. | Synthetic/non-production only; no production restore. |
+| WP01-G06 Setup and zero-cost boundary | Setup preview, initialization, sharing boundary, schema verification and cost restrictions are source-reviewed and consistent with approved decisions. | No deployment, production sharing change or billing activation. |
+| WP01-G07 Decisions, risks and handover | All foundation decisions, open risks, dependencies and transferred work have explicit dispositions and owners/destination WPs. | Reuse DEC-025 through DEC-042 and existing tracking; do not reopen settled decisions without new evidence. |
+| WP01-G08 Formal closure | One formal exit audit records evidence, defects/carry-forwards, dependencies and a PASS recommendation; user explicitly accepts it. | Only PASS closes WP-01 and authorizes WP-02. |
+
+### Work explicitly excluded from WP-01 closure
+
+- Full authentication, session lifecycle, identity linking, role/permission enforcement and security POC execution — WP-02.
+- Portfolio/project screens and business operations — WP-03.
+- WBS sequence, dependency operations, calendar administration and scheduling behavior — WP-04.
+- Gantt, progress calculation, progress configuration services and milestones — WP-05.
+- Project-control workflow implementation — WP-06.
+- Budget, actual-cost, cost-adjustment and finance approval workflows — WP-07.
+- Governance reports, dashboards, exports and notifications — WP-08.
+- Final integrated/live testing and acceptance — WP-09.
+
+The schema definitions for these features remain WP-01 foundation artifacts. Their operational implementations and acceptance tests do not.
+
+### Reusable evidence and audit limit
+
+All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do not repeat a completed test unless the tested source changes, a required criterion fails, or new material evidence invalidates its result. The current-scope gates above replace the accumulated historical list as the closure checklist. One planned completion review and one formal exit audit apply; failed criteria receive targeted correction/recheck only.
+
+**Current status:** WP-01 remains OPEN. This re-baseline narrows its closure obligations but does not waive the unresolved identity/data-access, capacity/concurrency, backup/recovery or foundational schema gates. WP-02 remains gated; WP-09 remains final.
