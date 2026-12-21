@@ -173,3 +173,43 @@ The companion document `docs/architecture/WP-01_PROGRESS_CALCULATION_VERIFICATIO
 The component is deliberately limited to arithmetic and validation. It does not authenticate/authorize, read/write Sheets, resolve effective assignments, approve quantity observations, decide cancellation treatment, apply parent direct override, determine EV eligibility, create IDs, persist immutable snapshots or append audit events. A future server-side service must load authoritative inputs, enforce scope/permission/workflow, acquire suitable locks, re-read data and persist calculation history. Browser-supplied percentages, weights, child IDs or financial values must not be trusted.
 
 The initial policy in section 9 remains proposed and is not silently promoted to approved policy by the existence of this helper. Test source: `poc/progress/ProgressRules.test.js`; instructions: `poc/progress/README.md`. Twenty-eight synthetic cases were executed against the helper in an isolated JavaScript runtime and passed. The Node CLI harness and Apps Script runtime have not yet been executed.
+
+
+## 12. Configuration resolution — schema gap and proposed correction (2026-12-21)
+
+A review of the existing logical schema and physical column register found that the current `Progress_Method_Assignments` shape cannot safely represent all configuration behavior described in this framework:
+
+1. It has one `Method_Code` per target, but the project needs separate defaults for leaf items and parent roll-ups. A single Project-level assignment cannot represent both defaults without ambiguity.
+2. The catalogue contains `Formula_Version`, and calculation history records the version used, but an assignment does not pin the formula version it selected. A later catalogue update could otherwise change the formula used by an existing active assignment.
+3. `Configuration_Version` is described as sequential per target, but once a Project has two defaults it must be sequential within the specific configuration purpose, not shared ambiguously.
+
+### Proposed minimal logical correction — not yet approved
+
+Add two fields to `Progress_Method_Assignments`:
+
+- `Assignment_Scope` (enum): `LEAF_DEFAULT`, `ROLLUP_DEFAULT`, or `ENTITY_OVERRIDE`.
+- `Formula_Version` (text): the exact formula version selected from the method catalogue when this assignment version is created.
+
+Clarify the catalogue key:
+
+- `Method_Code` identifies the stable method family (for example, `DURATION` or `AUTOMATIC_WEIGHTED`).
+- The unique catalogue key becomes (`Method_Code`, `Formula_Version`), allowing a new formula version without rewriting the old one.
+- An assignment must reference an existing method/version pair. A new version must not silently alter an existing assignment.
+
+Assignment target rules:
+
+- A Project default has `Target_Type=Project`, blank `Target_ID`, and scope either `LEAF_DEFAULT` or `ROLLUP_DEFAULT`. This permits two independent project defaults.
+- An item-specific override has the exact WBS `Target_Type` and `Target_ID`, with scope `ENTITY_OVERRIDE`. It applies only to that item; it does not silently cascade to descendants.
+- `Configuration_Version` increments within (`Project_ID`, `Target_Type`, `Target_ID`, `Assignment_Scope`).
+- Active effective-date ranges are inclusive and must not overlap for the same project/target/scope. A new version must close or supersede the prior range without rewriting calculation history.
+- A resolver uses an item-specific override first. Otherwise, it selects the Project's leaf or roll-up default based on the item's server-resolved WBS shape. A parent uses only its immediate children. A Project-level result uses the roll-up default.
+- Leaf methods are Duration, Quantity and Manual Percentage. Parent methods are Manual Weighted and Automatic Weighted. A parent direct manual override remains excluded from implementation until its separate policy proposal is approved.
+- If the required assignment, method/version pair, effective date or WBS shape is missing or ambiguous, return Not calculable with a reason. Never guess a method or weighting basis.
+
+The existing physical register and `SetupDatabase.gs` remain unchanged pending acceptance of this proposal. Do not add these fields to the live database or create a migration on the strength of this design note alone. Once accepted, update the logical schema, physical register, initializer and consistency harness together, then verify the exact table/header counts.
+
+### Required non-live verification
+
+The configuration resolver must test: both independent Project defaults; item override precedence; correct leaf/parent default selection; Task leaf versus Task with Sub-Tasks; date boundaries; gaps and overlapping active assignments; duplicate versions; inactive/draft/superseded rows; inactive or missing formula versions; wrong-project and wrong-target IDs; unsupported method/category combinations; and historical version pinning. It must use only server-loaded WBS and assignment records. No browser-supplied target shape, project ID, method, formula version or effective date may be trusted.
+
+This is a design proposal, not a new user-approved business decision. WP-01 remains open and WP-02 remains gated.
