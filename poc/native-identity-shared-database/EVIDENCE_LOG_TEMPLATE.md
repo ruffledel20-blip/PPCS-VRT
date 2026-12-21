@@ -36,7 +36,7 @@
 |---|---|---|---|
 | Account A token issued | Yes | Pending | Pending |
 | Account A sub present | Yes | Pending | Pending |
-| Account A fingerprint, first session | Record masked fingerprint only | Pending | Pending |
+| Account A fingerprint, first session | Record full SHA-256 fingerprint only | Pending | Pending |
 | Account A fingerprint, repeat session | Same as first session | Pending | Pending |
 | Account B fingerprint | Different from account A | Pending | Pending |
 | Token issuer valid | Yes | Pending | Pending |
