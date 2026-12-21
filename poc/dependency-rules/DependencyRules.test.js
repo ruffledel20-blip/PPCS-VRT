@@ -35,7 +35,8 @@ const endpoints = [
     { Entity_Type: 'Activity', Entity_ID: 'A-1' }
   ]),
   endpoint('Milestone', 'M-1', 'P-1'),
-  endpoint('Task', 'T-X', 'P-2')
+  endpoint('Task', 'T-X', 'P-2'),
+  endpoint('Task', 'T-Y', 'P-2')
 ];
 
 function dep(id, predType, predId, succType, succId, relationship = 'FS', lag = 0, projectId = 'P-1') {
@@ -180,7 +181,7 @@ test('rejects invalid existing graph instead of adding more dependencies', () =>
 test('rejects an update that attempts to move a dependency to another project', () => {
   const existing = [dep('D-1', 'Task', 'T-1', 'Task', 'T-2', 'FS', 0, 'P-1')];
   const result = PPCS_validateDependencyCandidate_(
-    Object.assign(candidate('Task', 'T-X', 'Task', 'T-X', 'FS', 0, { Dependency_ID: 'D-1' }), { Project_ID: 'P-2' }),
+    Object.assign(candidate('Task', 'T-X', 'Task', 'T-Y', 'FS', 0, { Dependency_ID: 'D-1' }), { Project_ID: 'P-2' }),
     existing,
     endpoints
   );
