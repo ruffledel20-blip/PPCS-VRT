@@ -2,7 +2,7 @@
 
 **Status:** WP-01 design work in progress — source-derived inventory; not approved as a complete implementation specification.  
 **Date:** 2026-12-21  
-**Scope:** All 45 physical tables in `PHYSICAL_COLUMN_REGISTER.md` and `SetupDatabase.gs` (455 ordered columns).  
+**Scope:** All 46 physical tables in `PHYSICAL_COLUMN_REGISTER.md` and `SetupDatabase.gs` (465 ordered columns).  
 **Evidence boundary:** Repository source and design-document review only. No Google Sheets workbook, Apps Script runtime, deployment, production data, or paid service was used.
 
 ## 1. Purpose and interpretation
@@ -29,7 +29,7 @@ All create/update services must use trusted server-loaded records, derive projec
 | `ProgressRules.gs` | Pure duration, quantity, manual percentage and weighted calculation rules | Trusted inputs, observation workflow, configuration selection, persistence and audit |
 | `ProgressConfigurationRules.gs`, `ProgressConfigurationWriteRules.gs`, `ProgressConfigurationService.gs` | Scope/formula resolution, effective-date selection, assignment planning/versioning and adapter-driven service contracts | Production Sheets adapter and live Apps Script/runtime/concurrency proof |
 
-No complete 45-table Sheets-backed integrity service currently exists in the repository. A pure helper is not a substitute for a complete server operation.
+No complete 46-table Sheets-backed integrity service currently exists in the repository. A pure helper is not a substitute for a complete server operation.
 
 ## 3. Table-by-table integrity inventory
 
@@ -159,7 +159,7 @@ The following must be resolved before the relevant validators can be finalized:
 
 ## 7. Work package status
 
-This matrix establishes the design inventory across 45 physical tables (455 ordered columns). It does **not** mean all detailed rules are approved or implemented. Current helpers cover only a subset of pure rules; the missing server-side services remain implementation work. Type/length/precision review, unresolved business decisions, synthetic test execution, Apps Script adapter, concurrency evidence, capacity/recovery evidence and identity/document feasibility remain open.
+This matrix establishes the design inventory across 46 physical tables (465 ordered columns). It does **not** mean all detailed rules are approved or implemented. Current helpers cover only a subset of pure rules; the missing server-side services remain implementation work. Type/length/precision review, unresolved business decisions, synthetic test execution, Apps Script adapter, concurrency evidence, capacity/recovery evidence and identity/document feasibility remain open.
 
 **WP-01 remains OPEN. WP-02 remains gated until WP-01's formal exit audit is completed and accepted. WP-09 remains reserved for final integrated/live testing, verification and acceptance.**
 
@@ -196,7 +196,7 @@ Strengthened `ProjectRules.gs` so malformed authoritative Project rows fail clos
 
 **Important boundary:** Project Manager membership does not grant action permission. The composed result explicitly signals that the calling service must perform a separate permission check. All authoritative arrays and update IDs must be resolved server-side. These are pure candidate validators only; they do not authenticate/authorize the actor, establish organization scope, lock/re-read, persist, audit or connect to Sheets.
 
-**Synthetic evidence:** Portfolio/Project reference tests 19/19; composed candidate tests 23/23; strengthened ProjectRules tests 28/28. Together with generic shape 39/39 and Portfolio/Project field rules 18/18, the five current harnesses total **127/127** isolated JavaScript V8 synthetic cases. No Apps Script/Sheets runtime, live data, concurrency or production test was performed.
+**Synthetic evidence:** Portfolio/Project reference tests 19/19; composed candidate tests 23/23; strengthened ProjectRules tests 28/28. Together with generic shape 39/39 and Portfolio/Project field rules 18/18, the five current harnesses total **138/138** isolated JavaScript V8 synthetic cases. No Apps Script/Sheets runtime, live data, concurrency or production test was performed.
 
 WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
@@ -216,11 +216,20 @@ Added `UserMembershipFieldRules.gs` and `UserMembershipReferenceRules.gs`, with 
 **WP-01 boundary:** this tranche closes only the foundational Users/Project_Members field and candidate-integrity helpers. User identity proof, account lifecycle transitions, project membership administration, role assignments and permission enforcement remain outside these helpers and are handled under the relevant later-WP scope. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
 
 
-## 12. DEC-042 scope boundary for the 45-table integrity inventory
+## 12. DEC-042 scope boundary for the 46-table integrity inventory
 
-This matrix remains a complete inventory across the 45 physical tables, but not every workflow in it is a WP-01 deliverable. WP-01 closes the canonical schema, table relationships, foundational field/reference/ID integrity and platform feasibility. Authentication/permission enforcement belongs to WP-02; portfolio/project business operations to WP-03; WBS/dependency/scheduling operations to WP-04; progress calculations/configuration to WP-05; project-control workflows to WP-06; finance workflows to WP-07; and governance/reporting workflows to WP-08. The table inventory is retained as a forward implementation map. Do not treat every row marked Missing/Partial as a WP-01 blocker.
+This matrix remains a complete inventory across the 46 physical tables, but not every workflow in it is a WP-01 deliverable. WP-01 closes the canonical schema, table relationships, foundational field/reference/ID integrity and platform feasibility. Authentication/permission enforcement belongs to WP-02; portfolio/project business operations to WP-03; WBS/dependency/scheduling operations to WP-04; progress calculations/configuration to WP-05; project-control workflows to WP-06; finance workflows to WP-07; and governance/reporting workflows to WP-08. The table inventory is retained as a forward implementation map. Do not treat every row marked Missing/Partial as a WP-01 blocker.
 
 
 ## 13. DEC-051 baseline dependency snapshot coverage (2026-12-21)
 
 Baseline capture includes every in-scope Project/WBS entity and milestone regardless of whether optional planning fields are populated, plus every active dependency in the new Baseline_Dependencies table. Required verification must prove same-baseline endpoint resolution, relationship/lag fidelity, immutability and traceability to the source dependency. The new table is part of the 46-table/465-column source design. No runtime migration or production test is authorized.
+
+
+## 14. Current WP-01 foundational integrity evidence and scope (2026-12-21)
+
+The canonical physical inventory is 46 tables and 465 ordered columns, including Baseline_Dependencies. The table-by-table matrix remains a forward implementation map; a row marked Missing or Partial does not automatically become a WP-01 blocker where its operational behavior belongs to WP-02 through WP-08.
+
+The bounded WP-01 foundational helper suites have now been executed in an isolated JavaScript V8 harness: generic record shape 39/39; Portfolio/Project field rules 18/18; Portfolio/Project references 19/19; composed Portfolio/Project candidate validation 23/23; Users/Project_Members 39/39. Total 138/138 PASS. The harness used in-memory repository files and mocked Node filesystem/VM/assertion interfaces; it was not Node CLI, Apps Script runtime, Sheets integration or production testing.
+
+WP01-G02 is PASS for this bounded helper scope. The matrix does not authorize creation of validators for all 46 tables in WP-01. Remaining table/workflow validators transfer to their owning work packages. WP-01 remains OPEN pending the other current-scope gates and formal user acceptance.
