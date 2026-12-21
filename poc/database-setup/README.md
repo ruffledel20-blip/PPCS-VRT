@@ -25,6 +25,6 @@ The sharing test:
 6. Reports a clear failure if Google Drive or an administrator blocks link sharing.
 7. Verifies the final sharing state and fails if Google does not apply the requested permission.
 
-The schema test compares the exact table names and ordered column headers in SetupDatabase.gs against docs/database/PHYSICAL_COLUMN_REGISTER.md. It checks 44 tables, 444 columns, duplicate headers and sequential column order.
+The schema test compares the exact table names and ordered column headers in SetupDatabase.gs against docs/database/PHYSICAL_COLUMN_REGISTER.md. It checks 44 tables, 446 columns, duplicate headers and sequential column order.
 
 These are offline source-level tests only. They do not prove Apps Script runtime behavior, Google account authorization, external-user access through the Web App, or actual spreadsheet sharing. Those remain separate synthetic feasibility tests and must not be confused with WP-09 final live testing.
