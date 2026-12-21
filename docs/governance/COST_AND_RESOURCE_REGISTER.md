@@ -180,3 +180,11 @@ WP-01 must resolve average/upper-percentile attachment size, normal retained ver
 ## 19. DEC-052 fixed Google-only stack and capacity-stop cost control (2026-12-21)
 
 Approved stack: Google Apps Script, Google Sheets, existing Google Drive capacity and GitHub Free. No external database, hosting, storage provider, paid monitoring, billing activation, paid quota or usage-based service. The application warns as resources approach their limits and enters CAPACITY STOP at a hard limit. Normal business operations and writes cease; only a static stop message and safe read-only Administrator diagnostics/recovery may remain where technically possible. No automatic deletion or retention reduction. If required functionality cannot run within existing Google free capacity, stop and explain rather than substitute a platform or incur cost.
+
+## 20. Google Account storage measurement boundary (2026-12-21)
+
+Do not treat DriveApp.getStorageUsed() as total Google Account storage consumption: it reports Drive usage only, while personal account quota is shared across Drive, Gmail and Photos. Google Drive API v3 about.get exposes storageQuota.usage (total across services), usageInDrive, usageInDriveTrash and limit. Use aggregate values only in the designated PPCS backup-owner context and only if the Apps Script Advanced Drive Service is available/authorized without cost. Otherwise total headroom is UNAVAILABLE and requires owner confirmation.
+
+DriveApp File.getSize() returns 0 for Google Workspace application files and cannot estimate native Sheets backup-copy size. Google confirms collaborative Google files created or edited after 1 June 2021 count toward account storage. Do not use a zero file-size result as evidence that a backup consumes no storage.
+
+No new platform, paid service or storage purchase is introduced. No account storage was measured and no backup/restore test was run.
