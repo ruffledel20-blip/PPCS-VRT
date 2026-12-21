@@ -124,3 +124,7 @@ Official Google documentation distinguishes `ANYONE` (any logged-in Google user)
 ## WP-01 repository-only security probe scaffold (2026-12-21)
 
 Prepared `poc/security-identity/README.md`, `Code.gs` and `Index.html` as a synthetic-only Apps Script request-surface probe. It serves a static shell and reports limited request-shape metadata; it has no Sheets/Drive access, authentication, authorization, session, token-verification or document-delivery implementation. It deliberately cannot verify the GIS double-submit-cookie check because it does not read incoming cookie headers. Added WP01-D11 and AC-36 to the exit-audit register. The files have not been deployed or executed; no Google test resources or OAuth client have been created, no sharing settings changed and no costs incurred. AC-36 and all identity/security acceptance gates remain Pending. WP-01 remains in progress; WP-02 remains gated by formal WP-01 exit acceptance.
+
+## WP-01 security probe source review and evidence log (2026-12-21)
+
+Reviewed the repository-only probe and corrected the diagnostic wording: the event parameter map observation does not prove a named field originated in the POST body. The probe reports only limited request metadata, never reads headers/cookies, and never verifies CSRF. Added `poc/security-identity/EVIDENCE_LOG_TEMPLATE.md` with pending shell, server-call and harmless dummy POST checks. No test/deployment or Google resource creation occurred. No security gate is passed; WP-01 remains open.
