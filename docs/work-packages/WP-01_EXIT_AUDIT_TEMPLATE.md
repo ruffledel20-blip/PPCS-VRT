@@ -915,3 +915,6 @@ AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet 
 **Result:** one material mismatch found: Progress_Method_Assignments had 13 fields in the core dictionary but 15 in the physical register and initializer. The two additional fields, Assignment_Scope and Formula_Version, were already established by DEC-041. The core dictionary is now corrected to match. No physical columns or migration were added.
 
 **Limitations:** source-level field-set comparison only. Field type/length/precision, enum governance, validator-to-test mapping and server-side enforcement remain open. No runtime or live database test was performed. WP-01 remains OPEN; this does not authorize WP-02.
+
+
+**Regression safeguard:** the database setup schema test source was extended to compare the canonical Progress_Method_Assignments field order with the initializer. This prevents the dictionary from silently reverting to the former 13-field definition. The test was not executed as part of this source-only review.
