@@ -681,3 +681,15 @@ The user-provided `Security.gs` reference was reviewed and recorded in `docs/sec
 ### Native identity probe source hardening — 2026-12-21
 
 The native identity probe now requires exact match to a server-side expected OAuth audience property, verified email, effective-user email match, and active-user email match whenever the active-user email is available. Missing audience configuration fails closed. This resolves the earlier source-review gap where the probe checked only audience presence. The expected audience must be established from the exact Apps Script project's OAuth configuration; it must not be guessed. No runtime test or independent JWT signature verification has been completed. The source still relies on the token being issued directly by Apps Script via `ScriptApp.getIdentityToken()`, not supplied by the browser. WP-01 remains OPEN; all external identity and workbook-access runtime evidence remains pending.
+
+## WP-01 Drive document isolation and execution-authority review (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D61 | Reconcile the private-Drive document design with the native Apps Script identity POC and assess Google-native per-file sharing as a separate alternative | `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` section 13; `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md` section 18; official Google Apps Script/Drive documentation | Complete — source and documentation review only |
+
+**Finding:** The current `USER_ACCESSING` identity candidate runs under the visitor's authority and does not provide access to the owner's private Drive files. Switching to `USER_DEPLOYING` gives owner Drive authority but makes the effective user the deployer, so the existing effective-user identity-token approach does not identify the visitor. Google Drive's individual Viewer ACLs offer a different direct-Drive access model, but that is not in-Web-App-only delivery and requires verified account mapping, owner-authorized permission changes and complete revocation across document versions.
+
+**Evidence boundary:** No Drive service exists in repository source; no Apps Script runtime, Drive API call, file permission, resource, deployment, production data or paid service was used. This review does not pass document-isolation acceptance or prove a delivery method. Keep Drive files private. Direct per-file sharing remains an unapproved product/security alternative requiring an explicit user decision.
+
+WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
