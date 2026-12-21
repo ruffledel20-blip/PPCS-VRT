@@ -27,3 +27,14 @@ node poc/progress-configuration/ProgressConfigurationWriteRules.test.js
 ```
 
 See `WRITE_PLANNER_README.md` for its versioning, explicit prior-period closure, audit, lock and evidence boundaries. The planner does not write to Sheets.
+
+
+## Recovery planner
+
+The staged persistence recovery decision helper is `ProgressConfigurationRecoveryRules.gs`. Its isolated synthetic test command is:
+
+```bash
+node poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js
+```
+
+It classifies a fresh, trusted transaction snapshot into a safe next action (record failure, close prior period, activate the Draft row, append commit, or manual review). It does not read/write Sheets, acquire locks or append audit events. The server service must execute its recommendation only after fresh reads under the script lock. Twenty-two synthetic cases passed in an isolated JavaScript runtime; Node CLI, Apps Script and Sheets integration remain untested.
