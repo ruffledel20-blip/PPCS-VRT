@@ -477,3 +477,11 @@ Clients are external users; all other PPCS roles are internal organizational use
 The account and authorization design must preserve the distinction between external Client access and internal organizational access. Dual classification does not automatically grant internal access to every portfolio/project or remove Client-facing restrictions. Effective access remains subject to explicit role/feature/action permissions, scope, membership and server-side authorization; mandatory security restrictions and explicit Deny take precedence. The system must record who authorized the dual classification, when, and the resulting role/classification change.
 
 This is a design decision only. It does not authorize production changes or deployment. Implementation and verification remain subject to the applicable Work Package gates, zero-additional-cost constraint, single `development` branch and WP-09 final integrated/live testing.
+
+## DEC-045 — Client document access through PPCS Web App only (2026-12-21)
+
+**Status: Confirmed by user.**
+
+Clients must access authorized documents only through the PPCS Web App. PPCS must not provide direct Google Drive links to Clients and must not grant direct Drive Viewer permissions. Keep source files/folders private. Browser requests use PPCS document/version IDs, not Drive URLs or client-supplied Drive file IDs. Every request must recheck session/account status, project membership/scope, feature/action permission, Client visibility and version lifecycle on the server. The server resolves the protected Drive file reference only after authorization and mediates the content response without exposing reusable Drive URLs or owner credentials. Client access remains view-only; revoked access blocks subsequent requests.
+
+This is a binding product/security requirement, not proof of technical feasibility. Apps Script execution-authority and content-transfer constraints remain unresolved. A secure solution must be demonstrated within existing free capabilities. If that cannot be done, defer document access or return the architecture for a user decision; do not use direct Drive sharing or a paid service. Operational implementation belongs WP-02 after WP-01 exit; WP-01 G03 retains the feasibility disposition. No resource creation, deployment, production change or live test is authorized.
