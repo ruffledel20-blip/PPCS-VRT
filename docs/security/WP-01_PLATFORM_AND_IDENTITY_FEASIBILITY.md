@@ -1,0 +1,116 @@
+# WP-01 — Platform and External Identity Feasibility Assessment
+
+**Status:** Research assessment; no proof-of-concept executed  
+**Date:** 2026-12-21  
+**Branch:** development  
+**Cost boundary:** Research and documentation only. No paid service, billing activation, deployment or production access.
+
+## 1. Executive finding
+
+The proposed Google Apps Script + Google Sheets + Google Drive stack is not yet approved as a secure application architecture. Official Google documentation confirms two materially different Apps Script web-app execution modes:
+
+- **Execute as owner:** the script accesses resources as the owner, but the active visitor's email may be unavailable. The Session documentation explicitly identifies owner-executed web apps as a context where Session.getActiveUser().getEmail() may be blank.
+- **Execute as accessing user:** the script runs under the visitor's Google identity and the visitor authorizes the requested scopes. This changes the resource-access model; it does not automatically provide safe access to a centrally owned multi-client database.
+
+Google Identity Services can provide an ID token, but Google's server-side guidance requires verification of signature, issuer, audience and expiry. It recommends using the token's stable sub value as the account identifier, not email. The Google tokeninfo endpoint is documented as a debugging endpoint, not as a production authentication architecture.
+
+**Conclusion:** the external identity requirement remains technically unresolved. Neither execution mode is accepted as sufficient. A secure, zero-cost architecture may still be possible, but must be demonstrated using synthetic accounts and isolated test resources before the architecture can pass its gate.
+
+## 2. Official documentation reviewed
+
+1. Apps Script Web Apps: execution as owner versus accessing user, consent and authorization behavior.
+2. Apps Script Session: active-user email may be blank when the app runs as its owner.
+3. Google Identity Services server-side ID token verification: verify signature, issuer, audience and expiry; use sub as stable identifier.
+4. Google OpenID Connect reference: tokeninfo endpoint is for debugging.
+5. Apps Script quotas: quotas differ between consumer and Workspace accounts, are subject to change, and execution limits apply.
+6. Sheets API usage limits: per-minute quotas, atomic requests, retry/backoff guidance; Google states Sheets API use is available at no additional cost.
+7. Personal Google storage: up to 15 GB shared across Drive, Gmail and Photos; this is not 15 GB reserved for PPCS.
+
+Official links:
+- https://developers.google.com/apps-script/guides/web
+- https://developers.google.com/apps-script/reference/base/session
+- https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+- https://developers.google.com/identity/openid-connect/reference
+- https://developers.google.com/apps-script/guides/services/quotas
+- https://developers.google.com/workspace/sheets/api/limits
+- https://support.google.com/drive/answer/9312312
+
+## 3. Execution model comparison
+
+| Concern | Execute as owner | Execute as accessing user |
+|---|---|---|
+| Server resource identity | Owner | Visitor |
+| Active visitor email | May be blank; cannot be assumed | User context is available subject to authorization and policy |
+| Access to owner's private central Sheet/Drive | Owner can access it | Visitor does not automatically inherit owner access |
+| External users | Web app access setting permits logged-in users, subject to platform controls | Users authorize the app and act under their own authority |
+| Main PPCS concern | Need a separate, verified authentication/session mechanism; owner authority creates a high-impact server boundary | Central database/document sharing and per-project isolation become difficult if users need direct resource access |
+| Current decision | Not accepted without proof | Not accepted without proof |
+
+The web-app access setting and execution identity are separate settings. A setting that allows any logged-in Google account to open the web app does not, by itself, prove that the app can securely identify and authorize that account.
+
+## 4. Identity requirements for any acceptable design
+
+- The browser must not be trusted to supply an email, user ID, role, project ID or permission assertion.
+- A server must verify every authentication credential before using it.
+- For Google ID tokens, validate signature, issuer, audience and expiry; validate other required claims and token use according to Google's current guidance.
+- Use the verified sub claim as the immutable external identity key. Email is a contact/lookup attribute, not the primary identity key.
+- Match the verified identity to an active PPCS user record. Unregistered, disabled or suspended accounts are denied.
+- Create a server-controlled authenticated session or equivalent request authentication mechanism. Do not treat a decoded but unverified JWT payload as identity.
+- Never store raw ID tokens, passwords or private credentials in Sheets, Drive documents or GitHub.
+- Protect against replay, cross-site request forgery where applicable, token leakage, session fixation and unauthorized session reuse.
+- Every read and write must enforce the user's current project membership, feature/action permission, record scope and record state on the server.
+- A Client must be unable to retrieve internal-only data by changing a URL, record ID, request body or browser state.
+- Authentication and authorization failures must be logged without logging secrets or tokens.
+
+## 5. Proof-of-concept gate (not yet run)
+
+A future isolated proof must use:
+- synthetic Google accounts controlled for testing;
+- a separate non-production Apps Script project;
+- a separate test spreadsheet and Drive folder containing only dummy records;
+- no real client information, production files or production credentials;
+- no paid API, paid service, billing activation or storage purchase.
+
+Required proof:
+1. Authenticate a registered external Google account.
+2. Verify the identity credential server-side using a supported, production-suitable verification method.
+3. Resolve the verified sub to the PPCS user record.
+4. Deny unknown, disabled and suspended users.
+5. Deny a user who attempts to access another project's synthetic record.
+6. Deny a Client requesting internal-only records or non-view actions.
+7. Reject invalid, expired, wrong-audience and tampered credentials.
+8. Confirm that a token or secret never appears in logs, Sheets or repository files.
+9. Confirm that session termination and membership revocation take effect.
+10. Record the exact deployment execution mode, OAuth scopes, resource ownership/sharing, quotas and cost implications.
+
+The proof must be stopped if any step requires sharing the full central database or internal Drive folder with an external Client, trusting browser identity, or using a paid service.
+
+## 6. Quota, capacity and storage observations
+
+- Apps Script has execution time and service quotas. Current official documentation lists a six-minute execution limit for consumer accounts and Workspace accounts for ordinary scripts, and 30 simultaneous executions per user; quotas can change and are not a capacity guarantee.
+- Sheets API documentation lists per-minute request quotas and recommends retry/backoff after quota responses. It states Sheets API use is available at no additional cost; this does not remove the need to design for quota limits or account-level service restrictions.
+- A personal Google account includes up to 15 GB shared across Drive, Gmail and Photos. The amount available to PPCS depends on the owner's existing usage and is not reserved for application data or backups.
+- Google Sheets has practical performance and collaboration constraints beyond API request quotas. Actual row counts, concurrent use, formulas, data shape and workload must be measured with synthetic data before selecting it as the long-term database.
+
+No specific maximum user/project/record capacity is approved by this research. Define expected workload with the user and run non-live capacity checks later. Do not request quota increases or enable paid tiers as a workaround.
+
+## 7. Architecture implications and recommendation
+
+1. Keep Apps Script, Sheets and Drive as a candidate, not an approved final architecture.
+2. Do not deploy an owner-executed public web app with real data until a secure external identity/session design is proven.
+3. Do not share the full central spreadsheet or internal document folder with Clients as a shortcut.
+4. Evaluate a narrowly scoped identity layer that can verify Google credentials server-side without a paid service; confirm its deployment, maintenance and cost before selecting it.
+5. If no secure identity and data-isolation design can be demonstrated at zero additional cost, stop and present the user with the precise trade-offs. Do not weaken security to preserve the proposed stack.
+6. Keep all testing isolated and synthetic until WP-09; the required identity proof is a non-live design feasibility exercise and must not touch production.
+
+## 8. Open questions
+
+- Can a production-suitable Google ID token verification and session design be implemented within the selected free platform without an unsupported verification shortcut?
+- Can the owner-executed app safely expose a limited API to external accounts while keeping all Sheets and Drive access server-side?
+- Can project document downloads be mediated without exposing the underlying Drive folder or file to unauthorized users?
+- What expected user count, concurrent usage, project count, records per project and attachment volume should be used for non-live capacity checks?
+- What amount of the owner's existing free Google storage is actually available for data and manual backups?
+
+## 9. Acceptance status
+
+**Not passed.** This document is a research assessment, not a successful proof-of-concept or security certification. AC-identity/security feasibility remains open. No app code, test deployment, production access or live test was performed.
