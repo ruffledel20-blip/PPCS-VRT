@@ -119,3 +119,8 @@ The candidate must still be checked against the user's existing free Apps Script
 Official references:
 - https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
 - https://developers.google.com/identity/openid-connect/reference
+
+
+## 2026-12-21 — DEC-038 database sharing clarification
+
+The user intends to use Google Sheets **Anyone with the link — Editor** for the PPCS database while distributing only the Web App URL, not the spreadsheet URL. This is a Google sharing configuration preference, not a paid resource or billing approval. Do not change the real workbook sharing setting without separate explicit authorization. The POC must use a separate dummy workbook and confirm that no paid service, billing activation or quota purchase is needed. Direct-edit/link-exposure risks are recorded in DEC-038. Drive document sharing remains separate.
