@@ -945,3 +945,16 @@ undefined
 - Updated persistence contract section 24, POC README, WP register, WP-01 exit audit template and this handoff. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Review and test the atomic service error/recovery boundary, especially when PREPARED append, preflight read, batch submission, post-batch read-back or recovery-marker append has an ambiguous outcome. Then assess whether the source-level integration is ready for a real-adapter design review. Do not create a real Google adapter/resource until the external identity/private-data-access blocker is resolved and zero-cost synthetic testing is explicitly authorized.
+
+## 74. Atomic retry and ambiguous recovery verification (2026-12-21)
+
+- Continued from section 73 and reviewed atomic error/recovery boundaries.
+- Found that a batch could apply both the Active assignment and COMMITTED audit event, then fail its immediate read-back. The finalizer adds RECOVERY_REQUIRED evidence, but the outer service previously could return ALREADY_COMMITTED on retry based only on the audit event.
+- Corrected ATOMIC_BATCH retry handling: before ALREADY_COMMITTED, it re-reads complete authoritative Project assignments, verifies the exact new Active assignment against the PREPARED transaction snapshot, verifies prior-period closure for replacements and rejects any overlapping Active assignment. Incomplete read returns INCOMPLETE; mismatching current state returns MANUAL_REVIEW. No batch replay or repair occurs.
+- Added tests for PREPARED append failure, ambiguous PREPARED append, preflight read failure, post-batch read-back failure, recovery-marker append failure, successful later read verification, and changed current assignment rejection.
+- Integrated service/error-recovery suite passed 55/55; planner 31/31; classifier 24/24; atomic finalizer 18/18. Combined 128/128 isolated JavaScript cases.
+- Confirmed the post-read failure scenario: first call remains INCOMPLETE despite a COMMITTED event in the batch; a later fresh read may return ALREADY_COMMITTED only when the exact assignment state matches. A tampered assignment produces MANUAL_REVIEW.
+- No Node CLI, Apps Script, real Sheets API, actual adapter, LockService, concurrency test, Google resource, workbook, OAuth, deployment, sharing change, production data or paid service was used.
+- Updated persistence contract section 25, POC README, WP register, WP-01 exit audit template and this handoff. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+**Next step:** Review the complete atomic-mode trust boundary and error semantics one more time, especially the distinction between a confirmed commit, a recorded recovery marker and an incomplete audit read. Then assess whether WP-01 design is ready for a formal exit audit. Do not create a real Google adapter/resource until external identity/private-data-access is resolved and zero-cost synthetic testing is explicitly authorized.
