@@ -1076,7 +1076,7 @@ This section is authoritative for WP-01 closure and supersedes the interpretatio
 
 | Gate | Mandatory WP-01 result | Evidence boundary |
 |---|---|---|
-| WP01-G01 Architecture and schema | Target hierarchy, architecture baseline, canonical 45-table / 455-column schema, dictionaries, relationships, physical column register and setup initializer are reconciled. | Documentary/source review; no live workbook required. |
+| WP01-G01 Architecture and schema | Target hierarchy, architecture baseline, canonical 46-table / 465-column schema, dictionaries, relationships, physical column register and setup initializer are reconciled. | Documentary/source review; no live workbook required. |
 | WP01-G02 Foundational data integrity | The generic record-shape helper and bounded Portfolio/Project plus Users/Project_Members field/reference candidates are present, documented and have isolated synthetic coverage. The remaining table relationships are defined in the canonical schema/dictionary. | Do not build 45 separate validators or complete Sheets-backed services in WP-01. Other table operations and workflow validators transfer to their owning WPs. Reuse completed tests; add only a demonstrably missing foundation case. |
 | WP01-G03 Platform/identity feasibility | A viable zero-cost platform path for external identity and central data access is evidenced, or a precise no-go and required user decision is documented. Drive document isolation feasibility and limitations are assessed. | Feasibility only. Authentication, sessions, permission enforcement and runtime security POC execution belong to WP-02. |
 | WP01-G04 Capacity and concurrency | Workload assumptions and platform limits are documented; isolated feasibility evidence or a precise unresolved user-input/platform dependency is recorded. | No invented workload or performance threshold; no production data. |
@@ -1109,10 +1109,10 @@ All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do 
 
 | Gate | Current result | Outstanding evidence / dependency |
 |---|---|---|
-| WP01-G01 Architecture/schema | Partial — source/document reconciliation substantially completed; canonical initializer and physical register contain 45 tables and 455 ordered columns. | Only a specific newly identified mismatch may trigger targeted correction. |
+| WP01-G01 Architecture/schema | Partial — source/document reconciliation substantially completed; canonical initializer and physical register contain 46 tables and 465 ordered columns. | Only a specific newly identified mismatch may trigger targeted correction. |
 | WP01-G02 Foundational data integrity | Partial — generic shape, Portfolio/Project and Users/Project_Members pure candidates are present. Latest tranche: 39/39 isolated synthetic cases. | Do not expand to all 45 table validators; later-WP operational validators are transferred. |
 | WP01-G03 Identity/data access | Not passed. | Native identity POC and the PPCS-authorized external document-link model have not been proven. PPCS must authorize each link before display; Clients may then open it directly. Destination-side authentication, permissions and revocation remain separate concerns. Requires a zero-cost feasibility disposition; no synthetic Google resource or ACL change without explicit authorization. |
-| WP01-G04 Capacity/concurrency | Not passed. | Workload assumptions and numeric thresholds remain TBD; no capacity test has run. User workload input/approval is required. |
+| WP01-G04 Capacity/concurrency | Not passed — bounded Google-native design drafted. | Review/accept docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. Measurable Sheets grid and owner-context Drive storage checks are defined; opaque Apps Script quotas must remain UNAVAILABLE and stop on actual quota errors. No runtime/capacity test has run; owner storage context and live quota behavior remain unverified. No speculative workload questionnaire is required. |
 | WP01-G05 Backup/recovery | Not passed. | No backup or test restore has run; storage headroom and retention/recovery policy remain open. |
 | WP01-G06 Setup/zero-cost boundary | Partial. | Source and offline tests exist; Apps Script runtime verification remains pending and requires isolated resources. |
 | WP01-G07 Decisions/handover | Partial. | DEC-042 scope transfers are documented; remaining user/platform dependencies must be assigned and dispositioned. |
@@ -1131,3 +1131,15 @@ PPCS may display an external repository/document link to a Client only after ser
 
 
 **DEC-045 correction (2026-12-21):** Clients may open external repository/document links directly after PPCS authorizes and displays the specific link. Destination-side authentication and permissions remain independently applicable; this does not authorize public links or automatic ACL changes.
+
+## WP-01 Exit Audit — DEC-052 Google-native capacity-stop design update (2026-12-21)
+
+**Evidence reviewed:** docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md; revised section 21 of docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md; DEC-052 clarification in docs/governance/DECISION_LOG.md; official Google DriveApp and Apps Script quota documentation.
+
+**Design result:** The new design defines the independent DEC-050 warning bands, allocated Sheets grid measurement and projected-growth preflight, DriveApp storage measurement subject to verified owner execution context, the opaque Apps Script quota boundary, a mandatory server-side capacity gate, STOPPED/RECOVERY_PENDING behavior, no-retry/no-partial-continuation rules, and Administrator-authorized recovery.
+
+**Feasibility limitation:** Apps Script does not expose a general live remaining-quota counter for every service. DriveApp storage methods describe the current executing user's storage and cannot be assumed to measure the PPCS owner's storage under an accessing-user execution model. If Apps Script itself is blocked by a Google-level execution/quota limit, custom stop messaging, persistence and notification may be unavailable. These limitations are now explicit; no predictive warning or custom status page is guaranteed for opaque/platform-level limits.
+
+**Evidence boundary:** Documentation-only. No application source implementation, Google account/storage inspection, workbook access, Apps Script runtime, deployment, test resource or production data operation occurred. No tests were run.
+
+**Acceptance status:** Partial design evidence only. WP01-G04 remains Not Passed pending review/acceptance of the bounded design and the remaining WP-01 feasibility disposition. No user density questionnaire or alternative-platform decision is required. WP-01 remains OPEN; WP-02 remains gated by accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
