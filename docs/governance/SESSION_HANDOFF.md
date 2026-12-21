@@ -376,3 +376,6 @@ No application source files have been generated yet. Begin source-code work when
 - Documented proposed WBS sibling Sequence_No uniqueness and dependency duplicate key semantics; both remain subject to user acceptance. Retention/permanent destruction remains open.
 - Added WP01-D16 / AC-43. No application source, workbook, schema migration, test, Apps Script project, OAuth client, Drive folder, deployment, production data access or sharing-setting change. No paid service or billing activation used.
 - WP-01 remains in progress; WP-02 has not started; WP-09 remains final integrated/live testing and acceptance. Identity, CSRF/session, authorization, private Drive delivery, capacity/concurrency, backup/recovery and operation-recovery evidence remain pending.
+
+
+**Physical inventory count correction (2026-12-21):** A table-by-table reconciliation of the canonical core dictionary, project-controls dictionary and separate Backup_Events definition confirms 44 logical tables, 440 logical field rows and 444 physical columns. Earlier 438/442 and 439/443 totals were counting errors and are superseded. The register now matches all 44 table field sequences.
