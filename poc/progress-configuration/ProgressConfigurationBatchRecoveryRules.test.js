@@ -52,7 +52,7 @@ function priorDescriptor() {
 function input(overrides) {
   return Object.assign({
     correlationId: 'REQ-2', actorUserId: 'U1', newAssignment: newAssignment(),
-    assignmentsRead: envelope([], 'A'),
+    assignmentsRead: envelope([priorAssignment()], 'A'),
     auditRead: envelope([preparedEvent()], 'E'),
     prior: priorDescriptor()
   }, overrides || {});
