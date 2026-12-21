@@ -6,7 +6,7 @@
 
 **Physical rules:** Every field occupies one separate column. Paired labels in the dictionaries are expanded into separate columns. The first column is not assumed to be the primary key unless the table's primary key is explicitly identified in `PHYSICAL_DATABASE_SPECIFICATION.md`. Headers must match exactly; a mismatch stops writes.
 
-**Tables covered:** 44. **Logical field rows before expanding paired labels:** 441. **Physical columns after expansion:** 445.
+**Tables covered:** 44. **Logical field rows before expanding paired labels:** 440. **Physical columns after expansion:** 444.
 
 ## Users
 
