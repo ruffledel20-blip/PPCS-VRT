@@ -241,6 +241,36 @@ testCase('post-batch audit read with non-canonical headers cannot confirm commit
   assert(r.recoveryRequired === true, 'uncertain result must require recovery');
 });
 
+testCase('cached preflight assignment snapshot cannot confirm a batch', function() {
+  var f = fakeRepository();
+  var original = f.repository.readAssignments;
+  var firstRead;
+  f.repository.readAssignments = function(projectId) {
+    var read = original(projectId);
+    if (!firstRead) firstRead = read;
+    else if (f.state.batchCalls > 0) read.readId = firstRead.readId;
+    return read;
+  };
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE', 'reused assignment read ID must not confirm commit');
+  assert(f.state.batchCalls === 1, 'cached read must not trigger replay');
+});
+
+testCase('cached preflight audit snapshot cannot confirm a batch', function() {
+  var f = fakeRepository();
+  var original = f.repository.readAuditEvents;
+  var firstRead;
+  f.repository.readAuditEvents = function(correlationId) {
+    var read = original(correlationId);
+    if (!firstRead) firstRead = read;
+    else if (f.state.batchCalls > 0) read.readId = firstRead.readId;
+    return read;
+  };
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE', 'reused audit read ID must not confirm commit');
+  assert(f.state.batchCalls === 1, 'cached read must not trigger replay');
+});
+
 testCase('unexpected direct-editor prior-row change requires manual review', function() {
   var f = fakeRepository({ mutatePriorOnRead: true });
   var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
