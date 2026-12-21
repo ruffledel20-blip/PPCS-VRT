@@ -99,3 +99,12 @@ Official Google documentation was reviewed and recorded in docs/security/WP-01_P
 - Google's tokeninfo endpoint is documented for debugging and must not be adopted as the production verification architecture without a separate supported design.
 
 **Result:** external identity and project/document isolation remain unresolved. Neither Apps Script execution mode is accepted. A synthetic, isolated, zero-cost proof-of-concept is still required. No deployment or test was performed in this research update.
+
+
+## Document-access isolation POC extension (synthetic only)
+
+The proposed access model and test cases are documented in `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`. Extend the isolated POC with a separate dummy Drive folder and synthetic files. Do not use the central application folder or any production/client data.
+
+The POC must prove that owner-private files can be served only after server-side authorization; two synthetic users cannot cross-read each other's projects; Client access requires active membership and explicit Client_Visible; disabled users and revoked memberships are denied; known or tampered file IDs and replayed URLs do not bypass authorization; and no Drive sharing URL, owner credential or reusable token is exposed. Verify transfer behavior and quotas with small synthetic files first, then larger synthetic samples only within existing free-account limits.
+
+**Stop condition:** If secure transfer requires public/broad Drive sharing, browser-trusted identity, exposing owner credentials, an unverified token mechanism, or paid services, do not implement it. Record the limitation and ask the user before considering any cost-bearing alternative. These are isolated non-live feasibility checks; final integrated/live validation remains WP-09.
