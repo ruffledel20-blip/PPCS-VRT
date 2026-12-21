@@ -223,3 +223,12 @@ Updated isolated JavaScript results:
 - **Combined: 128/128**
 
 No real Sheets adapter, Node CLI, Apps Script, Sheets API, LockService, concurrency test or Google resource was used.
+
+
+Atomic finalizer read-back hardening:
+- Post-batch assignment and audit reads now have to match the exact configured spreadsheet and sheet IDs, canonical ordered headers and complete authoritative envelope used by the finalizer.
+- Assignment read-back must also include a valid one-to-one physical row mapping tied to the same read ID.
+- A wrong sheet identity or header map returns INCOMPLETE, records a best-effort recovery marker and never replays the batch.
+- New regression cases: wrong assignment sheet identity after batch and non-canonical audit headers after batch.
+
+Latest isolated JavaScript result for this suite: **20/20**. This validates the source against a fake repository only; it does not prove a real adapter or Google runtime.
