@@ -1307,3 +1307,12 @@ A conditional full baseline snapshot scenario assumes each of 10 retained baseli
 **Next bounded step:** complete a table-by-table expected-density/history model and identify only material missing multipliers (particularly actual populated WBS density and whether each baseline captures every entity). Present explicit alternatives for user decision if free Google Sheets cannot meet realistic needs. Do not repeat schema inventory reconciliation. G04 remains OPEN; WP-01 remains OPEN; WP-02 remains gated pending user-accepted PASS exit audit; WP-09 remains final integrated/live testing and acceptance.
 
 No Apps Script or Sheets runtime was executed, no live workbook inspected or modified, no test resource created, no capacity test run, no backup/restore, no deployment, no production data access/change, no paid service or billing activation. Only the existing development branch is used.
+
+
+## 40. DEC-048 corrected portfolio workload assumption — 2026-12-21
+
+The user clarified that all 10 active Projects are planned within **1 Portfolio**, replacing the earlier 5-Portfolio capacity assumption in DEC-047. The product rule remains exactly one Portfolio per Project. All other DEC-047 values remain unchanged, including 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task, plus the approved history, documents and backup/recovery inputs.
+
+Recalculated source-only full-density subtotal across Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies: **1,685,511 data rows and 18,516,468 cells including one header row per table**. This is four fewer rows and 16 fewer cells than the previous five-Portfolio calculation. The other 37 tables and retained history remain excluded. The conditional complete 10-version baseline snapshot scenario is unchanged because it does not include Portfolio rows.
+
+This is not a forecast, test result or capacity guarantee. Do not silently reduce approved maxima or history requirements. Continue the bounded expected-density and remaining table row-driver model. G04/WP-01 remain OPEN; WP-02 remains gated pending formal accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance. No Google resource, capacity test, backup/restore, deployment, production data access/change, paid service or billing activation occurred.
