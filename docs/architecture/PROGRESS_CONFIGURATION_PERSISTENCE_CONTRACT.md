@@ -235,3 +235,17 @@ The repository adapter must provide exact-ID updates, expected-old-value checks,
 The service now checks a matching terminal FAILED event before entering PREPARED recovery. This fixes the ambiguous-PREPARED case: the prepare append is before all assignment writes, so a recorded pre-write FAILED outcome is terminal and must not be mislabeled as an unresolved transaction.
 
 **Evidence boundary:** The in-memory harness now contains 31 synthetic cases, including persist-then-throw outcomes for assignment append, prior-period closure, activation, PREPARED/COMMITTED/RECOVERY_REQUIRED audit appends, and post-write read-back failures, plus pre-write repository read failures. The 31 service cases were executed against the actual helper/service/test source in an isolated JavaScript runtime and passed 31/31. The resolver, write-planner and recovery-planner harnesses also passed 24/24, 34/34 and 23/23 respectively in the same isolated runtime approach (112 cases total). This is not Node CLI, Apps Script, Sheets, real repository adapter, concurrency or deployment evidence.
+
+## 15. Conflicting and malformed audit-history classification
+
+A transaction history is not safe merely because it contains one event labelled COMMITTED. The service now validates the whole correlation history before deciding whether a retry is already complete, failed or unresolved.
+
+- Duplicate COMMITTED events, duplicate FAILED events, or a COMMITTED + FAILED combination for the same correlation ID are classified as MANUAL_REVIEW.
+- A COMMITTED event must have exactly one matching PREPARED event for the same assignment ID. A recovery-required event may coexist with a persisted COMMITTED event when the commit append returned an ambiguous error; in that case the matching commit is recognized, but no new write is performed.
+- A FAILED event accompanied by a recovery-required event is contradictory and requires MANUAL_REVIEW.
+- Transaction events with conflicting Resource_Type or Assignment_ID are rejected for manual review.
+- A malformed or incomplete Request_Descriptor in correlated audit details is MANUAL_REVIEW, not a user-request mismatch. A valid but different descriptor remains REJECTED.
+- The key-scoped audit classifier now requires every PREPARED event it receives to contain a valid matching transaction, actor, correlation ID, resource ID and configuration key. Duplicate PREPARED events, malformed records, conflicting terminal states, invalid results or resource mismatches stop the next configuration write.
+- The repository's key-scoped audit reader must not silently filter out an unclassifiable PREPARED record. It must surface it to the validator or return an explicit error that stops the operation.
+
+**Evidence:** The service harness now contains 36 synthetic cases. The 36 service cases passed 36/36 in an isolated JavaScript runtime. Companion resolver, write-planner and recovery-planner suites passed 24/24, 34/34 and 23/23; total 117/117. These are not Node CLI, Apps Script, Sheets, real adapter, lock/concurrency or deployment results.
