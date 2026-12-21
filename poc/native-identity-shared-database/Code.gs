@@ -11,6 +11,7 @@
 
 var PPCS_POC = Object.freeze({
   SPREADSHEET_PROPERTY: 'PPCS_POC_SPREADSHEET_ID',
+  ALLOWED_SUBJECTS_PROPERTY: 'PPCS_POC_ALLOWED_SUBJECT_FINGERPRINTS',
   REQUIRED_WORKBOOK_PREFIX: '[PPCS SYNTHETIC TEST]',
   REQUIRED_SHEET_NAME: 'PPCS_POC_TEST',
   REQUIRED_MARKER: 'PPCS POC ONLY - SYNTHETIC DATA',
@@ -97,6 +98,15 @@ function getDummyWorkbookDiagnostic() {
     };
   }
 
+  if (!isAllowedSyntheticSubject_(identity.subjectFingerprint)) {
+    return {
+      status: 'application-access-denied',
+      workbookOpened: false,
+      writeTestAvailable: false,
+      note: 'This synthetic account is not on the server-side POC allowlist.'
+    };
+  }
+
   var result = openGuardedDummyWorkbook_();
   if (!result.ok) {
     return {
@@ -131,6 +141,15 @@ function runDummyWriteTest(confirmation) {
     return {
       status: 'write-stopped-identity-not-confirmed',
       writeVerified: false
+    };
+  }
+
+  var subjectFingerprint = identity.subjectFingerprint;
+  if (!isAllowedSyntheticSubject_(subjectFingerprint)) {
+    return {
+      status: 'application-access-denied',
+      writeVerified: false,
+      note: 'This synthetic account is not on the server-side POC allowlist.'
     };
   }
 
@@ -191,8 +210,28 @@ function fingerprintSubject_(subject) {
     Utilities.Charset.UTF_8
   );
   return Utilities.base64EncodeWebSafe(digest)
-    .replace(/=+$/, '')
-    .substring(0, 12);
+    .replace(/=+$/, '');
+}
+
+/**
+ * POC-only application authorization gate.
+ * The list is configured by the test owner in Script Properties, one full
+ * subject fingerprint per line. It is not a production permission store.
+ */
+function isAllowedSyntheticSubject_(fingerprint) {
+  if (typeof fingerprint !== 'string' || !fingerprint) return false;
+
+  var raw = PropertiesService.getScriptProperties()
+    .getProperty(PPCS_POC.ALLOWED_SUBJECTS_PROPERTY);
+  if (!raw) return false;
+
+  var allowed = raw.split(/\\r?\\n/).map(function (value) {
+    return value.trim();
+  }).filter(function (value) {
+    return value.length > 0;
+  });
+
+  return allowed.indexOf(fingerprint) !== -1;
 }
 
 /** Opens only a workbook that passes every synthetic-only guard. */
