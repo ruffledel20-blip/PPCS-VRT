@@ -272,3 +272,11 @@ The Users table is the PPCS profile and account record. User_Identities stores e
 Project_Members represents project membership only. User_Roles represents role assignment. Do not store Role_ID in Project_Members: a user may have multiple roles in a project, and membership must remain independent of permissions. A project-scoped role assignment is valid only while matching active membership exists.
 
 No password, raw identity token, access token, refresh token, client secret or other credential is stored in the Sheets database. Identity linking, email changes, account suspension and recovery require server-verified procedures and audit history. Profile email is contact information, not proof of identity.
+
+## 8. Backup event metadata (proposed)
+
+| Table | Key fields | Purpose |
+|---|---|---|
+| Backup_Events | Backup_Event_ID, Backup_ID, Operation, Source_Reference, Destination_Reference, Initiated_By, Started_At, Completed_At, Status, Verification_Summary, Error_Code | Audit user-initiated backup and restore operations without storing file contents or credentials |
+
+The backup manifest is stored with the private backup package, not solely in the live database, so the package can still be identified if the live database is unavailable. No automatic retention deletion is proposed. Backup frequency, retention duration and recovery objectives remain open user decisions.
