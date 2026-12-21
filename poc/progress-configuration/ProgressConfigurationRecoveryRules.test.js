@@ -20,9 +20,9 @@ const prior = {
   Configuration_Version: 1, Configured_By: 'U1', Configured_At: '2026-01-01T00:00:00Z',
   Change_Reason: '', Status: 'Active'
 };
-const prepared = { Event_Type: 'PROGRESS_CONFIG_WRITE_PREPARED', Actor_User_ID: 'U1', Result: 'Success', Correlation_ID: 'REQ-1' };
-const committed = { Event_Type: 'PROGRESS_CONFIG_WRITE_COMMITTED', Actor_User_ID: 'U1', Result: 'Success', Correlation_ID: 'REQ-1' };
-const failed = { Event_Type: 'PROGRESS_CONFIG_WRITE_FAILED', Actor_User_ID: 'U1', Result: 'Failed', Correlation_ID: 'REQ-1' };
+const prepared = { Event_Type: 'PROGRESS_CONFIG_WRITE_PREPARED', Actor_User_ID: 'U1', Result: 'Success', Correlation_ID: 'REQ-1', Resource_Type: 'Progress_Method_Assignment', Resource_ID: 'NEW-2' };
+const committed = { Event_Type: 'PROGRESS_CONFIG_WRITE_COMMITTED', Actor_User_ID: 'U1', Result: 'Success', Correlation_ID: 'REQ-1', Resource_Type: 'Progress_Method_Assignment', Resource_ID: 'NEW-2' };
+const failed = { Event_Type: 'PROGRESS_CONFIG_WRITE_FAILED', Actor_User_ID: 'U1', Result: 'Failed', Correlation_ID: 'REQ-1', Resource_Type: 'Progress_Method_Assignment', Resource_ID: 'NEW-2' };
 function tx(overrides) {
   return Object.assign({
     Correlation_ID: 'REQ-1', Actor_User_ID: 'U1', New_Assignment: expected,
@@ -66,6 +66,7 @@ test('Persisted new row with unexpected status is manual review', () => manual(r
 test('Unexpected prior end date is manual review', () => manual(run({ currentAssignments: [Object.assign({}, prior, { Effective_To: '2026-06-29' }), Object.assign({}, expected, { Status: 'Draft' })] })));
 test('Different actor using same correlation ID is manual review', () => manual(run({ auditEvents: [prepared, Object.assign({}, prepared, { Actor_User_ID: 'U2' })] })));
 test('Missing prepare event is manual review', () => manual(run({ auditEvents: [] })));
+test('Correlation ID tied to another assignment is manual review', () => manual(run({ auditEvents: [Object.assign({}, prepared, { Resource_ID: 'OTHER' })] })));
 test('Existing committed event is terminal', () => action(run({ auditEvents: [prepared, committed] }), 'ALREADY_COMMITTED'));
 test('Existing failed event is terminal', () => action(run({ auditEvents: [prepared, failed] }), 'ALREADY_FAILED'));
 test('Recovery-required event blocks automation', () => manual(run({ auditEvents: [prepared, { Event_Type: 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED', Actor_User_ID: 'U1', Correlation_ID: 'REQ-1' }] })));
