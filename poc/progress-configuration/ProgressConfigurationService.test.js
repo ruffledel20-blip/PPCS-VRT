@@ -789,7 +789,7 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(retry.status === 'ALREADY_COMMITTED', 'a fresh complete read-back may confirm the exact committed assignment');
     _ppcsServiceTestAssert_(f.state.readAssignmentsCalls === 4, 'retry must perform a fresh assignment verification');
     _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'one batch only; no replay');
-    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'no unverified commit event');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'the atomic batch may have committed both assignment and audit before read-back failed');
     _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
   });
 
