@@ -198,3 +198,13 @@ AC-35 remains Pending. Google documents `ANYONE` as any logged-in Google user an
 | WP01-D12 | Cross-document database and architecture reconciliation register | `docs/database/WP-01_DATABASE_ARCHITECTURE_RECONCILIATION.md` | Prepared; open decisions remain |
 
 **Reconciliation note:** Corrected the fixed-five-role description so Roles are reusable templates and Administrator-managed custom templates are supported. Open items include mandatory vs optional portfolio assignment, calendar effective-period representation and baseline approver/self-approval rules. The detailed dictionaries remain the field-level basis; abbreviated schema tables are summaries. This is a document review only, not implementation or test evidence.
+
+## Additional WP-01 design decisions — user confirmed (2026-12-21)
+
+| ID | Decision / criterion | Evidence | Status |
+|---|---|---|---|
+| AC-37 | Every Project references exactly one existing Portfolio; `Projects.Portfolio_ID` is mandatory and validated server-side | DEC-027; schema/dictionary/reconciliation update | Design decision confirmed; field-level reconciliation pending |
+| AC-38 | Calendar versions have explicit inclusive `Effective_From` / `Effective_To` periods aligned with the Project Schedule; periods do not overlap and baselines retain the exact version | DEC-028; calendar design/dictionary update | Design decision confirmed; field-level reconciliation pending |
+| AC-39 | Independent second-person baseline approval is not mandatory; submitter may approve if explicitly granted project-scoped Approve Baseline permission | DEC-029; decision log and approval model | Design decision confirmed; field-level reconciliation pending |
+
+These decisions close DBR-02, DBR-04 and DBR-05 only. They do not pass application, security, capacity or recovery acceptance criteria. WP-01 remains in progress; WP-02 remains gated by the full formal exit audit and user acceptance.
