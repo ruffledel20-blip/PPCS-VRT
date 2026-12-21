@@ -564,3 +564,22 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - The permission pair is defined but not inserted or evaluated by a running application.
 - Identity feasibility, data access, permission catalogue implementation, server integration, locking, staged writes and runtime verification remain open.
 - WP-02 remains gated; WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+## WP01-D45 / AC-72 — Progress configuration orchestration service (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D45 | Prepare a fail-closed service around the progress write and recovery planners using injected identity, authorization, lock, repository, audit, clock and ID ports | `ProgressConfigurationService.gs`; service test harness | Complete — source only |
+| AC-72 | Test staged creation/replacement, version increments, idempotency, actor/request mismatch, identity/account/permission/lock denial, same-key unresolved transaction blocking, recovery classification and partial failure | 17/17 synthetic cases passed in an isolated JavaScript runtime | Partial — no Node CLI, Apps Script, Sheets, real identity, real authorization, concurrency or resource integration |
+
+**AC-72 audit observations:**
+- The browser supplies business intent and a correlation ID only. The service does not accept browser-supplied actor, permission, configuration version, status, catalogue rows, current assignments or target child shape.
+- Identity must be verified and active. The authorization adapter must resolve the exact `PROGRESS + CONFIGURE` permission and confirm project/target scope. Missing or malformed adapters fail closed.
+- The service acquires the injected lock before permission evaluation, idempotency checks, authoritative reads and staged writes.
+- A new row is staged as Draft, verified, the explicitly identified prior period is closed when applicable, then the new row is activated and verified. Prepared/committed/recovery-required audit events use the same correlation ID.
+- Repeated matching requests return the prior committed result. A reused request ID with a different actor or request descriptor is rejected. Unresolved prepared transactions for the exact configuration key block new writes and are classified by the recovery helper.
+- Recovery classification is read-only in this version. The service does not automatically execute repair actions; manual reconciliation remains required.
+- The 17 tests use only an in-memory repository and fake lock. They are isolated JavaScript execution evidence, not Node CLI or Apps Script evidence.
+
+**WP-01 exit gate status:** WP-01 remains **open** and is not approved for closure. Native external Google identity and shared-database feasibility, actual authorization catalogue integration, Apps Script/Sheets adapters, migration, concurrency, quota/capacity and other outstanding criteria remain unresolved. WP-02 remains gated. WP-09 remains final integrated/live testing and acceptance. No Work Package transition is authorized.
