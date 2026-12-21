@@ -1,7 +1,7 @@
 # WP-01 Synthetic Google Identity and Shared Sheets Test — Operator Runbook
 
 **Purpose:** Execute the already prepared native Apps Script identity/shared-Sheets feasibility probe using synthetic-only resources.  
-**Status:** Preparation only. No Google resource has been created or deployed by this repository work.  
+**Status:** User-run synthetic POC partially executed; evidence is recorded in docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md section 20. The repository preparation did not create or deploy the Google resources.  
 **Authorization:** The user approved proceeding with preparation of this isolated test. This does not authorize production access, production sharing changes, or any paid service.  
 **Cost rule:** Use existing free Google account capability only. Do not enable billing, purchase storage/quota, subscribe, add a paid service, or proceed when a cost is unclear.
 
@@ -158,3 +158,14 @@ Any missing, ambiguous or failed condition means **NOT PASSED**. Do not infer su
 ## 11. Important technical limitation
 
 The probe obtains the token directly from `ScriptApp.getIdentityToken()` on the Apps Script server and does not accept a browser-supplied token. It decodes the payload and checks claims but does not independently verify the JWT signature. This is a feasibility probe relying on the Apps Script runtime-issued token context, not a general-purpose JWT verification implementation. A successful POC does not by itself approve production authentication. Any production design must be separately reviewed against Google's current supported identity guidance and the accepted threat model.
+
+
+## 12. User-run execution update (2026-12-21)
+
+The user completed a synthetic test using three Google accounts and a separate dummy workbook. Account A (owner/allowlisted) completed identity and guarded write. Account B passed identity checks; after its subject fingerprint was added to the POC-only allowlist, B opened and wrote the dummy workbook while General access was Anyone with the link — Editor. Account C was denied by the POC allowlist.
+
+The user confirmed that only A was individually listed in the spreadsheet sharing panel. B's successful workbook access depended on the general link-Editor setting. The user then changed General access to Restricted and reran B; the browser returned server-call-failed and write-call-failed (writeVerified=false). This is not a pass and does not establish Restricted workbook access. The reason for the RPC failure was not established.
+
+The user-reported evidence is recorded in the identity feasibility assessment section 20. This POC supports the selected DEC-038/DEC-039 link-Editor operating model, with its accepted direct-edit risk. It does not prove production session lifecycle, revocation, full Administrator permission enforcement, or WP-09 integration. The revocation step in section 8.E is not evidenced as completed and remains WP-02 authentication/session work.
+
+No real PPCS database, production data, production sharing setting, paid service or billing-enabled resource was used. Do not repeat this POC unless new evidence or a source change creates a specific gap.
