@@ -19,7 +19,8 @@ Every metric is independent. Store/report: resource name, measurement method, us
 | Resource | Supported measurement/design | Important boundary |
 |---|---|---|
 | Google Sheets allocated grid cells | Sum getMaxRows() × getMaxColumns() for every sheet in the authoritative workbook. Include all tabs, not only PPCS data rows. Re-read before any operation that may add rows/columns or tabs. | This measures allocated grid cells, not merely non-empty cells. Validate against the actual workbook and current Google limit before implementation. |
-| Drive storage | Apps Script DriveApp.getStorageUsed() and DriveApp.getStorageLimit() expose bytes used and the current user's allowed storage. Calculate remaining bytes and utilization only when the executing identity is the owner/account whose Drive stores PPCS files. | Under an accessing-user execution model, values may describe the visitor rather than the central file owner's storage. Do not display them as owner capacity until the execution/storage ownership relationship is proven. If owner context cannot be established, mark owner Drive headroom UNAVAILABLE and require an owner-side check before a storage-consuming operation. |
+| Google Account storage | DriveApp.getStorageUsed() reports bytes stored in the current user's Drive; DriveApp.getStorageLimit() reports the user's allowed Drive storage. These are not, by themselves, a reliable total-usage measure across Drive, Gmail and Photos. Google Drive API v3 about.get exposes storageQuota.usage (total across services), usageInDrive, usageInDriveTrash and limit. | Under USER_ACCESSING, all measurements describe the executing user. Use total storageQuota.usage/limit only when the Drive API Advanced Service is available and authorized without cost and the executing identity is the designated backup owner. Otherwise mark total account headroom UNAVAILABLE and require the owner to confirm total free Google storage. DriveApp File.getSize() returns 0 for Google Workspace application files, so it must not be used to estimate a native Sheets backup copy. |
+| Native Google Sheets backup size | Google states that collaborative Google files created or edited after 1 June 2021 count toward account storage. | Apps Script File.getSize() returns 0 for Google Workspace application files; do not interpret that as zero storage consumption. Require conservative owner-confirmed headroom before copy and re-measure aggregate usage afterward. |
 | Apps Script service quotas | There is no general Apps Script API in the reviewed quota guidance that reports live remaining consumption for every service quota. Use published quota limits as design constraints, track only specific remaining-quota methods that Google exposes (for example, MailApp remaining daily recipients if email is used), and inspect execution history during authorized diagnostics. | Do not invent a live percentage for unobservable per-user/day/service quotas. Mark them UNAVAILABLE. Treat a quota/limit exception as a stop trigger for the affected service/application operation. |
 | Apps Script execution health | Use the Apps Script Executions dashboard for owner/operator diagnostics; application-side execution duration may be recorded for completed calls where safe. | Dashboard monitoring is not a real-time application API and does not prove remaining daily quota. A hard execution/runtime cutoff may prevent application code from sending its own notification. |
 | Sheets API request quota (if API is used) | Apply bounded request accounting for PPCS-issued calls and use current published per-minute limits as constraints. | Client-side counters cannot observe all other users/scripts sharing a quota. A 429/quota response is authoritative; do not blindly replay a non-idempotent operation. |
@@ -97,8 +98,9 @@ If writing the STOPPED marker or sending a notification fails because the releva
 ## 7. Drive uploads, versions and backup safeguards
 
 Before an upload, immutable revision, export or backup:
-- Check the best available owner Drive used/limit values in the verified owner context.
-- Calculate the known incoming file/package bytes and a conservative safety margin; do not start if available headroom is insufficient or unknown.
+- Check total Google Account storageQuota.usage/limit through Google Drive API v3 about.get in the verified designated-owner context, if the Advanced Drive Service is available and authorized at no cost. DriveApp.getStorageUsed() is Drive-only and is not total Drive+Gmail+Photos usage.
+- Because native Google Sheets file size may report as zero through File.getSize(), do not use it as the expected backup-copy size. Require the designated owner to confirm sufficient total free Google Account storage for the copy using the account storage view and a conservative margin. Do not start if headroom is insufficient or unknown.
+- Re-read aggregate storage usage after copy/backup and record the observed change where available.
 - Check again immediately before file creation where possible.
 - If Drive storage cannot be reliably measured in the execution context, require an owner-side confirmation of sufficient free storage for that operation; if confirmation is absent, reject it.
 - On a Drive storage/quota exception, stop the affected operation, do not retry, and do not create a metadata row claiming a file exists.
@@ -142,3 +144,18 @@ No test in this document has been executed. Actual Apps Script runtime behavior,
 Google provides measurable Drive storage methods and workbook grid dimensions can be inspected through Sheets, but Apps Script does not expose a general live remaining-quota counter for every service. The application can provide measured warnings for resources it can reliably inspect, and it can fail closed on actual quota errors. It cannot guarantee advance 70–95% warnings for every opaque daily execution/service quota, nor can it guarantee a custom status page or notification when Apps Script itself is prevented from running.
 
 This is the honest Google-only operating boundary. Do not describe all-resource predictive monitoring or uninterrupted custom stop messaging as guaranteed functionality.
+
+
+## 11. Drive storage measurement correction (2026-12-21)
+
+DriveApp.getStorageUsed() reports bytes stored by the current user in Drive; it is not total Google Account usage across Drive, Gmail and Photos. Google Drive API v3 about.get exposes storageQuota.usage (total usage across services), usageInDrive, usageInDriveTrash and limit. Use aggregate usage/limit only when the API is available at no cost and the executing identity is the designated PPCS backup owner. Otherwise total account headroom is UNAVAILABLE and must be confirmed by the owner.
+
+Apps Script File.getSize() returns 0 for Google Workspace application files. Google Account storage guidance states that collaborative files created or edited after 1 June 2021 count against account storage. Therefore a zero getSize() value must not be treated as zero storage consumption or as an estimate for a native Sheets backup copy.
+
+Official references:
+- https://developers.google.com/apps-script/reference/drive/drive-app
+- https://developers.google.com/workspace/drive/api/reference/rest/v3/about
+- https://developers.google.com/apps-script/reference/drive/file#getSize()
+- https://support.google.com/drive/answer/9312312
+
+No API was enabled, no account storage was measured and no backup was created. This is a design correction only.
