@@ -782,3 +782,26 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - External-user identity and private workbook data-access feasibility remain unresolved.
 
 **Exit decision:** WP-01 remains **OPEN**. No advancement to WP-02 is authorized. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resource, production data, deployment, sharing change or paid service was used.
+
+
+
+## WP-01 Exit Audit — D53/D54 / AC-80 candidate atomic-commit finalizer (2026-12-21)
+
+**Deliverable:** Add an adapter-driven candidate finalizer for a previously prepared progress-configuration transaction and test it with a fake repository.
+
+**Evidence reviewed:**
+- Added ProgressConfigurationBatchCommitService.gs. It requires matching PREPARED evidence, trusted transaction identity, sheet IDs and prior-row mapping where applicable.
+- The finalizer calls the candidate pure batch planner, submits one repository batch request, then requires complete authoritative assignment/audit read-back and candidate outcome classification.
+- It returns COMMITTED only when exact assignment, prior-period closure and COMMITTED audit evidence are visible. It does not replay automatically. Lost response with fully visible batch is recognized; no-op after batch failure remains INCOMPLETE with recovery marker; incomplete reads remain INCOMPLETE; conflicting state remains MANUAL_REVIEW.
+- Added an in-memory fake repository harness with eight scenarios. The fake models atomic all-or-none publication using cloned in-memory state; it is not a Google Sheets implementation.
+- Test results: existing service 39/39; batch outcome classifier 24/24; candidate finalizer fake-repository suite 8/8. All were executed in isolated JavaScript runtime, not Node CLI, Apps Script or live Sheets.
+
+**Acceptance status:** **Partial.** Candidate finalizer and fake-repository evidence exist, but finalizer is not integrated into the existing service. No actual repository adapter, API request, spreadsheet mapping, Apps Script runtime, LockService or concurrency test has been performed.
+
+**Defects / risks / dependencies remaining:**
+- Existing ProgressConfigurationService.gs still uses staged Draft/close/activate/commit writes.
+- Native identity and private central database access for external Google accounts remain unresolved.
+- Candidate row-index update is not protected against direct Editors changing rows outside LockService.
+- No approved free test workbook or Apps Script runtime test has been created.
+
+**Exit decision:** WP-01 remains **OPEN**. No advancement to WP-02. WP-09 remains final integrated/live testing, verification and acceptance. No Google resources, production data, sharing settings, deployment or paid services were used.
