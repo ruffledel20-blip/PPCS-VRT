@@ -759,3 +759,26 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 
 
 **D50/D51 audit note:** The candidate batch planner/classifier were checked against the current service audit-detail builder. The service records the lifecycle marker as `Stage`, not `State`; both candidate helpers were corrected to match. The 31/21/39 synthetic suites passed after correction (91/91 total).
+
+
+## WP-01 Exit Audit — D52 / AC-79 batch recovery-marker compatibility (2026-12-21)
+
+**Deliverable:** Align the candidate atomic-batch outcome classifier with the existing service's post-PREPARED recovery-event behavior.
+
+**Evidence reviewed:**
+- Existing ProgressConfigurationService.gs appends PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED with Result=Failed and Safe_Details.Stage=RECOVERY_REQUIRED after a failure once PREPARED has been recorded.
+- The candidate classifier previously rejected every recovery-required event, including a valid marker written after an atomic batch had in fact committed but its response/read-back was ambiguous.
+- Updated ProgressConfigurationBatchRecoveryRules.gs to allow at most one recovery marker only when its actor, resource type/ID, correlation ID and transaction snapshot match the prepared transaction.
+- Updated the synthetic harness with cases for a valid marker plus no visible batch writes, a valid marker plus fully committed batch, a mismatched marker and duplicate markers.
+- A recovery marker never substitutes for the exact new Active assignment, expected prior closure and matching COMMITTED audit event. Partial states remain MANUAL_REVIEW; NOT_APPLIED never authorizes replay.
+- Documented the minimum future service migration and row-index/direct-editor limitation in the persistence contract.
+
+**Acceptance status:** **Partial — source correction and test cases added; revised harness not yet executed.** No test pass is claimed for the changed 24-case suite. No Node CLI, Apps Script, Sheets API, actual adapter, LockService or concurrency test was performed.
+
+**Defects / risks / dependencies remaining:**
+- The existing service still uses the staged Draft/close/activate/commit sequence; the candidate atomic planner/classifier are not integrated.
+- A future adapter must expose exact sheet IDs, column mapping and prior row index; the current logical-row repository contract does not.
+- A row index is not protected by compare-and-swap. Direct spreadsheet Editors remain outside LockService and can change row positions or values between preflight and batch.
+- External-user identity and private workbook data-access feasibility remain unresolved.
+
+**Exit decision:** WP-01 remains **OPEN**. No advancement to WP-02 is authorized. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resource, production data, deployment, sharing change or paid service was used.
