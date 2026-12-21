@@ -344,3 +344,15 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Added WP01-D32 / AC-59. The synthetic POC must reproduce the link-editor setting on a dummy workbook, give test users only the Web App URL, verify identity and read/write, and test denial for a control account without workbook permission.
 - This applies to Sheets only. Drive document files/folders remain separately protected. No real sharing setting, deployment, production access, billing activation or paid service was changed or used. Firebase and Cloudflare remain unapproved.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 48. DEC-039 — Web App controlled-interface clarification and POC correction (2026-12-21)
+
+- User confirmed that the selected database-sharing arrangement works because ordinary PPCS users will make changes through the Web App, where permitted features and actions are limited by the application. The user does not intend users to edit the database manually.
+- Recorded DEC-039. The Web App must enforce permissions on the server for every protected read/write operation: identity, active account status, Administrator-assigned feature/action permissions, project membership, record scope and workflow state. Hiding buttons in the browser is not sufficient; direct server-function calls and tampered browser parameters must be rejected.
+- Reconciled the POC test model: Anyone-with-the-link Editor is a general Google file permission, not a per-user workbook allowlist. The test must not expect Google file sharing to deny an account simply because the workbook URL was not sent to it.
+- Updated the source-only POC with a test-only server-side subject-fingerprint allowlist. Accounts A/B are allowlisted; control account C is not. The POC denies C at the application layer before workbook reads/writes. This is not the full production permission engine and has not been run in Apps Script.
+- Corrected the evidence log and README to record the direct-link behavior, including any resource-key requirement, separately from application authorization.
+- Added WP01-D33 / AC-60. Source preparation is complete; runtime evidence remains Pending.
+- No Apps Script project, dummy spreadsheet, deployment, sharing-setting change, production access, billing activation or paid service was created or used. Firebase and Cloudflare remain unapproved.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
