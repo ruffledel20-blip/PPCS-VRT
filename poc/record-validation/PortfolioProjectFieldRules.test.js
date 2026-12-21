@@ -82,6 +82,10 @@ testCase('rejects reversed Date objects', () => invalid(PPCS_validateProjectFiel
   Project_ID: 'PRJ-1', Portfolio_ID: 'PORT-1', Project_Code: 'A-01', Project_Name: 'Bridge',
   Start_Date: new Date('2026-03-02T00:00:00Z'), Finish_Date: new Date('2026-03-01T00:00:00Z'), Status: 'Proposed'
 }), 'PROJECT_DATE_ORDER_INVALID'));
+testCase('treats Date objects on the same calendar day as an equal date range', () => valid(PPCS_validateProjectFieldShape_({
+  Project_ID: 'PRJ-1', Portfolio_ID: 'PORT-1', Project_Code: 'A-01', Project_Name: 'Bridge',
+  Start_Date: new Date('2026-03-01T08:00:00Z'), Finish_Date: new Date('2026-03-01T18:00:00Z'), Status: 'Proposed'
+})));
 testCase('rejects mixed string and Date date representations', () => invalid(PPCS_validateProjectFieldShape_({
   Project_ID: 'PRJ-1', Portfolio_ID: 'PORT-1', Project_Code: 'A-01', Project_Name: 'Bridge',
   Start_Date: '2026-03-01', Finish_Date: new Date('2026-03-02T00:00:00Z'), Status: 'Proposed'
