@@ -1228,3 +1228,17 @@ Recorded as DEC-043. The canonical design adds Auth_Sessions with nine fields: S
 The user confirmed that Clients are external users and all other roles are internal organizational users. The same person may hold both classifications under one PPCS account only when an Administrator explicitly allows it. Default state is mutually exclusive; dual classification is an explicit, auditable exception. Matching email addresses, provider identity claims or project membership must not automatically grant dual status.
 
 Dual classification does not bypass portfolio/project scope, membership, Client-facing restrictions, feature/action permissions or server-side checks. The authorization actor and timestamp must be auditable. Recorded as DEC-044. This is a design decision, not implemented or live-tested behavior. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 34. DEC-044 WP ownership and current WP-01 blockers — 2026-12-21
+
+DEC-044 is confirmed and recorded in the decision log, user design decisions and Administrator permission model. Its implementation is assigned to WP-02. The WP-01 Work Package register and exit-audit template now explicitly carry it forward without adding dual-role implementation to WP-01 acceptance.
+
+Current WP-01 blockers remain unchanged and bounded:
+- G03 identity/data-access feasibility: native external-user identity combined with private owner-controlled Drive delivery is not proven. Existing analysis identifies an execution-authority conflict; direct per-file sharing is only an alternative requiring a separate user decision, not an approved workaround.
+- G04 capacity/concurrency: workload volumes, retention assumptions and numeric thresholds remain unapproved; do not invent values or run a capacity test against guessed workloads.
+- G05 backup/recovery: manual backup is confirmed, but retention, RPO, RTO and minimum storage headroom remain undecided; no backup/restore has run.
+- G06 runtime setup: source review is not Apps Script runtime evidence; synthetic resource creation requires explicit authorization and a confirmed zero-cost path.
+- G08 exit audit: not performed. Do not close WP-01 or start WP-02 until mandatory gates are evidenced/dispositioned and the user accepts a PASS exit audit.
+
+No production resources or data were accessed, no Google resource was created, no deployment or live test was performed, and no paid service or billing activation was used. Only the single development branch was modified.
