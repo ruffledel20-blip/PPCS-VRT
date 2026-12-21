@@ -1261,3 +1261,12 @@ The user confirmed that Clients may open external repository/document links dire
 Reconciled the WP-01 Work Package register, Exit Audit template, identity/document feasibility record and this handoff so the current gate describes PPCS-authorized external links rather than mandatory in-Web-App file streaming. Corrected the WP-01 exit-gate schema baseline to 45 tables / 455 ordered columns, matching the canonical initializer and physical register. Historical entries remain for traceability; the current controlling gate text is authoritative.
 
 No source-code behavior was changed. No test was run, no Google resource or ACL was changed, no deployment or production access occurred, and no cost was incurred. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final. Next work remains bounded to WP-01 G03 zero-cost feasibility disposition, G04 workload inputs, G05 backup/recovery decisions and G06 setup boundary before the single formal exit audit.
+
+
+## 37. DEC-046 — active-project workload assumption recorded (2026-12-21)
+
+The user estimates fewer than 10 active projects at a time. For conservative planning, the workload model records up to 9 active projects organization-wide in expected and peak scenarios; the low scenario remains TBD. This is a planning assumption only, not a demonstrated capacity limit or performance guarantee.
+
+Updated the WP-01 synthetic workload/capacity plan, WP-01 gate register, decision log and user design decisions. Other workload dimensions (internal/external users, portfolios, WBS density, retained history, concurrency, documents, attachment storage) and numeric pass/stop thresholds remain TBD. G04 is therefore only partially informed and remains OPEN; project count alone does not support row/cell sizing or a capacity claim.
+
+No capacity test, Google resource creation, Apps Script execution, deployment, production data access/change, paid service or billing activation occurred. Only the single \`development\` branch was modified. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance. Next bounded work: continue G03 zero-cost identity/document-link feasibility disposition, then resolve remaining G04 inputs and G05/G06 prerequisites without repeating completed audits or creating resources without explicit authorization.
