@@ -228,13 +228,21 @@ DEC-034 records the user's explicit rejection of Cloudflare Workers Free and dir
 No external resource creation, deployment, billing activation, production data or sharing-setting change is authorized.
 
 
-## 17. Native Apps Script access-model finding (2026-12-21)
+## 17. Revised native Google identity and shared-database feasibility (2026-12-21)
 
-A fresh official-documentation review confirms that Apps Script has two relevant execution modes, neither of which currently meets both PPCS requirements for external users and a private central database:
+The earlier POC plan assumed the central workbook would remain private to the deploying owner. The user has now accepted direct Editor access to the shared database for all PPCS users (DEC-036). The simplest candidate is therefore a Web App that executes as the accessing user, with each intended user authorizing the required Google scopes and accessing the workbook using their own Google account.
 
-1. Execute as deploying owner: owner-authorized Sheets/Drive access works, but the visitor's email may be unavailable through Session.getActiveUser().getEmail(). The web-app access gate requiring a signed-in Google account is not, by itself, a PPCS identity assertion.
-2. Execute as accessing user: the visitor's Google identity is available after authorization, but data access is limited to that user's authority. A private owner-owned central database is not automatically accessible.
+The candidate is not yet proven. The synthetic feasibility test must verify:
+1. A user from outside the deployer's Google Workspace domain can open the Web App when allowed by the selected access setting.
+2. Session.getActiveUser().getEmail() identifies the accessing user after authorization; a blank value is a failure and must be denied.
+3. SpreadsheetApp.openById() can read and write a separate dummy spreadsheet when that user has Editor access and has granted the required Sheets scope.
+4. An account without permission to the dummy workbook cannot access it.
+5. Revoking the user's Apps Script authorization causes subsequent calls to fail safely.
+6. The required access and execution settings, scopes, consent experience, and onboarding steps are recorded.
+7. The test uses only free existing account capabilities and does not require billing activation, a paid service or an external identity verifier.
 
-Do not solve this by making the central workbook Editor-accessible to all users, trusting browser fields, or treating an opaque temporary user key as verified identity. These approaches would bypass the required server-side authorization and/or fail to establish a stable PPCS identity.
+**Accepted limitation:** all users with spreadsheet Editor access can directly read and edit the database outside the Web App. This bypasses Web App feature/action permissions, project-scoped visibility, input validation, workflow rules, locks and application audit events. The database must not be described as private or protected from its Editors. User-facing disclosure, backup, integrity checking and recovery are required.
 
-Status: native identity + private central database access remains not demonstrated. No external verifier is approved, and no Apps Script project, spreadsheet, deployment or sharing change was created. The synthetic probe remains a diagnostic scaffold only. Stop before protected application implementation until the user chooses an acceptable account/access restriction or the architecture is safely reconsidered.
+The decision applies to intended PPCS users. It does not approve anonymous/unknown link-holders, public link-edit access, actual sharing changes, or sharing of Drive document folders/files. Drive document delivery remains a separate feasibility item.
+
+No synthetic project, workbook, deployment or sharing change has been created. Any test resource requires a fresh zero-cost check and explicit user authorization before creation. This POC is non-live WP-01 feasibility work, not WP-09 live testing.
