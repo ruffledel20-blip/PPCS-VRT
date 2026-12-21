@@ -418,3 +418,13 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-58 | POC source must obtain identity only from ScriptApp.getIdentityToken() server-side, avoid exposing/storing raw tokens or personal identifiers, restrict writes to a clearly marked synthetic workbook, and contain no production resources or external verifier | JavaScript syntax parse passed; manifest JSON parse passed; source review confirms token handling and synthetic workbook guards | Partial — source-level checks passed; Apps Script runtime behavior not tested |
 
 **AC-58 evidence boundary:** the source is not deployed or executed. Static parsing does not prove Apps Script runtime compatibility, effective-user identity, workbook permission behavior, or successful writes. No test project, spreadsheet, account or deployment was created. AC-56 and AC-57 remain Pending; WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 database link-sharing clarification (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D32 | Record the user's intended Anyone-with-the-link Editor setting for the Sheets database, with only the Web App URL intentionally distributed | DEC-038; updated identity/security feasibility documents and POC test plan | Complete — decision clarified and risk recorded |
+| AC-59 | Synthetic POC reproduces Anyone-with-the-link Editor on a dummy workbook; external test users receive only the Web App URL; identity and read/write work; control account without workbook permission is denied; direct-link consequence is documented | POC source and evidence log; no runtime evidence yet | Pending |
+
+**Acceptance boundary:** DEC-038 is a confirmed user design direction, not proof of Apps Script behavior and not authorization to change the real database sharing settings. A person who obtains the Sheet URL can edit the workbook directly and bypass application controls. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
