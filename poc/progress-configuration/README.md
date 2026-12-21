@@ -16,3 +16,14 @@ This is isolated synthetic source evidence only. Apps Script runtime, Sheets int
 
 
 The current harness contains 24 cases. They were executed against the actual resolver and test body in an isolated JavaScript runtime. The Node CLI command is documented but has not yet been run in a Node process.
+
+
+## Controlled assignment writes
+
+The companion `ProgressConfigurationWriteRules.gs` planner creates a non-persistent write plan for new configuration versions. Its synthetic test command is:
+
+```bash
+node poc/progress-configuration/ProgressConfigurationWriteRules.test.js
+```
+
+See `WRITE_PLANNER_README.md` for its versioning, explicit prior-period closure, audit, lock and evidence boundaries. The planner does not write to Sheets.
