@@ -223,3 +223,28 @@ The architecture direction is now to prefer the simplest supported Google-native
 **Remaining technical issue:** the prior research still applies: an owner-executed Apps Script Web App may not expose the visitor's email through `Session.getActiveUser().getEmail()`, and Apps Script V8 does not provide standard Web Crypto APIs. The user's decision does not authorize us to ignore these limitations. It does mean we should first investigate the simplest native Google access pattern and its actual limitations, rather than introducing a separate verifier.
 
 If the native Google model cannot meet the minimum protections while keeping the central database private and remaining free, report the limitation and present the simplest safe alternatives. Do not choose a more complicated service without explicit approval. No deployment, sharing change, Google resource or live test is authorized by this decision.
+
+
+## 15. Native Apps Script identity and central-database access boundary (2026-12-21)
+
+A fresh review of Google's current official Apps Script Web Apps, Session and authorization documentation confirms that the two execution modes create a direct trade-off for PPCS:
+
+| Configuration | Identity available to server | Access to owner's private central Sheets/Drive | PPCS assessment |
+|---|---|---|---|
+| Execute as deploying owner; allow signed-in Google users | The script runs as the owner. Session.getActiveUser().getEmail() may be blank in this mode, particularly for users outside the owner's Google Workspace domain. The signed-in access gate does not itself expose a verified individual email to the script. | Owner-authorized script can access its private resources without sharing them with visitors. | Does not establish reliable external-user identity for account linking and per-user authorization. |
+| Execute as accessing user | Script runs under the visitor's Google identity; the visitor is shown the OAuth consent screen. | The visitor can access only resources their own account is authorized to access. Owner-private central Sheets/Drive are not automatically available. | Identity context is available, but central data access would require resource sharing or a different backend design. |
+
+The user has rejected external identity-verification infrastructure and requires zero additional operating cost. Therefore neither mode is currently accepted as the PPCS architecture.
+
+A signed-in Google access gate is not the same as application-level identity proof. An opaque temporary user key is not an email or verified PPCS identity and must not be treated as a substitute without a separately approved account-binding design.
+
+Rejected shortcuts: do not trust a browser-supplied email/role/project; do not share the central workbook as Editor to all visitors; do not assume an unshared private workbook is accessible when executing as the visitor; do not infer identity from the owner account; do not use a temporary pseudonymous key as a permanent account identity.
+
+Current gate result: native identity plus private central database access is NOT DEMONSTRATED for external users. The existing synthetic probe does not resolve this because it has not been deployed or run and cannot prove identity. No Apps Script project, spreadsheet, OAuth client, deployment, sharing change or live test was created.
+
+Decision required before implementation can safely proceed: either the user accepts a supported account/access restriction that makes native identity available (for example, all users belonging to one Google Workspace domain, subject to confirmation of zero-cost eligibility), or the architecture must be reconsidered without exposing the central database or bypassing identity. No external service is proposed or authorized by this finding.
+
+Official references:
+- https://developers.google.com/apps-script/guides/web
+- https://developers.google.com/apps-script/reference/base/session
+- https://developers.google.com/apps-script/guides/services/authorization
