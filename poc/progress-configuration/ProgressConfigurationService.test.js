@@ -786,8 +786,9 @@ function runPpcsProgressConfigurationServiceTests() {
     var first = executePpcsProgressConfiguration(request, f.ports);
     var retry = executePpcsProgressConfiguration(request, f.ports);
     _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'read-back failure must not claim commit');
-    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'recovery marker must prevent automatic replay');
-    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'one batch only; assignment may have applied');
+    _ppcsServiceTestAssert_(retry.status === 'ALREADY_COMMITTED', 'a fresh complete read-back may confirm the exact committed assignment');
+    _ppcsServiceTestAssert_(f.state.readAssignmentsCalls === 4, 'retry must perform a fresh assignment verification');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'one batch only; no replay');
     _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED'; }), 'no unverified commit event');
     _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
   });
@@ -805,6 +806,18 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(retry.status === 'RECOVERY_REQUIRED', 'unresolved PREPARED must block another attempt');
     _ppcsServiceTestAssert_(f.state.batchCalls === 1 && !f.state.assignments.length, 'no batch replay or assignment');
     _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
+  });
+
+
+  test('atomic retry refuses COMMITTED audit when the current assignment no longer matches', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, throwAfterAtomicBatch: true });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-COMMIT-MISMATCH' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    f.state.assignments[0].Method_Code = 'QUANTITY';
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(first.status === 'COMMITTED', 'first batch is confirmed before later external mutation');
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'audit COMMITTED alone cannot override a mismatching current assignment');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'no replay or duplicate');
   });
 
   return { passed: passed, failed: 0 };
