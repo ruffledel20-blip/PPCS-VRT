@@ -1,11 +1,11 @@
 # PPCS Work Package Control Register
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-22
 
 | WP | Scope | Current status | Exit condition |
 |---|---|---|---|
 | WP-01 | Architecture and database foundation | **Closed — Exit Audit accepted by user (2026-12-22)** | Bounded WP-01 Exit Audit accepted; carry-forwards transferred to their owning WPs |
-| WP-02 | Security and user permissions | **Authorized to start — bounded scope (2026-12-22)** | Identity, roles, project access, server-side authorization and security controls accepted at WP-02 exit |
+| WP-02 | Security and user permissions | **In progress — repository inventory and design assessment (2026-12-22)** | Identity, roles, project access, server-side authorization and security controls accepted at WP-02 exit |
 | WP-03 | Portfolio and project management | Not started | Portfolio/project functions and acceptance evidence complete |
 | WP-04 | WBS and scheduling | Not started | Project → Module → Activity → Task → Sub-Task and schedule rules accepted |
 | WP-05 | Gantt, progress and milestones | Not started | Visualization, progress calculations and milestone controls accepted |
@@ -1274,3 +1274,14 @@ This section is the current controlling work-package status and supersedes earli
 WP-02 must remain within its documented scope and use the supplied working `Security.gs` and `index.html` as reference material rather than rebuilding authentication. Do not use the reference's email-only identity mapping, custom KDF parameters or browser `sessionStorage` bearer token as approved drop-in controls. WP-09 remains the only stage for final integrated/live testing, verification and user acceptance. All zero-cost, single-`development`-branch and no-production-change-without-explicit-authorization rules remain binding.
 
 No application code, Google resource, account, workbook, Drive folder, backup, restore, deployment, production data or billing was changed/accessed by this acceptance record. No tests were run. No cost incurred.
+
+
+## 72. WP-02 scope baseline and repository inventory (2026-12-22)
+
+WP-02 is now IN PROGRESS. Its bounded scope, deliverables, exit gates and exclusions are defined in `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md`. This section is the controlling WP-02 scope baseline. Do not expand the package into unrelated application modules or repeat WP-01 evidence.
+
+Repository-wide inventory confirms that the canonical identity, session, role, feature/action, membership and audit tables already exist in `SetupDatabase.gs`; the detailed Administrator permission model exists; and the existing POCs are feasibility probes only. No root-level PPCS application `Security.gs`, `Code.gs` or `Index.html` exists in the repository. The user's supplied working authentication reference is available as reference material but is not a PPCS production module.
+
+**Design gaps before implementation:** the canonical initializer has no `Auth_Credentials` table despite the approved username/password method; the `Auth_Sessions` record does not yet identify the authentication method or linked Google identity; the reference's email-only Google mapping, old role/module matrix, dynamic table creation, 120,000-iteration custom PBKDF2 routine and browser bearer-token storage cannot be copied unchanged. A compatible no-cost password KDF and production-grade Google ID-token signature-verification approach must be selected and reviewed before protected authentication code is implemented.
+
+WP-02 proceeds through offline/code-level design and synthetic verification only. No new Apps Script project, OAuth client, spreadsheet, Drive folder, deployment, sharing change, backup or restore is authorized by this scope entry. The separate synthetic restore resource remains subject to explicit authorization. WP-09 remains the final integrated/live testing and acceptance stage.
