@@ -88,6 +88,15 @@ function getIdentityDiagnostic() {
  * Read-only check that the accessing user can open the configured dummy file.
  */
 function getDummyWorkbookDiagnostic() {
+  var identity = getIdentityDiagnostic();
+  if (identity.status !== 'identity-context-confirmed') {
+    return {
+      status: 'workbook-check-stopped-identity-not-confirmed',
+      workbookOpened: false,
+      writeTestAvailable: false
+    };
+  }
+
   var result = openGuardedDummyWorkbook_();
   if (!result.ok) {
     return {
