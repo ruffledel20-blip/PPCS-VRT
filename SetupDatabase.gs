@@ -8,8 +8,9 @@
  * - This file does not deploy the Web App.
  * - setupDatabase() creates a NEW development spreadsheet and configures it as
  *   Anyone with the link — Editor, as explicitly approved in DEC-038/DEC-039.
- * - Sharing is applied only when the stored database is named exactly
- *   PPCS Database - Development. A differently named workbook is rejected.
+ * - Sharing is applied only to the setup-created development database, checked
+ *   by its exact name and PPCS development marker in the Drive file description.
+ *   A same-named but unrelated workbook is rejected.
  * - It never clears existing rows, deletes tabs, or changes Drive document sharing.
  * - If an existing tab has unexpected headers, setup stops and reports the mismatch.
  * - The schema is still a WP-01 draft; do not use this initializer for production data.
@@ -718,8 +719,9 @@ function verifyDatabaseSchema() {
  * @private
  */
 function _openPpcsDatabase_(databaseId) {
+  let spreadsheet;
   try {
-    return SpreadsheetApp.openById(databaseId);
+    spreadsheet = SpreadsheetApp.openById(databaseId);
   } catch (error) {
     throw new Error(
       'The PPCS database ID is stored in Script Properties but the spreadsheet could not be opened. ' +
@@ -727,6 +729,10 @@ function _openPpcsDatabase_(databaseId) {
       'Technical detail: ' + error.message
     );
   }
+
+  // Verify ownership marker before reading schema data from the workbook.
+  _assertPpcsDevelopmentDatabase_(spreadsheet);
+  return spreadsheet;
 }
 
 /**
