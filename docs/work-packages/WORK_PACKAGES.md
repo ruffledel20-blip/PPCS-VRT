@@ -1043,3 +1043,12 @@ A source-document arithmetic review found that the earlier Baseline_Items cell t
 This is a correction to the cell arithmetic only; the maximum-density no-go conclusion is unchanged. The capacity plan now also contains an explicitly illustrative 10%/25%/50%/75%/100% uniform WBS-density sensitivity for the eight live tables and one complete baseline. It excludes the other 36 tables, additional retained history and allocated blank grid cells, and is not a whole-workbook forecast. No actual expected density has been inferred.
 
 WP-01/G04 remains OPEN. No capacity test, runtime resource, migration, deployment, production change, paid service or billing activation occurred.
+
+
+## WP-01-G04 zero-cost backend platform screening — research only (2026-12-21)
+
+A current official-plan review screened Cloudflare Workers Free + D1, Supabase Free/PostgreSQL and Firebase Spark/Firestore. Cloudflare Workers Free + D1 is the leading candidate for a bounded relational-backend feasibility comparison because it provides a server-side Worker and SQLite batch transactions. Its free limits (100,000 Worker requests/day, 10 ms CPU/request, 500 MB per D1 database, 5 GB total D1 storage, 5 million rows read/day and 100,000 rows written/day) may still constrain PPCS; exceeding D1 daily quotas stops queries until reset. D1's 7-day Time Travel does not satisfy the approved 12-week manual backup-copy retention without independent exports.
+
+Supabase Free is a secondary comparator (500 MB Postgres, but inactivity pause after seven days and no automatic backups). Firebase Spark is another comparator (Firestore 1 GiB, 50k reads/day, 20k writes/deletes/day; over-quota service shutdown for the rest of the month; Cloud Functions unavailable on Spark). Detailed limits and official links are recorded in the platform feasibility assessment and cost/resource register.
+
+**No platform is selected or proven.** This is research only. No account, resource, billing link, deployment, data transfer or test was created. Do not link billing or upgrade to a paid plan. Any synthetic proof requires separate explicit user authorization and a confirmed $0 path. WP01-G04 remains OPEN; WP-01 remains OPEN; WP-02 remains gated by the user-accepted WP-01 Exit Audit; WP-09 remains final integrated live testing and acceptance.
