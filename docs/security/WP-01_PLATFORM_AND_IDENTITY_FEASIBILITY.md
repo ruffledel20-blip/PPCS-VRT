@@ -157,3 +157,23 @@ Apps Script documents that an owner-executed web app may not receive the active 
 A potential custom verification library or bounded session mechanism is not approved merely because it can be written in JavaScript. The POC must prove signature verification, key rotation, CSRF, session expiry/revocation, replay prevention and account/project authorization in the actual Apps Script V8 runtime. Never accept a decoded but unsigned JWT payload, email-only identity, browser-supplied role or Project_ID.
 
 **Current result:** no production-suitable Apps Script identity implementation has been demonstrated. Neither execution mode is approved. AC-24 and AC-28 remain Pending. No test deployment, production data or paid service was used.
+
+
+## 12. Apps Script V8 cryptographic API constraint (2026-12-21)
+
+A fresh review of Google's official V8 runtime documentation identified a material constraint not explicitly captured in the earlier assessment: the Apps Script V8 runtime is not a standard Node.js or browser runtime. Google's documented unavailable APIs include the standard JavaScript `crypto` and `SubtleCrypto` objects. The same list includes `TextEncoder`, `TextDecoder`, `atob` and `btoa`. Google identifies selected `Utilities` cryptographic functions as alternatives, including digest, HMAC and RSA signature-computation methods.
+
+This matters because Google Identity Services requires the server to verify the ID-token JWT signature against Google's published public keys, as well as validate issuer, audience and expiry. A function that only decodes the JWT payload is not signature verification. The Apps Script `Utilities` signing functions must not be assumed to provide a public-key signature-verification operation; no such verifier has been demonstrated in this project.
+
+**Feasibility consequence:** an Apps Script-only verifier would need a carefully reviewed, compatible pure-JavaScript cryptographic verification implementation (including RSA signature verification, SHA-256, JWK/key parsing, key rotation/cache behavior and strict claim validation), or a separately hosted trusted verifier. Neither option is selected or proven. Any external verifier must be demonstrably free within the user's no-cost policy, and must not require billing activation or paid quotas. Google tokeninfo remains rejected as a production verifier because Google documents it for debugging.
+
+The V8 runtime also lacks several common browser/Node convenience APIs. Any candidate library must be checked against the actual Apps Script runtime rather than assuming V8 means Node.js compatibility.
+
+**Current result:** the Apps Script identity gate remains **NOT PASSED**. Do not write or integrate a home-grown cryptographic verifier merely to keep the stack unchanged. First identify a maintained, reviewable, zero-cost-compatible verification route and test it with known valid and invalid synthetic tokens, key rotation and all required claims. If no such route can be demonstrated, present an architecture alternative rather than weakening authentication.
+
+Official references:
+- Apps Script V8 runtime overview and unavailable APIs: https://developers.google.com/apps-script/guides/v8-runtime
+- Apps Script Utilities cryptographic methods: https://developers.google.com/apps-script/reference/utilities/utilities
+- Google ID-token server verification requirements: https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+
+This is a technical feasibility finding, not a new user-approved business decision. No source authentication code, deployment, OAuth client, Google resource or live test was created or run by this assessment.
