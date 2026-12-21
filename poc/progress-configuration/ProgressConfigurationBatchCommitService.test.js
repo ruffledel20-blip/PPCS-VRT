@@ -213,6 +213,34 @@ testCase('incomplete read-back returns incomplete and does not replay', function
   assert(f.state.batchCalls === 1 && f.state.assignments.length === 2, 'no replay after uncertain read');
   assert(r.recoveryRequired === true, 'recovery flag expected');
 });
+testCase('post-batch assignment read from the wrong sheet cannot confirm commit', function() {
+  var f = fakeRepository();
+  var original = f.repository.readAssignments;
+  f.repository.readAssignments = function(projectId) {
+    var read = original(projectId);
+    if (f.state.batchCalls > 0) read.sheetId = 99;
+    return read;
+  };
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE', 'wrong post-batch assignment sheet must not confirm commit');
+  assert(f.state.batchCalls === 1, 'batch must not be replayed');
+  assert(r.recoveryRequired === true, 'uncertain result must require recovery');
+});
+
+testCase('post-batch audit read with non-canonical headers cannot confirm commit', function() {
+  var f = fakeRepository();
+  var original = f.repository.readAuditEvents;
+  f.repository.readAuditEvents = function(correlationId) {
+    var read = original(correlationId);
+    if (f.state.batchCalls > 0) read.headers[0] = 'Wrong_Header';
+    return read;
+  };
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE', 'wrong post-batch audit headers must not confirm commit');
+  assert(f.state.batchCalls === 1, 'batch must not be replayed');
+  assert(r.recoveryRequired === true, 'uncertain result must require recovery');
+});
+
 testCase('unexpected direct-editor prior-row change requires manual review', function() {
   var f = fakeRepository({ mutatePriorOnRead: true });
   var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
