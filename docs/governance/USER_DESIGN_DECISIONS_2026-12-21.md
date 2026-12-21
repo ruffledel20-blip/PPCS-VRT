@@ -128,3 +128,14 @@ Monitor spreadsheet cells, available Google Drive storage, Apps Script quotas/ex
 Alert on first crossing of each threshold, suppress duplicates within the same band, retain alert history and alert again at the next higher threshold. A recovery notice may be issued when utilization falls below a crossed threshold. At 100%, block affected operations where necessary to prevent failure or data loss, while preserving safe reads and recovery/administrative access where possible. Do not delete data or reduce retention automatically.
 
 This is a design decision, not implemented behavior. Use free/no-additional-cost monitoring only; stop and ask if cost is unclear. WP-01/G04 remains OPEN pending bounded zero-cost feasibility and design; implementation follows the approved work-package sequence after WP-01 exit acceptance.
+
+
+## 13. Progress, baseline snapshot and history retention (DEC-051)
+
+The user accepted all recommendations:
+
+1. **Progress:** Create Progress_Observations only when users submit progress updates; weekly is the reporting cadence, not an automatic no-change observation for every item. Corrections are traceable new observations. Recalculate the affected item and its affected ancestors when relevant inputs change, and append immutable Progress_Calculation_History with formula/configuration and input/child snapshots.
+2. **Baselines:** Snapshot every in-scope Project, Module, Activity, Task, Sub_Task and Milestone at every baseline, including items with blank optional planned/cost fields. Snapshot every active dependency in a separate immutable 10-column Baseline_Dependencies table, preserving source dependency ID, typed endpoints, relationship, lag and timestamp. Both endpoints must exist in the same baseline's Baseline_Items.
+3. **Retention:** Five years for Security_Audit, Access_Audit, Operation_Journal, Operation_Events, Cost_Transactions and Project_Reports. Existing five-year progress and document-access horizons remain. Auth_Sessions are retained indefinitely. Older records may be copied to existing free Drive storage only after available space is confirmed and archive integrity/retrievability verified. Do not automatically delete records; any source cleanup requires a separate authorized controlled process. If free storage is insufficient or unmeasurable, preserve originals and notify the Administrator. Twelve-week backup retention is separate. Other unlisted history categories remain without a newly assigned numeric retention period.
+
+The schema inventory is now 46 tables / 465 columns at source level. No live workbook migration, resource creation, test, deployment or production change is authorized.
