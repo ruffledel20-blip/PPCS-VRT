@@ -906,3 +906,12 @@ AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet 
 **Result:** preview is read-only. Actual setup writes worksheets/headers sequentially and is not atomic. A failure after earlier changes can leave a partially initialized workbook. Existing data rows are not cleared, and a corrected rerun is intended to resume without replacing existing rows. The operator must inspect the result and run schema verification before treating setup as complete.
 
 **Required follow-up:** add preflight validation of all existing worksheets before writes and a resumable migration/recovery report before treating the initializer as a production migration mechanism. No runtime execution was performed; WP-01 remains OPEN.
+
+
+## WP-01 Exit Audit — field-level dictionary reconciliation (2026-12-21)
+
+**Evidence reviewed:** core and project-controls data dictionaries, physical column register and SetupDatabase.gs. Compared field names after expanding paired logical labels into their separate physical columns.
+
+**Result:** one material mismatch found: Progress_Method_Assignments had 13 fields in the core dictionary but 15 in the physical register and initializer. The two additional fields, Assignment_Scope and Formula_Version, were already established by DEC-041. The core dictionary is now corrected to match. No physical columns or migration were added.
+
+**Limitations:** source-level field-set comparison only. Field type/length/precision, enum governance, validator-to-test mapping and server-side enforcement remain open. No runtime or live database test was performed. WP-01 remains OPEN; this does not authorize WP-02.
