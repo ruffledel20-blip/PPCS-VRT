@@ -7,13 +7,13 @@
 
 ## 1. Current decision
 
-Google Sheets remains a candidate, not an approved production database. The published 20-million-cell spreadsheet ceiling is a hard product limit, not a safe operating target. The application must demonstrate acceptable performance, quota headroom, concurrent-write integrity and recovery before Sheets can be accepted.
+Google Sheets is the fixed PPCS database under DEC-052; this plan does not reopen platform selection. Its feasibility is conditional on the actual workbook grid, actual operating records and Google quotas remaining within available free capacity. The published 20-million-cell spreadsheet ceiling is a hard product limit, not a safe operating target. The approved maximum-density stress case is structurally incompatible with the Sheets ceiling when complete baselines are included. The application must preflight actual growth and stop before a hard limit; this is a capacity safeguard, not a promise that every approved maximum can coexist or that any unmeasured workload is safe.
 
 No supported maximum for users, projects, WBS records, transactions, history rows or documents is declared in this plan.
 
-## 2. Workload inputs that must be supplied or explicitly approved
+## 2. Approved workload dimensions and evidence boundary
 
-Do not silently invent these values. Record low, expected and peak values separately.
+DEC-047, DEC-049 and DEC-051 contain the user-approved planning populations, per-parent maxima, retention rules and snapshot policy. Those values are planning maxima/inputs, not a typical-use forecast or a measured workload. This table remains a model inventory; blank low/expected/peak fields must not be filled with invented occupancy percentages. No additional expected-density questionnaire is required to state the Google-only feasibility boundary.
 
 | Input | Meaning | Low | Expected | Peak |
 |---|---|---:|---:|---:|
@@ -123,11 +123,13 @@ No numerical pass threshold is assumed here. Select thresholds based on the user
 9. Do not deploy a public production app or change any production setting during this test.
 10. WP-09 remains the only work package for final integrated/live testing and acceptance. These WP-01 activities are isolated non-live feasibility checks only.
 
-## 8. Decision rule
+## 8. Google-only feasibility decision rule (DEC-052)
 
-- Pass: all agreed workload profiles and integrity/recovery gates pass with adequate quota and storage headroom; Sheets may proceed to the next architecture approval gate, not automatically to production.
-- Conditional: performance passes only below expected/peak workload or some safeguards remain unproven; record limits and do not claim suitability for the full requirement.
-- Fail: integrity, secure isolation, recovery, quota or performance gates fail; do not build the production data layer on Sheets. Present free alternatives and explain limitations. Never silently switch to a paid service.
+- The platform choice is fixed: Apps Script + Sheets + existing Drive + GitHub Free. Do not present or evaluate an alternative platform.
+- The maximum-density case is a documented NO-GO for simultaneous coexistence in one Google Sheets workbook: even one complete baseline per project at the approved maximum WBS density exceeds the 20-million-cell ceiling before the remaining tables and retained history are included.
+- This maximum-density result is not a forecast of normal use. No typical-density profile or average record rate has been approved or measured; do not invent one or claim that a sensitivity row is expected use.
+- The accepted operating rule is conditional: allow an operation only when actual measured capacity and projected growth fit within the applicable Google limit. Notify at the approved measurable thresholds and enter CAPACITY STOP before an operation would reach/exceed the hard limit. For opaque Apps Script quotas, mark telemetry UNAVAILABLE and stop on the first authoritative quota error.
+- A successful design review does not certify runtime performance, concurrency, account storage or recovery. Those require the separately authorized implementation/synthetic checks and final WP-09 integrated/live validation. If actual Google capacity is insufficient, stop; do not delete records, shorten retention, omit snapshots, buy capacity or switch platforms.
 
 ## 9. Current status
 
@@ -136,13 +138,13 @@ No numerical pass threshold is assumed here. Select thresholds based on the user
 - Synthetic test environment: Not created.
 - Capacity tests: Not run.
 - Pass/fail thresholds: Not approved.
-- Architecture decision: Google Sheets remains provisional.
+- Architecture decision: Google Sheets is fixed by DEC-052; feasibility is conditional on actual measured capacity and CAPACITY STOP.
 - WP-01 exit: Not ready.
 - WP-09 live testing: Reserved for the end of the programme.
 
-## 10. Next required input
+## 10. Workload-input closure
 
-The current approved active-project planning input is 5 projects in 1 Portfolio organization-wide (DEC-049). The earlier DEC-046/047 assumptions are retained for traceability only. Do not infer a guaranteed supported capacity from this count; continue modelling all other approved WBS, history, document, concurrency and backup dimensions separately.
+DEC-047/049/051 already define the approved planning population, WBS maxima, progress-capture rules, complete baseline snapshot rule and history/retention rules. No additional user-selected density factor is required for this feasibility disposition. These approved maxima are not a normal-use forecast. Where average/typical event rates or actual workbook occupancy are not known, retain them as UNMEASURED and use actual runtime measurements plus preflight checks; do not infer a safe supported user/project count from the project-count input alone.
 
 ## 11. Operation journal sizing and test coverage
 
@@ -580,7 +582,7 @@ The programme's approved planning input is 10 baseline versions/project. The fol
 
 This remains a ten-table subtotal only. It excludes the other 36 physical tables, progress and other retained histories, archived projects, actual allocated blank sheet grids, formulas/formatting and Drive attachment bytes. The table makes the baseline-version assumption explicit; it still cannot establish whole-workbook suitability or expected use. At 75% uniform density the ten-table component alone exceeds the 20-million-cell Sheets ceiling. At 50% it remains below that ceiling, but the omitted tables/history and allocated grid may materially change the outcome.
 
-The next required capacity input is a user-confirmed operating-density profile or observed synthetic profile for each WBS level, alongside defensible multipliers for the remaining 36 tables and actual allocated grid dimensions. Do not label any sensitivity row as expected use without user confirmation or measured evidence. No test or resource operation is authorized by this model.
+No density factor is adopted as expected use. The sensitivity is retained only to show that nested WBS occupancy compounds non-linearly; it is not a forecast, pass criterion or request for the user to select a percentage. Actual allocated grid dimensions and all other table/history rows must be measured in the authorized test/runtime context before an operation is allowed to grow the workbook.
 
 
 ## 27. Alternative-platform screening withdrawn by DEC-052 (2026-12-21)
@@ -595,7 +597,7 @@ A standard personal Google Account has up to 15 GB shared across Drive, Gmail an
 
 The earlier Cloudflare R2 comparison is historical research only and is withdrawn under DEC-052. No external storage provider may be used or further evaluated. If existing Google Drive capacity is insufficient, stop the affected operation and notify the Administrator; do not migrate files or activate billing.
 
-The full issue and official references are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 12. Required inputs are typical/upper-percentile file size, retained version count in normal use, whether each revision requires a separate full file, actual Drive free headroom and interpretation of the 15 MB cap. Do not change the approved version retention or maximum attachment size without the user's decision. No account/storage resource was inspected or changed.
+The full issue and official references are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 12. DEC-047 already fixes the maximum attachment size and version-count planning assumptions; no typical file-size or normal-use version rate is approved. Do not invent one or change approved retention/limits. Apply owner-context storage preflight to each storage-consuming operation and stop if headroom is unknown or insufficient. No account/storage resource was inspected or changed.
 
 **Gate:** Drive document storage feasibility remains OPEN and must be included in WP01-G03/G04 zero-cost architecture disposition.
 
@@ -636,3 +638,19 @@ Official references:
 - https://support.google.com/drive/answer/9312312
 
 This corrects the earlier assumption that DriveApp's Drive-only usage alone could establish total account headroom. No account storage was measured and no backup/restore test was run.
+
+
+## 33. WP-01 capacity-feasibility closure under DEC-052 (2026-12-21)
+
+**User direction reaffirmed:** retain only Google Apps Script, Google Sheets, existing Google Drive and GitHub Free; do not use another platform, purchase capacity, activate billing, shorten retention or reduce approved functional scope. Notify at the approved thresholds where measurement is reliable; cease normal PPCS operations at the applicable hard limit through CAPACITY STOP.
+
+**Evidence now sufficient for the bounded WP-01 feasibility disposition:**
+- DEC-047/049/051 provide the approved planning population, WBS maxima, progress-capture rules, complete baseline snapshot rule and history/retention policy. They are not typical-use forecasts.
+- The reconciled 46-table / 465-column physical schema is the sizing baseline.
+- The full-density conditional stress calculation demonstrates that the approved maximum WBS density plus even one complete baseline per project exceeds the 20-million-cell Sheets ceiling before the other tables, retained histories and allocated blank grid are counted. This is a maximum-density NO-GO, not an assertion that ordinary use will reach it.
+- The actual typical/average workload is not known and is not fabricated. No density questionnaire is required to close the documentary feasibility finding.
+- Sheets allocated grid cells can be measured from every worksheet and projected growth can be checked before mutation. Total Google Account storage is measurable only in the verified designated-owner context through Drive API v3 about.get when available/authorized at no cost; otherwise it remains UNAVAILABLE and requires owner confirmation. DriveApp usage alone is Drive-only.
+- Apps Script does not expose a general live remaining-quota counter for every service. Such quotas remain UNAVAILABLE until an authoritative quota exception. Google-level execution failure may prevent PPCS from rendering its own stop notice.
+- The 70/80/90/95% notification bands and 100%/applicable hard-limit CAPACITY STOP remain controlling. Preflight must reject before first mutation if current or projected usage would reach/exceed the hard limit. No automatic retry, partial continuation, data deletion or retention reduction.
+
+**Gate disposition:** WP01-G04 is closed as a bounded Google-native feasibility/design finding with explicit limitations. This is not a runtime performance/concurrency test, not a guarantee of a supported user/project volume, and not proof that a maximum-density workload fits. Implementation-level source checks and final integrated/live behavior remain subject to the approved WP sequence and WP-09. No live Google resource, account measurement, deployment, production data, billing or test was used in this documentary closure.
