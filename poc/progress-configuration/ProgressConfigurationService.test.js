@@ -342,7 +342,7 @@ function runPpcsProgressConfigurationServiceTests() {
     var first = executePpcsProgressConfiguration(request, f.ports);
     _ppcsServiceTestAssert_(first.status === 'INCOMPLETE', 'ambiguous assignment append must be incomplete');
     _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Draft', 'persisted Draft must remain inert');
-    _ppcsServiceTestAssert_(f.state.events.some(function(e) { e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery-required event expected');
+    _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery-required event expected');
     var retry = executePpcsProgressConfiguration(request, f.ports);
     _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'recovery-required request must not be replayed');
     _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'retry must not append a duplicate row');
@@ -415,7 +415,7 @@ function runPpcsProgressConfigurationServiceTests() {
     var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-CATALOGUE-READ-FAIL' }), f.ports);
     _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'catalogue read failure must stop the operation');
     _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment may be written');
-    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'prepare must not be recorded');
+    _ppcsServiceTestAssert_(!f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'prepare must not be recorded');
   });
 
   test('commit audit append that persists then throws is idempotently recognized as committed', function() {
