@@ -846,3 +846,10 @@ AC-84 remains Partial. The integration is exercised against a fake repository on
 | AC-85 | An atomic-mode retry may report ALREADY_COMMITTED only after a fresh complete authoritative read verifies the exact Active assignment, prior closure when applicable, and absence of overlapping Active assignments; incomplete reads remain INCOMPLETE and conflicting records require MANUAL_REVIEW | ProgressConfigurationService.gs, integrated atomic error/recovery tests, persistence contract section 25 | Partial — 55/55 service/error-recovery cases and 128/128 combined isolated synthetic cases; no real adapter/runtime |
 
 AC-85 remains Partial. Fake-repository tests cover a batch that applied but had an incomplete first read-back, a later successful verification, changed assignment rejection, PREPARED append failures and recovery-marker append failure. No real Sheets adapter, Apps Script, Sheets API, LockService or concurrent-editor test has been performed.
+
+
+## Additional WP-01 acceptance criterion — atomic read-back physical identity
+
+| AC-86 | Atomic outcome classification requires both post-batch reads to match the trusted spreadsheet ID, expected sheet IDs, canonical ordered headers and complete authoritative envelope; assignment rows must have a one-to-one physical mapping tied to the same read ID; invalid envelopes return INCOMPLETE without replay | ProgressConfigurationBatchCommitService.gs, atomic finalizer fake-repository tests, persistence contract section 26 | Partial — 20/20 atomic finalizer cases in isolated synthetic execution; no real adapter/runtime |
+
+AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet ID and non-canonical audit headers both stop outcome classification. This does not prove actual adapter correctness, read freshness or transactionally consistent snapshots. No real Sheets adapter, Apps Script, Sheets API, LockService or concurrent-editor test has been performed.
