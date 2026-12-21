@@ -630,3 +630,17 @@ undefined
 - WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Obtain acceptance or correction of the proposed Assignment_Scope and Formula_Version fields. If accepted, update the physical register and SetupDatabase schema together, run the schema consistency checks, then implement and synthetically test the configuration resolver before integrating it with the server service.
+
+
+## 54. User-approved progress configuration schema correction (2026-12-21)
+
+- User approved the proposed `Assignment_Scope` and `Formula_Version` additions and composite method-version key (DEC-041).
+- Rechecked branch before the change: `development` head was `d16b700081aef1629f73d2eab76c143bac52511f`; branch list was `development` and inactive `main` only.
+- Updated `docs/database/PHYSICAL_COLUMN_REGISTER.md`: `Progress_Method_Assignments` now includes `Assignment_Scope` and `Formula_Version`; catalogue uniqueness is (`Method_Code`, `Formula_Version`).
+- Updated root `SetupDatabase.gs` ordered headers to match the approved physical register. Updated logical schema and progress framework to define scope, exact-item override behavior, formula-version pinning, per-scope configuration versions and inclusive non-overlapping active effective periods.
+- Updated `poc/database-setup/SetupDatabaseSchema.test.js` and README for the expected 44 tables / 446 columns and the new progress header checks.
+- Added DEC-041, WP01-D38 / AC-65 and this handoff. AC-65 still requires direct source-level comparison and syntax checks before it can be marked complete.
+- No Google workbook was migrated or modified. No Apps Script project, Google resource, deployment, production data access, paid service or billing activation occurred. Existing development workbook migration must be backup-first and separately designed before revised initializer use.
+- WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Run direct source comparison of all 44 tables and 446 ordered columns, syntax-check the changed JavaScript, and then implement a pure progress configuration resolver with tests for override precedence, leaf/roll-up defaults, effective-date gaps/overlaps, formula-version pinning and invalid configurations. Do not yet integrate with Sheets or modify a workbook.
