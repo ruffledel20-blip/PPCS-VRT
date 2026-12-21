@@ -108,3 +108,12 @@ Weekly manual backup does not guarantee a backup exists every seven days; missed
 The user clarified that the 10 active Projects are planned within **1 Portfolio**, replacing the earlier 5-Portfolio assumption in DEC-047 for capacity modelling. Retain the existing product rule that every Project belongs to exactly one Portfolio. All other workload assumptions remain unchanged: 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task, plus all other DEC-047 user counts, history, document, backup and recovery values. These are planning maxima only, not tested capacity limits or performance guarantees.
 
 The revised full-density subtotal across the eight directly modelled tables is 1,685,511 data rows and 18,516,468 cells including one header row per table. This excludes the other 37 tables and retained history. The complete-baseline snapshot stress calculation is unchanged. No capacity test or resource operation is authorized.
+
+
+## 11. Reduced active-project workload assumption (DEC-049)
+
+The user narrowed the WP-01 planning workload to **1 Portfolio and 5 active Projects organization-wide**, superseding DEC-048's 10-project count for current capacity modelling. The target rule remains exactly one Portfolio per Project. The approved WBS maxima remain 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task.
+
+All other DEC-047 assumptions remain unchanged: internal/external account populations, concurrency, milestones, dependencies, weekly progress reporting, five-year progress history, 10 baseline versions, risks/issues/deliverables/change requests, cost transactions, reports, documents, versions, access events, attachment size, document/access history and weekly manual backup with its approved retention/RPO/RTO and free-storage-only constraint.
+
+The revised source-only full-density subtotal across the eight directly modelled tables is **842,756 data rows and 9,258,268 cells including one header per table**. The conditional complete 10-version baseline snapshot scenario is **8,422,550 rows / 117,915,711 cells** if every baseline captures every entity at maximum density. This remains a stress scenario, not a forecast or test result; the full snapshot scenario exceeds the 20-million-cell Sheets ceiling. No capacity test or resource operation is authorized.
