@@ -37,7 +37,8 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Project_Holidays` | `Holiday_ID` | Calendar_ID + Holiday_Date | Calendar_ID + Holiday_Date |
 | `Milestones` | `Milestone_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status; Forecast_Date |
 | `Project_Baselines` | `Baseline_ID` | Project_ID + Baseline_Version | Project_ID + Baseline_Status + Baseline_Version |
-| `Baseline_Items` | `Baseline_Item_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID; Entity_Type + Entity_ID |
+| `Baseline_Items` | `Baseline_Item_ID` | Primary key; one row per in-scope entity per baseline | Baseline_ID; Entity_Type + Entity_ID |
+| `Baseline_Dependencies` | `Baseline_Dependency_ID` | Primary key; one row per active source dependency per baseline | Baseline_ID; Source_Dependency_ID; both endpoints must resolve within that baseline |
 | `Baseline_Approvals` | `Baseline_Approval_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID + Action_At |
 | `Modules` | `Module_ID` | Confirmed: Project_ID + Sequence_No among siblings (DEC-031) | Project_ID + Sequence_No |
 | `Activities` | `Activity_ID` | Confirmed: Module_ID + Sequence_No among siblings (DEC-031) | Module_ID + Sequence_No |
@@ -99,7 +100,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 | Users → Auth_Sessions | One user may have many concurrent sessions; each session belongs to one user | Revoke individual sessions on logout; authorized Administrator may revoke one/all; account suspension/disablement invalidates all; retain session history. |
 | Projects → Project_Members / User_Roles | Membership and role assignment are separate records | End membership and expire/revoke project-scoped roles; retain history. |
 | Projects → Calendars → Holidays | Calendar versions belong to one project; holidays belong to one version | Activated/referenced versions and holidays are immutable; create a new version for changes. |
-| Projects → Baselines → Baseline_Items / Baseline_Approvals | One baseline has many frozen items and append-only approval events | Never delete approved snapshots or approval events. |
+| Projects → Baselines → Baseline_Items / Baseline_Approvals | One baseline has complete frozen item and active-dependency snapshots plus append-only approval events | Never delete approved snapshots or approval events. |
 | Eligible schedule entities → Dependencies | Endpoints resolve to eligible entities in the same project | Controlled status change; preserve audit; prevent cycles and invalid parent/descendant links. |
 | Projects → progress assignments / observations / calculation history | Polymorphic entity references resolve to stated entity type and project | Observations/calculation history are append-only; corrections supersede rather than overwrite. |
 | Documents → Document_Versions / Document_Access_Events | One document has many immutable versions and access events | Never delete versions/events when archiving a document. Drive object lifecycle is separately controlled. |
@@ -191,3 +192,8 @@ The current `SetupDatabase.gs` implementation was compared with this specificati
 `setupDatabase()` performs writes sequentially across the expected table list. It is safe against clearing existing data rows and refuses mismatched headers, but it is not an all-or-nothing transaction. If a mismatch or service error occurs after earlier tables have already been created or headers written, those earlier changes remain. Correct the cause and rerun the initializer; it should preserve existing rows and continue adding only missing expected tabs. The operator must inspect the returned/logged result and run `verifyDatabaseSchema()` after setup. A failed run must never be reported as a complete initialization.
 
 This partial-progress behavior is a known setup limitation, not an atomic migration facility. A future migration runner needs explicit preflight validation of all existing sheets before any writes, a planned change set, resumable steps and a recovery report. No such migration runner is currently implemented.
+
+
+## 13. DEC-051 baseline dependency snapshot extension (2026-12-21)
+
+The physical design adds the Baseline_Dependencies worksheet with ten ordered columns. Each approved baseline captures every active dependency, including source dependency ID, typed endpoints, relationship type and non-negative lag. Both endpoints must resolve to items captured in the same baseline. Snapshot rows are immutable and are not changed by later live dependency edits/removal. This is a design addition only; do not migrate an existing workbook or run SetupDatabase without a separately authorized backup-first plan.
