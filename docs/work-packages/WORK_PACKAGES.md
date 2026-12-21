@@ -257,3 +257,12 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - The helper does not read/write Sheets, establish organization scope, authorize, lock concurrent operations or append audit history. The trusted server adapter must provide the authoritative single-organization Portfolio set, re-read under lock, persist and audit.
 - DEC-027 and DEC-030 remain confirmed business rules; server integration and concurrency/recovery evidence remain pending.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No Google resources, deployment, production data, sharing changes or paid services used.
+
+
+## 40. Apps Script V8 cryptographic verification feasibility finding (2026-12-21)
+
+- Fresh official documentation review found that Apps Script V8 does not provide standard JavaScript `crypto` or `SubtleCrypto`. It also lacks several APIs commonly expected by Node.js/browser JWT libraries.
+- Google ID-token verification still requires signature verification against Google's published keys plus issuer, audience and expiry checks. The standard Apps Script runtime APIs have not yet yielded a demonstrated public-key JWT verifier.
+- Do not use tokeninfo as the production verifier or write an unreviewed home-grown RSA implementation. Next work is source-review of maintained pure-JavaScript verifier options and assessment of any separate verifier only if its ongoing cost is demonstrably zero.
+- Added WP01-D25 / AC-52 to the WP-01 Exit Audit. Research finding recorded; **AC-52 not passed**. This is not an authentication proof or a user-approved business decision.
+- No OAuth client, Apps Script project, Google resource, deployment, production data access, sharing change or paid service used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
