@@ -94,3 +94,8 @@ Aligned the main schema inventory with the project-controls field dictionary for
 ## WP-01 cross-table relationship integrity
 
 Added a field-level relationship and integrity section covering the full Project → Module → Activity → Task → Sub-Task chain; project membership and scoped role assignments; polymorphic references; calendar and baseline versions; dependencies; progress history; document revisions; budgets/cost adjustments; and historical audit retention. Added AC-31. The design explicitly records that Sheets lacks native foreign keys and LockService does not make multi-sheet updates transactional. AC-31 remains Pending until design review and isolated feasibility evidence.
+
+
+## WP-01 platform capacity and concurrency review
+
+Updated official platform limits and design implications in the Cost and Resource Register and Platform and External Identity Feasibility Assessment. Google Sheets' current 20-million-cell ceiling is treated as a hard stop, not a capacity target. Sheets API request quotas, payload guidance, request timeout, Apps Script execution/concurrency limits and LockService behavior are recorded. The candidate design now requires batching, server-side pagination, private data sheets, short locks and journaled/idempotent multi-sheet operations with recovery handling. Added AC-32. AC-32 remains Pending until expected workload is agreed and isolated synthetic load/interrupted-write evidence exists. Identity and document-delivery feasibility also remain open; WP-01 is not ready to exit.
