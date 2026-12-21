@@ -416,18 +416,22 @@ The detailed design is in `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md`.
 | Assignment_ID | Text ID | Yes | Unique immutable ID |
 | Project_ID | Text ID | Yes | Parent project |
 | Target_Type | Enum | Yes | Project, Module, Activity, Task, Sub_Task |
-| Target_ID | Text ID | Conditional | Blank only for Project-level default |
-| Method_Code | Text | Yes | Must reference an active method |
+| Target_ID | Text ID | Conditional | Blank only for Project-level defaults; required for ENTITY_OVERRIDE |
+| Assignment_Scope | Enum | Yes | LEAF_DEFAULT, ROLLUP_DEFAULT, ENTITY_OVERRIDE; Project defaults use the first two; WBS-item assignments use ENTITY_OVERRIDE |
+| Method_Code | Text | Yes | Stable method-family identifier; must pair with Formula_Version in Progress_Method_Catalog |
+| Formula_Version | Text | Yes | Pins the immutable catalogue formula version used by this assignment |
 | Weight_Basis | Enum | Conditional | Manual, Duration, Quantity, Baseline_Budget, Explicit_Equal |
-| Effective_From | Date | Yes | Configuration start date |
-| Effective_To | Date | No | Must not precede Effective_From |
-| Configuration_Version | Integer | Yes | Sequential per target |
+| Effective_From | Date | Yes | Inclusive configuration start date |
+| Effective_To | Date | No | Inclusive end date; must not precede Effective_From |
+| Configuration_Version | Integer | Yes | Positive sequential version within Project_ID + Target_Type + Target_ID + Assignment_Scope |
 | Status | Enum | Yes | Draft, Active, Superseded, Inactive |
 | Configured_By | Text ID | Yes | Authorized user |
 | Configured_At | Timestamp | Yes | Server-generated |
 | Change_Reason | Text | No | Required for material method changes |
 
-For a given Project_ID + Target_Type + normalized Target_ID, active assignment effective periods must not overlap. The project-level default (Target_Type=Project, Target_ID blank) is a distinct target and may overlap with more-specific work-item assignments. At a given date, the most-specific valid work-item assignment overrides the project default. Method changes close/supersede the prior effective period and create a new Configuration_Version; do not edit historical calculation snapshots. Effective_From/Effective_To are inclusive; blank Effective_To means no scheduled end.
+A Project default has Target_Type=Project, blank Target_ID, and either LEAF_DEFAULT or ROLLUP_DEFAULT. A work-item override identifies the exact Module, Activity, Task or Sub_Task and uses ENTITY_OVERRIDE; an override does not cascade to descendants. At a given reporting date, resolve an exact item override first, then the applicable Project default based on the server-resolved WBS entity type. Missing, inactive, overlapping or incompatible configuration fails closed as Not calculable; never guess a method or formula version.
+
+For the same Project_ID + Target_Type + normalized Target_ID + Assignment_Scope, active assignment effective periods must not overlap. Different scopes for the same target are separate configuration lanes; the resolver must reject ambiguity within a lane and apply the explicit precedence rule above. Method_Code identifies a stable method family; the pair (Method_Code, Formula_Version) uniquely identifies an immutable formula definition. A formula version already referenced by an assignment or calculation history must not be edited in place. Method changes close/supersede the prior effective period and create a new Configuration_Version. Effective_From/Effective_To are inclusive; blank Effective_To means no scheduled end.
 
 ### Progress_Observations
 
@@ -782,3 +786,8 @@ Added `WbsSequenceRules.gs` as a pure validation/planning helper. It checks the 
 ### DEC-027 / DEC-030 Project-to-Portfolio helper preparation
 
 Added `ProjectRules.gs` as a pure validation helper. It requires one non-empty Portfolio_ID, verifies that the selected Portfolio exists in the authoritative Portfolio list, and rejects a Project_Code already used by another Project in that same Portfolio while permitting reuse in another Portfolio. Reassignment checks the destination Portfolio's code uniqueness. It does not access Sheets or enforce organization scope, authorization, locking, writes or audit history; the trusted adapter must establish the applicable single-organization Portfolio set and perform a locked re-read/write. Synthetic evidence is recorded in the WP-01 Exit Audit.
+
+
+## 14. Progress assignment dictionary alignment review (2026-12-21)
+
+The Progress_Method_Assignments field definition now includes `Assignment_Scope` and `Formula_Version`, matching DEC-041, the physical column register and SetupDatabase.gs. The canonical dictionary explicitly records the three assignment scopes, exact-entity override behavior, project-level leaf/roll-up defaults, formula-version pinning, scope-aware version sequencing and non-overlapping active periods. This corrects a stale 13-field dictionary definition; the physical schema remains the already-established 15-field / 446-column schema. No additional columns or migration are introduced by this documentation correction.
