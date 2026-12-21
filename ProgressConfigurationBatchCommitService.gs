@@ -52,10 +52,17 @@ function _ppcsAtomicCommitSheetReadValid_(read, input, expectedSheetId, expected
     recordIds[mapping.recordId] = true;
     rowIndexes[mapping.rowIndex] = true;
   }
+  var rowRecordIds = Object.create(null);
   for (var j = 0; j < read.rows.length; j++) {
     var record = read.rows[j];
     if (!record || typeof record.Assignment_ID !== 'string' ||
-        !record.Assignment_ID.trim() || !recordIds[record.Assignment_ID]) return false;
+        !record.Assignment_ID.trim() || !recordIds[record.Assignment_ID] ||
+        rowRecordIds[record.Assignment_ID]) return false;
+    rowRecordIds[record.Assignment_ID] = true;
+  }
+  var mappedIds = Object.keys(recordIds);
+  for (var k = 0; k < mappedIds.length; k++) {
+    if (!rowRecordIds[mappedIds[k]]) return false;
   }
   return true;
 }
