@@ -37,6 +37,20 @@
 | 10 | `Revoked_At` | Timestamp | No | Required when revoked |
 | 11 | `Revoked_By` | User ID | No | Required when revoked |
 
+## Auth_Sessions
+
+| Column order | Physical column name | Data type | Required | Validation / meaning |
+|---:|---|---|---|---|
+| 1 | `Session_ID` | Text ID | Yes | Unique immutable server-generated session record ID |
+| 2 | `User_ID` | Text ID | Yes | Must reference one PPCS user; owner resolved from the validated session, not browser input |
+| 3 | `Token_Hash` | Text (SHA-256 hex) | Yes | Unique hash of a high-entropy opaque application session token; raw token is never stored |
+| 4 | `Created_At` | Timestamp | Yes | Server-generated login time |
+| 5 | `Expires_At` | Timestamp | Yes | Absolute expiry; initial policy eight hours after creation |
+| 6 | `Last_Seen_At` | Timestamp | Yes | Server-maintained; update at a controlled interval, not on every request |
+| 7 | `Revoked_At` | Timestamp | No | Set on logout, administrative revocation or account-status invalidation |
+| 8 | `Revocation_Reason` | Text | No | Required when revoked; controlled safe reason only |
+| 9 | `Status` | Enum | Yes | Active, Revoked, Expired; server-controlled and consistent with timestamps |
+
 ## User_Status_History
 
 | Column order | Physical column name | Data type | Required | Validation / meaning |
