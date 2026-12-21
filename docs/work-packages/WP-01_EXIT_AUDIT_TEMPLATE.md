@@ -136,3 +136,10 @@ AC-30 remains Pending until the canonical inventory and field-level definitions 
 
 
 **AC-30 progress note:** The main schema inventory has now been aligned with the project-controls dictionary for Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports. Added field-level definitions for Milestones and Backup_Events. AC-30 remains Pending because the remaining full field/relationship review and security/capacity gates are not yet complete.
+
+
+## Additional WP-01 acceptance criterion — cross-table integrity
+
+| AC-31 | Every foreign-key and polymorphic relationship has a defined server-side validation rule, same-project/scope checks, uniqueness rule where required, historical retention rule and recoverable multi-record update approach; Google Sheets limitations are explicitly assessed | Cross-table relationship and integrity rules in DATA_DICTIONARY.md, matching schema inventory, and later isolated synthetic feasibility evidence for concurrency/capacity | Pending |
+
+AC-31 remains Pending. Documentation of a rule is not proof that the chosen platform can enforce it safely.
