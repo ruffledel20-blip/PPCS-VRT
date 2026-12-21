@@ -87,9 +87,15 @@ setupNames.forEach((tableName) => {
   registerColumnCount += expected.length;
 });
 
-assert.strictEqual(setupNames.length, 45, 'Expected 45 physical tables');
-assert.strictEqual(setupColumnCount, 455, 'Expected 455 physical columns');
-assert.strictEqual(registerColumnCount, 455, 'Register should contain 455 columns');
+assert.strictEqual(setupNames.length, 46, 'Expected 46 physical tables');
+assert.strictEqual(setupColumnCount, 465, 'Expected 465 physical columns');
+assert.strictEqual(registerColumnCount, 465, 'Register should contain 465 columns');
+
+assert.deepStrictEqual(
+  setupHeaders.Baseline_Dependencies,
+  ['Baseline_Dependency_ID', 'Baseline_ID', 'Source_Dependency_ID', 'Predecessor_Type', 'Predecessor_ID', 'Successor_Type', 'Successor_ID', 'Relationship_Type', 'Lag_Days', 'Snapshot_At'],
+  'Baseline_Dependencies must preserve the approved immutable dependency snapshot fields'
+);
 
 assert.deepStrictEqual(
   setupHeaders.Auth_Sessions,
@@ -106,6 +112,20 @@ assert.deepStrictEqual(
   setupHeaders.Progress_Method_Catalog,
   ['Method_Code', 'Method_Name', 'Method_Category', 'Formula_Version', 'Required_Inputs', 'Description', 'Is_Active'],
   'Progress method catalogue must retain the formula version as part of its composite key'
+);
+
+
+const baselineDependencySection = dictionary.match(
+  /### Baseline_Dependencies\s+([\s\S]*?)(?=\n### |\n## )/
+);
+assert.ok(baselineDependencySection, 'Canonical dictionary must define Baseline_Dependencies');
+const baselineDependencyFields = [...baselineDependencySection[1].matchAll(/^\|\s*([^|]+?)\s*\|/gm)]
+  .map((match) => match[1].trim())
+  .filter((field) => field !== 'Field' && field !== '---');
+assert.deepStrictEqual(
+  baselineDependencyFields,
+  setupHeaders.Baseline_Dependencies,
+  'Baseline dependency dictionary fields/order must match the physical initializer'
 );
 
 const assignmentSection = dictionary.match(
