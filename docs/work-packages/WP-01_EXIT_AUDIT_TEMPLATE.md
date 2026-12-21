@@ -143,3 +143,10 @@ AC-30 remains Pending until the canonical inventory and field-level definitions 
 | AC-31 | Every foreign-key and polymorphic relationship has a defined server-side validation rule, same-project/scope checks, uniqueness rule where required, historical retention rule and recoverable multi-record update approach; Google Sheets limitations are explicitly assessed | Cross-table relationship and integrity rules in DATA_DICTIONARY.md, matching schema inventory, and later isolated synthetic feasibility evidence for concurrency/capacity | Pending |
 
 AC-31 remains Pending. Documentation of a rule is not proof that the chosen platform can enforce it safely.
+
+
+## Additional WP-01 acceptance criterion — Sheets capacity and concurrency feasibility
+
+| AC-32 | Current platform limits are accurately documented; the expected workload and operating thresholds are defined; isolated synthetic evidence demonstrates acceptable latency, quota headroom, concurrent-write integrity and recovery from interrupted multi-sheet operations without paid services | Updated platform feasibility assessment, cost register, workload definition and test evidence from a separate dummy Apps Script project and dummy spreadsheet | Pending |
+
+AC-32 remains Pending. The 20-million-cell Google Sheets ceiling is not a capacity guarantee. No test or production deployment has been performed.
