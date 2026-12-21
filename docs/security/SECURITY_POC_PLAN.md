@@ -136,3 +136,24 @@ Required synthetic checks:
 - PUB-06: If, and only if, the user separately authorizes changing the sharing setting on a dedicated synthetic spreadsheet, demonstrate that anyone obtaining its URL can directly edit it outside PPCS. Do not use the real database. Record the exact consequences and restore/delete only test resources created for this isolated experiment, subject to the user's authorization and safe cleanup.
 
 A link-editable spreadsheet is not protected by the Web App's login or permission checks. Not distributing its URL is not an access-control mechanism. No production sharing settings may be changed as part of this POC. No test resource sharing setting may be changed without explicit user authorization.
+## 11. Apps Script access-level and execution-mode test extension
+
+Before selecting a deployment configuration, record the difference between these documented settings:
+- `ANYONE`: any logged-in Google user may open/run the Web App.
+- `ANYONE_ANONYMOUS`: any visitor may open/run the Web App, including a visitor not signed in to Google.
+- `USER_DEPLOYING`: code executes as the deployer.
+- `USER_ACCESSING`: code executes as the accessing user.
+
+The access gate is not PPCS authentication or authorization. The POC must not treat a Google account being signed in as proof that the account is registered, active, a project member or allowed to perform a feature/action.
+
+Add the following synthetic checks if the test environment can support them without billing or paid setup:
+- DEP-01: With `ANYONE`, an authenticated Google visitor can open the entry point; an unauthenticated visitor cannot.
+- DEP-02: With `ANYONE_ANONYMOUS`, both signed-in and signed-out visitors can open only the application shell/sign-in entry point.
+- DEP-03: In either access mode, no protected PPCS data is returned before the PPCS identity/session is verified.
+- DEP-04: A signed-in but unknown Google account is denied protected access.
+- DEP-05: A valid registered synthetic user is still restricted to active project membership and Administrator-assigned feature/action permissions.
+- DEP-06: Compare `USER_DEPLOYING` and `USER_ACCESSING` against the private dummy database without sharing the central database or granting broad access.
+- DEP-07: Confirm the deployer's effective identity is never mistaken for the visitor's identity; test blank/unavailable active-user email behavior.
+- DEP-08: Confirm the exact deployment access/execution values and consent behavior in evidence.
+
+If any test requires billing activation, a paid Cloud project, chargeable resource or unclear cost, stop and ask. No test deployment or setting change is authorized by this plan alone.
