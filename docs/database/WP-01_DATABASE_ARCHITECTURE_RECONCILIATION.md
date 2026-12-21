@@ -76,7 +76,7 @@ These resolve the three previously open decisions at design level only. They do 
 
 Added `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md`, a first-pass physical mapping of the logical model to 44 Google Sheets worksheet/table names. It records primary keys, known uniqueness rules, main lookup paths, relationship/archive policy, server-side validation and implementation blockers. It explicitly states that Sheets has no native relational indexes, foreign keys or multi-sheet transactions; listed lookup paths are application query patterns, not physical indexes.
 
-The mapping is deliberately a draft, not an implementation-ready schema. Outstanding items include the idempotency composite key, effective-period overlap rules for permission/method assignments, WBS sequence uniqueness, dependency duplicate semantics, retention periods, and complete field-by-field validation/type reconciliation. The core and project-controls dictionaries remain authoritative for detailed field definitions. No workbook or application code was created.
+The mapping is deliberately a draft, not an implementation-ready schema. Outstanding items include implementation verification of the idempotency composite/fingerprint, effective-period overlap rules for permission/method assignments, WBS sequence uniqueness, DEC-032 dependency duplicate/cycle enforcement, retention periods, and complete field-by-field validation/type reconciliation. The core and project-controls dictionaries remain authoritative for detailed field definitions. No workbook or application code was created.
 
 
 ## 9. Consolidated physical column register (2026-12-21)
@@ -101,7 +101,7 @@ The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Secti
 ### Unresolved relationship/key rules — do not infer
 
 2. WBS sibling `Sequence_No` uniqueness is confirmed by DEC-031 and reflected in the canonical dictionaries/physical specification; implementation and synthetic validation remain pending.
-4. Dependency duplicate and reverse-direction equivalence rules remain open, independently of self-link/cycle rejection.
+4. Dependency duplicate and reverse-direction rules are confirmed by DEC-032; server-side enforcement, concurrency handling and synthetic verification remain pending.
 6. Retention periods and permanent-destruction eligibility remain open; no automatic deletion is assumed.
 
 ### Defect found and corrected
@@ -133,7 +133,7 @@ All intervals use inclusive Effective_From/Effective_To dates; a blank Effective
 ### Remaining proposed ordering/dependency rules
 
 - WBS sibling ordering (DEC-031): `Sequence_No` is a non-negative integer unique among children sharing the same immediate parent. Enforce parent-scoped composite keys for Modules, Activities, Tasks and Sub_Tasks. Reordering is controlled, server-side and audited; IDs and approved baseline snapshots do not change. Business rule confirmed; implementation and tests remain pending.
-- Dependency duplicate proposal: same project + same directed predecessor type/ID + same directed successor type/ID + same Relationship_Type is a duplicate regardless of Lag_Days. Change lag through a controlled update. Reverse direction is distinct, but any edge creating a cycle is rejected. This remains subject to user acceptance.
+- Dependency duplicate rule (DEC-032): within a project, same directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days. Update the existing record to change lag. Reverse direction is distinct, but reject any edge that creates a cycle. Business rule confirmed; application enforcement and synthetic verification remain pending.
 
 ### Physical column update
 
@@ -145,3 +145,10 @@ Added `Intent_Fingerprint` to `Operation_Journal` and the physical column regist
 ### DEC-031 application to WBS integrity
 
 The user approved unique `Sequence_No` among siblings at all four WBS levels. Enforce (`Project_ID`, `Sequence_No`) for Modules, (`Module_ID`, `Sequence_No`) for Activities, (`Activity_ID`, `Sequence_No`) for Tasks and (`Task_ID`, `Sequence_No`) for Sub_Tasks. The same number may appear under another parent. Reject duplicate values within the same parent on create/update. Reordering must be authorized, server-side, audited, preserve IDs and leave approved baseline snapshots unchanged. This closes the business-decision blocker only; implementation verification remains pending.
+
+
+### DEC-032 dependency rule application
+
+The user approved the directed dependency uniqueness and cycle policy. Enforce one dependency per Project + directed predecessor type/ID + directed successor type/ID + Relationship_Type, irrespective of Lag_Days. Lag changes are updates to the existing dependency. Reverse direction is a distinct edge but must be rejected if it closes a cycle. The same-project, endpoint eligibility, self-link and ancestor/descendant validations remain applicable. Concurrent create/update operations must not bypass uniqueness or cycle checks.
+
+The business decision is closed. No application enforcement, concurrency test or synthetic dependency test has yet been executed.
