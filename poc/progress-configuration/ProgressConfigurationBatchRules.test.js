@@ -25,7 +25,7 @@ function committed(overrides) {
     Event_Type: 'PROGRESS_CONFIG_WRITE_COMMITTED',
     Resource_Type: 'Progress_Method_Assignment', Resource_ID: 'ASG-2',
     Result: 'Success', Event_At: '2026-12-21T10:00:01.000Z',
-    Correlation_ID: 'REQ-2', Safe_Details: '{"State":"COMMITTED"}'
+    Correlation_ID: 'REQ-2', Safe_Details: JSON.stringify({ State: 'COMMITTED', Transaction: { Correlation_ID: 'REQ-2', Actor_User_ID: 'U1', New_Assignment: assignment() } })
   }, overrides || {});
 }
 function base(overrides) {
@@ -184,6 +184,28 @@ testCase('planner does not mutate supplied records', function() {
   var before = JSON.stringify({ a: a, e: e, p: p });
   planPpcsProgressConfigurationFinalBatch(base({ newAssignment: a, committedEvent: e, prior: p }));
   assert(JSON.stringify({ a: a, e: e, p: p }) === before);
+});
+
+testCase('invalid calendar date in new assignment is rejected', function() {
+  var r = planPpcsProgressConfigurationFinalBatch(base({ newAssignment: assignment({ Effective_From: '2026-02-30' }) }));
+  assert(!r.ok);
+});
+testCase('invalid timestamp in committed event is rejected', function() {
+  var r = planPpcsProgressConfigurationFinalBatch(base({ committedEvent: committed({ Event_At: 'not-a-timestamp' }) }));
+  assert(!r.ok);
+});
+testCase('malformed committed transaction snapshot is rejected', function() {
+  var r = planPpcsProgressConfigurationFinalBatch(base({ committedEvent: committed({ Safe_Details: '{"State":"COMMITTED","Transaction":{}}' }) }));
+  assert(!r.ok);
+});
+testCase('committed transaction actor mismatch is rejected', function() {
+  var details = JSON.parse(committed().Safe_Details); details.Transaction.Actor_User_ID = 'U2';
+  var r = planPpcsProgressConfigurationFinalBatch(base({ committedEvent: committed({ Safe_Details: JSON.stringify(details) }) }));
+  assert(!r.ok);
+});
+testCase('invalid prior close calendar date is rejected', function() {
+  var r = planPpcsProgressConfigurationFinalBatch(base({ prior: prior({ newEffectiveTo: '2026-02-30' }) }));
+  assert(!r.ok);
 });
 
 if (failed) throw new Error(JSON.stringify({ passed: passed, failed: failed, failures: failures }));
