@@ -585,16 +585,9 @@ This remains a ten-table subtotal only. It excludes the other 36 physical tables
 The next required capacity input is a user-confirmed operating-density profile or observed synthetic profile for each WBS level, alongside defensible multipliers for the remaining 36 tables and actual allocated grid dimensions. Do not label any sensitivity row as expected use without user confirmation or measured evidence. No test or resource operation is authorized by this model.
 
 
-## 27. Zero-cost backend platform screening (research-only disposition, 2026-12-21)
+## 27. Alternative-platform screening withdrawn by DEC-052 (2026-12-21)
 
-A desk review of current official free-plan limits identifies Cloudflare Workers Free + D1 as the leading candidate for a bounded relational-backend feasibility comparison, not as an approved replacement. Published limits include 100,000 Worker requests/day, 10 ms CPU per request, 500 MB per D1 database, 5 GB total D1 account storage, 5 million rows read/day and 100,000 rows written/day. Static asset requests are free/unlimited. Daily D1 quota exhaustion causes queries to fail until reset; storage exhaustion prevents new writes/schema growth. D1 supports atomic statement batches and manual SQL export, but its 7-day Time Travel window does not satisfy the approved 12-week backup-copy retention by itself.
-
-Supabase Free offers 500 MB PostgreSQL/project but may pause after seven days of low activity and does not include automatic backups. Firebase Spark/Firestore offers 1 GiB, 50,000 reads/day and 20,000 writes/deletes/day; over-quota service is shut off for the rest of the month, and linking Cloud Billing upgrades to Blaze. Both remain secondary comparators.
-
-The detailed limits, caveats and official references are in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 11 and docs/governance/COST_AND_RESOURCE_REGISTER.md section 17. No account, billing, resource, deployment, data transfer or test was created. No platform is selected. Any later synthetic proof requires explicit user authorization and must remain at $0; do not upgrade to a paid tier or link billing.
-
-**Gate:** WP01-G04 remains OPEN. The complete 46-table expected-density/byte model, identity and authorization feasibility, document access, backup/restore and bounded test evidence remain outstanding.
-
+The earlier Cloudflare Workers + D1, Supabase and Firebase desk research is retained only as historical research evidence. The user has reaffirmed the MASTER PROMPT and confirmed the Google-native stack only: Google Apps Script backend, Google Sheets database, Google Drive storage and GitHub Free source control. No alternative platform may be selected, pursued, implemented or recommended for PPCS. Do not repeat this comparison or propose migration to another platform. If Google-native free capacity is insufficient for an operation, apply the DEC-052 CAPACITY STOP policy; do not change platforms or silently reduce approved scope/history.
 
 ## 28. Document version and Drive storage stress check (2026-12-21)
 
@@ -609,14 +602,16 @@ The full issue and official references are recorded in docs/security/WP-01_PLATF
 **Gate:** Drive document storage feasibility remains OPEN and must be included in WP01-G03/G04 zero-cost architecture disposition.
 
 
-## 29. WP-01 consolidated capacity and storage input request — pending user response (2026-12-21)
+## 29. Capacity input questionnaire withdrawn by DEC-052 (2026-12-21)
 
-The approved figures are maximum planning limits, not normal-use density. To finish a bounded expected-workload model without inventing averages, request one consolidated user response covering:
-1. WBS expected/peak occupancy by nested level; proposed starting profile: 25% expected, 50% peak, 100% stress.
-2. Weekly progress-observation coverage for changed Tasks and Sub_Tasks; proposed expected planning factor: 10% of active items updated in a reporting week, with no automatic unchanged observations.
-3. Normal retained document versions and average file size; proposed sizing assumption: 3 versions/document at 2 MB average, while preserving the approved ceilings of 15 versions and 15 MB/version.
-4. Actual available Google Account storage headroom (Drive/Gmail/Photos combined); cannot be inferred from the nominal 15 GB allowance. Proposed PPCS allocation: no more than 70% of measured free headroom, reserving the remainder for account use, backups and safety.
-5. Daily activity/operation volume; proposed initial planning assumption: 10 daily active users, 5 logical operations per active user per workday, and 2 Operation_Events per operation, while retaining approved 5-year retention for the named tables.
-6. Permission to continue **design-only** comparison of Cloudflare Workers Free + D1 as the first alternative; this does not authorize account setup, resources, deployment, tests, billing or migration.
+The proposed expected-density and alternative-platform questionnaire is withdrawn. The user directed the programme to follow the MASTER PROMPT, use only Google Apps Script, Google Sheets and existing Google Drive capacity, and stop normal application operations when an applicable hard limit is reached. Do not ask the user to approve speculative occupancy percentages or alternative platforms as a prerequisite to following this policy. Approved workload maxima and retention rules remain unchanged; they are not a guarantee that every maximum can coexist within the spreadsheet ceiling. The capacity guard must prevent PPCS from continuing beyond actual safe Google capacity.
 
-These proposed values are sizing assumptions only and become binding only if the user accepts them. The approved maxima, retention, 20 concurrent-user assumption and zero-cost boundary remain unchanged.
+
+
+## 30. DEC-052 Google-only capacity stop policy (2026-12-21)
+
+PPCS remains on the MASTER PROMPT's Google-native stack only: Apps Script backend, Sheets database, Drive storage and GitHub Free source control. Alternative-platform research is withdrawn as an active direction. Operate within the actual available Google quotas and account storage; no paid services, billing, external database, hosting or storage provider.
+
+Keep the 70%/80%/90%/95%/100% independent alerts from DEC-050. When any applicable hard operating limit is reached, enter CAPACITY STOP: cease normal operations, reject new business transactions and all state-changing/background work, fail closed with a clear stop notification, and do not retry or partially continue after a quota-exceeded response. Only a minimal static stop/status message and safe read-only Administrator diagnostics/recovery may remain available where technically possible without using the exhausted resource. Resume only after the resource is verified below its safe threshold and the stop condition is cleared through an authorized process. Never delete data or shorten retention automatically to regain capacity. If preflight measurement is unavailable, report it as unmeasured and fail closed on the first actual quota/limit error. The 95% alert should provide advance warning; the final stop must not rely on writing an alert to an already-full resource.
+
+This is a binding design rule, not implementation/test evidence.
