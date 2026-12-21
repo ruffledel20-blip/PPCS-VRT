@@ -271,3 +271,12 @@ The trusted server adapter supplies the correct calendar version, holidays, effe
 **Schema boundary:** Tasks/Sub_Tasks currently store planned start/finish but no persisted `Planned_Duration`; Modules/Activities do not currently store planned date fields. The helper calculates duration and parent summaries in memory only. This work does not add or authorize stored columns. Resolve the persistence/derived-field design before integration. The helper does not implement calendar activation, schedule writes, authorization, concurrency locks, impact-confirmation workflow or audit history.
 
 **Node.js evidence:** `node poc/schedule-rules/ScheduleRules.test.js` is the offline test command. The 31 synthetic cases passed in the isolated Node.js test run during preparation. This is not Apps Script, Sheets, security, integration, concurrency, production or WP-09 live-test evidence.
+
+
+## 18. Schedule value persistence recommendation (2026-12-21)
+
+To avoid unnecessary database columns, the recommended implementation is to treat live `Planned_Duration` as a derived/transient value: users may enter a start plus duration (or finish plus duration), the server calculates the missing date, and the live Task/Sub_Task records retain the existing `Planned_Start` and `Planned_Finish` fields only. Duration is recalculated from the selected calendar version when displayed or used in calculations.
+
+Module and Activity schedule summaries should likewise be calculated from their immediate children when requested; do not add stored parent planned-date columns. The existing `Baseline_Items` snapshot already has `Planned_Duration`, so the approved baseline can retain the duration calculated at snapshot time together with its start/finish and exact calendar-version reference.
+
+This is an implementation recommendation, not a new user-approved business decision. Keep it as the no-schema-change approach unless later evidence demonstrates a necessary requirement for stored live duration or parent dates; any proposed column addition must first be reconciled and explicitly reviewed.
