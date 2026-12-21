@@ -291,8 +291,15 @@ Static checks completed: Code.gs parses as JavaScript in an isolated V8 syntax c
 **Evidence boundary:** static parsing and source review are not Apps Script runtime evidence. The POC has not been imported, deployed or executed. No dummy spreadsheet, Apps Script project, synthetic account or sharing change has been created. AC-56 and AC-57 remain Pending until an explicitly authorized synthetic run. This is WP-01 non-live feasibility work, not WP-09 live testing.
 
 
-## 20. POC test model updated for DEC-038 (2026-12-21)
+## 20. POC test model updated for DEC-038 and DEC-039 (2026-12-21)
 
-The dummy Sheets workbook test must now reproduce the user's clarified intended setting: **Anyone with the link — Editor**. The synthetic users should receive only the Web App URL; do not intentionally send them the dummy workbook URL as part of the normal-user scenario. Verify that a signed-in external Google account can authorize the Web App, that USER_ACCESSING execution obtains the actual visitor identity, and that the Web App can read/write the dummy workbook. Also test a control account without the workbook link permission and document the resulting denial. A separate deliberate direct-link check may confirm that possession of the dummy workbook URL grants direct Editor access; this is an expected consequence, not a defect.
+The dummy Sheets workbook test must reproduce the user's intended setting: **Anyone with the link — Editor**. Synthetic users A and B receive only the Web App URL during the normal application scenario. The test verifies that USER_ACCESSING execution obtains the actual visitor identity and that the server can open and write the dummy workbook.
+
+The test must distinguish two separate controls:
+
+1. **Google file sharing:** Anyone-with-the-link is a general file permission. It does not create a per-user workbook deny list. Do not expect an account to be denied by Google file sharing merely because the tester did not send that account the workbook URL. Record the actual SpreadsheetApp.openById result for the accessing user. A separate direct-link check records whether a person with the dummy workbook URL can edit directly and whether a resource key is required.
+2. **PPCS application authorization:** A server-side POC allowlist must permit accounts A and B and deny control account C before any workbook read/write function runs. This is the expected control-account denial. It demonstrates that application permission is checked by the server rather than inferred from the workbook's link-sharing permission or from hidden browser controls.
+
+The POC allowlist is a test-only stand-in. The production application must enforce active user status, Administrator-assigned feature/action permissions, project membership, record scope and workflow state from authoritative server-side data on every protected operation. Every callable server function that reads or changes protected data must apply these checks. Do not accept browser-supplied User_ID, role, permission, Project_ID or scope as authority.
 
 Do not apply this setting to the real PPCS database. No real sharing setting, deployment, production access or paid service is authorized. The user accepts the risk that a person who obtains the database URL can edit the workbook directly. Firebase and Cloudflare remain unapproved.
