@@ -65,3 +65,16 @@ The current ProgressConfigurationService.test.js harness contains **31 synthetic
 The service now classifies a terminal pre-write FAILED event before a matching PREPARED event. This matters when the PREPARED audit append persisted but returned an error: assignment writes have not yet begun, so a recorded FAILED event is terminal and must not be treated as a partially written assignment transaction.
 
 The 31 service cases were executed against the actual helper/service/test source in an isolated JavaScript runtime: **31/31 passed**. The companion resolver, write-planner and recovery-planner suites also passed **24/24, 34/34 and 23/23** respectively (112/112 total). This is not a Node CLI run; the Node command remains available for local reproduction. The tests use an in-memory fake repository only. No Google APIs, Sheets, Drive, OAuth, Apps Script deployment, production data or paid service is involved.
+
+## Audit-history integrity hardening (2026-12-21)
+
+The latest service harness contains **36 synthetic cases**. It now checks contradictory COMMITTED/FAILED events, duplicate commits, mismatched assignment/resource IDs, malformed request descriptors, malformed key-scoped PREPARED details, and conflicting key history.
+
+The latest isolated JavaScript run passed:
+- Service: **36/36**
+- Resolver: **24/24**
+- Write planner: **34/34**
+- Recovery planner: **23/23**
+- **Total: 117/117**
+
+This is not a Node CLI run, Apps Script execution, Google Sheets test, real repository adapter, concurrency test or deployment. The repository adapter must surface malformed PREPARED audit rows rather than silently omit them. No Google resource, production data or paid service was used.
