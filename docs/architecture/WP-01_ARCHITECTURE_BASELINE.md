@@ -219,32 +219,20 @@ See `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md`. Google 
 Neither Apps Script execution mode is approved: owner execution may not expose visitor email, while user execution runs under visitor authority and does not itself provide secure central owner-data access. ContentService is text-based; a bounded Base64 string via authenticated `google.script.run` is only a small-file transfer experiment. No document download architecture is approved until authentication, session revocation, server-side authorization, private Drive access and transfer behavior pass synthetic tests. AC-24, AC-25, AC-27 and AC-28 remain Pending.
 
 
-## Web App availability and database sharing preference (proposed; not approved for production)
+## Web App availability and database sharing model — DEC-038/DEC-039 (2026-12-21)
 
-The user prefers a Web App that can be opened by anyone with its link and is willing to set the Google Sheets database to **Anyone with the link — Editor**, without intentionally giving the spreadsheet link to application users. This is a distribution preference, not proof of identity or authorization.
+The user confirmed that the PPCS Web App URL is the normal user entry point and the Sheets database is intended to use **Anyone with the link — Editor**. The spreadsheet URL will not be intentionally distributed to application users. The user explicitly accepts that anyone who obtains the spreadsheet URL can directly view/edit the database outside PPCS. This is an accepted residual risk, not a technical security boundary.
 
-The design must distinguish:
-1. **Web App availability:** a visitor may open the application URL.
-2. **PPCS authentication:** the server must establish the visitor's verified identity before returning protected data.
-3. **PPCS authorization:** every read/write must be checked against current user status, project membership, feature/action permission and record scope.
-4. **Database sharing:** a link-editable spreadsheet creates a separate direct-access route for anyone who obtains its URL. Such a person can bypass application controls and alter data directly.
+The synthetic native identity POC used Apps Script Web App access ANYONE (signed-in Google accounts only) and execution USER_ACCESSING. Account B passed the identity checks and POC allowlist, then read/wrote the dummy workbook while it used Anyone-with-the-link Editor. Account C was denied by the POC allowlist. When the dummy workbook was changed to Restricted, B's rerun returned server-call-failed/write-call-failed; this is not a pass and does not establish Restricted workbook access. See docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md section 20.
 
-The spreadsheet URL must not be intentionally distributed to users or exposed in the UI, client-side source, responses or logs. However, URL secrecy is not a security boundary. The user preference is recorded for assessment; it is not an approval to change actual sharing settings or a production security acceptance. Keep the real database unchanged during WP-01. Any demonstration of the direct-edit consequence must use an isolated synthetic spreadsheet and must not incur cost.
+The operating boundaries are:
+1. The Web App URL is the user-facing entry point. The application entry access tested by the POC requires a signed-in Google account; anonymous access has not been selected or proven.
+2. The server obtains the effective user's identity through the Apps Script runtime context. A browser-supplied email or role is not identity proof.
+3. Every protected application operation must enforce current account status, project membership, Administrator-configured feature/action permission, record scope and workflow state server-side. Production session lifecycle and full enforcement belong to WP-02.
+4. The database's Anyone-with-the-link Editor permission is a separate direct-access route. Anyone who obtains the spreadsheet URL can bypass PPCS controls and edit the underlying workbook. The user accepts this residual risk; it must be disclosed and reflected in backup/integrity/recovery design.
+5. SetupDatabase.gs applies the link-Editor setting only to the marked development database it creates/manages. No real production database sharing setting was changed or authorized by the POC.
 
-This preference does not apply to Drive project documents. Drive files and folders remain private unless a separate, explicit design and authorization decision is approved.
-## Apps Script Web App access level — technical distinction (research update, 2026-12-21)
-
-Google's deployment configuration defines separate access and execution settings. The access setting has two materially different public-facing choices:
-- `ANYONE`: any logged-in Google user may open/run the Web App.
-- `ANYONE_ANONYMOUS`: any visitor may open/run the Web App, whether signed in to Google or not.
-
-The execution setting is separate:
-- `USER_DEPLOYING`: code executes with the deploying user's authority.
-- `USER_ACCESSING`: code executes with the visitor's authority.
-
-Neither access choice grants PPCS record permissions. The application must authenticate the visitor using a verified mechanism and authorize every protected operation server-side. In particular, do not use the Apps Script owner's effective identity as the visitor's identity, and do not assume `Session.getActiveUser().getEmail()` is available in an owner-executed external-user web app.
-
-**Open design point:** The user's "anyone with the link" preference does not yet establish whether the desired Web App entry gate is any logged-in Google user or anonymous visitors too. Preserve both as options for isolated feasibility assessment; do not select or deploy one by assumption. Any proof must use synthetic resources and existing free capacity only. No production deployment or sharing change is authorized.
+This database-sharing decision applies to Sheets only. Drive folders/files remain private. Under DEC-045, PPCS may display a specific external repository/document link to a Client only after server-side authorization for that link; the Client opens the destination directly and the destination's own authentication/file permissions remain applicable. No public Drive sharing or automatic destination ACL broadening is authorized.
 
 ## Initial scheduling conventions — DEC-033 (2026-12-21)
 
