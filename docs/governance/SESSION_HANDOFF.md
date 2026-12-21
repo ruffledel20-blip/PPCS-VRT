@@ -1406,3 +1406,12 @@ WP-01/G04 remains OPEN pending complete expected-density and storage-byte modell
 The capacity plan now also applies the approved 10 baseline versions/project (50 complete baselines) to the illustrative uniform WBS occupancy factors. The ten-table subtotal is 99,892 cells at 10%, 665,542 at 25%, 8,462,692 at 50%, 41,022,592 at 75%, and 127,223,992 at 100%. The 75% case exceeds the 20-million-cell Sheets limit before the other 36 tables, retained history and allocated grids are included. The 50% case is not a pass; omitted components remain unquantified. These are sensitivity calculations, not an expected-use forecast.
 
 The one-baseline sensitivity remains separately documented as a break-even view. Use the 10-baseline table as the primary sensitivity because 10 versions/project is the approved workload assumption. WP-01/G04 remains OPEN. No capacity test, account/resource creation, deployment, migration, production change, billing or paid service occurred.
+
+
+## 51. WP-01 document storage stress finding — 2026-12-21
+
+The current immutable document design creates a new Drive file for every revision. At 5 projects × 200 documents/project × 15 versions/document × 15 MB maximum/version, the conditional upper bound is approximately 225 GB. Even one 15 MB current file for each of 1,000 documents is approximately 15 GB. A standard personal Google Account has up to 15 GB shared across Drive, Gmail and Photos; actual PPCS headroom is unknown and is not reserved for PPCS. These are maximum-size stress calculations, not expected-use estimates.
+
+Cloudflare R2's free Standard allowance is 10 GB-month and overage is billed, so it does not resolve the maximum within the no-charge rule. No R2 or Drive resource was created or measured. The platform feasibility assessment section 12, capacity plan section 28 and cost register section 18 now record this issue.
+
+WP-01 still needs the typical/upper-percentile attachment size, normal retained version count, full-file-per-revision requirement, actual Drive free headroom and interpretation of the 15 MB cap. Do not silently reduce approved retention or size limits. WP01-G03/G04 remain OPEN; WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final live testing/acceptance. No paid service, billing, deployment or production change occurred.
