@@ -64,3 +64,8 @@ Apps Script quotas are account-dependent and changeable; Sheets API request quot
 Proposed design is recorded in `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`. Sheets holds metadata and audit events; Drive holds file content. Drive files must remain private, no public links or broad Client folder sharing are permitted, and every operation must be authorized server-side using verified identity, active project membership, per-user feature/action permission, confidentiality class and explicit Client_Visible status. Client remains view-only. Revisions are immutable version records. Server-mediated download/preview is not yet proven; if it cannot be made secure within existing free quotas, stop and present alternatives.
 
 These are proposed rules, not approved implementation. AC-27 has been added and remains Pending. No POC or live test has been performed.
+
+
+## WP-01 user database clarification (2026-12-21)
+
+The user database is confirmed as part of the PPCS design. The proposed model now separates: (1) Users for PPCS profile/account status; (2) User_Identities for verified external identity links, keyed by provider + stable provider subject; (3) User_Status_History for append-only account lifecycle events; (4) Project_Members for membership; and (5) User_Roles and User_Permission_Overrides for scoped access configuration. Project_Members must not duplicate Role_ID; membership and role assignments are separate. Email is contact/lookup information, never the permanent identity key or proof of sign-in. No passwords or identity/access tokens are stored. This is a schema clarification, not approval of an identity implementation; AC-24 remains Pending.
