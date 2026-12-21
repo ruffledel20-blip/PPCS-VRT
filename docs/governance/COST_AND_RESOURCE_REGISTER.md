@@ -92,17 +92,18 @@ Official references:
 The workload sizing and synthetic test plan is maintained in docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. Tests must use only existing free account capacity and synthetic data. Before creating any Cloud project, Apps Script deployment, Drive resources or other test resource, verify whether the action requires billing activation, a paid quota or a subscription. If cost is unclear or any charge may occur, stop and ask the user. No paid upgrade or quota increase is authorized. Test resource cleanup must be limited to resources created solely for the synthetic test.
 
 
-## 10. Web App and spreadsheet sharing preference — security and cost boundary
+## 10. Web App and spreadsheet sharing decision — security and cost boundary
 
-The user prefers the PPCS Web App to be accessible to anyone with its link and is willing to set the Sheets database to Anyone with the link — Editor without intentionally distributing the spreadsheet URL to application users. This is recorded as a design preference, not a change to actual settings or production approval.
+The user has confirmed (DEC-036) that all intended PPCS users may have direct Editor access to the shared Sheets database. This is an accepted design trade-off, not a change to actual sharing settings or production approval.
 
-- Public/link-accessible Web App availability must not be confused with authenticated user access.
-- A link-editable spreadsheet permits anyone who obtains its URL to directly edit the database and bypass PPCS controls. URL secrecy is not a security mechanism.
-- Do not change sharing on the real database during design or synthetic feasibility work.
-- Any synthetic test of the link-editable option requires a separate dummy spreadsheet and explicit user authorization before changing that test resource's sharing.
-- No paid service, billing activation, subscription or quota increase is authorized. If a required test or feature may incur a cost, stop and ask.
-- This spreadsheet preference does not apply to Drive document folders/files, which remain private pending separate validation.
-
+- The candidate Web App mode is execute as the accessing user, with each intended PPCS user authorizing the required Google scopes and accessing the workbook under their own Google account.
+- A spreadsheet Editor can directly view and change the workbook outside the Web App. This bypasses application permissions, validation, workflow rules, locks and application audit events. The database is not private from its Editors.
+- The decision applies to intended PPCS users; it does not itself authorize anonymous or unknown link-holders. Whether access will be granted to individually listed Google accounts or by an anyone-with-the-link Editor setting remains to be finalized.
+- No actual sharing setting has been changed. Do not alter the real database or distribute its URL without a separate explicit instruction.
+- This decision does not extend to Drive document folders/files, which remain subject to a separate access design.
+- Any synthetic test must use a separate dummy workbook and synthetic accounts. Confirm that no billing activation, paid service, paid quota or subscription is required; if cost is unclear, stop and ask.
+- The Web App may remain link-accessible, but entry-point access and database sharing are separate settings. The chosen access setting must not silently admit anonymous visitors if the user has not approved that scope.
+- No paid service, billing activation, subscription or quota increase is authorized.
 
 ## 11. Repository-only security probe cost boundary (2026-12-21)
 
