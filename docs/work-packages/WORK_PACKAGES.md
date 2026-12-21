@@ -276,3 +276,14 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Proposed boundary only: Worker verifies Google token and returns a cryptographically bound minimal assertion; Apps Script retains identity linking, authorization, sessions, Sheets and Drive access. No project/database/document data goes to Worker.
 - Added WP01-D26 / AC-53. Research complete; candidate not approved or deployed. No account, API key, Worker or external resource created. Explicit user authorization is required before setup.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 42. DEC-034 — User rejects external verifier; simplify security (2026-12-21)
+
+- User explicitly declined Cloudflare Workers Free and instructed that PPCS security should not be overcomplicated; basic security will suffice.
+- Cloudflare Workers and other external identity-verification infrastructure are not selected. Previous Cloudflare research is historical only.
+- Next work should focus on the simplest supported Google-native sign-in/access pattern, with straightforward server-side account, membership and feature/action permission checks.
+- Minimum protections remain mandatory: verified platform identity, active PPCS account, server-side project isolation and permissions, private central Sheets/Drive resources, input validation and audit history for important changes. Fail closed if identity or permission cannot be established.
+- Do not trust browser-supplied identity/role/project values or expose the central database to simplify access.
+- Added WP01-D27 / AC-54 to the WP-01 Exit Audit. Decision recording is complete; technical feasibility remains partial.
+- No external account/resource, deployment, production access, sharing change or paid service used. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
