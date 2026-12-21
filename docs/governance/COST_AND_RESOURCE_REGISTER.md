@@ -173,3 +173,14 @@ The WP-01 platform assessment screened Cloudflare Workers Free + D1, Supabase Fr
 The Cloudflare candidate is worth a bounded architecture comparison because it offers a server-side Worker and relational SQLite D1 batches, but its free CPU/storage/row quotas may constrain PPCS. D1's 7-day Time Travel window does not replace the approved 12-week manual backup-copy retention; independent SQL export and restore verification would be needed. The Workers Paid plan starts at $5/month and is expressly prohibited for this programme.
 
 No platform has been selected. Do not create accounts/resources, link billing, deploy, transfer data or run a test without separate explicit authorization and a confirmed $0 path. Official source URLs and detailed limitations are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md, section 11.
+
+
+## 18. Document storage upper-bound and free-headroom warning (2026-12-21)
+
+The approved maxima (1,000 documents, 15 retained versions/document, 15 MB maximum per attachment) imply up to 15,000 separate version files. The current document design creates a new Drive file per immutable revision. At 15 MB for every version, the conditional upper bound is approximately **225 GB**; even one 15 MB current file for each of 1,000 documents is approximately **15 GB**.
+
+A standard personal Google Account provides up to 15 GB shared among Drive, Gmail and Google Photos. The PPCS-available amount is unknown and not reserved for PPCS. At 15,000 version files, an average near 1 MB/version consumes the entire nominal allowance before existing account use, backups or headroom. These are stress calculations, not an expected-size forecast.
+
+Cloudflare R2's free Standard allowance is 10 GB-month and 1 million Class A / 10 million Class B operations; excess use is billed. It cannot support the 225 GB maximum within its free allowance and is not authorized unless a hard no-billing safeguard is demonstrated. Do not enable R2 or any pay-as-you-go resource under this programme.
+
+WP-01 must resolve average/upper-percentile attachment size, normal retained versions, full-file-per-revision requirement and actual Drive headroom before declaring document storage feasible. Preserve approved limits until the user decides otherwise.
