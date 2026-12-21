@@ -1119,3 +1119,8 @@ All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do 
 | WP01-G08 Formal exit | Not performed. | One final audit only after current-scope gates have evidence/disposition and user acceptance. |
 
 No gate is passed solely because a document or POC source file exists. No Google test resource or deployment is authorized by this status table.
+
+
+## DEC-044 carry-forward note (2026-12-21)
+
+Client is an external-user classification; all other roles are internal. One person may hold both only when explicitly authorized by an Administrator, with an audit record. This is a confirmed design requirement for WP-02 authorization implementation, not a WP-01 operational acceptance test. The WP-01 exit audit should verify that the decision is recorded and correctly assigned to WP-02, but must not require dual-role functionality to be implemented in WP-01.
