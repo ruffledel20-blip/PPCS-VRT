@@ -756,3 +756,6 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 **Approvals:** Source-only candidate design. No Google resource, API call, deployment, sharing change, production authorization or paid service was used or requested.
 
 **Exit decision:** WP-01 remains **OPEN**. No advancement to WP-02 is authorized. WP-09 remains the final integrated/live testing, verification and acceptance package.
+
+
+**D50/D51 audit note:** The candidate batch planner/classifier were checked against the current service audit-detail builder. The service records the lifecycle marker as `Stage`, not `State`; both candidate helpers were corrected to match. The 31/21/39 synthetic suites passed after correction (91/91 total).
