@@ -1068,3 +1068,7 @@ Documented actual initializer behavior: setup-owned development workbook creatio
 Documented omissions: no explicit maximum row/column grid sizing, data validation/dropdowns, formulas, filters, protected ranges or relational constraint enforcement. These must not be claimed as implemented. Low/expected/peak workload volumes remain TBD; no capacity claim is approved.
 
 Recorded as WP01-D64 and in the WP-01 Exit Audit template. Source review only; no Google resources, runtime, sharing changes, deployment, production data or paid services used. WP-01 remains OPEN; WP-02 gated; WP-09 reserved for final integrated/live validation and acceptance.
+
+## 20. WP-01 setup preview / partial-initialization review — 2026-12-21
+
+Reviewed `previewDatabaseSetup()`, `setupDatabase()`, `_initializePpcsWorksheets_()` and `verifyDatabaseSchema()` in SetupDatabase.gs. The preview is read-only. Actual initialization writes sequentially and is not atomic: a later header mismatch or service error can leave earlier missing tabs/headers created. Existing data rows are not cleared; corrected reruns are intended to resume. Setup must be followed by review of its result and `verifyDatabaseSchema()`. Record this as WP01-D65. A future migration runner needs full preflight before writes and explicit resumable recovery. Source review only; no workbook or runtime test. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
