@@ -276,3 +276,48 @@ Adapter requirements:
 - The current service can validate the envelope's structure and explicit completeness declaration; it cannot independently prove that a future adapter is truthful or that Google Sheets provides a transactionally consistent snapshot. Direct spreadsheet Editors can also alter rows outside the application lock. Those limits remain explicit blockers to connecting a real adapter.
 
 **Evidence:** ProgressConfigurationService.gs now rejects bare arrays and invalid/incomplete read envelopes at every repository read boundary. The service harness contains 39 cases; 39/39 passed in an isolated JavaScript runtime, including bare-array, incomplete-envelope and missing-attestation cases. This does not test an actual repository adapter, stale Google Sheets reads, pagination, Apps Script, Node CLI, concurrency or live data. No Google resource was created or accessed.
+
+
+## 17. Google Sheets API transaction and concurrency findings
+
+Official Google documentation was reviewed for the proposed Apps Script/Sheets repository adapter.
+
+### Confirmed platform behaviour
+
+- The Sheets API spreadsheets.batchUpdate validates all subrequests before applying them. If one subrequest is invalid, none of the batch is applied. Google describes the batch's updates as atomic.
+- Google also warns that because Sheets is collaborative, the final spreadsheet may not reflect exactly the caller's changes after completion; collaborator changes may alter the resulting state.
+- The standard REST spreadsheets.batchUpdate request body exposes requests, includeSpreadsheetInResponse, responseRanges, responseIncludeGridData and commentsViewMode. It does not expose a requiredRevisionId compare-and-swap field. Do not confuse the Google Docs API's WriteControl or the separately documented Sheets MCP server preview with the standard Sheets REST API.
+- Apps Script LockService.getScriptLock() can serialize sections of code executed by the same script. It does not lock the spreadsheet against edits made directly by spreadsheet collaborators.
+- Sheets API use is documented as having no additional cost, subject to per-minute quotas and request processing limits. The published limits currently include 300 read and 300 write requests per minute per project, and 60 per minute per user per project. Quotas are not a guarantee of application throughput.
+- Drive revision history is not a safe substitute for a row-level compare-and-swap mechanism: Google says revisions may be incomplete for frequently edited Google Sheets and older revisions may be omitted; editor revisions may also be merged.
+
+### Candidate safer write shape — not yet implemented
+
+If a future adapter is authorized and identity/data access is resolved, investigate using one Sheets API spreadsheets.batchUpdate request for the final state transition, combining:
+
+1. Update the prior assignment's Effective_To to the expected close date, if a prior row exists.
+2. Append the new assignment already in Active state.
+3. Append the matching PROGRESS_CONFIG_WRITE_COMMITTED audit event.
+
+The PREPARED event would still be written first as a separate durable pre-write record. The final three operations, when all in the same spreadsheet and same valid batch, would then be all-or-nothing as one API batch. A read-back would still be required after the batch. If the request outcome is ambiguous, the service must inspect the complete correlation history and assignment state; it must not blindly replay the batch.
+
+This is a technical candidate, not an approved change to the existing service or persistence protocol. It requires a dedicated pure request planner and synthetic tests before any adapter implementation. It also requires verifying the exact API request shapes for UpdateCellsRequest and AppendCellsRequest, sheet row mapping, and safe retry classification.
+
+### Remaining concurrency boundary
+
+A script lock coordinates PPCS script executions only. A spreadsheet Editor can change or insert rows outside that lock. The standard Sheets REST batch request has no documented revision precondition field, so the adapter cannot claim a database-style compare-and-swap against such edits. Google explicitly warns that collaborator changes can affect the resulting state. Because DEC-038/040 allow link-editor access to the database, this direct-edit bypass remains a known and accepted limitation of the user's chosen sharing model, not something the Web App can prevent.
+
+Therefore:
+- The future adapter may claim atomicity only for the subrequests in one Sheets API batch.
+- It may claim script-to-script serialization only while every PPCS writer uses the same script lock.
+- It must not claim protection from direct spreadsheet Editors, row insertions, manual edits, external scripts or other non-PPCS writers.
+- If safe row mapping cannot be established immediately before the batch, stop rather than write by stale row number.
+- No live adapter, Google resource, test workbook or API call was created or run during this review.
+
+**Official references reviewed:**
+- Sheets spreadsheets.batchUpdate: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate
+- Sheets API quotas and atomicity: https://developers.google.com/workspace/sheets/api/limits
+- Apps Script LockService: https://developers.google.com/apps-script/reference/lock/lock-service
+- Drive revision history limitations: https://developers.google.com/workspace/drive/api/guides/manage-revisions and https://developers.google.com/workspace/drive/api/guides/change-overview
+
+**Conclusion:** Google Sheets can support an atomic multi-operation batch for the final transition, but it does not provide the full isolation/conditional-write guarantees of a transactional database against direct collaborators. A constrained adapter is technically plausible for PPCS-controlled writes, but the accepted link-Editor sharing model means direct-editor interference remains possible. Keep the adapter disabled until the identity/data-access blocker is resolved and the user authorizes a zero-cost synthetic adapter design/test stage.
