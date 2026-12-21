@@ -977,3 +977,79 @@ Acceptance status: source inventory only. These gaps remain WP-01 design/impleme
 **Limitations:** these are pure candidate validators over caller-supplied arrays. The server service must load/re-read authoritative rows under lock. Project Manager membership does not confer action permission; authorization, organization context, persistence, audit and Google Sheets integration remain outstanding. No Apps Script or live database test was performed.
 
 **Audit conclusion:** WP01-D71 is complete for the pure Portfolio/Project candidate validation layer only. It does not close the full table service or pass the formal WP-01 exit audit. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+---
+
+## Programme-wide exit audit control — DEC-042 (applies to WP-01 and future WPs)
+
+Use this gate for every Work Package. Do not create a separate bespoke closure standard for each WP.
+
+### A. Scope baseline check
+
+- Approved WP scope/version:
+- In-scope deliverables:
+- Explicit exclusions:
+- Approved scope changes (reference and approval):
+- Out-of-scope items transferred to later WP/backlog:
+
+**Result:** PASS / FAIL
+
+### B. Mandatory acceptance criteria
+
+For each criterion record: ID, requirement, expected result, evidence reference, result (PASS/FAIL/NOT APPLICABLE), and reviewer note.
+
+- All mandatory criteria must PASS.
+- NOT APPLICABLE requires a documented reason and explicit approval.
+- A document or code file existing is not, by itself, proof that the required behavior works.
+
+**Result:** PASS / FAIL
+
+### C. Verification evidence
+
+Record source review, design review, isolated synthetic test results, test environment, test inputs, actual results and limitations. State clearly whether evidence is documentary, source-level, synthetic, Apps Script runtime, Google service integration or live production evidence.
+
+- Required WP-level non-live checks: PASS / FAIL
+- Final integrated/live tests: reserved for WP-09; do not run early.
+
+**Result:** PASS / FAIL
+
+### D. Defects, risks and carry-forward items
+
+For each unresolved item record severity, impact, acceptance-criterion impact, owner, destination WP/backlog, due stage and explicit disposition.
+
+- Any critical/high defect that prevents the WP fulfilling its purpose blocks closure.
+- Lower-severity items may be carried forward only when they do not invalidate a mandatory criterion and their ownership, destination and disposition are recorded.
+- No issue may be hidden by relabeling it as a future enhancement.
+
+**Result:** PASS / FAIL
+
+### E. Dependencies and handover
+
+Record required outputs for the next WP, interfaces, decisions, known limitations, unresolved dependencies and any assumptions the next WP must not make.
+
+**Result:** PASS / FAIL
+
+### F. Exit decision
+
+Choose exactly one:
+
+- **PASS / CLOSED:** every mandatory gate above passes; user accepts the audit; progression to the next WP is authorized.
+- **CONDITIONAL / OPEN:** bounded corrective work remains. Record only the exact correction and evidence required. The WP remains open and the next WP does not start.
+- **FAIL / OPEN:** a mandatory deliverable/criterion fails or a blocking critical/high issue remains. Record the affected criterion and targeted correction.
+
+Record:
+- Audit date and scope baseline:
+- Evidence reviewed:
+- Unresolved/carry-forward register:
+- Exit decision:
+- User acceptance:
+- Authorization to proceed:
+- Any approved exception/waiver and its impact:
+
+### Audit-cycle and reopening limit
+
+Each WP receives one planned completion review and one formal exit audit. A failed criterion triggers a targeted correction and targeted recheck; it does not restart the entire audit. Do not repeat accepted checks without new material evidence, a failed criterion or an approved scope change. After PASS/CLOSED, reopen only the affected deliverable/criterion when new material evidence demonstrates a critical defect, security issue or failed accepted requirement, or when the user approves a scope change. Record the reason and impact.
+
+### Current WP-01 application
+
+DEC-042 does not itself close WP-01. Reuse all existing WP01-Dxx source reviews and synthetic evidence. Do not repeat them merely to satisfy the new framework. Reclassify items that belong to WP-02 through WP-08 as handover/carry-forward entries, while retaining genuine foundation dependencies in WP-01. WP-01 remains OPEN until all mandatory WP-01 exit criteria are met and the user accepts a PASS audit. WP-02 remains gated; WP-09 remains the final integrated/live testing and acceptance stage.
