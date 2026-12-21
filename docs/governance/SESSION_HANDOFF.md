@@ -417,3 +417,14 @@ No application source files have been generated yet. Begin source-code work when
 - Business decision closed; application enforcement, concurrency-safe duplicate/cycle checks and synthetic cases DEP-07 to DEP-11 remain pending. No application test or live test was run.
 - Repository branch at start of this update: development head bb388c2a86daa6f8b54c6cc4120f5700a687ae8d; branch list remains development and inactive main. All programme edits were made only on development.
 - No Google resources, deployments, production data, sharing settings or paid services were used. WP-01 remains in progress; WP-02 remains gated by the formal WP-01 Exit Audit and acceptance; WP-09 remains the final integrated/live testing and acceptance stage.
+
+
+## 35. Dependency validator preparation — WP-01 (2026-12-21)
+
+- Repository was checked at session start: `development` head `38eb78d8a7d5ac221b189758b9e4131e2d787b05`; branch list was `development` and inactive `main`; no new commits existed since the previous checkpoint.
+- Corrected the stale `DATA_DICTIONARY.md` wording so the DEC-032 duplicate rule is recorded as confirmed, not proposed.
+- Added `DependencyRules.gs` as a pure validation helper and `poc/dependency-rules/DependencyRules.test.js` plus README. The helper checks endpoint eligibility/existence/scope, self and parent/descendant links, lag and relationship values, DEC-032 duplicate/update semantics, and dependency cycles.
+- Executed 21 synthetic in-memory cases against the helper source in an isolated JavaScript runtime: **21/21 passed**. The test did not run in Apps Script, did not use Sheets/Drive, and is not a live or integration test.
+- Added Section 15 to the scheduling design and WP01-D20 / AC-47 to the WP-01 Exit Audit. Updated Work Package tracking.
+- Integration blockers remain: verified identity, server-side authorization, authoritative endpoint loading, concurrency-safe read/validate/write, audit-event persistence, schedule date calculations and project-calendar lag application. The helper is not a Web App endpoint and must not trust browser-supplied endpoint metadata.
+- No Google resource, deployment, production data, sharing-setting change or paid service was used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
