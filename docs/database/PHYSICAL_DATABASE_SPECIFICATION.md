@@ -163,7 +163,7 @@ The sharing automation is implemented in SetupDatabase.gs for the development da
 
 The current `SetupDatabase.gs` implementation was compared with this specification and the ordered physical column register. The result is a source-level behavior inventory, not evidence from a running Google Sheets workbook.
 
-**Schema agreement:** all 46 table names and every ordered header match between `PPCS_TABLE_HEADERS` and `PHYSICAL_COLUMN_REGISTER.md`. The initializer contains 446 header columns in total. The earlier 444-column statements in this specification and the register summary were stale and have been corrected. No table/header change was required.
+**Schema agreement:** all 46 table names and every ordered header match between `PPCS_TABLE_HEADERS` and `PHYSICAL_COLUMN_REGISTER.md`. The initializer contains 465 header columns in total. The earlier 444-column statements in this specification and the register summary were stale and have been corrected. No table/header change was required.
 
 **What the initializer currently does:**
 - Creates a new spreadsheet only when `PPCS_DATABASE_ID` is not already stored; it applies a development marker and stores the ID/schema version so an interrupted setup can be resumed.
@@ -197,3 +197,8 @@ This partial-progress behavior is a known setup limitation, not an atomic migrat
 ## 13. DEC-051 baseline dependency snapshot extension (2026-12-21)
 
 The physical design adds the Baseline_Dependencies worksheet with ten ordered columns. Each approved baseline captures every active dependency, including source dependency ID, typed endpoints, relationship type and non-negative lag. Both endpoints must resolve to items captured in the same baseline. Snapshot rows are immutable and are not changed by later live dependency edits/removal. This is a design addition only; do not migrate an existing workbook or run SetupDatabase without a separately authorized backup-first plan.
+
+
+## 14. Current canonical inventory correction (2026-12-21)
+
+The controlling physical inventory is 46 tables and 465 ordered columns, including the DEC-051 Baseline_Dependencies worksheet. Any earlier 44-table / 444-column or 44-table / 446-column count in historical reconciliation notes describes a prior schema snapshot and is superseded. The current SetupDatabase.gs initializer, PHYSICAL_COLUMN_REGISTER.md and database setup regression check agree on 46 tables / 465 columns.
