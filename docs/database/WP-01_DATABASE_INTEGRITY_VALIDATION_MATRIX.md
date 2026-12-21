@@ -2,7 +2,7 @@
 
 **Status:** WP-01 design work in progress — source-derived inventory; not approved as a complete implementation specification.  
 **Date:** 2026-12-21  
-**Scope:** All 44 physical tables in `PHYSICAL_COLUMN_REGISTER.md` and `SetupDatabase.gs`.  
+**Scope:** All 45 physical tables in `PHYSICAL_COLUMN_REGISTER.md` and `SetupDatabase.gs` (455 ordered columns).  
 **Evidence boundary:** Repository source and design-document review only. No Google Sheets workbook, Apps Script runtime, deployment, production data, or paid service was used.
 
 ## 1. Purpose and interpretation
@@ -29,7 +29,7 @@ All create/update services must use trusted server-loaded records, derive projec
 | `ProgressRules.gs` | Pure duration, quantity, manual percentage and weighted calculation rules | Trusted inputs, observation workflow, configuration selection, persistence and audit |
 | `ProgressConfigurationRules.gs`, `ProgressConfigurationWriteRules.gs`, `ProgressConfigurationService.gs` | Scope/formula resolution, effective-date selection, assignment planning/versioning and adapter-driven service contracts | Production Sheets adapter and live Apps Script/runtime/concurrency proof |
 
-No complete 44-table Sheets-backed integrity service currently exists in the repository. A pure helper is not a substitute for a complete server operation.
+No complete 45-table Sheets-backed integrity service currently exists in the repository. A pure helper is not a substitute for a complete server operation.
 
 ## 3. Table-by-table integrity inventory
 
@@ -39,6 +39,7 @@ No complete 44-table Sheets-backed integrity service currently exists in the rep
 |---|---|---|---|---|
 | Users | `User_ID` | Unique immutable ID. `Created_By` / `Updated_By` are optional server-managed actor fields. | Display_Name non-empty; Account_Status in Pending/Active/Suspended/Disabled; timestamps server-generated; Email is conditional contact data, not identity proof. | **Partial —** `UserMembershipFieldRules.gs` validates all eight documented fields/types/status values; `UserMembershipReferenceRules.gs` checks duplicate IDs and immutable create/update ID context. Email syntax/normalization and uniqueness are not inferred. Actor-reference enforcement, account-status transitions/history and sign-in denial remain outside this WP-01 helper. |
 | User_Identities | `User_Identity_ID` | User_ID → Users; composite unique Identity_Provider + Provider_Subject. | Provider subject must be verified and stable; Email_Verified reflects server-verified claim; Revoked_At and Revoked_By are required when Identity_Status is Revoked; never link by email match alone. | **Missing.** Test unknown user, duplicate provider subject, same email/different subject, unverified claim, active/revoked lifecycle, missing revocation timestamp/actor and attempted re-link without authorized re-authentication. |
+| Auth_Sessions | `Session_ID` | User_ID → Users; Token_Hash unique; multiple active sessions per user explicitly permitted. | Status Active/Revoked/Expired; Created_At and Expires_At server-generated; initial absolute lifetime eight hours; Revoked_At/Reason set on revocation; raw token never stored; last-seen writes throttled. | **Design only — WP-02.** Test concurrent sessions, unique token hashes, expiry, current-session logout, individual/all-session revocation, account suspension/disablement, unknown token, immutable history and secret redaction. |
 | User_Status_History | `Status_Event_ID` | User_ID → Users; Changed_By → verified user or controlled system actor. | Append-only; Previous_Status may be blank only for initial provisioning; New_Status must be a supported account status; Reason required; timestamps server-generated. | **Missing.** Test initial event, valid transition, invalid status, missing reason, wrong actor, duplicate event ID, mutation/deletion rejection and status change blocks later requests. |
 | Roles | `Role_ID` | Role_ID unique; Role_Name unique. | Role_Name is free text for custom templates; built-in/system roles protected from accidental removal; Status Active/Inactive. | **Missing.** Test duplicate Role_Name, empty name/description, invalid status, custom role accepted, protected system role cannot be removed or weakened through ordinary administration. |
 | Role_Permissions | `Role_Permission_ID` | Role_ID → active Roles; Permission_ID → Permission_Catalog. | Scope in Global/Portfolio/Project/Own_Record; Status Active/Inactive. | **Missing.** Test missing/inactive role, unknown permission, invalid scope, duplicate active role-permission-scope grant (composite uniqueness still needs an explicit decision), and inactive grant no longer applies. |
@@ -157,7 +158,7 @@ The following must be resolved before the relevant validators can be finalized:
 
 ## 7. Work package status
 
-This matrix establishes the initial design inventory across 44 physical tables. It does **not** mean all detailed rules are approved or implemented. Current helpers cover only a subset of pure rules; the missing server-side services remain implementation work. Type/length/precision review, unresolved business decisions, synthetic test execution, Apps Script adapter, concurrency evidence, capacity/recovery evidence and identity/document feasibility remain open.
+This matrix establishes the design inventory across 45 physical tables (455 ordered columns). It does **not** mean all detailed rules are approved or implemented. Current helpers cover only a subset of pure rules; the missing server-side services remain implementation work. Type/length/precision review, unresolved business decisions, synthetic test execution, Apps Script adapter, concurrency evidence, capacity/recovery evidence and identity/document feasibility remain open.
 
 **WP-01 remains OPEN. WP-02 remains gated until WP-01's formal exit audit is completed and accepted. WP-09 remains reserved for final integrated/live testing, verification and acceptance.**
 
@@ -214,6 +215,6 @@ Added `UserMembershipFieldRules.gs` and `UserMembershipReferenceRules.gs`, with 
 **WP-01 boundary:** this tranche closes only the foundational Users/Project_Members field and candidate-integrity helpers. User identity proof, account lifecycle transitions, project membership administration, role assignments and permission enforcement remain outside these helpers and are handled under the relevant later-WP scope. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
 
 
-## 12. DEC-042 scope boundary for the 44-table integrity inventory
+## 12. DEC-042 scope boundary for the 45-table integrity inventory
 
-This matrix remains a complete inventory across the 44 physical tables, but not every workflow in it is a WP-01 deliverable. WP-01 closes the canonical schema, table relationships, foundational field/reference/ID integrity and platform feasibility. Authentication/permission enforcement belongs to WP-02; portfolio/project business operations to WP-03; WBS/dependency/scheduling operations to WP-04; progress calculations/configuration to WP-05; project-control workflows to WP-06; finance workflows to WP-07; and governance/reporting workflows to WP-08. The table inventory is retained as a forward implementation map. Do not treat every row marked Missing/Partial as a WP-01 blocker.
+This matrix remains a complete inventory across the 45 physical tables, but not every workflow in it is a WP-01 deliverable. WP-01 closes the canonical schema, table relationships, foundational field/reference/ID integrity and platform feasibility. Authentication/permission enforcement belongs to WP-02; portfolio/project business operations to WP-03; WBS/dependency/scheduling operations to WP-04; progress calculations/configuration to WP-05; project-control workflows to WP-06; finance workflows to WP-07; and governance/reporting workflows to WP-08. The table inventory is retained as a forward implementation map. Do not treat every row marked Missing/Partial as a WP-01 blocker.
