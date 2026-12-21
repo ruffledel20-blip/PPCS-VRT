@@ -69,7 +69,7 @@ See `docs/governance/USER_DESIGN_DECISIONS_2026-12-21.md` for the full decision 
 
 ## Current status
 
-The repository has been initialized. Architecture and database design are in progress. No application deployment or production data changes have been made.
+The repository contains the reconciled 46-table / 465-column database foundation and source-only setup initializer. The user-run synthetic native identity/shared-Sheets POC supports the selected Anyone-with-link Editor model; production session lifecycle and full permission enforcement remain WP-02 work. No PPCS production deployment or production data changes have been made.
 
 
 ## Calendar and scheduling design
@@ -99,7 +99,7 @@ The WP-01 database schema and data dictionary are undergoing canonical reconcili
 
 ## Initial source code — database foundation
 
-`SetupDatabase.gs` provides `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` for the current 44-table / 446-column development database layout. The initializer creates a separate development spreadsheet only when the user manually runs it, stores its ID in Script Properties, preserves existing rows and unexpected tabs, and stops on header mismatches. In accordance with DEC-040, it is designed to configure and verify **Anyone with the link — Editor** on the specifically marked development spreadsheet only. It does not deploy the Web App, add sample data, change Drive document/folder sharing or access production records.
+`SetupDatabase.gs` provides `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` for the current 46-table / 465-column development database layout. The initializer creates a separate development spreadsheet only when the user manually runs it, stores its ID in Script Properties, preserves existing rows and unexpected tabs, and stops on header mismatches. In accordance with DEC-040, it is designed to configure and verify **Anyone with the link — Editor** on the specifically marked development spreadsheet only. It does not deploy the Web App, add sample data, change Drive document/folder sharing or access production records.
 
 **Status:** source prepared in the `development` branch; not executed in Apps Script. No Google spreadsheet or other Google resource has been created by this repository change. An older 444-column workbook must not be passed to the revised initializer until the approved backup-first migration is completed. The database schema remains a WP-01 draft and must not be used as a production database.
 
