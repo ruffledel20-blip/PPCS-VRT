@@ -23,10 +23,10 @@ The schema's abbreviated “key fields” lists are summaries, not complete phys
 | ID | Area | Finding | Action / status |
 |---|---|---|---|
 | DBR-01 | Role templates | The original schema described a fixed set of five roles and the data dictionary constrained Role_Name to those five values. This conflicted with Administrator-configurable feature/action access and reusable role templates. | Corrected in the schema and data dictionary: Roles now represents reusable templates, built-in defaults are retained, and Administrator-managed custom templates are allowed. Individual permissions and user overrides remain the actual configurable controls. |
-| DBR-02 | Portfolio ownership | The schema summary places Portfolio_ID on Projects, while the detailed Projects dictionary treats portfolio assignment as a design decision/conditional field. | Open. Confirm whether every project must belong to exactly one portfolio, or whether unassigned projects are permitted. Do not infer from the abbreviated schema. |
+| DBR-02 | Portfolio ownership | The initial schema/dictionary conflicted on whether Portfolio_ID was mandatory. | **Resolved by DEC-027:** every Project belongs to exactly one Portfolio; `Projects.Portfolio_ID` is mandatory and must reference an existing Portfolio in the same organization. Schema and detailed dictionary now agree. |
 | DBR-03 | Progress fields | The WBS schema summary lists Weight on hierarchy entities, while the detailed dictionary makes Weight conditional and the progress framework requires weights only for selected manual-weighted roll-ups or an explicitly chosen weighting basis. | Consistent when interpreted together: Weight is not universally required. Retain the conditional rule; do not add a competing Progress field to WBS records. |
-| DBR-04 | Calendar versioning | The schema summary lists Effective_From and Calendar_Status; the scheduling design also requires controlled effective history and immutable calendar versions. | Partially aligned. Confirm whether Effective_To is required as a stored field or whether immutable versions plus status/history fully represent effective periods. |
-| DBR-05 | Baseline approvals | Baseline_Approvals stores events, while baseline approver authority and separation-of-duties rules remain subject to reconciliation with Project Lead approval permissions. | Open. No approver role or self-approval exception is finalized here. |
+| DBR-04 | Calendar versioning | The original summary omitted explicit end-date treatment. | **Resolved by DEC-028:** inclusive `Effective_From` and `Effective_To`; blank end only for the current open-ended version; no overlapping periods; each schedule/baseline retains the exact calendar version used. |
+| DBR-05 | Baseline approvals | Baseline_Approvals stores append-only events and the original rule did not settle self-approval. | **Resolved by DEC-029:** independent second-person approval is not mandatory; the submitter may approve only with explicit project-scoped Approve Baseline permission while the baseline is Submitted. Actor and timestamp remain audited. |
 | DBR-06 | Document register | Project-controls dictionary contains a legacy compact Project_Documents reference but explicitly says it is superseded by the canonical document/version/access-event model in the core data dictionary and security design. | Consistent only if the superseded definition is not implemented. Use one canonical document register and immutable versions; keep Drive private and delivery feasibility gated. |
 | DBR-07 | Operation journal | The schema and core dictionary both define Operation_Journal and append-only Operation_Events, with idempotency and recovery safeguards. | Consistent at design level. Multi-sheet atomicity is not provided; isolated interruption/recovery evidence remains pending. |
 
@@ -53,13 +53,10 @@ The Project is the root record; it is not a separate WBS table. Each child must 
 
 ## 5. Items still required before WP-01 exit
 
-1. Resolve DBR-02 portfolio assignment cardinality.
-2. Resolve DBR-04 calendar effective-period representation.
-3. Resolve DBR-05 baseline approver authority and self-approval/separation of duties.
-4. Produce final physical table/column specification from the detailed dictionaries, including data types, unique constraints, indexes/lookup strategy, required/conditional rules, retention and migration treatment.
-5. Reconcile all entity relationship cardinalities and cascade/archive behavior.
-6. Complete synthetic identity, document isolation, capacity/concurrency and operation-recovery feasibility evidence.
-7. Complete the formal WP-01 Exit Audit and obtain user acceptance.
+1. Reconcile the physical specification against all detailed dictionary fields and resolve remaining uniqueness/effective-period/idempotency questions.
+2. Complete field-by-field type/length/precision and serialized snapshot limits review.
+3. Complete synthetic identity, CSRF/session, authorization, private document delivery, capacity/concurrency and operation-recovery feasibility evidence.
+4. Complete the formal WP-01 Exit Audit and obtain user acceptance.
 
 ## 6. Evidence boundary
 
@@ -85,3 +82,33 @@ The mapping is deliberately a draft, not an implementation-ready schema. Outstan
 ## 9. Consolidated physical column register (2026-12-21)
 
 Created `docs/database/PHYSICAL_COLUMN_REGISTER.md` from the two canonical data dictionaries. It covers 44 tables, 438 logical field rows and 442 separate physical columns after expanding grouped pairs such as Created_By/Created_At into individual columns. Each physical column has an order, field name, source type, required flag and source validation rule. The register is an implementation aid, not approval of any source rule still marked Proposed or open. Safe maximum lengths, numeric precision, JSON/snapshot storage limits, retention and some polymorphic validations still require review.
+
+
+## 10. Relationship and integrity review — current pass (2026-12-21)
+
+The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Section 4 of `DATABASE_SCHEMA.md` were compared with the physical sheet registry. The relationship model is directionally consistent for the following areas:
+
+- Portfolio → Project: mandatory one-to-many ownership, exactly one Portfolio per Project (DEC-027).
+- Project → Module → Activity → Task → Sub-Task: each child has one immediate parent; the full chain must resolve to the same Project. Reparenting is controlled and cannot rewrite approved baseline snapshots.
+- Project membership and role assignment: membership and role records remain separate; project-scoped role assignment requires active membership in that exact project.
+- Scoped and polymorphic references: resolve the declared type to an allowlisted table, verify the record exists, and verify the same project/portfolio scope; browser-provided type or ID is not trusted.
+- Calendar and baseline versions: calendar periods do not overlap; baseline items and approval events belong to one baseline/project; snapshots remain historical after source archival.
+- Dependencies: typed endpoints must exist, be eligible schedule entities, be in the same project and not be identical; cycle and ancestor/descendant checks apply. Duplicate-edge and reverse-edge policy remains open.
+- Progress: observations and calculations resolve to the exact entity/project; source observation links are same-entity/project/date where applicable; calculation snapshots are immutable.
+- Documents, deliverables, finance and operations: versions/reviews/events belong to their owning parent; adjustments reference an Actual in the same project/currency; operation events reference the matching operation; Drive IDs remain private locators.
+- Audit/history: retain historical actor/target IDs; no cascade deletion of audit, approval, observation, calculation, document-version or access-event history.
+
+### Unresolved relationship/key rules — do not infer
+
+1. `Project_Code` is required, but the uniqueness scope (organization-wide or portfolio-wide) is not explicitly approved. The physical specification now avoids enforcing either scope pending confirmation.
+2. WBS `Sequence_No` is non-negative and controls ordering; uniqueness among siblings is not explicitly defined.
+3. `User_Roles`, `User_Permission_Overrides` and `Progress_Method_Assignments` need complete effective-period overlap and precedence rules.
+4. Dependency duplicate and reverse-direction equivalence rules remain open, independently of self-link/cycle rejection.
+5. `Operation_Journal` idempotency uniqueness needs its exact composite key and same-key/different-intent behavior translated into enforceable columns.
+6. Retention periods and permanent-destruction eligibility remain open; no automatic deletion is assumed.
+
+### Defect found and corrected
+
+The original Section 2 and Section 5 of this register still described DEC-027, DEC-028 and DEC-029 as open even though the later decision section recorded them as confirmed. Those stale statements have been replaced with resolved status and the remaining exit blockers. The cross-table relationship table in `DATA_DICTIONARY.md` also contained a literal escaped line break before the audit/history row; it has been corrected to a real table row separator.
+
+**Evidence boundary:** this is a documentary source review only. No Sheets workbook, migration, application source, automated validation, synthetic test or live test was created or run.
