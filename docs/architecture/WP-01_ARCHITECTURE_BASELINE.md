@@ -205,3 +205,8 @@ Google Sheets remains a candidate data store only. Its current 20-million-cell s
 ## 15. Workload sizing and synthetic capacity evidence
 
 The workload model and test sequence are defined in docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. Low, expected and peak workload values must be explicitly supplied or approved; do not infer supported user/project/record limits from Google's published product ceilings. Row/cell estimates must use the canonical schema and include retained history, audit, approval, backup, document-version and operation-recovery records. Capacity evidence must be collected in a separate synthetic Apps Script project, spreadsheet and Drive folder. No such test has yet been run. AC-32 remains Pending.
+
+
+## 16. Multi-step operation journal
+
+The proposed Operation_Journal and append-only Operation_Events tables support idempotency, detection of partial multi-sheet operations and controlled recovery. They do not provide database transaction atomicity. Every operation must use server-allowlisted operation and step codes, server-verified actor/scope, unique idempotency keys, post-write validation and explicit recovery states. A completed operation must not be applied again; conflicting intent under the same key is rejected. Recovery must be idempotent and must not overwrite newer unrelated changes. See DATABASE_SCHEMA.md and DATA_DICTIONARY.md. AC-33 remains Pending until isolated synthetic interruption/retry/recovery evidence exists.
