@@ -536,3 +536,31 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - The persistence contract is a design deliverable only; no service or Google Sheets integration has been implemented.
 - Native identity feasibility, server-side permission catalogue finalization, data-access architecture, runtime integration, locking/recovery verification and other WP-01 criteria remain open.
 - No Work Package transition is authorized. WP-02 remains gated; WP-09 remains the final live testing, verification and acceptance package.
+
+
+
+## WP01-D43 / AC-70 — Staged write recovery decision helper (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D43 | Prepare a pure recovery planner for interrupted progress configuration writes | `ProgressConfigurationRecoveryRules.gs`; `poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js` | Complete — source prepared |
+| AC-70 | Verify Draft/prior unchanged, Draft/prior closed, Active/prior closed, missing/duplicate rows, unexpected values, audit terminal states, correlation mismatch, overlap and fail-closed handling | 22 synthetic cases executed in isolated JavaScript runtime; 22/22 passed; syntax parsed | Partial — no Node CLI, Apps Script, Sheets or actual recovery execution |
+
+**AC-70 evidence boundary:** The helper only classifies a fresh trusted snapshot. It never writes, changes statuses, closes a prior period, appends audit rows or acquires a lock. The server service must execute a returned action only after fresh reads while holding the script lock.
+
+## WP01-D44 / AC-71 — Progress configuration permission definition (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D44 | Define a dedicated permission pair for changing progress method assignments | `Feature_Code=PROGRESS` paired with `Action_Code=CONFIGURE`; one active Permission_Catalog pair | Complete — design definition |
+| AC-71 | Keep configuration authority separate from ordinary progress view/edit/submit and enforce Project scope/membership | Administrator permission model and persistence contract updated; Permission_ID must be resolved from the actual catalogue row | Partial — no catalogue records or runtime authorization implemented |
+
+**AC-71 evidence boundary:** This is a proposed catalogue definition for WP-02. No database permission records were inserted or modified.
+
+## WP-01 exit gate status after this work
+
+- WP-01 remains **in progress** and is not approved for closure.
+- The recovery helper is isolated synthetic evidence only; it is not a persistence or recovery service.
+- The permission pair is defined but not inserted or evaluated by a running application.
+- Identity feasibility, data access, permission catalogue implementation, server integration, locking, staged writes and runtime verification remain open.
+- WP-02 remains gated; WP-09 remains reserved for final integrated/live testing, verification and acceptance.
