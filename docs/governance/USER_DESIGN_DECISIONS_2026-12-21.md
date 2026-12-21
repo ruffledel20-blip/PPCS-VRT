@@ -75,3 +75,9 @@ These requirements have been recorded from the user's direction on 2026-12-21. T
 Clients are external users. All other PPCS roles are internal organizational users. A person is not both by default. The same person may hold both classifications under one PPCS account only if an Administrator explicitly authorizes it. The exception must be auditable and must not automatically broaden access: portfolio/project scope, membership, feature/action permissions, Client-facing restrictions and server-side authorization continue to apply. Email matching or identity-provider claims alone do not authorize dual classification.
 
 This is a confirmed design decision, not an implemented or tested control.
+
+## 7. Client document access boundary (DEC-045)
+
+Clients must access authorized documents only through the PPCS Web App. Do not provide direct Google Drive links or direct Drive Viewer permissions. Source files and folders remain private. Each document request must be authenticated and authorized server-side against current account status, project scope/membership, feature/action permission, Client visibility and document version state. The server must mediate the content response and must not expose a reusable Drive URL or owner credentials.
+
+This is a confirmed product/security requirement. Technical feasibility within existing free Apps Script/Google capabilities remains unproven; if it cannot be achieved securely at no additional cost, defer document access or return the architecture for a decision rather than weakening the requirement. DEC-045 does not authorize resource creation, deployment, production changes or live testing.
