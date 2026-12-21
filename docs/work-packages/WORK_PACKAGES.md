@@ -244,7 +244,7 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 ## 38. DEC-031 WBS sequence helper preparation (2026-12-21)
 
 - Added `WbsSequenceRules.gs` for sibling-scoped create/update validation across Modules, Activities, Tasks and Sub_Tasks, and a complete reorder planner that preserves IDs and approved baseline snapshots.
-- Added `poc/wbs-sequence/WbsSequenceRules.test.js` and README. **30/30** synthetic cases passed in an isolated JavaScript runtime using the fetched repository source; this was not Node.js or Apps Script.
+- Added `poc/wbs-sequence/WbsSequenceRules.test.js` and README. **31/31** synthetic cases passed in an isolated JavaScript runtime using the fetched repository source; this was not Node.js or Apps Script.
 - The helper is pure and does not read/write Sheets, authorize actors, lock concurrent updates, persist reorder operations or append audit history. A trusted service must re-read authoritative siblings under a lock and use a safe write/recovery strategy.
 - DEC-031 remains confirmed as a business rule; implementation integration and concurrency/recovery evidence remain pending.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No Google resources, deployment, production data, sharing changes or paid services used.
