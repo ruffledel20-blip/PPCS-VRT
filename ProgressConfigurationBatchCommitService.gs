@@ -54,13 +54,27 @@ function _ppcsAtomicCommitPreparedValid_(input) {
       event.Correlation_ID !== input.correlationId) return false;
   try {
     var details = JSON.parse(event.Safe_Details);
-    return details && details.Stage === 'PREPARED' &&
-      details.Request_Descriptor === input.requestDescriptor &&
-      details.Transaction &&
-      details.Transaction.Correlation_ID === input.correlationId &&
-      details.Transaction.Actor_User_ID === input.actorUserId &&
-      details.Transaction.New_Assignment &&
-      details.Transaction.New_Assignment.Assignment_ID === input.transaction.New_Assignment.Assignment_ID;
+    var saved = details && details.Transaction;
+    if (!details || details.Stage !== 'PREPARED' ||
+        details.Request_Descriptor !== input.requestDescriptor || !saved ||
+        saved.Correlation_ID !== input.correlationId ||
+        saved.Actor_User_ID !== input.actorUserId ||
+        !saved.New_Assignment || !input.transaction.New_Assignment ||
+        !_ppcsBatchRecoveryAssignmentMatches_(saved.New_Assignment, input.transaction.New_Assignment)) {
+      return false;
+    }
+    var priorFields = [
+      'Prior_Assignment_ID',
+      'Expected_Prior_Effective_To',
+      'Prior_Close_Effective_To'
+    ];
+    for (var i = 0; i < priorFields.length; i++) {
+      var key = priorFields[i];
+      var savedValue = saved[key] === null || saved[key] === undefined ? '' : saved[key];
+      var suppliedValue = input.transaction[key] === null || input.transaction[key] === undefined ? '' : input.transaction[key];
+      if (savedValue !== suppliedValue) return false;
+    }
+    return true;
   } catch (ignore) { return false; }
 }
 
@@ -182,7 +196,13 @@ function executePpcsProgressConfigurationAtomicCommit(input, ports) {
       { Assignment_ID: tx.New_Assignment.Assignment_ID, batchError: batchError });
   }
 
-  if (batchError || outcome.action === 'NOT_APPLIED') {
+  if (outcome.action === 'MANUAL_REVIEW') {
+    return _ppcsAtomicCommitResult_('MANUAL_REVIEW',
+      'The authoritative read-back contains conflicting or partial evidence.',
+      { batchError: batchError, recovery: outcome });
+  }
+
+  if (outcome.action === 'NOT_APPLIED') {
     var existingMarkers = auditRead.rows.filter(function(event) {
       return event && event.Correlation_ID === input.correlationId &&
         event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
@@ -200,6 +220,6 @@ function executePpcsProgressConfigurationAtomicCommit(input, ports) {
   }
 
   return _ppcsAtomicCommitResult_('MANUAL_REVIEW',
-    'The authoritative read-back contains conflicting or partial evidence.',
-    { recovery: outcome });
+    'The authoritative read-back returned an unrecognized outcome.',
+    { batchError: batchError, recovery: outcome });
 }
