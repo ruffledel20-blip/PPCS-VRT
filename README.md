@@ -90,3 +90,8 @@ The proposed Apps Script/Sheets/Drive architecture remains subject to external i
 ## User and permission database
 
 The proposed database separates PPCS user profiles, verified external identity links, account status history, project membership, role assignments and per-user feature/action overrides. Email is contact information, not the permanent identity key. Project membership is separate from role assignment. The detailed model is documented in `docs/database/DATABASE_SCHEMA.md` and `docs/database/DATA_DICTIONARY.md`; secure external identity and session revocation remain unproven.
+
+
+## Database design reconciliation
+
+The WP-01 database schema and data dictionary are undergoing canonical reconciliation before source-code implementation. Duplicate document and progress-history definitions have been retired in favor of versioned document records and progress observation/calculation history. Calendar versions, whole-working-day dependency lag and Administrator-configurable permission entities are being aligned across the schema and supporting design documents. See `docs/database/DATABASE_SCHEMA.md` and `docs/database/DATA_DICTIONARY.md`. AC-30 remains pending.
