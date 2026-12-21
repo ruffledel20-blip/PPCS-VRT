@@ -82,3 +82,16 @@ The committed synthetic harness contains 39 cases covering valid/invalid records
 The next step is to define approved operation-specific field specifications for foundational tables, starting with Portfolios and Projects, then user profiles and project membership. Add FK/scope validators separately and connect them only after their server-side data-loading and authorization contracts are defined.
 
 WP-01 remains OPEN. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing and acceptance.
+
+
+## 8. Initial Portfolio and Project field specifications
+
+Added `PortfolioProjectFieldRules.gs` with server-owned field specifications sourced directly from the canonical data dictionary:
+
+- Portfolio: Portfolio_ID, Portfolio_Name, Owner_User_ID and Status; exact status values Draft, Active, On Hold, Closed, Archived.
+- Project: Project_ID, Portfolio_ID, Project_Code, Project_Name, Client_Reference, Start_Date, Finish_Date, Status, Project_Manager_User_ID and Description; exact status values Proposed, Active, On Hold, Completed, Cancelled, Archived.
+- Project date order is checked when both dates are present: Start_Date must not be after Finish_Date. String dates are compared as validated ISO calendar dates. Date objects are compared by their runtime-local calendar components; the calling service must normalize Sheet dates consistently. Mixed string/Date representations fail closed.
+
+No maximum text lengths or numeric precision were invented. Optional values should be omitted when absent; the schema does not silently convert blank strings. These functions validate field shape and the documented date-pair rule only. They do not yet check active Portfolio owners, Project Portfolio existence, Project_Code uniqueness, active Project Manager membership, manager permission, or operation-specific create/update ID rules.
+
+The additional synthetic harness `poc/record-validation/PortfolioProjectFieldRules.test.js` passed 18/18 cases in an isolated JavaScript V8 runtime with minimal Node built-in shims. Combined with the generic 39-case harness, the current pure validation layer has 57/57 synthetic cases passing. No Apps Script or Google Sheets runtime test has been performed.
