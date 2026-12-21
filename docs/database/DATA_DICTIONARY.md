@@ -564,7 +564,7 @@ Role permissions remain reusable templates. Direct user overrides let the Admini
 ## 10. Schema consistency notes
 
 - Existing Weight fields are used only when the selected manual-weighted method requires them. They are not mandatory for every progress method.
-- Existing Progress fields should be treated as the current/display result, not the sole source of truth. Progress_Observations and Progress_Calculation_History preserve the inputs, method and calculation provenance.
+- Tasks and Sub_Tasks do not store a separate authoritative Progress field. Progress inputs are stored in Progress_Observations; calculated/display results and their provenance are stored in Progress_Calculation_History. Do not reintroduce a competing Progress column.
 - Duration-based progress is a time-consumption proxy and must be labelled separately from physical completion. It is not automatically eligible for Earned Value.
 - Administrator-configured permissions are enforced by server-side checks on every feature/action/record request. Feature visibility alone is not security.
 
@@ -633,25 +633,7 @@ See `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` for operation-by-o
 
 **Membership/role separation:** Project_Members records membership only. Role_ID must not be stored in this table. User_Roles separately assigns one or more role templates at Global, Portfolio or Project scope. An active project-scoped role requires active membership in that project. A user can be a member without an assigned role while awaiting Administrator configuration; access remains denied until an applicable permission is granted.
 
-## Backup_Events (proposed)
-
-| Field | Type | Required | Rule |
-|---|---|---:|---|
-| Backup_Event_ID | Text ID | Yes | Unique immutable event ID |
-| Backup_ID | Text ID | Conditional | Identifier of the backup package, if created |
-| Operation | Enum | Yes | Backup, Restore_To_Test, Production_Restore |
-| Source_Reference | Text | Yes | Internal source reference; no public link |
-| Destination_Reference | Text | No | Internal private destination reference |
-| Initiated_By | Text ID | Yes | Verified PPCS user initiating the operation |
-| Started_At | Timestamp | Yes | Server-generated |
-| Completed_At | Timestamp | No | Set when operation ends |
-| Status | Enum | Yes | Started, Completed, Failed, Verification_Failed |
-| Verification_Summary | Text | No | Safe summary of checks performed and outcomes |
-| Error_Code | Text | No | Non-sensitive failure code |
-
-The backup manifest must also be stored alongside the private backup package. Do not store file contents, credentials, tokens or public URLs in this table. A package is not a verified recovery point until its copy and integrity checks have actually succeeded.
-
-### Backup_Events
+## Backup_Events (canonical proposed definition)
 
 | Field | Type | Required | Rule |
 |---|---|---:|---|
