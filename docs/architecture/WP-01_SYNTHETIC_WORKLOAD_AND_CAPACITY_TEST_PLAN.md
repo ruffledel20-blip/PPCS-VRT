@@ -411,7 +411,7 @@ This decision defines notification thresholds, not proven telemetry or platform 
 
 ## 22. Complete physical-table row-driver map — source-only sizing (2026-12-21)
 
-This section maps all 45 canonical physical tables to the approved workload inputs or to the missing multiplier that prevents a defensible expected-density count. Column counts below are taken from the reconciled SetupDatabase.gs / physical register (45 tables, 455 columns). The figures are planning arithmetic only; they are not live database measurements, capacity guarantees or test evidence.
+This section maps all 46 canonical physical tables to the approved workload inputs or to the missing multiplier that prevents a defensible expected-density count. Column counts below are taken from the reconciled SetupDatabase.gs / physical register (46 tables, 465 columns). The figures are planning arithmetic only; they are not live database measurements, capacity guarantees or test evidence.
 
 | Physical table | Columns | Row driver / current sizing disposition |
 |---|---:|---|
@@ -535,12 +535,37 @@ DEC-051 closes the baseline inclusion rule: all in-scope Project/WBS entities an
 | Component | Data rows | Columns | Cells including one header |
 |---|---:|---:|---:|
 | Eight directly modelled live tables (Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones, Dependencies) | 842,756 | Mixed | 9,258,268 |
-| Baseline_Items: 168,451 entities/project × 10 versions × 5 projects | 8,422,550 | 14 | 117,915,711 |
+| Baseline_Items: 168,451 entities/project × 10 versions × 5 projects | 8,422,550 | 14 | 117,915,714 |
 | Baseline_Dependencies: 100 dependencies/project × 10 versions × 5 projects | 5,000 | 10 | 50,010 |
-| **Subtotal across these ten tables only** | **9,270,306** | — | **127,223,989** |
+| **Subtotal across these ten tables only** | **9,270,306** | — | **127,223,992** |
 
-Even with only **one** baseline version per project at the same maximum WBS density, the eight live tables plus Baseline_Items and Baseline_Dependencies would require approximately **21,054,849 cells**, before the other 36 tables, allocated blank grid dimensions and retained history. This exceeds the current 20-million-cell Google Sheets file limit.
+Even with only **one** baseline version per project at the same maximum WBS density, the eight live tables plus Baseline_Items and Baseline_Dependencies would require **21,054,862 cells**, before the other 36 tables, allocated blank grid dimensions and retained history. This exceeds the current 20-million-cell Google Sheets file limit.
 
 **Capacity disposition:** Google Sheets is a **no-go for simultaneous maximum-density WBS records plus even one complete baseline per project** under these assumptions. Ten complete baseline versions at full density are further beyond the limit. This is a conditional maximum-density architecture finding, not a forecast that normal use will reach those maxima. It does not justify reducing approved functional scope, deleting history, omitting baseline items, or silently changing the approved workload inputs.
 
 The expected/typical-density case remains unquantified because the user approved maxima, not average actual occupancy. A viable zero-cost path must demonstrate how ordinary operating density and all other tables/history remain safely below the limit, or identify a genuinely free alternative storage design. Capacity alerts do not solve a structural over-capacity design. Do not purchase storage, activate billing, or move to a paid service. Do not start live tests or migrations. WP01-G04 remains OPEN and the storage-platform feasibility disposition is now an explicit exit prerequisite.
+
+
+## 26. Illustrative WBS-density sensitivity — ten-table subtotal only (2026-12-21)
+
+The approved inputs define per-parent maxima, not average occupancy. To show how nested WBS density changes cell consumption without pretending to know actual use, this sensitivity applies one uniform occupancy factor to each WBS level independently:
+
+- Modules/project = 20 × r
+- Activities/project = 20 × 20 × r²
+- Tasks/project = 20 × 20 × 20 × r³
+- Sub_Tasks/project = 20 × 20 × 20 × 20 × r⁴
+- The model retains 5 projects, 1 Portfolio, 30 Milestones/project and 100 Dependencies/project at their approved maxima.
+- It assumes **one complete baseline per project**, capturing all Project/WBS entities and Milestones, plus all active Dependencies.
+- Cell counts include one full header row for each table (all columns in that header).
+
+| Uniform WBS occupancy factor | Modules | Activities | Tasks | Sub_Tasks | Eight live tables (cells) | Baseline_Items (cells) | Baseline_Dependencies (cells) | Ten-table subtotal (cells) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10% | 10 | 20 | 40 | 80 | 7,168 | 4,284 | 5,010 | 16,462 |
+| 25% | 25 | 125 | 625 | 3,125 | 47,818 | 56,784 | 5,010 | 109,612 |
+| 50% | 50 | 500 | 5,000 | 50,000 | 613,968 | 779,884 | 5,010 | 1,398,862 |
+| 75% | 75 | 1,125 | 16,875 | 253,125 | 2,982,868 | 3,798,984 | 5,010 | 6,786,862 |
+| 100% | 100 | 2,000 | 40,000 | 800,000 | 9,258,268 | 11,791,584 | 5,010 | 21,054,862 |
+
+**Interpretation and limitations:** These are arithmetic sensitivity cases, not measured or approved expected-density profiles. The same factor is applied at each WBS level, so lower-level counts compound non-linearly. The 100% case reproduces the maximum-density one-baseline calculation above. Even the 10% case is **not a whole-workbook forecast**: it excludes the other 36 physical tables, additional baseline versions, five-year history, other retained records, blank allocated sheet grids, formulas/formatting and Drive attachment bytes. The table therefore cannot establish that Google Sheets is suitable at any listed factor. It only quantifies the ten-table component under explicit assumptions.
+
+The next required capacity input is a user-confirmed operating-density profile or observed synthetic profile for each WBS level, alongside defensible multipliers for the remaining 36 tables and actual allocated grid dimensions. Do not label any sensitivity row as expected use without user confirmation or measured evidence. No test or resource operation is authorized by this model.
