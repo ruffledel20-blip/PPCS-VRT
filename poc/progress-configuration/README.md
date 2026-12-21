@@ -96,3 +96,12 @@ Official documentation confirms that Sheets spreadsheets.batchUpdate applies its
 A candidate final batch can combine prior-assignment closure, new-assignment activation and the COMMITTED audit append in one atomic Sheets API request, with PREPARED recorded separately. This reduces partial-write stages but does not protect against direct Editors. This is a technical candidate only, not implemented.
 
 Google documents Sheets API usage as no additional cost, subject to quotas and request time limits. No Google API request, Apps Script execution, workbook, deployment, sharing change or paid service was used. The real adapter remains disabled.
+
+
+## Candidate atomic final-batch planner (2026-12-21)
+
+Added ProgressConfigurationBatchRules.gs and its synthetic harness. The helper builds one candidate Sheets spreadsheets.batchUpdate request body containing (when replacing) the prior assignment Effective_To update, new Active assignment append and matching COMMITTED audit append. First-time assignments use the two append operations only.
+
+The planner validates the 15-column assignment row, 9-column audit row, actor/resource/correlation identity, COMMITTED event details, dates, timestamps and prior-row key/status/expected-date preconditions. Its 31 synthetic cases passed 31/31 in an isolated JavaScript runtime.
+
+This is a pure planner only. It does not call Google APIs, read a workbook, acquire LockService, guarantee current row mapping or protect against direct spreadsheet Editors. It is not integrated with the staged service. No Google resource, API request, deployment or paid service was used.
