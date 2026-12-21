@@ -565,3 +565,6 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **AC-78 evidence boundary:** NOT_APPLIED explicitly does not permit retry. The helper never writes or repairs. ALREADY_COMMITTED requires the complete matching assignment/audit state and prior closure where applicable. Mixed or contradictory evidence is MANUAL_REVIEW. No Google API request, Apps Script, actual workbook, LockService or concurrency test was performed.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+**D50/D51 compatibility correction:** The candidate helpers initially expected a `State` field in audit details. Direct inspection of the existing service showed the actual field is `Stage`. Both helpers and their fixtures now use `Stage`; 31 batch planner, 21 batch recovery and 39 service tests passed (91/91 total).
