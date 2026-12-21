@@ -739,3 +739,14 @@ undefined
 - WP-01 remains open and not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing and acceptance.
 
 **Next step:** Perform a focused service/contract/schema review, especially the exact Security_Audit Safe_Details representation and repository adapter contract, then add isolated tests for each injected adapter failure and additional staged failure points. Keep Google adapters, resource creation and deployment disabled until native identity/data-access feasibility is resolved and the user explicitly approves a zero-cost test.
+
+
+## WP-01 audit/schema correction — Security_Audit Result enum (2026-12-21)
+
+- Branch-wide source review identified a mismatch in `ProgressConfigurationService.gs`: recovery-required audit events used `Result=ManualReview`, but the physical `Security_Audit.Result` field allows only `Success`, `Denied` and `Failed`.
+- Corrected `PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED` to use `Result=Failed`; its `Event_Type` continues to distinguish the recovery-required state, so it remains non-terminal for transaction recovery classification.
+- Hardened the common audit-event builder to reject any Result value outside the physical enum before returning an event for persistence.
+- Added a regression case for the recovery-required event and a test that invalid `ManualReview` values are rejected. The synthetic test suite now contains 18 cases.
+- This is source-level correction only. No Node CLI, Apps Script, Sheets or live tests are claimed. WP-01 remains open; WP-02 gated; WP-09 reserved for final live testing and acceptance. No Google resources, production data, sharing changes, deployments or paid services were used.
+
+**Next step:** Continue a source-only adapter-contract and failure-path review. Add isolated tests for repository read/write/audit failures and verify that a failed audit append cannot be mistaken for a completed or safely recoverable transaction. Keep all Google adapters and protected writes disabled until identity/data-access feasibility is resolved and the user explicitly approves a zero-cost test.
