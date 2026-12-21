@@ -31,7 +31,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Project_Members` | `Project_Member_ID` | One active row per Project_ID + User_ID | Project_ID + User_ID + Membership_Status |
 | `Security_Audit` | `Event_ID` | Primary key only; additional business uniqueness not yet approved | Actor_User_ID + Event_At; Resource_Type + Resource_ID |
 | `Portfolios` | `Portfolio_ID` | Primary key only; additional business uniqueness not yet approved | Status + Portfolio_Name |
-| `Projects` | `Project_ID` | Project_Code uniqueness scope unresolved; do not enforce until approved | Portfolio_ID + Status; Project_Code lookup |
+| `Projects` | `Project_ID` | `Portfolio_ID` + `Project_Code` (`DEC-030`) | Portfolio_ID + Status; Project_Code within Portfolio_ID |
 | `Project_Calendars` | `Calendar_ID` | Project_ID + Calendar_Version | Project_ID + Calendar_Status; effective period |
 | `Project_Holidays` | `Holiday_ID` | Calendar_ID + Holiday_Date | Calendar_ID + Holiday_Date |
 | `Milestones` | `Milestone_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status; Forecast_Date |
@@ -75,7 +75,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 ### Defined by the current logical dictionaries
 - Every table's declared primary ID is unique and immutable.
 - `User_Identities`: (`Identity_Provider`, `Provider_Subject`) is unique.
-- `Projects`: `Project_Code` is a required business-facing code, but its uniqueness scope (organization-wide versus portfolio-wide) is not explicitly approved. Enforce Project_ID uniqueness only; do not reject duplicate Project_Code across projects until the scope is confirmed.
+- `Projects`: `Project_Code` is required and unique within its mandatory `Portfolio_ID` (`DEC-027`, `DEC-030`). Enforce the composite key (`Portfolio_ID`, `Project_Code`); permit the same code in different portfolios. A portfolio reassignment must revalidate the destination portfolio for duplicates before the change is accepted.
 - `Project_Calendars`: (`Project_ID`, `Calendar_Version`) is unique.
 - `Project_Baselines`: (`Project_ID`, `Baseline_Version`) is unique.
 - `Document_Versions`: (`Document_ID`, `Revision_No`) is unique.
@@ -132,7 +132,6 @@ The ordered physical column names and dictionary types/required rules for all 44
 ## 7. Outstanding decisions and implementation blockers
 
 - Complete exact specifications for composite/polymorphic fields not yet fully typed in the dictionaries.
-- Resolve `Project_Code` uniqueness scope before enforcing it as a business key; the required field is clear, but organization-wide versus portfolio-wide uniqueness is not approved.
 - Confirm the operation journal idempotency composite key and retention period.
 - Confirm archive/restore and retention rules by entity, including when permanent destruction is necessary.
 - Define measurable Sheets quota, size, concurrency, lock-wait and recovery pass/fail gates using synthetic workload.
@@ -142,6 +141,6 @@ The ordered physical column names and dictionary types/required rules for all 44
 
 ## 8. Status and limitations
 
-The `Project_Code` uniqueness scope remains unresolved despite the required field being present in the canonical dictionary; this specification deliberately does not infer a constraint. WBS sequence uniqueness, dependency duplicate semantics, permission/method effective-period collisions and idempotency scope also remain open.
+The `Project_Code` uniqueness scope is resolved by DEC-030: enforce (`Portfolio_ID`, `Project_Code`) and permit reuse in different portfolios. WBS sequence uniqueness, dependency duplicate semantics, permission/method effective-period collisions and idempotency scope remain open.
 
 This is a first physical mapping specification, not a final migration script, a created Google Sheets workbook, a deployed app or a passed security/capacity test. The dictionaries remain authoritative for detailed field types and rules. Proposed or unresolved rules remain pending. WP-01 cannot exit until formal exit criteria and user acceptance are met.
