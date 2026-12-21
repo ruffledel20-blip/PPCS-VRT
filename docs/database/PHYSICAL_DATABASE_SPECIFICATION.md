@@ -130,7 +130,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 ## 7. Outstanding decisions and implementation blockers
 
 - Complete exact specifications for composite/polymorphic fields not yet fully typed in the dictionaries.
-- Implement DEC-031 sibling Sequence_No uniqueness and finalize dependency duplicate semantics.
+- Implement DEC-031 sibling Sequence_No uniqueness and DEC-032 dependency duplicate/cycle enforcement, including concurrent-write safety.
 - Confirm archive/restore and retention rules by entity, including when permanent destruction is necessary.
 - Define measurable Sheets quota, size, concurrency, lock-wait and recovery pass/fail gates using synthetic workload.
 - Prove identity, CSRF, session expiry/revocation and server-side authorization in the isolated synthetic POC.
@@ -139,6 +139,9 @@ The ordered physical column names and dictionary types/required rules for all 44
 
 ## 8. Status and limitations
 
-The `Project_Code` uniqueness scope is resolved by DEC-030: enforce (`Portfolio_ID`, `Project_Code`) and permit reuse in different portfolios. Effective-period overlap rules and operation idempotency scope are now specified in the core dictionary. The operation journal uses (`Actor_User_ID`, `Operation_Type`, `Idempotency_Key`) plus a server-computed `Intent_Fingerprint` to reject key reuse for a different intent. DEC-031 sibling Sequence_No uniqueness is confirmed; implementation remains pending. Dependency duplicate semantics remain subject to review; retention periods remain open.
+The `Project_Code` uniqueness scope is resolved by DEC-030: enforce (`Portfolio_ID`, `Project_Code`) and permit reuse in different portfolios. Effective-period overlap rules and operation idempotency scope are now specified in the core dictionary. The operation journal uses (`Actor_User_ID`, `Operation_Type`, `Idempotency_Key`) plus a server-computed `Intent_Fingerprint` to reject key reuse for a different intent. DEC-031 sibling Sequence_No uniqueness and DEC-032 dependency duplicate/cycle semantics are confirmed; application enforcement and synthetic verification remain pending. Retention periods remain open.
 
 This is a first physical mapping specification, not a final migration script, a created Google Sheets workbook, a deployed app or a passed security/capacity test. The dictionaries remain authoritative for detailed field types and rules. Proposed or unresolved rules remain pending. WP-01 cannot exit until formal exit criteria and user acceptance are met.
+
+
+DEC-032 dependency uniqueness: within each project, directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days. Lag changes update the existing record; reverse direction is distinct but cycle-producing edges are rejected. Application enforcement and synthetic verification remain pending.
