@@ -170,16 +170,19 @@ The existing Project_Calendars, Project_Holidays, Dependencies, Tasks, Sub_Tasks
 
 Do not create separate calendar tables for each schedule entity. One project calendar version governs the initial schedule.
 
-## 12. Open decisions requiring review
+## 12. Approved initial scheduling conventions — DEC-033 (2026-12-21)
 
-1. Confirm the initial whole-working-day scheduling convention and inclusive duration counting.
-2. Confirm that negative lag/lead is excluded from the first release.
-3. Confirm that planned dates on non-working days are rejected rather than automatically shifted.
-4. Confirm the initial single-calendar-per-project rule.
-5. Confirm whether critical-path calculation should be deferred as proposed.
-6. Confirm whether parent summary dates should follow the immediate-child rules in this document.
+The user confirmed all seven initial scheduling conventions recorded in DEC-033. They are approved requirements, replacing the former open questions in this section:
 
-Until confirmed, all rules remain Proposed and must not be treated as approved implementation requirements.
+1. Planned duration is measured in whole working days, with inclusive start and finish counting. A one-working-day item begins and finishes on the same working date.
+2. Reject planned start or finish dates that fall on non-working dates under the applicable calendar. Never auto-shift them.
+3. Use one active project calendar version for new planning in a Project at a time. Preserve prior versions and retain the exact calendar version used by existing schedules and approved baselines.
+4. Support FS, SS, FF and SF relationships. Lag is zero or a positive whole number of working days; negative lag/lead is not supported in the initial release.
+5. A dependency change must not automatically move successor dates. Show the constraint/schedule impact and require an authorized, explicit rescheduling confirmation before changing dates.
+6. Derive parent start and finish dates from immediate children. Parent duration is the overall working-day span between those dates, counting the project calendar once, not the sum of child durations.
+7. Defer critical-path calculation until the basic scheduling engine has been implemented and verified. Any later critical-path feature requires separate design and verification, including calendars, constraints, milestones and actual-progress treatment.
+
+**Implementation boundary:** approval closes the business-design questions only. It does not prove that schedule calculation, date validation, dependency impact preview, controlled rescheduling, calendar version selection or parent roll-up is implemented. These require server-side implementation and synthetic verification. Live/integrated validation remains reserved for WP-09.
 
 
 ## 13. Confirmed calendar effective-period rule (DEC-028, 2026-12-21)
@@ -243,3 +246,17 @@ prevent two simultaneous requests from passing against the same old snapshot.
 and synthetic records. The expected test result is recorded in the WP-01
 tracking and exit-audit evidence after execution. This is not a live test,
 Google-resource test, security proof, integration test or WP-09 acceptance.
+
+## 16. DEC-033 implementation and verification notes (2026-12-21)
+
+The approved rules in Section 12 are binding for the initial release. Implementation must additionally preserve the following safeguards:
+
+- Resolve every working-day calculation against the applicable, versioned Project calendar and its time zone/holidays; never substitute a system-wide assumed work week.
+- Validate supplied start, finish and duration together. If they conflict, return a clear validation error rather than choosing one silently.
+- A dependency constraint impact preview is informational until an authorized user confirms a reschedule. Confirmation must identify the affected items and proposed date changes; persist the actor, time, before/after values and reason/confirmation in audit history.
+- A dependency create/update can be saved without moving dates only when the resulting schedule remains in a valid state under the approved rules, or when the workflow explicitly records an authorized unresolved scheduling conflict. The exact conflict-handling workflow still requires design.
+- Parent dates and duration are calculated from immediate children and the calendar version applicable to the parent schedule. Missing or invalid child dates must produce a clear not-calculable/validation state, not a guessed date.
+- A single active calendar for new planning does not authorize rewriting historical calendar versions, existing approved baselines or prior calculation snapshots.
+- Critical-path calculations, resource leveling, partial-day scheduling, multiple simultaneous calendars within one Project, negative lag, automatic date shifting and probabilistic scheduling remain deferred.
+
+**Verification status:** DEC-033 is a confirmed design decision. No schedule engine test, Apps Script test, Google Sheets test, integration test or live test was performed by recording this decision.
