@@ -181,3 +181,6 @@ Recorded WP01-D16 / AC-43 in the exit audit. Proposed sibling Sequence_No unique
 
 
 **Physical inventory count correction (2026-12-21):** A table-by-table reconciliation of the canonical core dictionary, project-controls dictionary and separate Backup_Events definition confirms 44 logical tables, 440 logical field rows and 444 physical columns. Earlier 438/442 and 439/443 totals were counting errors and are superseded. The register now matches all 44 table field sequences.
+
+
+**Physical register numbering correction (2026-12-21):** Normalized the physical column-order numbers in every table so they run consecutively from 1. This corrected numbering gaps in several project-controls tables without changing any field names or field order. Full dictionary-to-register comparison confirms 44 tables and 444 physical columns with no field-order mismatches.
