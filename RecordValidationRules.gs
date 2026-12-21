@@ -306,7 +306,7 @@ function PPCS_isValidRecordDate_(value) {
   if (Object.prototype.toString.call(value) === '[object Date]') {
     return isFinite(value.getTime());
   }
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   var parts = value.split('-');
   var year = Number(parts[0]);
   var month = Number(parts[1]);
@@ -322,7 +322,7 @@ function PPCS_isValidRecordTimestamp_(value) {
     return isFinite(value.getTime());
   }
   if (typeof value !== 'string') return false;
-  var match = value.match(/^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d{1,3})?(Z|([+-])(\\d{2}):(\\d{2}))$/);
+  var match = value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|([+-])(\d{2}):(\d{2}))$/);
   if (!match || !PPCS_isValidRecordDate_(match[1])) return false;
   var hour = Number(match[2]);
   var minute = Number(match[3]);
