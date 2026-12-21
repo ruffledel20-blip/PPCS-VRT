@@ -92,16 +92,19 @@ function planPpcsProgressConfigurationRecovery(input) {
   if (related.some(function(e) { return e.Actor_User_ID !== tx.Actor_User_ID; })) {
     return _ppcsRecoveryReject_('The correlation ID is associated with a different actor.');
   }
-  if (related.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED' && e.Result === 'Success'; })) {
+  if (related.some(function(e) { return e.Resource_ID && e.Resource_ID !== expected.Assignment_ID; })) {
+    return _ppcsRecoveryReject_('The correlation ID is associated with a different assignment resource.');
+  }
+  if (related.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED' && e.Result === 'Success' && e.Resource_Type === 'Progress_Method_Assignment' && e.Resource_ID === expected.Assignment_ID; })) {
     return { status: 'TERMINAL', nextAction: 'ALREADY_COMMITTED', explanation: 'A matching committed event already exists.' };
   }
-  if (related.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' && e.Result === 'Failed'; })) {
+  if (related.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' && e.Result === 'Failed' && e.Resource_Type === 'Progress_Method_Assignment' && e.Resource_ID === expected.Assignment_ID; })) {
     return { status: 'TERMINAL', nextAction: 'ALREADY_FAILED', explanation: 'A matching failed event already exists; do not resume automatically.' };
   }
   if (related.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; })) {
     return _ppcsRecoveryReject_('A prior recovery-required event exists; manual reconciliation is required.');
   }
-  if (!related.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED' && e.Result === 'Success' && e.Actor_User_ID === tx.Actor_User_ID; })) {
+  if (!related.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED' && e.Result === 'Success' && e.Actor_User_ID === tx.Actor_User_ID && e.Resource_Type === 'Progress_Method_Assignment' && e.Resource_ID === expected.Assignment_ID; })) {
     return _ppcsRecoveryReject_('No matching successful prepare event exists for this transaction.');
   }
 
