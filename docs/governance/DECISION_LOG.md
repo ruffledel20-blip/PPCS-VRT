@@ -84,3 +84,12 @@ The schema review found inconsistent and duplicated definitions across the logic
 ## WP-01 permission catalogue normalization (2026-12-21)
 
 The legacy generic Permissions table is superseded by Feature_Catalog + Action_Catalog + Permission_Catalog. Permission_Catalog provides the canonical Permission_ID referenced by Role_Permissions and User_Permission_Overrides. Do not implement duplicate generic and feature/action permission tables. AC-30 remains Pending.
+
+
+## Open WP-01/WP-02 decision — baseline approval authority (2026-12-21)
+
+The current draft contains a policy conflict requiring user confirmation. The baseline design proposes that a Project Lead prepares/submits a baseline and designated Management approves/rejects it, with submitter self-approval prohibited. The wider permission design allows Project Leads to approve some project records when explicitly granted the relevant permission. These statements do not establish whether Project Leads may approve baselines. No authority is assumed. Before implementation, confirm whether baseline approval is reserved to Management or may be assigned to any appropriately authorized user (including a different Project Lead), while retaining explicit permission checks and separation-of-duties controls. Administrator status alone must not imply approval authority.
+
+## WP-01 schema reconciliation follow-up (2026-12-21)
+
+Aligned the main schema inventory with the project-controls data dictionary for Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports. Added field-level Milestones and Backup_Events definitions. The canonical field/relationship review remains open under AC-30.
