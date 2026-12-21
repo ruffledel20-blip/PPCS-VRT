@@ -289,3 +289,10 @@ The workbook helper requires a script property named PPCS_POC_SPREADSHEET_ID, a 
 Static checks completed: Code.gs parses as JavaScript in an isolated V8 syntax check; appsscript.json parses as valid JSON. Source review confirms no UrlFetch/external verifier, no Drive access, no production ID, no token logging/persistence/return, and no deployment or resource-creation action.
 
 **Evidence boundary:** static parsing and source review are not Apps Script runtime evidence. The POC has not been imported, deployed or executed. No dummy spreadsheet, Apps Script project, synthetic account or sharing change has been created. AC-56 and AC-57 remain Pending until an explicitly authorized synthetic run. This is WP-01 non-live feasibility work, not WP-09 live testing.
+
+
+## 20. POC test model updated for DEC-038 (2026-12-21)
+
+The dummy Sheets workbook test must now reproduce the user's clarified intended setting: **Anyone with the link — Editor**. The synthetic users should receive only the Web App URL; do not intentionally send them the dummy workbook URL as part of the normal-user scenario. Verify that a signed-in external Google account can authorize the Web App, that USER_ACCESSING execution obtains the actual visitor identity, and that the Web App can read/write the dummy workbook. Also test a control account without the workbook link permission and document the resulting denial. A separate deliberate direct-link check may confirm that possession of the dummy workbook URL grants direct Editor access; this is an expected consequence, not a defect.
+
+Do not apply this setting to the real PPCS database. No real sharing setting, deployment, production access or paid service is authorized. The user accepts the risk that a person who obtains the database URL can edit the workbook directly. Firebase and Cloudflare remain unapproved.
