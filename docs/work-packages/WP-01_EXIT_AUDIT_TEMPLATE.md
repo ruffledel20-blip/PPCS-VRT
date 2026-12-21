@@ -130,3 +130,6 @@ AC-29 remains Pending. The design document is not evidence that a backup or rest
 | AC-30 | Database schema, field dictionary and supporting design documents use one consistent canonical definition for every table, field, relationship, status and calculation input, with superseded/duplicate definitions explicitly retired | Reconciled `DATABASE_SCHEMA.md`, `DATA_DICTIONARY.md`, project-controls dictionary, progress framework, scheduling design and documented schema review | Pending |
 
 AC-30 remains Pending until the canonical inventory and field-level definitions are fully reconciled and reviewed. This documentation check is not application testing.
+
+
+**AC-30 reconciliation note:** The legacy generic Permissions table is superseded by the canonical Feature_Catalog + Action_Catalog + Permission_Catalog model. Role_Permissions and User_Permission_Overrides both reference the canonical Permission_ID. No duplicate permission catalogue may be implemented.
