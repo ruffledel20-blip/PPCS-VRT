@@ -400,3 +400,10 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Updated PROGRESS_CALCULATION_FRAMEWORK.md with the source boundary. Unapproved workflow policy (parent override, quantity review, cancellation and EV eligibility) remains a proposal and was not implemented.
 - Added WP01-D36 / AC-63 to the WP-01 Exit Audit. This is pure calculation evidence only and does not close WP-01.
 - No Google resources, sharing changes, deployment, production data access, paid service or billing activation occurred. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 progress configuration design review (2026-12-21)
+
+A branch-wide review confirmed that the four progress tables already exist in the logical and physical schema. No duplicate tables are required. It also found that `Progress_Method_Assignments` cannot currently express independent Project defaults for leaf work items and parent roll-ups, and does not pin the selected `Formula_Version`. The framework and logical schema now document a minimal proposal to add `Assignment_Scope` and `Formula_Version`, make the catalogue version key (`Method_Code`, `Formula_Version`), and define per-scope versioning and inclusive non-overlapping effective periods.
+
+The proposal is not user-approved. The physical column register and SetupDatabase initializer remain unchanged. Do not implement a resolver against the current incomplete assignment shape or change the physical schema until the proposal is accepted. Added WP01-D37 / AC-64 to the exit audit. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
