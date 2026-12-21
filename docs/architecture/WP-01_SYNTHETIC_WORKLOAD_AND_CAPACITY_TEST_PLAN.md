@@ -438,14 +438,14 @@ This section maps all 45 canonical physical tables to the approved workload inpu
 | Dependencies | 9 | 100 per project × 5 projects = 500 rows. |
 | Progress_Method_Catalog | 7 | Seeded progress-method catalogue; exact catalogue size is not stated. |
 | Progress_Method_Assignments | 15 | Assignments of progress methods to projects/WBS items and effective periods; assignment granularity and change history unknown. |
-| Progress_Observations | 19 | Tracked work items × weekly reporting periods retained. Five years weekly = 260 periods. The rule defining which WBS level is observed is not fixed. Conditional arithmetic: Sub_Tasks only = 800,000 × 260 = 208,000,000 rows; Tasks + Sub_Tasks = 840,000 × 260 = 218,400,000 rows. These are deliberately conditional stress calculations, not forecasts. |
+| Progress_Observations | 19 | User-entered dated observations for Module, Activity, Task or Sub_Task records; each correction/supersession remains traceable. Five years of weekly reporting equals 260 reporting periods, but existing design does not require every item to receive an observation every week. Conditional stress arithmetic only: 800,000 Sub_Tasks × 260 = 208,000,000 rows if every Sub_Task receives one observation each week; adding one weekly observation for every Task as well gives 218,400,000 rows. The latter may represent parent overrides in addition to child progress, not a requirement to double-count parent and child progress. Neither is an expected forecast. |
 | Progress_Calculation_History | 16 | Calculation runs × entities/periods retained; recalculation frequency and snapshot granularity unknown. Do not assume it equals Progress_Observations. |
 | Feature_Catalog | 8 | Defined application features; exact catalogue count not stated. |
 | Action_Catalog | 5 | Defined actions per feature; exact catalogue count not stated. |
 | Permission_Catalog | 5 | Permission definitions/feature-action combinations; exact catalogue count not stated. |
 | User_Roles | 10 | User-to-role assignments and their history; actual assignments/retention unknown. |
 | User_Permission_Overrides | 12 | Explicit user-specific overrides and their history; expected override rate/retention unknown. |
-| Access_Audit | 12 | Protected access/action audit events; event rates and retention unknown. |
+| Access_Audit | 12 | Administrator role/permission/scope-change events (not general protected reads); change rates and retention unknown. |
 | Project_Documents | 16 | 200 documents per project × 5 projects = 1,000 metadata rows. |
 | Document_Versions | 13 | 15 versions per document × 1,000 documents = 15,000 rows. |
 | Document_Access_Events | 10 | 200 events per project/month × 5 projects × 60 months = 300,000 rows. |
@@ -477,3 +477,38 @@ This section maps all 45 canonical physical tables to the approved workload inpu
 Resolve only the material multipliers that change the architecture decision: (1) which WBS levels receive weekly progress observations and calculation snapshots; (2) what each baseline version captures; and (3) retention/volume rules for audit and operation-history tables. First inspect existing design documents and source for any already-defined rules before asking the user. No runtime test, Google resource creation, deployment or production change is authorized by this model.
 
 **Status:** all 45 physical tables have a documented row driver; expected-density workbook total and allocated-grid count remain pending; capacity tests remain not run; WP01-G04 remains OPEN.
+
+
+## 23. Existing progress, baseline and history rules — repository reconciliation (2026-12-21)
+
+A focused review of the existing progress framework, progress data dictionary, project-calendar/baseline design, and operation persistence contract clarifies several row drivers:
+
+### Progress observations and calculation history
+
+- Progress_Observations are dated user-supplied/confirmed inputs for Module, Activity, Task or Sub_Task records. The schema does not define an automatic weekly observation for every WBS item.
+- The approved weekly reporting frequency establishes the reporting cadence, and five-year progress history establishes the planning horizon (260 weekly periods). It does not by itself establish 260 observations for every item.
+- Corrections/supersessions create traceable new records; prior observations are not silently rewritten.
+- Progress_Calculation_History is append-only and records each calculated or approved result. The number of rows depends on which entities are recalculated, when calculations are triggered, whether parent roll-ups/overrides are calculated, and whether unsuccessful/not-calculable results are persisted. The existing design does not prescribe one calculation per item per week.
+- The progress framework's initial policy section remains explicitly proposed, not approved. It must not be used to invent a mandatory observation or calculation frequency.
+
+### Baseline snapshots
+
+- Project_Baselines has one header per version; the approved planning input gives 10 versions × 5 projects = 50 baseline headers.
+- Baseline_Items stores immutable snapshot records for Project, Module, Activity, Task, Sub_Task and Milestone entities. It is a snapshot, not a live mirror; approved items must not be edited or deleted.
+- The calendar/scheduling design requires approved baselines to preserve schedule inputs sufficient to reproduce planned schedule and time-phased PV, including calendar-version context. The exact rule for including entities with no planned values, and whether every WBS entity is always captured, is not explicitly closed.
+- Therefore 8,422,550 Baseline_Items remains a conditional full-density scenario (168,451 snapshot entities per project × 10 versions × 5 projects), not a confirmed expected count. A lower selected-entity snapshot must not be assumed without an explicit rule.
+- The scheduling design also calls for dependency relationship and lag values to be preserved in baselines. The current 14-column Baseline_Items physical definition does not visibly include dependency relationship/lag fields or a separate baseline-dependency table. This is a schema/design reconciliation item; do not silently claim that dependency snapshots are already represented or add columns without review.
+
+### Audit and operation-history retention
+
+- Auth_Sessions explicitly retains session records for audit and says they are not physically deleted. With multiple sessions per user, total rows depend on cumulative successful logins; 20 concurrent users does not bound lifetime session rows.
+- User_Status_History, Baseline_Approvals, Progress_Observations, Progress_Calculation_History and Operation_Events preserve event/history rather than overwriting prior events. The reviewed definitions do not establish a numeric retention period for these tables.
+- Security_Audit and Access_Audit have no numeric retention period in their reviewed dictionary definitions. Access_Audit records Administrator role/permission/scope changes; it is not the general protected-read log. Document_Access_Events is the separate document access event table and has the approved five-year history horizon.
+- Operation_Journal tracks each logical operation and Operation_Events are append-only; neither table currently has a numeric retention period or expected operation volume.
+- The approved 12-week backup retention is not an instruction to delete application audit/history rows after 12 weeks. Do not conflate backup-copy retention with record retention.
+
+### Resulting sizing position
+
+The repository now defines the *kind* of records and several immutability rules, but not the exact event rates or retention horizon for several high-growth tables. Do not multiply every WBS item by 260 unless the product explicitly adopts that capture policy. Do not truncate session, approval, progress, audit or operation history to fit a spreadsheet without an explicit user decision and impact assessment.
+
+**Remaining bounded design closures:** (1) observation/calculation capture trigger and granularity; (2) exact Baseline_Items inclusion rule and dependency snapshot representation; (3) numeric retention/archival rules for session, security/access, progress and operation histories. The repository has no existing approved numeric rule for these gaps. WP01-G04 remains OPEN.
