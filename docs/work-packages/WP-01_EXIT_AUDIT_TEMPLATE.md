@@ -650,3 +650,29 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 **Approvals:** No new business rule, Google resource creation, sharing change, deployment or production authorization is requested or implied.
 
 **Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resources, production data, paid service or billing activation was used.
+
+
+## WP-01 Exit Audit — D48 / AC-75 repository read completeness contract (2026-12-21)
+
+**Deliverable:** Source-level repository read-envelope validation and an explicit adapter contract for complete audit history and fresh read-backs.
+
+**Evidence reviewed:**
+- ProgressConfigurationService.gs adds a common read-envelope validator requiring an array of rows, `complete=true`, `source='AUTHORITATIVE'`, a nonblank read ID and a valid ISO timestamp.
+- The validator is applied to correlated audit history, key-scoped audit history, assignment rows, method catalogue rows, recovery reads and all post-write assignment read-backs.
+- Bare arrays and explicitly incomplete/unattested results stop the operation before any assignment mutation.
+- Repository adapters are required to scan complete audit histories, include all terminal/recovery events, surface malformed PREPARED rows, bypass caches, identify pagination/errors, and perform a new source read after each write.
+- The contract explicitly states that a timestamp and adapter-supplied completeness flag are not independent proof of freshness or honesty; actual Sheets consistency remains unverified.
+- Service harness: 39/39 passed in isolated JavaScript runtime, including three new read-envelope rejection cases.
+
+**Acceptance status:** **Partial — isolated service-boundary tests passed.** No actual repository adapter, Google Sheets read, pagination, Apps Script, Node CLI, LockService or concurrency test has been performed.
+
+**Defects / risks / dependencies remaining:**
+- Native external-user identity and workbook data-access feasibility remain unresolved.
+- No Google Sheets repository adapter exists; it must meet the complete-read and read-after-write contract before connection.
+- The service cannot independently prove that an adapter's completeness/freshness attestation is truthful or that a Sheets read is a transactionally consistent snapshot.
+- Direct spreadsheet Editors can bypass application locks and audit controls.
+- Recovery-required transactions still require controlled manual inspection.
+
+**Approvals:** No new business rule, Google resource creation, sharing change, deployment or production authorization is requested or implied.
+
+**Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resources, production data, paid service or billing activation was used.
