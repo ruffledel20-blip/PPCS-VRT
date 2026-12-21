@@ -56,3 +56,9 @@
 ## WP-01 calendar and scheduling progress
 
 Added `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` to close the missing detail in the existing calendar/dependency schema. It specifies working-day and elapsed-time distinctions, date counting, calendar versions and time zones, dependency constraints and lag, cycle checks, parent summary dates, baseline preservation and synthetic design cases. The rules remain proposed; user review and non-live implementation evidence are still outstanding. WP-01 remains in progress and WP-02 remains gated by the formal WP-01 Exit Audit.
+
+
+
+## WP-01 platform feasibility progress
+
+Added docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md after reviewing official Google documentation on Apps Script execution identity, ID token verification, quotas, Sheets API limits and personal-account storage. The research confirms material constraints but does not prove secure external authentication, Client document isolation or usable capacity. Added AC-24 through AC-26 to the WP-01 exit audit. All three remain Pending. WP-01 remains open; WP-02 must not start before the exit audit is completed and accepted.
