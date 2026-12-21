@@ -1667,3 +1667,31 @@ WP-01 remains OPEN pending the other gates and formal Exit Audit/user acceptance
 - Updated: `WORK_PACKAGES.md`, `WP-01_EXIT_AUDIT_TEMPLATE.md`, `WP-01_ARCHITECTURE_BASELINE.md`, and this `SESSION_HANDOFF.md`.
 - No application source code changed. No tests were run in this session.
 - No Google account/resource, workbook, Drive folder, backup, restore, deployment, production data, billing or paid service was accessed or changed. No cost incurred.
+
+
+## 71. Session handoff — WP-01 accepted and WP-02 authorized (2026-12-22)
+
+### User decision
+- The user explicitly accepted the consolidated WP-01 Exit Audit (section 70 of `docs/work-packages/WP-01_EXIT_AUDIT_TEMPLATE.md`).
+- WP-01 is CLOSED for its bounded architecture/database foundation, source/schema reconciliation, foundational integrity, zero-cost feasibility/design and dependency-transfer scope.
+- WP-02 is AUTHORIZED TO START within its already approved security/identity scope. This is authorization to begin work, not a claim that implementation or tests are complete.
+
+### WP-02 first bounded work
+1. Reconcile the current repository-wide WP-02 scope and identify existing implementation to reuse before editing.
+2. Adapt the user's supplied working `Security.gs` and `index.html` reference; do not rebuild authentication from scratch.
+3. Design/implement canonical PPCS identity resolution, username/password safeguards, explicit verified Google identity links, sessions and lifecycle, and server-side per-request authorization for role, project membership, feature/action and scope.
+4. Review every protected API entry point and external repository/document-link display path.
+5. Sequence manual backup implementation after the trusted security foundation. Do not create a synthetic restore workbook or perform a restore until the user explicitly authorizes the exact no-cost test setup.
+6. Keep scope bounded; do not repeat WP-01 audits or start live testing. WP-09 remains the final integrated/live testing, verification and acceptance stage.
+
+### Binding controls and carry-forwards
+- Fixed zero-cost stack: Google Apps Script, Google Sheets, existing free Google Drive and GitHub Free only. No paid services or cost-unclear actions.
+- Use only `development`; leave `main` untouched. Freshly verify branch heads and target blob SHAs before repository changes.
+- No production deployment, production data changes, Google account/resource/sharing changes, backup or restore without the applicable separate explicit authorization.
+- Retain the accepted direct-Sheet-edit risk, unexplained Restricted-workbook RPC failure, opaque Apps Script quota limitations, Sheets maximum-density limit, and reference-code security review requirements as recorded in the WP-01 audit.
+- Do not treat WP-01 acceptance as security certification or live-test approval.
+
+### Last verified repository state before acceptance updates
+- `development` was `71a0910940f21fd3eceb5effa422bc60aaec768e`.
+- `main` was `1f521f5d96f33549e0cbb269734b4daf71d8539d` and was not changed.
+- The acceptance updates below are documentation-only; no application code or Google resource was changed. No tests were run and no cost incurred.
