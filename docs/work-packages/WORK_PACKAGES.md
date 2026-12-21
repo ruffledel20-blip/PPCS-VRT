@@ -504,3 +504,14 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **AC-73 evidence boundary:** The service now checks terminal FAILED events before PREPARED recovery. This is necessary because PREPARED is appended before assignment mutations; if that append reports an error after persisting, the service records a pre-write failure and no assignment write has started. Ambiguous assignment or update outcomes remain INCOMPLETE and require manual reconciliation. A persisted COMMITTED event is recognized on retry before a recovery marker, preventing duplicate writes. The 31-case service harness and the 24/34/23 companion suites were executed in an isolated JavaScript runtime (112/112 passed). This does not establish Node CLI, Apps Script, Sheets, lock/concurrency or real adapter behavior. No Google resources or live data were used.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+## WP-01 progress configuration audit-history integrity (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D47 | Harden request and key-scoped audit classification against conflicting terminal events, duplicate events, mismatched assignment IDs and malformed prepared/request details | ProgressConfigurationService.gs; poc/progress-configuration/ProgressConfigurationService.test.js; persistence contract section 15 | Complete — source changes and tests added |
+| AC-74 | Prove malformed or contradictory audit history blocks retries and subsequent writes; valid committed retry remains idempotent | Service harness now has 36 cases; 36/36 passed. Companion resolver/write/recovery suites passed 24/24, 34/34 and 23/23; 117/117 total in isolated JavaScript runtime | Partial — isolated synthetic tests passed; Node CLI, Apps Script, Sheets, repository adapter, lock/concurrency and live integration remain unverified |
+
+**AC-74 evidence boundary:** Duplicate COMMITTED/FAILED states, duplicate terminal events, mismatched resource identities, malformed correlated request details, malformed key-scoped PREPARED details and conflicting key-scoped terminal events now stop for MANUAL_REVIEW. A valid COMMITTED event with a matching PREPARED event remains idempotently recognized; a recovery-required marker may coexist with a persisted COMMITTED event after an ambiguous commit append. The key-scoped reader must surface unclassifiable PREPARED records instead of silently filtering them. The 36 service cases and companion 24/34/23 suites passed in an isolated JavaScript runtime (117/117 total). This is not Node CLI, Apps Script, Sheets, real adapter, locking/concurrency or live test evidence.
+
+WP-01 remains open and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
