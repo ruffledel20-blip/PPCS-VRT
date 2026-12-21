@@ -5,17 +5,25 @@
  * Schema version: 0.1.0-draft
  *
  * IMPORTANT:
- * - This file does not deploy the Web App or configure sharing.
- * - setupDatabase() creates a NEW private Google spreadsheet the first time it is run.
- * - It never clears existing rows, deletes tabs, or changes sharing permissions.
+ * - This file does not deploy the Web App.
+ * - setupDatabase() creates a NEW development spreadsheet and configures it as
+ *   Anyone with the link — Editor, as explicitly approved in DEC-038/DEC-039.
+ * - Sharing is applied only when the stored database is named exactly
+ *   PPCS Database - Development. A differently named workbook is rejected.
+ * - It never clears existing rows, deletes tabs, or changes Drive document sharing.
  * - If an existing tab has unexpected headers, setup stops and reports the mismatch.
  * - The schema is still a WP-01 draft; do not use this initializer for production data.
+ *
+ * Required OAuth scope when using an explicit appsscript.json manifest:
+ * https://www.googleapis.com/auth/drive
  */
 
 const PPCS_SCHEMA_VERSION = '0.1.0-draft';
 const PPCS_DATABASE_ID_PROPERTY = 'PPCS_DATABASE_ID';
 const PPCS_SCHEMA_VERSION_PROPERTY = 'PPCS_SCHEMA_VERSION';
 const PPCS_DATABASE_TITLE = 'PPCS Database - Development';
+const PPCS_DATABASE_SHARING_ACCESS = 'ANYONE_WITH_LINK';
+const PPCS_DATABASE_SHARING_PERMISSION = 'EDIT';
 
 /**
  * Canonical worksheet headers copied from the reconciled physical column register.
@@ -572,7 +580,10 @@ function previewDatabaseSetup() {
       schemaVersion: PPCS_SCHEMA_VERSION,
       tableCount: Object.keys(PPCS_TABLE_HEADERS).length,
       physicalColumnCount: _countPpcsColumns_(),
-      action: 'Would create one new private development spreadsheet and initialize its worksheets.',
+      action: 'Would create one new development spreadsheet, set Anyone with the link — Editor, and initialize its worksheets.',
+      intendedSharingAccess: PPCS_DATABASE_SHARING_ACCESS,
+      intendedSharingPermission: PPCS_DATABASE_SHARING_PERMISSION,
+      sharingWouldChange: true,
       sharingChanged: false,
       deploymentCreated: false
     };
@@ -582,13 +593,16 @@ function previewDatabaseSetup() {
 
   const spreadsheet = _openPpcsDatabase_(databaseId);
   const inspection = _inspectPpcsDatabase_(spreadsheet);
+  const sharing = _inspectPpcsDatabaseSharing_(spreadsheet);
   const preview = {
     status: 'EXISTING_DATABASE_FOUND',
     spreadsheetName: spreadsheet.getName(),
     spreadsheetUrl: spreadsheet.getUrl(),
     schemaVersion: properties.getProperty(PPCS_SCHEMA_VERSION_PROPERTY) || 'unknown',
     ...inspection,
-    action: 'Would add only missing expected worksheets with headers. Existing rows and unexpected tabs would be preserved.',
+    ...sharing,
+    action: 'Would ensure the development database uses Anyone with the link — Editor, then add only missing expected worksheets. Existing rows and unexpected tabs would be preserved.',
+    sharingWouldChange: !sharing.sharingMatchesTarget,
     sharingChanged: false,
     deploymentCreated: false
   };
@@ -623,6 +637,10 @@ function setupDatabase() {
     properties.setProperty(PPCS_SCHEMA_VERSION_PROPERTY, PPCS_SCHEMA_VERSION);
   }
 
+  // Apply the approved link-sharing setting only to the explicitly named
+  // development database. A sharing-policy restriction causes setup to stop.
+  const sharing = _ensurePpcsDatabaseSharing_(spreadsheet);
+
   const result = _initializePpcsWorksheets_(spreadsheet);
   properties.setProperty(PPCS_SCHEMA_VERSION_PROPERTY, PPCS_SCHEMA_VERSION);
 
@@ -636,7 +654,10 @@ function setupDatabase() {
     createdWorksheets: result.createdWorksheets,
     verifiedWorksheets: result.verifiedWorksheets,
     unexpectedWorksheetsPreserved: result.unexpectedWorksheets,
-    sharingChanged: false,
+    sharingAccess: sharing.sharingAccess,
+    sharingPermission: sharing.sharingPermission,
+    sharingChanged: sharing.sharingChanged,
+    sharingConfigured: sharing.sharingMatchesTarget,
     deploymentCreated: false,
     dataRowsCleared: 0
   };
@@ -687,6 +708,87 @@ function _openPpcsDatabase_(databaseId) {
       'Technical detail: ' + error.message
     );
   }
+}
+
+/**
+ * Reads the current sharing configuration without changing it.
+ * Refuses to inspect or alter a workbook whose name is not the exact
+ * development database title used by this initializer.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @return {Object}
+ * @private
+ */
+function _inspectPpcsDatabaseSharing_(spreadsheet) {
+  if (spreadsheet.getName() !== PPCS_DATABASE_TITLE) {
+    throw new Error(
+      'Sharing configuration refused: expected the development workbook named "' +
+      PPCS_DATABASE_TITLE + '" but found "' + spreadsheet.getName() +
+      '". No sharing permission was changed.'
+    );
+  }
+
+  const file = DriveApp.getFileById(spreadsheet.getId());
+  const access = file.getSharingAccess();
+  const permission = file.getSharingPermission();
+  const sharingMatchesTarget =
+    access === DriveApp.Access.ANYONE_WITH_LINK &&
+    permission === DriveApp.Permission.EDIT;
+
+  return {
+    sharingAccess: String(access),
+    sharingPermission: String(permission),
+    sharingMatchesTarget: sharingMatchesTarget,
+    linkEditorTarget: true
+  };
+}
+
+/**
+ * Ensures the approved Anyone with the link — Editor permission on the
+ * development database and verifies the resulting setting.
+ *
+ * This does not change permissions on any other spreadsheet or Drive file.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @return {Object}
+ * @private
+ */
+function _ensurePpcsDatabaseSharing_(spreadsheet) {
+  const before = _inspectPpcsDatabaseSharing_(spreadsheet);
+  const file = DriveApp.getFileById(spreadsheet.getId());
+  let sharingChanged = false;
+
+  if (!before.sharingMatchesTarget) {
+    try {
+      file.setSharing(
+        DriveApp.Access.ANYONE_WITH_LINK,
+        DriveApp.Permission.EDIT
+      );
+      sharingChanged = true;
+    } catch (error) {
+      throw new Error(
+        'Could not configure the development database as Anyone with the link — Editor. ' +
+        'Google Drive or an organization administrator may block link sharing. ' +
+        'No schema initialization was performed after this sharing failure. ' +
+        'Technical detail: ' + error.message
+      );
+    }
+  }
+
+  const after = _inspectPpcsDatabaseSharing_(spreadsheet);
+  if (!after.sharingMatchesTarget) {
+    throw new Error(
+      'Google Drive did not confirm the required Anyone with the link — Editor setting. ' +
+      'Schema initialization stopped. Check Drive sharing restrictions.'
+    );
+  }
+
+  return {
+    sharingAccess: after.sharingAccess,
+    sharingPermission: after.sharingPermission,
+    sharingChanged: sharingChanged,
+    sharingMatchesTarget: after.sharingMatchesTarget
+  };
 }
 
 /**
