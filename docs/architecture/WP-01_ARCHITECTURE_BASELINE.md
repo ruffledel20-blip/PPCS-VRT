@@ -170,3 +170,14 @@ The detailed project calendar and scheduling specification is in `PROJECT_CALEND
 ## 17. Platform and identity feasibility gate (research update)
 
 See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. Official Google documentation confirms that owner-executed web apps may not expose active-user email and accessing-user execution operates under the visitor's authority. Google ID tokens require server-side signature, issuer, audience and expiry verification, and the stable sub claim is the account key. Therefore the proposed Apps Script execution mode and external-user authentication remain unapproved. Do not use tokeninfo as a production shortcut or share the central spreadsheet/Drive folder with Clients. A synthetic isolated proof is required before architecture approval.
+
+
+## 18. Document access isolation (proposed; feasibility not proven)
+
+The document-access design is recorded in `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`. Google Sheets is proposed to hold document metadata, immutable version references and append-only access events; Google Drive holds file contents. A Drive file ID is only an internal locator and must never grant access by itself.
+
+Every document operation must be authorized on the server against verified user status, project membership, Administrator-configured feature/action permissions, confidentiality class, explicit Client_Visible setting and document lifecycle. Clients remain view-only and must have active membership in the exact project. Drive files and folders must not be public or broadly shared with Clients. The browser must not receive reusable owner credentials or unrestricted Drive URLs.
+
+**Blocking limitation:** Secure external identity and authenticated server-mediated file delivery have not been proven for the proposed Apps Script deployment model. Do not assume that owner-executed Apps Script can both access private central Drive files and reliably identify external visitors. Do not assume that accessing-user execution can safely access owner-controlled central files. A synthetic isolated POC is required. If secure delivery cannot be proven at zero additional cost, stop and present alternatives; do not weaken the access boundary.
+
+DOC-SEC-01 through DOC-SEC-15 are design-level scenarios only, not executed tests. WP-01 remains open; WP-09 remains the final integrated/live validation stage.
