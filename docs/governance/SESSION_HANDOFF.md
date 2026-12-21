@@ -1294,3 +1294,16 @@ Before this update, the live development head was verified as 40071f10bf420da0fd
 WP-01 remains OPEN. G04 has approved inputs but still needs physical-table row modelling, expected-density assumptions, quota/stop-threshold analysis and separately authorized synthetic evidence. G05 has policy targets but needs storage-headroom confirmation and a separately authorized synthetic backup/restore rehearsal. G03 identity/data-access feasibility and G06 runtime setup remain open. WP-02 remains gated until a user-accepted PASS exit audit; WP-09 remains final integrated/live testing and acceptance.
 
 No Google resource, capacity test, backup/restore, deployment or production data access/change occurred. No paid service, storage purchase or billing activation occurred. No additional branch was created or modified.
+
+
+## 39. WP-01 maximum-density capacity stress finding — 2026-12-21
+
+Rechecked the live development branch and canonical physical column register. Source-level counts confirm 45 tables / 455 columns. Using DEC-047's approved maxima, a full-density live-record scenario across 10 active projects produces 1,685,515 rows and 18,516,484 cells across only eight directly modelled tables (Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies), including one header per table. This excludes the other 37 tables and allocated blank cells.
+
+A conditional full baseline snapshot scenario assumes each of 10 retained baseline versions per project captures every Project, Module, Activity, Task, Sub_Task and Milestone. That produces 16,845,100 Baseline_Items rows and 235,831,414 cells including the header (14 columns). This is a stress scenario, not a forecast; no approved sparsity or snapshot-selection rule was found that would justify reducing it by assumption.
+
+**Finding:** the full-density maxima plus complete baseline snapshots are not compatible with the 20-million-cell Google Sheets hard ceiling. This is a conditional no-go for that extreme interpretation, not a rejection of the user's functional requirements and not a verdict on a lower expected-density profile. Do not silently lower WBS maxima, baseline versions, history or switch to a paid platform.
+
+**Next bounded step:** complete a table-by-table expected-density/history model and identify only material missing multipliers (particularly actual populated WBS density and whether each baseline captures every entity). Present explicit alternatives for user decision if free Google Sheets cannot meet realistic needs. Do not repeat schema inventory reconciliation. G04 remains OPEN; WP-01 remains OPEN; WP-02 remains gated pending user-accepted PASS exit audit; WP-09 remains final integrated/live testing and acceptance.
+
+No Apps Script or Sheets runtime was executed, no live workbook inspected or modified, no test resource created, no capacity test run, no backup/restore, no deployment, no production data access/change, no paid service or billing activation. Only the existing development branch is used.
