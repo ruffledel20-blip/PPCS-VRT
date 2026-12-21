@@ -1130,3 +1130,16 @@ Added `PortfolioProjectFieldRules.gs` and its 18-case synthetic harness. The sou
 Recorded as WP01-D70 in the matrix, Work Package register and Exit Audit template. No Google resources, deployment, production data or paid service used. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
 
 **Next work:** define and test authoritative reference validation for Portfolio owner and Project Portfolio/Project Manager relationships, preserving Project_Code uniqueness within Portfolio and ensuring Project Manager membership is active. Keep permission authorization separate from mere membership. Then proceed to user profile and membership lifecycle rules.
+
+
+## 26. WP-01 composed Portfolio and Project integrity candidates — 2026-12-21
+
+Added `PortfolioProjectReferenceRules.gs` and `PortfolioProjectValidationRules.gs`. Portfolio candidate validation composes field shape, active owner reference, authoritative existing Portfolio ID checks and create/update ID semantics. Project candidate validation composes field shape/date order, Project-to-Portfolio existence, Project_Code uniqueness within Portfolio, Project_ID create/update semantics, and active Project Manager user plus active same-project membership checks. Project Manager membership is not an action permission; separate authorization is mandatory.
+
+Strengthened `ProjectRules.gs` to reject malformed existing Project rows with missing/unknown Portfolio_ID or blank Project_Code and to detect duplicate existing codes within one Portfolio. Same Project_Code remains reusable across portfolios. Added/updated tests for these cases.
+
+**Test evidence:** 19/19 reference cases, 23/23 composed candidate cases, 24/24 ProjectRules cases. Previously run generic field-shape 39/39 and Portfolio/Project field 18/18. Combined current source-only synthetic evidence: **123/123** isolated V8 cases. The harnesses were run against exact committed source files in a JavaScript V8 runtime with minimal Node built-in shims. This is not Node CLI, Apps Script, Sheets adapter, concurrency or live testing.
+
+Recorded as WP01-D71 in the matrix, Work Package register and Exit Audit template. No Google resource, deployment, production data or paid service used. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+**Next work:** proceed from this bounded Portfolio/Project validation tranche to the foundational Users and Project_Members field/reference lifecycle rules. Preserve separation between membership and roles/permissions. Do not implement identity/session authentication before the external identity feasibility gate is resolved.
