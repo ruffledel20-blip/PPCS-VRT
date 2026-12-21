@@ -561,3 +561,17 @@ undefined
 - Updated DECISION_LOG, platform/identity feasibility, identity/document-delivery feasibility, SECURITY_POC_PLAN, cost register, WP-01 Exit Audit and Work Package Register.
 - No real sharing setting was changed. No Apps Script project, dummy spreadsheet, deployment, production data access, paid service or billing activation was created or used. Firebase and Cloudflare remain unapproved.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 48. DEC-039 — Web App authorization boundary and POC test correction (2026-12-21)
+
+- User confirmed the Web App is the intended controlled interface: ordinary users will make changes through the application, and the application must limit each user to permitted features/actions. The user does not intend ordinary users to edit the database manually.
+- Recorded DEC-039 in DECISION_LOG. This does not remove the accepted direct-spreadsheet-edit risk under DEC-038: anyone who obtains the Sheets URL may bypass the Web App and edit the workbook.
+- Reaffirmed that all protected server-side operations must independently enforce identity, active user status, feature/action permission, project membership, record scope and workflow state. Hiding buttons in the browser is not authorization; callable server functions must reject unauthorized direct calls and tampered parameters.
+- Corrected a flaw in the prior synthetic POC test expectation: Anyone-with-the-link Editor is a general file permission and cannot be treated as a per-user deny list. The POC now distinguishes file access from application authorization.
+- Added a source-only POC allowlist based on full SHA-256 fingerprints derived server-side from the runtime-issued identity token. It permits synthetic accounts A/B and denies control account C before workbook read/write. The allowlist is only a POC demonstration, not the production permission engine.
+- Updated POC Code.gs, README and evidence log; updated SECURITY_POC_PLAN, both identity/security feasibility documents, cost register and WP-01 Exit Audit.
+- Added WP01-D33 / AC-60. Static source preparation is complete; Apps Script runtime and actual dummy workbook behavior remain untested.
+- Official references checked: Apps Script identity token is for the effective user when openid is granted; Drive link-shared files may require a resource key in some API access cases; SpreadsheetApp.openById/openByUrl behavior must be confirmed in the synthetic test. No external verifier is introduced.
+- No Apps Script project, dummy spreadsheet, deployment, sharing-setting change, production data access, billing activation or paid service was created or used. No live testing occurred.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
