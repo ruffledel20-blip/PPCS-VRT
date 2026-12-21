@@ -703,3 +703,29 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 **Approvals:** No change to DEC-038/040, no new business rule, Google resource creation, sharing change, deployment or production authorization is requested or implied. The single-batch design is a candidate technical direction only.
 
 **Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resource, production data, paid service or billing activation was used.
+
+
+## WP-01 Exit Audit — D50 / AC-77 candidate atomic batch planner (2026-12-21)
+
+**Deliverable:** Pure request planner for a candidate atomic Sheets final-state batch.
+
+**Evidence reviewed:**
+- Added ProgressConfigurationBatchRules.gs.
+- Added poc/progress-configuration/ProgressConfigurationBatchRules.test.js.
+- Replacement requests contain a prior Effective_To cell update followed by an assignment append and COMMITTED audit append; first-time requests contain only the two append operations.
+- Planner maps the 15 physical assignment columns and 9 audit columns, preserves blank cells, encodes Configuration_Version as numeric, and validates assignment/audit identity, actor, correlation, event state, transaction snapshot, dates, timestamps and prior-row preconditions.
+- Planner rejects invalid sheet IDs, same-sheet targets, row zero/header targeting, mismatched configuration keys, stale expected Effective_To, invalid prior status and malformed record data.
+- Synthetic suite: 31/31 passed in an isolated JavaScript runtime.
+
+**Acceptance status:** **Partial — pure planner synthetic tests passed.** No live API request, Apps Script execution, Google Sheets workbook, actual row mapping, LockService or concurrency test was performed.
+
+**Defects / risks / dependencies remaining:**
+- Planner does not verify actual workbook contents or guarantee the row index remains current.
+- Standard Sheets REST batch API has no documented compare-and-swap revision precondition; direct Editors remain outside Apps Script LockService.
+- Planner is not integrated into the existing staged service and no repository adapter exists.
+- External-user identity and workbook data-access feasibility remain unresolved.
+- Ambiguous API response classification and actual read-after-write behaviour remain untested.
+
+**Approvals:** This is source-only candidate design. No new business rule, Google resource creation, API activation, sharing change, deployment or production authorization is requested or implied.
+
+**Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resource, production data, paid service or billing activation was used.
