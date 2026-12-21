@@ -1003,3 +1003,14 @@ A source-only row-driver map now covers all 45 physical tables and their verifie
 Material open drivers are weekly progress-observation/calculation granularity, baseline snapshot selection, audit/identity/session/operation-history retention, calendar/holiday versions, deliverable review cycles, budget versions and archived projects. Conditional calculations show 208.0m weekly observations if all Sub_Tasks are observed for 260 weeks, 218.4m if Tasks and Sub_Tasks are observed, and 8,422,550 Baseline_Items if every retained baseline captures the full-density WBS. These are not forecasts; do not use them as expected usage.
 
 DEC-050 notification thresholds are approved, but synthetic-test performance stop criteria remain a separate pending design item. No capacity test has run. WP01-G04 remains OPEN pending resolution of the material multipliers, complete expected-density/grid model and bounded zero-cost feasibility. Do not proceed to WP-01 exit or WP-02.
+
+
+## WP-01-G04 follow-up — existing progress/baseline/history rules reconciled (2026-12-21)
+
+The repository review confirms that weekly reporting does not currently require one Progress_Observations row for every WBS item every week. Observations are dated user-supplied/confirmed inputs at Module, Activity, Task or Sub_Task level; corrections are traceable. Progress_Calculation_History is append-only per calculated/approved result, but no one-calculation-per-item-per-week rule exists. The 208.0m Sub_Task-only and 218.4m Task-plus-Sub_Task calculations remain conditional stress cases, not forecasts.
+
+Project_Baselines has 50 planned headers (10 versions × 5 projects). Baseline_Items stores immutable snapshots for Project, Module, Activity, Task, Sub_Task and Milestone. The exact inclusion rule is not closed; 8,422,550 rows remains conditional on every full-density entity being included in every baseline. The schedule design requires baseline dependency relationship/lag preservation, but the current Baseline_Items physical schema does not visibly provide those fields or a separate baseline-dependency table; this is a schema reconciliation item, not an approved schema change.
+
+Auth_Sessions are retained and not physically deleted; other status, approval, progress, security/access and operation histories are event-oriented/append-only, but numeric retention rules are not fully defined. Access_Audit records Administrator role/permission/scope changes, not general protected reads. The five-year document-access history and 12-week backup-copy retention must not be misapplied to other event tables.
+
+The remaining material design closures are capture trigger/granularity, baseline inclusion/dependency snapshot representation, and numeric retention/archival for session/security/access/progress/operation history. No assumptions have been invented. WP01-G04 remains OPEN; no runtime test, Google resource or production change occurred.
