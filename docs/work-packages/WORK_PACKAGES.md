@@ -76,3 +76,8 @@ The user data model has been clarified in the schema and data dictionary: Users 
 ## WP-01 backup and recovery design update
 
 Expanded the manual backup/recovery design with a backup package manifest, copy verification checks, restore-to-test workflow, production restore authorization gate, Backup_Events metadata and storage/retention safeguards. Added AC-29; it remains Pending until a non-live restore is demonstrated. No backup or restore has been performed.
+
+
+## WP-01 canonical database schema reconciliation
+
+The schema review identified and corrected duplicate/competing document definitions, clarified versioned calendar fields and whole-working-day dependency lag, added the user role/feature/action/override entities to the schema inventory, and aligned Task/Sub-Task progress storage with the selectable progress framework. The legacy compact Project_Documents definition and Progress_History concept are explicitly superseded by the canonical document and progress models. Added AC-30; it remains Pending pending a complete consistency review.
