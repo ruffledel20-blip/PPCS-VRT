@@ -261,4 +261,4 @@ Strengthened `ProjectRules.gs`: every authoritative Project row must reference a
 
 Project Manager membership is not an action permission. The composed helper signals that separate permission authorization is required. Arrays and update IDs must be server-resolved. These remain pure helpers: no actor authorization, organization context, lock/re-read, Sheets persistence or audit.
 
-Synthetic evidence: reference 19/19, composed candidates 23/23, ProjectRules 24/24; generic shape 39/39 and table fields 18/18. Total 123/123 isolated V8 cases. No Apps Script/Sheets or live concurrency test.
+Synthetic evidence: reference 19/19, composed candidates 23/23, ProjectRules 27/27; generic shape 39/39 and table fields 18/18. Total 126/126 isolated V8 cases. No Apps Script/Sheets or live concurrency test.
