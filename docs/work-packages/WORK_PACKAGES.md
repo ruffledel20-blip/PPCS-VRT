@@ -447,3 +447,20 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **AC-69 evidence boundary:** The contract is not an implementation. The identity feasibility blocker remains unresolved; the exact progress-configuration permission catalogue entry remains to be finalized. No workbook, Apps Script project or Google resource was accessed or modified. No live test was performed.
 
 WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+
+## WP-01 progress configuration recovery and permission definition (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D43 | Add a pure recovery decision helper for interrupted staged configuration writes | `ProgressConfigurationRecoveryRules.gs`; `poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js` | Complete — source helper prepared |
+| AC-70 | Verify safe recovery actions for each staged state, terminal audit events, duplicate/missing rows, unexpected values, prior-period mismatches, overlap detection and non-mutation | 22 synthetic cases executed against the actual helper and test body in an isolated JavaScript runtime; 22/22 passed; syntax parsed | Partial — pure decision logic only; Node CLI, Apps Script, Sheets, locking and recovery execution remain pending |
+| WP01-D44 | Define the dedicated progress configuration permission in the Administrator model | Feature `PROGRESS` + Action `CONFIGURE`, one active Permission_Catalog pair, resolved actual Permission_ID; documented in permission model and persistence contract | Complete — catalogue definition only |
+| AC-71 | Verify progress configuration permission is separate from ordinary progress access and remains project-scoped with active membership and mandatory guardrails | Administrator permission model and persistence contract updated; no permission IDs hard-coded and no live catalogue records inserted | Partial — design only; WP-02 catalogue setup and permission evaluation remain pending |
+
+**AC-70 evidence boundary:** The recovery helper returns a next action or Manual Review only. It does not execute writes, append audit events, acquire locks or read Sheets. The server must re-read rows under lock before executing any recommendation.
+
+**AC-71 evidence boundary:** The `PROGRESS + CONFIGURE` pair is a proposed catalogue definition. It has not been inserted into any database or tested against live permissions.
+
+WP-01 remains open and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing and acceptance.
