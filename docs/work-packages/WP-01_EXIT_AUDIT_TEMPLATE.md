@@ -964,3 +964,16 @@ Acceptance status: source inventory only. These gaps remain WP-01 design/impleme
 **Limitations:** active Portfolio owner lookup, Project foreign key and Project_Code uniqueness, Project Manager active membership/permission, create/update ID semantics, authorization, lock/re-read, persistence and audit are not implemented by these field specifications. Date object inputs require consistent normalization by the caller. No Apps Script or Sheets runtime was used.
 
 **Audit conclusion:** WP01-D70 is complete for field specifications and pure synthetic cases only. It does not close Portfolio or Project integrity services and does not pass the formal WP-01 exit audit. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+
+## WP-01 Exit Audit — composed Portfolio and Project integrity candidates (2026-12-21)
+
+**Evidence reviewed:** `PortfolioProjectReferenceRules.gs`, `PortfolioProjectValidationRules.gs`, `ProjectRules.gs` and their synthetic harnesses.
+
+**Result:** Portfolio candidate checks now combine documented field rules, active owner reference and server-resolved create/update ID integrity. Project candidate checks combine all documented field rules/date order, Portfolio existence, portfolio-scoped Project_Code uniqueness, Project_ID create/update semantics and active Project Manager user/membership. Existing Project rows with malformed Portfolio_ID/Project_Code or duplicate same-Portfolio Project_Code fail closed; cross-Portfolio code reuse remains allowed.
+
+**Synthetic results:** 19/19 reference cases, 23/23 composed candidate cases and 24/24 strengthened ProjectRules cases passed. With generic field-shape and Portfolio/Project field-rule harnesses, current pure validation evidence totals 123/123 isolated V8 cases.
+
+**Limitations:** these are pure candidate validators over caller-supplied arrays. The server service must load/re-read authoritative rows under lock. Project Manager membership does not confer action permission; authorization, organization context, persistence, audit and Google Sheets integration remain outstanding. No Apps Script or live database test was performed.
+
+**Audit conclusion:** WP01-D71 is complete for the pure Portfolio/Project candidate validation layer only. It does not close the full table service or pass the formal WP-01 exit audit. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
