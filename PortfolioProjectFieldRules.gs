@@ -76,7 +76,7 @@ function PPCS_validateProjectFieldShape_(candidate) {
   }
 
   if (startIsDate && finishIsDate) {
-    if (start.getTime() > finish.getTime()) {
+    if (PPCS_projectDateKey_(start) > PPCS_projectDateKey_(finish)) {
       return PPCS_projectFieldShapeFailure_(
         'PROJECT_DATE_ORDER_INVALID',
         'Start_Date',
@@ -99,4 +99,14 @@ function PPCS_projectFieldShapeFailure_(code, field, message) {
     code: code,
     errors: [{ field: field, code: code, message: message }]
   };
+}
+
+/**
+ * Compare Date objects as date-only values using their runtime-local calendar
+ * components. Callers must normalize Sheet dates consistently before use.
+ */
+function PPCS_projectDateKey_(value) {
+  return value.getFullYear() * 10000 +
+    (value.getMonth() + 1) * 100 +
+    value.getDate();
 }
