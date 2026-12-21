@@ -59,9 +59,14 @@ function _ppcsServiceTestPorts_(options) {
         if (options.failReadAuditEventsForKey) throw new Error('Synthetic key audit read failure');
         var correlations = state.events.filter(function(event) {
           if (event.Event_Type !== 'PROGRESS_CONFIG_WRITE_PREPARED') return false;
-          var details = JSON.parse(event.Safe_Details || '{}');
+          var details;
+          try { details = JSON.parse(event.Safe_Details || '{}'); }
+          catch (ignore) { return true; }
           var row = details.Transaction && details.Transaction.New_Assignment;
-          return row && row.Project_ID === projectId && row.Target_Type === targetType &&
+          // An unclassifiable PREPARED record must reach the service validator;
+          // silently filtering it could permit a conflicting new write.
+          if (!row) return true;
+          return row.Project_ID === projectId && row.Target_Type === targetType &&
             (row.Target_ID || '') === (targetId || '') && row.Assignment_Scope === scope;
         }).map(function(event) { return event.Correlation_ID; });
         return state.events.filter(function(event) {
