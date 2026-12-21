@@ -407,3 +407,14 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-57 | Demonstrate in a USER_ACCESSING Web App that ScriptApp.getIdentityToken() represents the actual external accessing user, returns the stable sub claim, and works alongside that user's authorized access to the shared dummy spreadsheet without paid/external identity infrastructure | Isolated synthetic account and dummy-workbook evidence required; no runtime test has been performed | Pending — promising native candidate, not proven |
 
 **AC-57 evidence boundary:** only a token returned directly by ScriptApp.getIdentityToken() inside server-side code may be decoded for this candidate. Do not accept arbitrary browser-supplied tokens, expose/log/persist raw tokens, or claim a verified result until the effective-user mapping is demonstrated. No test resource or deployment has been created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## WP-01 native identity and shared-database POC source scaffold (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D31 | Prepare a guarded, source-only Apps Script POC for native OpenID identity and per-user access to a shared dummy spreadsheet | poc/native-identity-shared-database/Code.gs, Index.html, appsscript.json, README.md and EVIDENCE_LOG_TEMPLATE.md | Complete — source prepared and statically reviewed |
+| AC-58 | POC source must obtain identity only from ScriptApp.getIdentityToken() server-side, avoid exposing/storing raw tokens or personal identifiers, restrict writes to a clearly marked synthetic workbook, and contain no production resources or external verifier | JavaScript syntax parse passed; manifest JSON parse passed; source review confirms token handling and synthetic workbook guards | Partial — source-level checks passed; Apps Script runtime behavior not tested |
+
+**AC-58 evidence boundary:** the source is not deployed or executed. Static parsing does not prove Apps Script runtime compatibility, effective-user identity, workbook permission behavior, or successful writes. No test project, spreadsheet, account or deployment was created. AC-56 and AC-57 remain Pending; WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
