@@ -258,3 +258,6 @@ This is a confirmed business-design baseline, not evidence of working software. 
 `ScheduleRules.gs` provides pure helpers for schedule validation/date calculation, dependency constraint impact assessment and parent schedule roll-up. Its offline Node.js harness passed 31 synthetic cases. It is not connected to Sheets or a Web App and does not authenticate, authorize, persist, lock, audit or move dates. The trusted adapter must resolve the calendar version and derive Project_ID and schedule endpoints from authoritative server records.
 
 Before integration, reconcile the schema gap: Tasks/Sub_Tasks do not persist Planned_Duration; Modules/Activities do not persist planned dates. Do not add columns or persist derived parent values without schema reconciliation and approval. Apps Script compatibility and Google integration remain unverified; WP-09 remains the only live/integrated acceptance stage.
+
+
+**Schedule persistence recommendation:** Avoid expanding the live schema if possible. Derive Task/Sub_Task duration from the existing planned dates, calculate Module/Activity summaries from immediate children, and use the existing Baseline_Items.Planned_Duration for approved snapshots. No new fields are approved by this helper work; this remains a technical recommendation pending implementation review.
