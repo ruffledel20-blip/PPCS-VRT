@@ -1415,3 +1415,10 @@ The current immutable document design creates a new Drive file for every revisio
 Cloudflare R2's free Standard allowance is 10 GB-month and overage is billed, so it does not resolve the maximum within the no-charge rule. No R2 or Drive resource was created or measured. The platform feasibility assessment section 12, capacity plan section 28 and cost register section 18 now record this issue.
 
 WP-01 still needs the typical/upper-percentile attachment size, normal retained version count, full-file-per-revision requirement, actual Drive free headroom and interpretation of the 15 MB cap. Do not silently reduce approved retention or size limits. WP01-G03/G04 remain OPEN; WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final live testing/acceptance. No paid service, billing, deployment or production change occurred.
+
+
+## 52. WP-01 consolidated capacity inputs pending — 2026-12-21
+
+A single consolidated input request is now in section 29 of the WP-01 capacity plan. It requests expected/peak WBS density, weekly progress-observation coverage, typical retained document versions and average size, actual shared Google Account storage headroom, daily application operation volume, and permission for design-only Cloudflare Workers Free + D1 comparison. Proposed numbers are recommendations only and are not approved until the user responds. The approved maximums, history rules, 20-concurrent-user planning input and no-charge constraint remain unchanged.
+
+No test, account/resource creation, deployment, migration, production access/change, billing or paid service occurred. WP-01 remains OPEN; WP-02 remains gated by the formal accepted WP-01 Exit Audit; WP-09 remains the final integrated live testing and acceptance stage.
