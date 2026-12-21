@@ -1253,3 +1253,11 @@ This is a binding access/display requirement, not proof of feasibility. WP-01 G0
 
 
 DEC-045 correction: Clients may open external repository/document links directly after PPCS authorizes and displays the specific link. This supersedes the Web-App-only interpretation recorded above; destination-side authentication and permissions remain independently applicable.
+
+## 36. DEC-045 clarification and WP-01 tracking reconciliation — 2026-12-21
+
+The user confirmed that Clients may open external repository/document links directly once PPCS has authorized and displayed the specific link. The destination may still require its own authentication or file-level permission; PPCS link visibility does not itself grant destination access or revoke permissions already granted. No public/anonymous links or automatic repository ACL changes are authorized.
+
+Reconciled the WP-01 Work Package register, Exit Audit template, identity/document feasibility record and this handoff so the current gate describes PPCS-authorized external links rather than mandatory in-Web-App file streaming. Corrected the WP-01 exit-gate schema baseline to 45 tables / 455 ordered columns, matching the canonical initializer and physical register. Historical entries remain for traceability; the current controlling gate text is authoritative.
+
+No source-code behavior was changed. No test was run, no Google resource or ACL was changed, no deployment or production access occurred, and no cost was incurred. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final. Next work remains bounded to WP-01 G03 zero-cost feasibility disposition, G04 workload inputs, G05 backup/recovery decisions and G06 setup boundary before the single formal exit audit.
