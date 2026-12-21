@@ -41,7 +41,7 @@ Not every table needs every common field. Event and history tables should preser
 | Table | Key fields | Purpose |
 |---|---|---|
 | Users | User_ID, Email, Display_Name, Account_Status, Created_At, Updated_At | Store the PPCS user profile and account lifecycle |
-| User_Identities | User_Identity_ID, User_ID, Identity_Provider, Provider_Subject, Verified_Email, Email_Verified, Status | Link one or more verified external identities to a PPCS user |
+| User_Identities | User_Identity_ID, User_ID, Identity_Provider, Provider_Subject, Verified_Email, Email_Verified, Identity_Status | Link one or more verified external identities to a PPCS user |
 | User_Status_History | Status_Event_ID, User_ID, Previous_Status, New_Status, Changed_By, Changed_At, Reason | Preserve account activation, suspension and disablement history |
 | Roles | Role_ID, Role_Name, Description | Define the five application roles |
 | Permissions | Permission_ID, Resource, Action, Description | Define individual permitted actions |
@@ -77,10 +77,10 @@ A baseline header identifies a version; its Baseline_Items hold the version's fr
 |---|---|---|
 | Modules | Module_ID, Project_ID, Module_Name, Sequence_No, Weight | First level below Project; Weight supports project progress roll-up |
 | Activities | Activity_ID, Module_ID, Activity_Name, Sequence_No, Weight | Second level below Project; Weight supports module progress roll-up |
-| Tasks | Task_ID, Activity_ID, Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Progress | Task records |
-| Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Weight, Progress | Lowest required hierarchy level |
+| Tasks | Task_ID, Activity_ID, Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Task records; progress inputs/results are held in progress observation and calculation records |
+| Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Lowest required hierarchy level; progress inputs/results are held in progress observation and calculation records |
 | Dependencies | Dependency_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag_Days, Status | Schedule logic between eligible work items and milestones; Lag_Days is a non-negative whole working-day integer |
-| Progress_History | Progress_Event_ID, Entity_Type, Entity_ID, Previous_Progress, New_Progress, Changed_By, Changed_At, Note | Preserve user-entered progress observations/events where applicable; calculated results are retained in Progress_Calculation_History |
+
 | Milestones | Milestone_ID, Project_ID, Milestone_Name, Baseline_Date, Forecast_Date, Actual_Date, Status | Track significant project events |
 
 The exact task and sub-task date and progress rules must be defined before implementation. Parent progress should be derived from immediate children using positive sibling-relative weights, rather than adding the same work repeatedly at multiple hierarchy levels. Progress is entered only at leaf work items; parent progress is calculated.
