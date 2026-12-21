@@ -40,14 +40,16 @@ Not every table needs every common field. Event and history tables should preser
 
 | Table | Key fields | Purpose |
 |---|---|---|
-| Users | User_ID, Google_Subject, Email, Display_Name, Account_Status | Link a verified Google identity to a PPCS user |
+| Users | User_ID, Email, Display_Name, Account_Status, Created_At, Updated_At | Store the PPCS user profile and account lifecycle |
+| User_Identities | User_Identity_ID, User_ID, Identity_Provider, Provider_Subject, Verified_Email, Email_Verified, Status | Link one or more verified external identities to a PPCS user |
+| User_Status_History | Status_Event_ID, User_ID, Previous_Status, New_Status, Changed_By, Changed_At, Reason | Preserve account activation, suspension and disablement history |
 | Roles | Role_ID, Role_Name, Description | Define the five application roles |
 | Permissions | Permission_ID, Resource, Action, Description | Define individual permitted actions |
 | Role_Permissions | Role_ID, Permission_ID | Assign default permissions to roles |
-| Project_Members | Project_Member_ID, Project_ID, User_ID, Role_ID, Membership_Status | Grant a user access to a particular project |
+| Project_Members | Project_Member_ID, Project_ID, User_ID, Membership_Status, Start_Date, End_Date | Grant a user membership in a particular project; roles are assigned separately in User_Roles |
 | Security_Audit | Event_ID, Actor_User_ID, Event_Type, Resource_Type, Resource_ID, Result, Event_At | Record important security and access events |
 
-The Google identity subject should be treated as the stable external identity key where supported by the verified sign-in method. Email addresses can change and should not be the sole permanent identity key.
+The provider subject (for Google, the verified `sub` claim) is the stable external identity key and must be unique with its Identity_Provider. Email addresses can change and must not be used as the permanent identity key. A user profile may exist before an identity is linked, but no sign-in is permitted until a supported identity is verified and linked by an authorized process.
 
 ### B. Portfolio and project
 
@@ -261,3 +263,12 @@ Rules:
 8. Server-mediated file transfer is a feasibility gate, not an approved implementation detail. Do not return reusable Drive links or owner credentials to the browser. If secure transfer cannot be proven within free quotas, stop and present alternatives.
 9. Permanent deletion is separate from ordinary Delete; archive/restore preserves document and version history.
 10. The design-level cases DOC-SEC-01 through DOC-SEC-15 are in the document-access design. They are not executed tests.
+
+
+## 7. User account and identity model (proposed)
+
+The Users table is the PPCS profile and account record. User_Identities stores external sign-in identities separately so identity-provider identifiers are not confused with editable profile/contact information. User_Status_History is append-only. A user may have multiple identity records only where a supported provider and secure linking process are explicitly approved; the initial intended provider is Google.
+
+Project_Members represents project membership only. User_Roles represents role assignment. Do not store Role_ID in Project_Members: a user may have multiple roles in a project, and membership must remain independent of permissions. A project-scoped role assignment is valid only while matching active membership exists.
+
+No password, raw identity token, access token, refresh token, client secret or other credential is stored in the Sheets database. Identity linking, email changes, account suspension and recovery require server-verified procedures and audit history. Profile email is contact information, not proof of identity.
