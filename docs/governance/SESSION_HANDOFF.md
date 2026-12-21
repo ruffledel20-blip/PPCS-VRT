@@ -899,3 +899,17 @@ undefined
 - WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing.
 
 **Next step:** Inspect the finalizer and current staged service side-by-side for any remaining differences in idempotency, audit details, error recording and lock release before deciding whether a source-only service refactor is safe.
+
+## 71. Candidate finalizer preflight hardening and service integration review (2026-12-21)
+
+- Reverified the live repository before edits: development was at 612301b01b275957a9522eef1f5e3c30b38c281c; branch list remained development and inactive main only.
+- Compared ProgressConfigurationService.gs with ProgressConfigurationBatchCommitService.gs. Confirmed the existing service owns verified/active identity, exact PROGRESS + CONFIGURE permission and target scope, script-lock acquisition and finally release, request descriptor/Correlation_ID idempotency, unresolved-key recovery detection, PREPARED creation and error/recovery audit handling. Candidate finalizer does not replace those controls and remains separate.
+- Found that the candidate finalizer previously relied on a caller-supplied PREPARED event and did not independently read current assignment/audit state before the batch.
+- Hardened the candidate finalizer to perform complete pre-batch reads, independently verify exactly one persisted PREPARED event and its transaction snapshot, reject existing terminal/recovery events, reject an existing new Assignment_ID, verify the complete prior assignment record, reject overlapping Active assignments, and reject cross-Project/unscoped read rows.
+- Added five fake-repository regression scenarios. Candidate finalizer suite passed 15/15. Reran existing service 39/39, batch planner 31/31 and batch classifier 24/24. Combined result: 109/109 in isolated JavaScript execution.
+- One test initially exposed a mismatch in invalid row-mapping status; corrected the candidate to classify malformed mapping input as REJECTED, then reran all four suites successfully.
+- Integration remains unsafe to perform until the adapter proves the physical prior-row mapping from the same authoritative scan and canonical header map. A supplied row index alone is not proof. Preflight does not create compare-and-swap; direct spreadsheet Editors can still alter rows after preflight.
+- No Node CLI, Apps Script, Sheets API, actual adapter, LockService, concurrent-edit test, Google resource, workbook, OAuth, deployment, sharing change, production data or paid service was used.
+- Updated the persistence contract, POC README, WP register and WP-01 exit audit template. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Define the physical row-mapping/read-envelope adapter contract and add service-level fake-repository tests that exercise the existing identity/authorization/lock/idempotency/PREPARED path through the candidate finalizer. Do not create a real Google adapter or resource until the external identity/private-data-access blocker is resolved and a zero-cost synthetic test is explicitly authorized.
