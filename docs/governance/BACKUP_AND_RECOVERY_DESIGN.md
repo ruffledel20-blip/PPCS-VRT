@@ -166,3 +166,16 @@ The application should display the last verified backup and its age, and warn th
 A safe non-live recovery rehearsal must restore a verified package to a separate synthetic spreadsheet and compare schema version, sheet names, ordered headers, row counts, key uniqueness, parent-child relationships, history/event tables and representative values. Record actual recovery duration and any data loss. This rehearsal is not WP-09 live testing and must use synthetic resources only after the user explicitly authorizes the exact zero-cost setup.
 
 **Current status:** No backup has been created and no restore has been run. AC-29 remains Pending. No production restore is authorized.
+
+
+## 14. User-approved backup policy inputs — DEC-047 (2026-12-21)
+
+The user approved weekly manual backup initiation, 12-week retention, RPO 7 days, RTO 2 business days and existing free Google Drive storage only, with no additional purchase.
+
+These are policy targets, not demonstrated operational performance. Manual weekly backup is not automatic. If the owner does not initiate and verify a backup, the latest recoverable point may be older than seven days and the RPO may be breached. The interface and operating procedure must show the last verified backup date and warn when overdue; do not represent this as scheduled backup unless a later approved zero-cost implementation is proven.
+
+Before creating a backup, confirm actual free Drive storage headroom, including space consumed by Gmail, Drive and Photos and the backup package size. If storage is insufficient or uncertain, stop. Never delete older verified backups automatically to make room, purchase storage or switch to a paid service.
+
+Retain up to 12 weeks of verified backup packages. Rotate only after a newer backup is independently verified and preserve the 12-week retention objective. A successful Drive copy operation alone is not verification.
+
+The 7-day RPO and 2-business-day RTO are targets, not tested results. A restore rehearsal must measure actual recovery time and data-loss point. No backup or restore has been executed. Any synthetic exercise requires explicit authorization for exact no-cost resources. Production restore requires separate explicit authorization. No purchase, paid service, billing activation or production change is authorized.
