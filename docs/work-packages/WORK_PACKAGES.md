@@ -596,3 +596,14 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **AC-80 evidence boundary:** Existing service 39/39, batch outcome classifier 24/24 and candidate finalizer fake-repository suite 8/8 passed in isolated JavaScript execution. These are not Node CLI, Apps Script, Sheets API, actual adapter, LockService or concurrency tests. The fake repository simulates all-or-none behavior; it does not establish that the live Sheets API mapping or spreadsheet row indices are safe.
 
 The candidate finalizer is not integrated into ProgressConfigurationService.gs. Existing service remains on staged Draft/close/activate/commit writes. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains the final integrated/live testing and acceptance package.
+
+
+
+## WP-01 atomic finalizer hardening (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D55 | Require exact prepared transaction snapshot and preserve manual-review classification on transport errors | ProgressConfigurationBatchCommitService.gs; fake-repository test harness | Source correction added |
+| AC-81 | Reject changed transaction values even when identity/key match; never downgrade partial/conflicting state to INCOMPLETE because the batch call threw | Two new regression scenarios; finalizer suite 10/10 | Partial — fake repository only |
+
+**AC-81 evidence boundary:** Existing service 39/39, batch classifier 24/24 and candidate finalizer 10/10 passed in isolated JavaScript execution. No Node CLI, Apps Script, Sheets API, actual adapter, LockService or concurrency test. Candidate finalizer remains separate from the existing staged service. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing.
