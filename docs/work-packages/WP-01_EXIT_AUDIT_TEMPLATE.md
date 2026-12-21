@@ -116,3 +116,10 @@ AC-27 remains Pending. The design document alone does not prove Apps Script iden
 | AC-28 | User profile, verified external identity links, account lifecycle history, project membership and scoped role/permission assignments are represented consistently without conflating email, identity, membership and role | Database schema/data dictionary, Administrator permission model, identity POC and non-live authorization evidence | Pending |
 
 AC-28 remains Pending. A documented data model is not proof of secure identity verification, session revocation or server-side authorization.
+
+
+## Additional WP-01 acceptance criterion — manual backup and recovery procedure
+
+| AC-29 | User-initiated backup package, independent manifest, verification checks, safe test restore and explicit production-restore authorization are defined and demonstrated in a non-live environment | `docs/governance/BACKUP_AND_RECOVERY_DESIGN.md`, Backup_Events schema/data dictionary and non-live restore evidence | Pending |
+
+AC-29 remains Pending. The design document is not evidence that a backup or restore has been performed. Backup frequency, retention duration and recovery objectives remain open user decisions.
