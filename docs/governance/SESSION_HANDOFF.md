@@ -820,3 +820,18 @@ undefined
 - WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
 
 **Next step:** Define a pure, synthetic-only final-batch request planner and test the exact row mapping, atomic operation set, duplicate prevention and ambiguous-response recovery. Keep the real Google adapter disabled; identity/data-access feasibility remains a separate blocker.
+
+
+## 66. Candidate atomic progress-configuration batch planner (2026-12-21)
+
+- Rechecked the development branch before continuing; latest head at the time was 7f7a8bb2981eba92b38ff68c342d4cc4139dd350. Branches remained development and inactive main only.
+- Added ProgressConfigurationBatchRules.gs, a pure planner that builds a candidate Sheets spreadsheets.batchUpdate request body. A replacement batch contains the prior assignment Effective_To update, new Active assignment append and matching COMMITTED audit append; first-time configuration contains the two append operations.
+- Added poc/progress-configuration/ProgressConfigurationBatchRules.test.js. It checks the 15-column assignment and 9-column audit mappings, operation ordering, numeric configuration version, blank cells, identity/correlation/event integrity, exact configuration key, prior row/status/effective-date preconditions, invalid IDs/dates/timestamps, malformed audit transaction snapshots and no mutation of input records.
+- Initial test run found one invalid fixture: the Project-scope test's committed audit details still described an Activity assignment. Corrected the fixture and reran the complete suite.
+- **Test result:** 31/31 planner synthetic cases passed in an isolated JavaScript runtime using the actual helper and test source. This is not a live Sheets API, Apps Script, actual row mapping, LockService or concurrency test.
+- Updated persistence contract section 18, WP01-D50 / AC-77, WP-01 Exit Audit and progress-configuration README.
+- The planner is not integrated with the existing staged service. It cannot independently verify workbook contents, preflight freshness or row-index stability. Direct spreadsheet Editors remain outside the script lock. The standard Sheets API batch has no documented compare-and-swap revision guard.
+- No Google API request, workbook, OAuth client, deployment, sharing change, production data or paid service was used.
+- WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
+
+**Next step:** Review the candidate planner against the actual Apps Script Advanced Sheets Service request shapes and design the ambiguous-batch-response classifier. Keep all Google adapters disabled.
