@@ -49,10 +49,13 @@
 
 | Test | Expected | Actual | Pass/Fail |
 |---|---|---|---|
-| Editor account opens dummy workbook | Allowed | Pending | Pending |
-| Editor account performs bounded write | Allowed | Pending | Pending |
+| Dummy workbook sharing set to Anyone with the link — Editor | Yes | Pending | Pending |
+| Account A receives only Web App URL and opens dummy workbook through app | Allowed | Pending | Pending |
+| Account B receives only Web App URL and opens dummy workbook through app | Allowed | Pending | Pending |
+| Account A performs bounded write | Allowed | Pending | Pending |
 | Write is visible in B2:C2 only | Yes | Pending | Pending |
-| Account without workbook permission | Denied | Pending | Pending |
+| Control account without workbook link permission | Denied | Pending | Pending |
+| Direct access by a person given the dummy workbook URL | Editor access expected | Pending | Pending |
 | Workbook title/tab/A1 safety guards | All pass | Pending | Pending |
 
 ## Evidence and observations
