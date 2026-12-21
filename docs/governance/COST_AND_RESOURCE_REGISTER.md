@@ -85,3 +85,8 @@ Official references:
 - https://developers.google.com/workspace/sheets/api/limits
 - https://developers.google.com/apps-script/guides/services/quotas
 - https://developers.google.com/apps-script/reference/lock/lock-service
+
+
+## 9. Workload and capacity test cost gate
+
+The workload sizing and synthetic test plan is maintained in docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. Tests must use only existing free account capacity and synthetic data. Before creating any Cloud project, Apps Script deployment, Drive resources or other test resource, verify whether the action requires billing activation, a paid quota or a subscription. If cost is unclear or any charge may occur, stop and ask the user. No paid upgrade or quota increase is authorized. Test resource cleanup must be limited to resources created solely for the synthetic test.
