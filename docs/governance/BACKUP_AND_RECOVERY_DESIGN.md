@@ -221,3 +221,27 @@ Official references:
 - Apps Script File.getSize(): https://developers.google.com/apps-script/reference/drive/file#getSize()
 - Google Account storage rules: https://support.google.com/drive/answer/9312312
 - Apps Script LockService: https://developers.google.com/apps-script/reference/lock
+
+
+## 16. Designated backup-owner storage verification record (2026-12-21)
+
+The repository cannot inspect the user's Google Account storage or establish which signed-in account will own the backup folder. This dependency cannot be marked verified from source code, published Google limits or DriveApp documentation alone. It requires owner-provided evidence before the first PPCS backup is created.
+
+### 16.1 Required owner evidence
+
+The designated backup owner must provide the following from the same Google Account that will execute the backup and own the private backup folder:
+
+- Confirmation that this is the designated PPCS backup-owner account and that the backup destination folder is/will be owned by this account. A masked account label is sufficient in programme records; do not place the full email address in public repository documents.
+- Current total Google Account storage used and total quota (or free/available amount), as displayed by the account's Google storage view, with the observation date/time. A redacted screenshot or exact displayed figures is acceptable; hide personal Gmail/Photos content and unrelated account details.
+- Confirmation that the displayed storage view belongs to the same account that will execute the backup. If Drive API v3 about.get is later used, the runtime effective user must be verified as this same owner; Drive-only DriveApp values are not a substitute for total account storage.
+- Owner confirmation that available free storage is sufficient for one complete additional PPCS database copy and its manifest/verification artefacts without purchasing storage or deleting existing verified backups. Do not invent a numeric safety margin or infer native Sheets copy size from File.getSize().
+
+### 16.2 Verification and stop rule
+
+Record the masked owner label, evidence source, measured/attested total used, total quota/free amount, observation timestamp, owner/folder identity confirmation, and verification result in the controlled programme evidence record. Reconfirm before a backup if the evidence is stale, the owner account changes, or the account's storage materially changes. After a backup, re-measure aggregate usage where available and record the observed change.
+
+If any required value/confirmation is missing, the account context does not match, storage is insufficient/uncertain, or the owner cannot confirm room for a complete additional copy, mark storage headroom UNVERIFIED and reject the backup before file creation. Do not estimate a native Sheets copy size from File.getSize(), automatically delete older backups, purchase storage, or switch platforms.
+
+### 16.3 Current dependency status
+
+**NOT YET VERIFIED.** No Google Account was accessed, no storage figures or owner identity were supplied in the repository evidence, and no backup was created. This section resolves the evidence method and exact owner action; it does not falsely claim the account-specific dependency itself is satisfied. The user must provide the storage evidence above before WP01-G05 can pass its storage-verification criterion. Synthetic backup/restore rehearsal remains a separate dependency requiring explicit authorization for the exact no-cost test resource. Production restore remains separately prohibited without explicit authorization.
