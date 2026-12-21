@@ -312,3 +312,23 @@ This does not make the Web App a security boundary for someone who obtains the s
 - Drive document files/folders remain separately protected and must be served only after independent project/document authorization.
 
 The POC test now denies control account C at the application layer, rather than expecting the general anyone-with-link permission to deny that account at the file layer. No real sharing setting, production deployment, production data access or paid service is authorized. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+## 18. Drive execution-authority conflict and per-file ACL alternative (2026-12-21)
+
+A focused review of the repository's document design against Google's current Apps Script and Drive documentation establishes:
+
+1. `USER_ACCESSING` executes as the visitor. It does not grant the visitor access to the application owner's private Drive files. The visitor would need their own Drive permission to each file.
+2. `USER_DEPLOYING` executes as the deployer. That provides the owner's Drive authority but makes the effective user the deployer; the existing `ScriptApp.getIdentityToken()` candidate therefore cannot be treated as proof of the external visitor in this mode.
+3. Consequently, the current native identity POC does not establish a safe way to combine external-user identity, owner-only Drive access and server-mediated file delivery.
+4. Google Drive supports individual user-level file permissions (for example, Viewer) and permission removal. This can support a different operating model in which each explicitly approved file is shared directly with a Client's Google account. The Client then accesses the file through Drive itself, not exclusively through PPCS. Drive checks the account ACL when the link is opened; a forwarded link alone does not grant access to an account without permission.
+5. This direct-file model is not automatically controlled by PPCS after sharing. Revocation must remove every direct permission, including permissions on old versions. Folder-inherited permissions cannot be reduced by deleting a child permission, and a separately granted child-file permission can remain after parent access is removed. Do not share project folders with Clients.
+
+**Disposition:** Direct per-file Viewer sharing is a possible free Google-native product alternative, not an approved change to the current document design. It requires a separate user decision because it allows direct Drive access and does not provide in-Web-App-only viewing. Automated permission management still requires an owner-authority path and verified Client identity; those are unresolved. The current recommendation remains to keep Drive private and defer implementation rather than weakening the access boundary.
+
+No Apps Script runtime, Drive API call, resource, ACL, sharing change, deployment or live test was performed. WP-01 remains open; WP-02 remains gated; WP-09 remains reserved for final integrated/live validation and acceptance.
+
+Official references:
+- https://developers.google.com/apps-script/guides/web
+- https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
+- https://developers.google.com/apps-script/reference/drive/file
+- https://developers.google.com/workspace/drive/api/guides/manage-sharing
