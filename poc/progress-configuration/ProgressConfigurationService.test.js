@@ -508,6 +508,17 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'conflicting history must not allow another assignment');
   });
 
+
+  test('malformed audit details for the same request require manual review', function() {
+    var f = _ppcsServiceTestPorts_();
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-MALFORMED-CORRELATED-AUDIT' });
+    executePpcsProgressConfiguration(request, f.ports);
+    f.state.events[0].Safe_Details = '{malformed';
+    var retry = executePpcsProgressConfiguration(request, f.ports);
+    _ppcsServiceTestAssert_(retry.status === 'MANUAL_REVIEW', 'malformed request audit details must not be treated as a user descriptor mismatch');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 1, 'malformed audit details must not permit another write');
+  });
+
   return { passed: passed, failed: 0 };
 }
 
