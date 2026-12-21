@@ -204,3 +204,22 @@ Official references:
 ### Library screening note
 
 The pure-JavaScript `jsrsasign` library is not a suitable new production dependency: its own project announcement states end of support on 14 August 2026 and that its npm packages are deprecated. The `jose` library documents support for Cloudflare Workers, but Apps Script V8 lacks the standard Web Crypto APIs it expects. Therefore, prefer a maintained runtime-native verifier over importing an unsupported cryptographic library into Apps Script.
+
+
+## 14. User decision — Cloudflare verifier rejected; simplify security (2026-12-21)
+
+The user explicitly declined Cloudflare Workers Free and directed that PPCS security should not be overcomplicated; basic security will suffice. DEC-034 records this decision.
+
+**Disposition of the previous Cloudflare research:** historical feasibility research only. Cloudflare Workers is not selected, not an approved dependency and must not be set up for PPCS. No account, Worker, API key, DNS or deployment may be created for this purpose.
+
+The architecture direction is now to prefer the simplest supported Google-native identity/access model and straightforward server-side authorization. Do not add an external verifier or identity platform. Keep these minimum protections:
+- establish identity through a supported Google/platform mechanism, not a browser-supplied email or decoded token;
+- deny unregistered, disabled or suspended PPCS accounts;
+- check project membership and Administrator-assigned feature/action permissions on every protected server operation;
+- keep Sheets and private Drive documents inaccessible directly to unauthorized users;
+- validate all inputs and preserve audit history for important changes;
+- fail closed when identity or authorization cannot be established.
+
+**Remaining technical issue:** the prior research still applies: an owner-executed Apps Script Web App may not expose the visitor's email through `Session.getActiveUser().getEmail()`, and Apps Script V8 does not provide standard Web Crypto APIs. The user's decision does not authorize us to ignore these limitations. It does mean we should first investigate the simplest native Google access pattern and its actual limitations, rather than introducing a separate verifier.
+
+If the native Google model cannot meet the minimum protections while keeping the central database private and remaining free, report the limitation and present the simplest safe alternatives. Do not choose a more complicated service without explicit approval. No deployment, sharing change, Google resource or live test is authorized by this decision.
