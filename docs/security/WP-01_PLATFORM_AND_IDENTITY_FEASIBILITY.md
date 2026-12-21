@@ -225,26 +225,43 @@ The architecture direction is now to prefer the simplest supported Google-native
 If the native Google model cannot meet the minimum protections while keeping the central database private and remaining free, report the limitation and present the simplest safe alternatives. Do not choose a more complicated service without explicit approval. No deployment, sharing change, Google resource or live test is authorized by this decision.
 
 
-## 15. Native Apps Script identity and central-database access boundary (2026-12-21)
+## 15. Revised native Apps Script access model after user decision (2026-12-21)
 
-A fresh review of Google's current official Apps Script Web Apps, Session and authorization documentation confirms that the two execution modes create a direct trade-off for PPCS:
+The earlier assessment assumed the central database would remain private to the deploying owner. The user has now accepted that all PPCS users may have direct Editor access to the shared database (DEC-036). This removes the requirement that the Web App access an owner-private spreadsheet on behalf of users.
 
-| Configuration | Identity available to server | Access to owner's private central Sheets/Drive | PPCS assessment |
-|---|---|---|---|
-| Execute as deploying owner; allow signed-in Google users | The script runs as the owner. Session.getActiveUser().getEmail() may be blank in this mode, particularly for users outside the owner's Google Workspace domain. The signed-in access gate does not itself expose a verified individual email to the script. | Owner-authorized script can access its private resources without sharing them with visitors. | Does not establish reliable external-user identity for account linking and per-user authorization. |
-| Execute as accessing user | Script runs under the visitor's Google identity; the visitor is shown the OAuth consent screen. | The visitor can access only resources their own account is authorized to access. Owner-private central Sheets/Drive are not automatically available. | Identity context is available, but central data access would require resource sharing or a different backend design. |
+Google's documented execution modes now lead to a simpler candidate:
 
-The user has rejected external identity-verification infrastructure and requires zero additional operating cost. Therefore neither mode is currently accepted as the PPCS architecture.
+| Configuration | Identity and resource authority | Revised PPCS assessment |
+|---|---|---|
+| Execute as deploying user | Runs under the deployer's authority. The visitor's email may be blank in this context. | Not preferred for individual PPCS identity when users are external to the deployer's Workspace domain. |
+| Execute as accessing user | Runs under the active user's Google identity after authorization. The user must independently have access to the spreadsheet and any Drive files used. | Preferred candidate for a simple native Google approach, subject to synthetic verification. |
 
-A signed-in Google access gate is not the same as application-level identity proof. An opaque temporary user key is not an email or verified PPCS identity and must not be treated as a substitute without a separately approved account-binding design.
+Google documents that Session.getActiveUser().getEmail() can be blank when the script runs without the user's authorization, including an owner-executed Web App. It also documents that identity is generally available in contexts where the user explicitly authorizes the script. The exact behavior must still be checked in the chosen deployment context; blank identity must fail closed.
 
-Rejected shortcuts: do not trust a browser-supplied email/role/project; do not share the central workbook as Editor to all visitors; do not assume an unshared private workbook is accessible when executing as the visitor; do not infer identity from the owner account; do not use a temporary pseudonymous key as a permanent account identity.
+Google documents that SpreadsheetApp.openById() requires the Sheets authorization scope and opens the spreadsheet for server-side modification. Under accessing-user execution, the user's Google account must itself have permission to the target workbook. DEC-036 accepts Editor access for all PPCS users, so this is now a candidate access model rather than a rejected shortcut.
 
-Current gate result: native identity plus private central database access is NOT DEMONSTRATED for external users. The existing synthetic probe does not resolve this because it has not been deployed or run and cannot prove identity. No Apps Script project, spreadsheet, OAuth client, deployment, sharing change or live test was created.
+**Accepted trade-off:** users with Editor access can directly view and change the workbook outside PPCS. They can bypass Web App permissions, validations, workflow transitions, concurrency controls and application audit events. Do not claim the Web App protects the underlying workbook from these users. Direct edits must be treated as an accepted operational risk and addressed through clear user notice, backups, integrity checks and reconciliation.
 
-Decision required before implementation can safely proceed: either the user accepts a supported account/access restriction that makes native identity available (for example, all users belonging to one Google Workspace domain, subject to confirmation of zero-cost eligibility), or the architecture must be reconsidered without exposing the central database or bypassing identity. No external service is proposed or authorized by this finding.
+**Scope boundary:** this decision covers registered/intended PPCS users only. It does not authorize anonymous or unknown link-holders, public link-edit access, or an actual sharing-setting change. The sharing method (individual user grants versus anyone-with-link) remains to be finalized before real access is changed. Drive document access remains separate and is not covered by DEC-036.
+
+### Required synthetic proof before selecting the candidate
+
+Using only a separate dummy spreadsheet and synthetic Google accounts:
+1. Confirm the external user's Google identity is available in the Web App when configured to execute as the accessing user and after required consent.
+2. Confirm a user who has Editor access to the dummy workbook can open it through SpreadsheetApp.openById() and perform a bounded dummy read/write.
+3. Confirm a user without workbook permission cannot read or write it.
+4. Confirm the Web App can resolve the active user's email consistently; blank identity must be denied, not replaced with a browser-supplied value.
+5. Confirm users can revoke the script's authorization and that subsequent access fails safely.
+6. Record the exact OAuth scopes, access setting, execution setting, user-sharing method and any consent/onboarding friction.
+7. Confirm no billing activation, paid service, quota purchase or external verifier is required.
+
+This is isolated feasibility work, not WP-09 live testing. No test project, spreadsheet, OAuth client, deployment or sharing change has been created. A separate test resource or deployment must not be created until its cost and setup requirements are confirmed and the user explicitly authorizes the resource creation.
+
+**Current result:** the native Google approach is now a plausible candidate because the user accepts direct database Editor access. It is **not yet proven**. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 Official references:
-- https://developers.google.com/apps-script/guides/web
-- https://developers.google.com/apps-script/reference/base/session
-- https://developers.google.com/apps-script/guides/services/authorization
+- Apps Script Web Apps: https://developers.google.com/apps-script/guides/web
+- Apps Script Session: https://developers.google.com/apps-script/reference/base/session
+- Apps Script authorization: https://developers.google.com/apps-script/guides/services/authorization
+- SpreadsheetApp.openById: https://developers.google.com/apps-script/reference/spreadsheet/spreadsheet-app#openById(String)
+- Web App access/execution settings: https://developers.google.com/apps-script/manifest/web-app-api-executable
