@@ -1109,7 +1109,7 @@ All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do 
 
 | Gate | Current result | Outstanding evidence / dependency |
 |---|---|---|
-| WP01-G01 Architecture/schema | Partial — source/document reconciliation substantially completed; canonical initializer and physical register contain 46 tables and 465 ordered columns. | Only a specific newly identified mismatch may trigger targeted correction. |
+| WP01-G01 Architecture/schema | Pass — source/document reconciliation verified for the current 46-table / 465-column baseline. | SetupDatabase.gs and physical register have identical 46 table names and 465 ordered headers with no mismatch; all 46 tables have dictionary definitions across the two canonical dictionaries; the physical specification lists all 46 tables; the target hierarchy is consistent. Detailed field precision and operational validators remain assigned to their owning work packages; no live workbook/migration test is implied. |
 | WP01-G02 Foundational data integrity | Pass — 138/138 isolated synthetic cases passed across generic record shape (39), Portfolio/Project field rules (18), reference rules (19), composed candidate validation (23) and Users/Project_Members (39). | Scope remains bounded to the generic shape and foundational Portfolio/Project and Users/Project_Members candidates. Do not expand to all 46 table validators or build Sheets-backed operational services in WP-01; later-WP validators transfer to their owning WPs. |
 | WP01-G03 Identity/data access | Pass recommended — bounded native identity/shared-Sheets feasibility evidence obtained from the user-run synthetic POC. | Accounts A/B/C were exercised. B passed identity and POC allowlist checks and verified a dummy write under Anyone-with-link Editor; C was denied by the POC allowlist. B's Restricted rerun returned server-call-failed/write-call-failed and is not a pass; it does not prove Restricted access. The selected link-Editor model and direct-edit residual risk are accepted under DEC-038/039. DEC-045 defines PPCS authorization before external document-link display; destination access remains independent. Session lifecycle and full permission enforcement transfer to WP-02. See identity feasibility section 20. |
 | WP01-G04 Capacity/concurrency | Not passed — bounded Google-native design drafted. | Review/accept docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. Measurable Sheets grid and owner-context Drive storage checks are defined; opaque Apps Script quotas must remain UNAVAILABLE and stop on actual quota errors. No runtime/capacity test has run; owner storage context and live quota behavior remain unverified. No speculative workload questionnaire is required. |
@@ -1220,3 +1220,17 @@ The suites cover record shape, required/optional fields, exact types/enums/date 
 - Repository source inventory confirms that current root-level files are the database initializer and pure helper/service modules. POC-only web entry files are not the PPCS application. A production application entry point/API adapter, security/session layer and frontend are not yet present at the root. This is an implementation planning boundary, not an instruction to bypass WP-01 or start WP-02 early.
 
 **Overall disposition remains: NOT READY FOR EXIT.** WP-01 stays open; WP-02 remains gated by the accepted formal exit audit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 Exit Audit evidence update — canonical architecture/schema reconciliation (2026-12-21)
+
+A repository-wide source/document comparison was executed against the live development branch:
+- SetupDatabase.gs: 46 table definitions / 465 ordered header fields.
+- PHYSICAL_COLUMN_REGISTER.md: 46 physical table sections / 465 ordered columns.
+- Every initializer table has an exact ordered-header match with the physical register; zero table/header mismatches.
+- DATA_DICTIONARY.md plus PROJECT_CONTROLS_DATA_DICTIONARY.md: 46 unique table definitions, including Backup_Events.
+- PHYSICAL_DATABASE_SPECIFICATION.md: 46 table registry entries, with no missing physical table.
+- Target hierarchy in the architecture baseline: Project → Module → Activity → Task → Sub-Task.
+- Baseline_Dependencies is included in the current canonical 46/465 baseline. Earlier 44/444, 44/446 and 45/455 figures are historical schema snapshots and are superseded.
+
+**Gate disposition:** WP01-G01 PASS for source/document architecture and schema reconciliation. This does not certify data types/precision against a live workbook, implement relational constraints in Sheets, or prove runtime migration/setup. Operational validators and workflow enforcement remain assigned to their owning WPs; final integrated/live verification remains WP-09.
