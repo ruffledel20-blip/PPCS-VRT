@@ -656,3 +656,15 @@ WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains
 **AC-85 evidence boundary:** Tests prove that a transient read-back failure does not immediately claim success, that a later fresh exact read may safely confirm the commit, and that an altered assignment is sent to MANUAL_REVIEW. They also cover PREPARED and recovery-marker append failures. This is not evidence from a real Google Sheets adapter or Apps Script runtime. Direct spreadsheet Editors can still interfere after preflight.
 
 WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
+
+
+## WP-01 atomic read-back physical identity hardening (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D60 | Require atomic post-batch read-back to validate the configured spreadsheet/sheet identities, canonical ordered headers and assignment physical-row mapping before outcome classification | ProgressConfigurationBatchCommitService.gs; two new fake-repository regressions; persistence contract section 26 | Complete — source and synthetic harness updated |
+| AC-86 | ATOMIC_BATCH may classify an outcome only when both post-batch reads match the trusted spreadsheet and expected sheet IDs, exact canonical headers, and complete authoritative envelopes; assignment mapping must be one-to-one and tied to its read ID; invalid envelopes remain INCOMPLETE and are never replayed | Atomic finalizer suite 20/20 in isolated JavaScript execution | Partial — fake-repository evidence only; actual adapter/runtime unverified |
+
+**AC-86 evidence boundary:** Two tests alter the post-batch assignment sheet ID and audit header mapping. Both return INCOMPLETE and do not replay the batch. The fake repository does not prove that a real adapter reads the correct workbook, supplies truthful completeness metadata or obtains a transactionally consistent snapshot. Direct spreadsheet Editors remain outside LockService and can still interfere after preflight.
+
+WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, production data, sharing change or paid service was used.
