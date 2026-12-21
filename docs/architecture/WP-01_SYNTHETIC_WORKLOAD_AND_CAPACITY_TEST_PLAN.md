@@ -21,7 +21,7 @@ Do not silently invent these values. Record low, expected and peak values separa
 | External Client users | Client accounts with restricted project access | TBD | TBD | TBD |
 | Concurrent active users | Users performing actions at the same time | TBD | TBD | TBD |
 | Portfolios | Total portfolios in the organization | TBD | TBD | TBD |
-| Projects per portfolio | Active and archived projects retained | TBD | TBD | TBD |
+| Active projects (organization-wide) | User-approved planning input; fewer than 10 active projects, represented as a maximum of 9 for sizing. This is an assumption, not a proven capacity limit. Archived-project retention remains a separate row-volume input. | TBD | Up to 9 | Up to 9 |
 | Modules per project | Average and peak | TBD | TBD | TBD |
 | Activities per Module | Average and peak | TBD | TBD | TBD |
 | Tasks per Activity | Average and peak | TBD | TBD | TBD |
@@ -131,8 +131,8 @@ No numerical pass threshold is assumed here. Select thresholds based on the user
 
 ## 9. Current status
 
-- Workload assumptions: Not supplied.
-- Row/cell estimate: Not calculated; canonical table/column reconciliation and workload values required.
+- Workload assumptions: Active project planning input supplied — fewer than 10 active projects organization-wide (use 9 as the conservative planning ceiling for expected and peak scenarios). Other workload inputs remain TBD.
+- Row/cell estimate: Not calculated; the project-count input alone is insufficient without user, WBS, history, document and retention volumes.
 - Synthetic test environment: Not created.
 - Capacity tests: Not run.
 - Pass/fail thresholds: Not approved.
@@ -142,7 +142,7 @@ No numerical pass threshold is assumed here. Select thresholds based on the user
 
 ## 10. Next required input
 
-The user must provide or approve low, expected and peak workload assumptions in Section 2. If the user does not know them yet, the team may first produce a draft planning scenario clearly labelled as an estimate; it must not be represented as a guaranteed supported capacity.
+The active-project input is now approved for planning: fewer than 10 active projects organization-wide, represented by a maximum of 9 in expected and peak sizing scenarios. Low active-project volume and all other workload dimensions remain TBD. Do not infer user counts, WBS volumes, concurrency, retention, attachment storage or numeric performance thresholds from this project count. This assumption is not a guaranteed supported capacity. Remaining inputs must be supplied or explicitly approved before a numeric row/cell forecast or capacity test.
 
 ## 11. Operation journal sizing and test coverage
 
@@ -226,3 +226,8 @@ The sizing model must multiply these assumptions into table-specific row estimat
 ### Setup preview and interrupted initialization safeguard
 
 Source review confirms that `previewDatabaseSetup()` performs inspection only and does not create a workbook, change sharing or write headers. `setupDatabase()` then applies changes sequentially; it is not atomic. A later header mismatch or service failure can leave earlier missing tabs/headers created. Existing data rows are not cleared, and a corrected rerun is designed to resume by preserving existing sheets and adding missing expected tabs. After any setup run, inspect its report and run `verifyDatabaseSchema()`; do not treat a failed/partial run as complete. A future migration runner should preflight all sheets before writes and provide explicit resumable recovery. This remains source-only; no setup was executed.
+
+
+## 16. User-approved active-project planning input (2026-12-21)
+
+The user estimates that PPCS will handle fewer than 10 active projects at a time. For conservative planning, record **up to 9 active projects organization-wide** in both expected and peak scenarios; low scenario remains TBD. This is an initial workload assumption only, not a tested capacity limit or performance guarantee. It does not imply a limit on archived projects or determine the number of portfolios, users, WBS records, history rows, concurrent users, documents or attachment storage. Those inputs remain TBD. No capacity test, resource creation, deployment or production change is authorized by this assumption.
