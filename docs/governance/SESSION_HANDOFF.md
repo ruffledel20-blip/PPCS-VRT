@@ -241,3 +241,15 @@ No application source files have been generated yet. Begin source-code work when
 
 
 **Follow-up verification correction:** The workload test plan's canonical table inventory now explicitly lists Operation_Journal and Operation_Events rather than a generic proposed journal reference.
+
+
+## 24. WP-01 identity and private document-delivery feasibility review
+
+- Rechecked development branch before work; branches remain development and inactive main. The branch matched the prior verified handoff before this session's documentation changes.
+- Created `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md` based on current official Google documentation.
+- Confirmed Google's server-side ID-token requirements: signature verification with rotating public keys, audience, issuer and expiry validation; stable identity uses `sub`, not email. Tokeninfo is a debugging endpoint and is not accepted as the production verifier.
+- Identified a critical integration question: GIS documents double-submit-cookie CSRF protection, while Apps Script's documented web-app event object exposes request parameters and POST body but no general incoming-header interface. The POC must prove CSRF enforcement; no shortcut is approved.
+- Reconfirmed that owner-executed Apps Script may not expose the visitor's active email, while user-executed mode runs under visitor authority and does not automatically grant safe central data access.
+- Reviewed file transfer: ContentService is textual; `google.script.run` supports strings/objects but not arbitrary binary Blob return values and is asynchronous. Bounded Base64 server-mediated transfer is only a small-file experiment, not a production decision.
+- Updated SECURITY_POC_PLAN.md, WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md, WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md and WP-01_EXIT_AUDIT_TEMPLATE.md.
+- AC-24, AC-25, AC-27 and AC-28 remain Pending. No POC, source code, deployment, production data access, live test, billing activation or paid service used. WP-01 remains open; WP-09 remains final live testing and acceptance.
