@@ -87,3 +87,12 @@ The service now rejects bare-array repository reads. Each repository read must r
 The updated service harness contains **39 synthetic cases**; **39/39 passed** in an isolated JavaScript runtime. Three new cases verify that bare arrays, explicitly incomplete reads and missing read-attestation metadata stop the process before assignment writes.
 
 This only validates the service boundary. The future adapter must scan complete audit history, surface malformed rows, bypass caches and perform a new source read after each mutation. The adapter's own completeness/freshness assertions are not independent proof, and actual Google Sheets consistency remains untested. No Node CLI, Apps Script, Sheets adapter, Google resource, deployment, production data or paid service was used.
+
+
+## Google Sheets adapter feasibility findings (2026-12-21)
+
+Official documentation confirms that Sheets spreadsheets.batchUpdate applies its subrequests atomically, while warning that collaborator changes can affect the resulting state. Apps Script LockService.getScriptLock() serializes executions of the same script but does not lock direct spreadsheet edits. The standard Sheets REST batch request does not expose a documented revision precondition for compare-and-swap. Drive revision history may be incomplete or merged for frequently edited Sheets and is not a safe row-level conflict detector.
+
+A candidate final batch can combine prior-assignment closure, new-assignment activation and the COMMITTED audit append in one atomic Sheets API request, with PREPARED recorded separately. This reduces partial-write stages but does not protect against direct Editors. This is a technical candidate only, not implemented.
+
+Google documents Sheets API usage as no additional cost, subject to quotas and request time limits. No Google API request, Apps Script execution, workbook, deployment, sharing change or paid service was used. The real adapter remains disabled.
