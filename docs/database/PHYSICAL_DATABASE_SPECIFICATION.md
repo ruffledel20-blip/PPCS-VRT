@@ -19,7 +19,7 @@
 
 ## 2. Canonical table-to-sheet registry
 
-The ordered physical column names and dictionary types/required rules for all 44 tables are consolidated in `PHYSICAL_COLUMN_REGISTER.md` (444 separate physical columns after expanding paired labels). Use both documents together: this registry defines table keys/query behaviour; the column register defines the ordered sheet headers.
+The ordered physical column names and dictionary types/required rules for all 44 tables are consolidated in `PHYSICAL_COLUMN_REGISTER.md` (446 separate physical columns after expanding paired labels). Use both documents together: this registry defines table keys/query behaviour; the column register defines the ordered sheet headers.
 
 | Sheet / table | Primary key | Additional uniqueness rule | Main lookup paths |
 |---|---|---|---|
@@ -154,3 +154,30 @@ The database bootstrap source configures the named PPCS development workbook as 
 The production Web App must still obtain the accessing user's identity from a trusted server-side context and enforce active account status, Administrator-assigned feature/action permissions, project membership, record scope and workflow state on every protected operation. Hiding buttons in the browser is not authorization. Drive document delivery remains a separate access-control path and must not inherit the database's link-editor permission.
 
 The sharing automation is implemented in SetupDatabase.gs for the development database only. Actual Drive sharing behavior, Workspace restrictions and the native identity/shared-workbook access path remain subject to isolated synthetic verification. No production sharing change is authorized by this specification.
+
+
+## 11. Initializer behavior reconciliation — source review (2026-12-21)
+
+The current `SetupDatabase.gs` implementation was compared with this specification and the ordered physical column register. The result is a source-level behavior inventory, not evidence from a running Google Sheets workbook.
+
+**Schema agreement:** all 44 table names and every ordered header match between `PPCS_TABLE_HEADERS` and `PHYSICAL_COLUMN_REGISTER.md`. The initializer contains 446 header columns in total. The earlier 444-column statements in this specification and the register summary were stale and have been corrected. No table/header change was required.
+
+**What the initializer currently does:**
+- Creates a new spreadsheet only when `PPCS_DATABASE_ID` is not already stored; it applies a development marker and stores the ID/schema version so an interrupted setup can be resumed.
+- On an existing stored ID, opens the workbook and checks its exact title and development marker before managing it.
+- Applies and verifies the approved Anyone with the link — Editor setting on that setup-owned development workbook before worksheet initialization. This is a deliberate development-database sharing rule, not a Web App permission or production authorization mechanism.
+- Creates missing expected worksheets, or renames a genuinely blank default `Sheet1` to `Users`.
+- Writes row-1 headers only when a worksheet is genuinely blank. Existing populated sheets must match expected headers; unexpected extra populated columns or mismatched headers stop setup without clearing existing data.
+- Freezes the first row, sets expected column widths, sets the first row height and applies bold, wrapped, vertically centered header formatting.
+- Reports expected table count, physical header-column count, created/verified worksheets, unexpected worksheets and sharing status. It does not deploy the Web App.
+
+**What it does not currently do:**
+- It does not explicitly set maximum worksheet row or column counts, so the physical grid dimensions are not controlled by this initializer.
+- It does not add field-level data validation, dropdowns, checkboxes, formulas, filters, protected ranges or sheet protections.
+- It does not create relational foreign-key, unique-key or transaction enforcement in Sheets. Those remain application responsibilities.
+- It does not reconcile or remove unexpected worksheets; it reports and preserves them.
+- It does not prove that Drive sharing will succeed under every account or administrator policy; runtime verification remains outstanding.
+
+**Design consequence:** keep the physical schema and initializer header lists synchronized and verify them before every schema release. Add any future grid sizing, validations or protections only through an explicit schema/setup design change with safe rerun behavior. Do not treat sheet formatting or protection as authorization. The current 446-column count is a header inventory only; it is not the workbook's allocated grid-cell count.
+
+**Evidence boundary:** source inspection only. No Apps Script execution, Google spreadsheet creation/access, sharing change, deployment, production data or paid service was used.
