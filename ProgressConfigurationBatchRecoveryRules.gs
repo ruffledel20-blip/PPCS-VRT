@@ -187,6 +187,7 @@ function classifyPpcsProgressConfigurationBatchOutcome(input) {
     }
   }
 
+  if (newPresent) {
   var activeOverlaps = assignmentRows.filter(function(row) {
     if (!row || row.Assignment_ID === tx.newAssignment.Assignment_ID ||
         row.Status !== 'Active' || !_ppcsBatchRecoverySameKey_(row, tx.newAssignment)) return false;
@@ -202,7 +203,6 @@ function classifyPpcsProgressConfigurationBatchOutcome(input) {
     }
   }
 
-  if (newPresent) {
     if (prior && !_ppcsBatchRecoveryPriorMatches_(priorRows[0], prior.record, prior.newEffectiveTo)) {
       return _ppcsBatchRecoveryManual_('The new assignment exists but the prior assignment is not closed exactly as expected.');
     }
