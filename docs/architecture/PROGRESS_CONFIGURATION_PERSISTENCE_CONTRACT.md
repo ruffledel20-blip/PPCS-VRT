@@ -173,7 +173,27 @@ These are synthetic/isolated acceptance checks, not WP-09 live testing.
 
 - The native Google identity and private/shared workbook access model remains unproven for external Google accounts. The current identity POC is not production authentication.
 - The proposed permission pair `PROGRESS + CONFIGURE` must be inserted and verified in the feature/action permission catalogue in WP-02; the Permission_ID is generated from the actual row and is not hard-coded.
-- The Apps Script service, lock sequence, staged write/recovery adapter and audit integration have not been implemented or run.
+- A source-only, adapter-driven orchestration service is now prepared in `ProgressConfigurationService.gs`. It wires the write planner to injected identity, authorization, lock, repository, audit, clock and ID ports; stages Draft/close/activate writes; verifies read-backs; records prepare/commit/recovery-required events; checks request idempotency; blocks unresolved same-key transactions; and calls the pure recovery planner to classify interrupted transactions. The service is not connected to Apps Script, Sheets, Drive or OAuth. No production adapter exists, and the service fails closed when required adapters or planners are missing.
 - No Node CLI, Apps Script, Sheets, concurrent execution or resource-level test is claimed by this design document.
 - No workbook was inspected, created, copied or modified. No sharing setting, script property or deployment changed. No production data was accessed. No paid service or billing activation occurred.
 - This contract is a WP-01 design deliverable only. It does not close WP-01, authorize WP-02, or move live testing out of WP-09.
+
+
+## 11. Source-only orchestration implementation status (2026-12-21)
+
+`ProgressConfigurationService.gs` implements the application-service sequence behind injected ports. It deliberately contains no Google API calls and does not provide production adapters.
+
+The service requires:
+- `identity.authenticate()` to return a server-verified active PPCS actor; browser identity claims are not accepted.
+- `authorization.authorize()` to verify the exact `PROGRESS + CONFIGURE` action, active membership, project and exact target scope, and to return the server-derived target child shape and actual Permission_ID.
+- `lock.acquire()` / `lock.release()` to protect all application writes. The lock is acquired before permission re-evaluation, idempotency checks and authoritative repository reads.
+- Repository methods for fresh assignment/catalogue/audit reads, key-scoped unresolved-transaction audit reads, append-only assignment insertion, expected-value updates and append-only audit writes.
+- Server clock and ID generators for assignment/event IDs and timestamps.
+
+The service uses the pure assignment write planner to determine the next configuration version and any explicitly authorized prior-period closure. It stages and verifies the Draft row, closes and verifies the prior period if needed, activates and verifies the new row, checks active-period overlap and appends the committed event. The browser cannot provide actor, permission, version, status, catalogue rows, current assignment rows or target child shape.
+
+Idempotency binds the correlation ID to the authenticated actor and a deterministic descriptor of the normalized business request. A matching committed request returns the prior assignment; actor or descriptor mismatch is rejected. A prepared transaction without a terminal outcome blocks further writes for the same exact configuration key and is classified by `planPpcsProgressConfigurationRecovery()`. This version does not execute recovery actions automatically; it returns a recovery classification and requires controlled manual reconciliation.
+
+The synthetic service harness is `poc/progress-configuration/ProgressConfigurationService.test.js`; it covers 17 cases using an in-memory fake repository and fake lock. All 17 passed in an isolated JavaScript runtime during this session. The Node CLI command is documented but has not been run in Node. No Apps Script runtime, Google account, OAuth, spreadsheet, lock service, concurrent execution or live integration was tested.
+
+**Evidence boundary:** This is source-level orchestration only. It does not resolve the native external-user identity/data-access blocker, prove actual authorization, make Sheets transactions atomic, prevent direct edits by anyone holding the database link, or authorize protected writes. Do not connect real adapters or create Google resources until identity/data-access feasibility is resolved and the user explicitly approves a zero-cost test.
