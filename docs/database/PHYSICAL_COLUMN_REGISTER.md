@@ -209,16 +209,16 @@
 
 | Column order | Physical column name | Data type | Required | Validation / meaning |
 |---:|---|---|---|---|
-| 1 | Baseline_Dependency_ID | Text ID | Yes | Unique immutable snapshot ID |
-| 2 | Baseline_ID | Text ID | Yes | Must reference one baseline |
-| 3 | Source_Dependency_ID | Text ID | Yes | Source live dependency ID at capture time; retained for traceability |
-| 4 | Predecessor_Type | Enum | Yes | Activity, Task, Sub_Task, Milestone |
-| 5 | Predecessor_ID | Text ID | Yes | Must match a captured Baseline_Items entity in the same baseline |
-| 6 | Successor_Type | Enum | Yes | Activity, Task, Sub_Task, Milestone |
-| 7 | Successor_ID | Text ID | Yes | Must match a captured Baseline_Items entity in the same baseline |
-| 8 | Relationship_Type | Enum | Yes | FS, SS, FF, SF |
-| 9 | Lag_Days | Integer | Yes | Non-negative whole working days copied from the live dependency |
-| 10 | Snapshot_At | Timestamp | Yes | Server-generated capture time |
+| 1 | `Baseline_Dependency_ID` | Text ID | Yes | Unique immutable snapshot ID |
+| 2 | `Baseline_ID` | Text ID | Yes | Must reference one baseline |
+| 3 | `Source_Dependency_ID` | Text ID | Yes | Source live dependency ID at capture time; retained for traceability |
+| 4 | `Predecessor_Type` | Enum | Yes | Activity, Task, Sub_Task, Milestone |
+| 5 | `Predecessor_ID` | Text ID | Yes | Must match a captured Baseline_Items entity in the same baseline |
+| 6 | `Successor_Type` | Enum | Yes | Activity, Task, Sub_Task, Milestone |
+| 7 | `Successor_ID` | Text ID | Yes | Must match a captured Baseline_Items entity in the same baseline |
+| 8 | `Relationship_Type` | Enum | Yes | FS, SS, FF, SF |
+| 9 | `Lag_Days` | Integer | Yes | Non-negative whole working days copied from the live dependency |
+| 10 | `Snapshot_At` | Timestamp | Yes | Server-generated capture time |
 
 ## Baseline_Approvals
 
