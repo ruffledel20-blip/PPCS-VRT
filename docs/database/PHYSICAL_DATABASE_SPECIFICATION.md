@@ -181,3 +181,11 @@ The current `SetupDatabase.gs` implementation was compared with this specificati
 **Design consequence:** keep the physical schema and initializer header lists synchronized and verify them before every schema release. Add any future grid sizing, validations or protections only through an explicit schema/setup design change with safe rerun behavior. Do not treat sheet formatting or protection as authorization. The current 446-column count is a header inventory only; it is not the workbook's allocated grid-cell count.
 
 **Evidence boundary:** source inspection only. No Apps Script execution, Google spreadsheet creation/access, sharing change, deployment, production data or paid service was used.
+
+## 12. Setup preview and partial-initialization behavior
+
+`previewDatabaseSetup()` is read-only: it reports the intended first-run setup when no database ID is stored, or inspects the marked development workbook, schema and sharing state when one is stored. It does not create a workbook, change sharing or initialize worksheets.
+
+`setupDatabase()` performs writes sequentially across the expected table list. It is safe against clearing existing data rows and refuses mismatched headers, but it is not an all-or-nothing transaction. If a mismatch or service error occurs after earlier tables have already been created or headers written, those earlier changes remain. Correct the cause and rerun the initializer; it should preserve existing rows and continue adding only missing expected tabs. The operator must inspect the returned/logged result and run `verifyDatabaseSchema()` after setup. A failed run must never be reported as a complete initialization.
+
+This partial-progress behavior is a known setup limitation, not an atomic migration facility. A future migration runner needs explicit preflight validation of all existing sheets before any writes, a planned change set, resumable steps and a recovery report. No such migration runner is currently implemented.
