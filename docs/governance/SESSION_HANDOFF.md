@@ -238,3 +238,6 @@ No application source files have been generated yet. Begin source-code work when
 - Updated workload sizing and synthetic test coverage to include journal rows/events, retries, conflicting idempotency keys, interruptions after each step and recovery.
 - Added AC-33; Pending until isolated synthetic evidence demonstrates safe interruption/retry/recovery.
 - No source code, test environment, tests, production data access, deployment or paid service used. WP-01 remains open; WP-09 remains final live testing and acceptance.
+
+
+**Follow-up verification correction:** The workload test plan's canonical table inventory now explicitly lists Operation_Journal and Operation_Events rather than a generic proposed journal reference.
