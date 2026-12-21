@@ -345,3 +345,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | AC-51 | Require exactly one existing Portfolio per Project; reject duplicate Project_Code in the same Portfolio; permit reuse across different Portfolios; validate destination code uniqueness on reassignment | 20 synthetic cases passed in an isolated JavaScript runtime | Partial — helper behavior synthetically checked; organization-scope adapter, Apps Script/Sheets integration, authorization, locking, write/recovery and audit persistence remain unverified |
 
 **AC-51 evidence boundary:** 20 checks ran against the fetched helper and test source in an isolated JavaScript runtime, not Node.js or Apps Script. No Sheets reads/writes, organization isolation or concurrent requests were tested. The helper validates the single Portfolio_ID candidate and supplied Portfolio list; the trusted adapter must provide only the authoritative same-organization Portfolio set, authorize, re-read under a lock, persist and audit. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 Apps Script V8 cryptographic verification feasibility finding (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D25 | Update the identity feasibility assessment for the documented Apps Script V8 cryptographic API limitations and define safe next verification gates | Updated platform/identity assessment, identity/document-delivery feasibility assessment and SECURITY_POC_PLAN Section 14; official Google runtime and ID-token verification references | Complete — research finding and stop conditions recorded |
+| AC-52 | The identity design must identify a supported method to verify Google ID-token signatures and required claims in the chosen runtime, including key rotation, without tokeninfo-as-production-verifier, browser-trusted identity or unapproved paid services | Official documentation confirms Apps Script V8 lacks standard `crypto` / `SubtleCrypto`; no compatible verifier or zero-cost external verifier has been demonstrated | **Not passed — blocking WP-01 security feasibility item** |
+
+**AC-52 boundary:** This is a documented platform limitation and design-gate update, not a successful authentication proof. A maintained pure-JavaScript verifier or a separate zero-cost verification architecture may be researched, but must pass source review and synthetic positive/negative tests before isolated Apps Script runtime testing. No verifier, OAuth client, deployment or Google resource was created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
