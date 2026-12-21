@@ -777,3 +777,8 @@ The recommended no-schema-change implementation is to derive live Task/Sub_Task 
 ### DEC-031 WBS sequence helper preparation
 
 Added `WbsSequenceRules.gs` as a pure validation/planning helper. It checks the four sibling scopes (Project_ID for Modules, Module_ID for Activities, Activity_ID for Tasks, Task_ID for Sub_Tasks), non-negative whole-number Sequence_No, same-parent duplicates, malformed existing sibling rows and complete reorder ID sets. The reorder helper returns a proposed ID-to-sequence mapping only; it does not write data. Server integration must authorize, re-read under a lock, apply the reorder safely and append audit history. Synthetic evidence and limitations are recorded in the WP-01 Exit Audit. Business rule DEC-031 remains confirmed; implementation integration is pending.
+
+
+### DEC-027 / DEC-030 Project-to-Portfolio helper preparation
+
+Added `ProjectRules.gs` as a pure validation helper. It requires one non-empty Portfolio_ID, verifies that the selected Portfolio exists in the authoritative Portfolio list, and rejects a Project_Code already used by another Project in that same Portfolio while permitting reuse in another Portfolio. Reassignment checks the destination Portfolio's code uniqueness. It does not access Sheets or enforce organization scope, authorization, locking, writes or audit history; the trusted adapter must establish the applicable single-organization Portfolio set and perform a locked re-read/write. Synthetic evidence is recorded in the WP-01 Exit Audit.
