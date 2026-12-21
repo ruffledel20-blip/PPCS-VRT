@@ -246,3 +246,27 @@ The candidate is not yet proven. The synthetic feasibility test must verify:
 The decision applies to intended PPCS users. It does not approve anonymous/unknown link-holders, public link-edit access, actual sharing changes, or sharing of Drive document folders/files. Drive document delivery remains a separate feasibility item.
 
 No synthetic project, workbook, deployment or sharing change has been created. Any test resource requires a fresh zero-cost check and explicit user authorization before creation. This POC is non-live WP-01 feasibility work, not WP-09 live testing.
+
+
+
+## 18. Native OpenID identity-token proof (2026-12-21)
+
+The Apps Script ScriptApp service documents getIdentityToken(), which returns an OpenID Connect identity token for the effective user when the openid scope is granted. Google's example decodes the token payload to read the Google profile ID. Google's OpenID Connect documentation identifies sub as the stable account identifier.
+
+The POC should test this native route rather than introducing an external verifier:
+- Use a Web App configured to execute as the accessing user.
+- Request openid and, only if required for contact display, userinfo.email.
+- Call ScriptApp.getIdentityToken() inside server-side Apps Script code.
+- Decode the payload inside the server. Do not send the token to the browser, log it, persist it, or accept a token from a browser field.
+- Return only a minimal diagnostic result such as whether a token was issued, whether sub is present, and a non-sensitive masked identifier for the evidence screen. Do not display the raw sub or token in the UI.
+- In the isolated evidence record, compare the two synthetic accounts' sub values privately without storing tokens. Confirm each account receives a distinct sub and that repeat sessions for the same account retain the same sub.
+- Confirm that the effective user corresponds to the external account accessing the Web App, not the deploying owner.
+- Separately verify read/write access to the dummy spreadsheet for an Editor and denial for an account without workbook permission.
+
+The token is trusted in this candidate only because it is returned directly by the Apps Script runtime for the effective user. This is not permission to accept or decode arbitrary browser-supplied JWTs. If the effective-user mapping cannot be demonstrated, the candidate fails and the identity gate remains open.
+
+No OAuth client, Apps Script project, spreadsheet, deployment or test account has been created. This POC remains design/source preparation only. Any resource creation or deployment requires a separate cost check and explicit user authorization. This is WP-01 non-live feasibility, not WP-09 live testing.
+
+Official references:
+- https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
+- https://developers.google.com/identity/openid-connect/reference
