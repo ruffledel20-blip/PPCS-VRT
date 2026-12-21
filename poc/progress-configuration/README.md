@@ -145,3 +145,24 @@ Latest combined isolated-JavaScript results: existing service 39/39, batch outco
 The candidate finalizer now requires an exact match between the full assignment/prior-period transaction snapshot and the persisted PREPARED event. It also preserves MANUAL_REVIEW when authoritative read-back shows conflicting or partial state, even if the batch call returned an error.
 
 The fake-repository suite now has 10/10 passing scenarios. Latest related isolated-JavaScript results: existing service 39/39, batch outcome classifier 24/24, candidate finalizer 10/10. No Node CLI, Apps Script, Google Sheets API or live adapter test has been performed.
+
+## Atomic finalizer preflight hardening and service comparison (2026-12-21)
+
+The candidate finalizer now performs complete authoritative preflight reads before submitting its batch. It independently finds the persisted PREPARED event in the correlated audit read and verifies that it matches the caller's transaction snapshot. It also rejects pre-existing terminal/recovery events, an already-existing new Assignment_ID, a prior assignment whose full record changed, overlapping Active assignments, cross-Project assignment rows and unscoped audit rows.
+
+Five additional fake-repository cases cover missing and duplicate PREPARED events, a stale prior snapshot, an unexpected active overlap and cross-Project rows. The candidate finalizer suite now passes **15/15** in isolated JavaScript execution.
+
+The combined relevant suites now pass:
+- Existing staged service: **39/39**
+- Candidate atomic batch planner: **31/31**
+- Candidate atomic outcome classifier: **24/24**
+- Candidate atomic finalizer: **15/15**
+- **Total: 109/109**
+
+This remains source/harness evidence only. It is not a Node CLI run, Apps Script execution, Google Sheets API request, real repository adapter, LockService or concurrent-edit test.
+
+The side-by-side service review confirms that the existing outer service already owns identity verification, active-account checks, exact permission/target-scope authorization, lock acquisition and finally release, request idempotency, unresolved-key recovery checks and PREPARED creation. These controls must remain if the finalizer is later integrated.
+
+Integration is still blocked by the physical row-mapping contract: the existing service passes logical rows, while the atomic planner needs exact sheet IDs, header/column mapping and the prior assignment's physical row index. The adapter must prove that the row index belongs to the same authoritative scan that returned the prior record. A caller-supplied row number is not sufficient. Direct spreadsheet Editors can also change rows after preflight because the standard batch does not provide a documented compare-and-swap guard.
+
+The candidate finalizer remains separate; the existing service still uses staged Draft/close/activate/commit writes. No actual Google adapter, workbook, OAuth, deployment, sharing change, production data or paid service was used.
