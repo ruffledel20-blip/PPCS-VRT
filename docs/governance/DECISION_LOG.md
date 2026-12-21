@@ -165,3 +165,23 @@ Important boundaries and risk:
 - No actual Google sharing setting has been changed. No production sharing configuration is approved by this entry.
 
 Before production use, the direct-edit risk must be explicitly reviewed and accepted or the database must remain restricted. The isolated POC may assess the consequences using synthetic resources only; do not change sharing on the real database.
+## DEC-026 — Apps Script Web App access level distinction (2026-12-21)
+
+**Status: Technical finding recorded; final access option remains open pending user confirmation and non-live feasibility checks.**
+
+Google's Apps Script deployment model distinguishes two access levels that can appear similar in ordinary wording:
+- `ANYONE`: any logged-in Google user can open/run the Web App.
+- `ANYONE_ANONYMOUS`: any visitor can open/run the Web App, including visitors who are not signed in to Google.
+
+These are platform-level entry gates, not PPCS user authorization. Neither setting proves that a visitor is a registered PPCS user, active, a member of a project, or permitted to view or change a record. PPCS must continue to enforce verified identity and server-side permissions for every protected operation.
+
+Execution identity is a separate setting:
+- `USER_DEPLOYING`: script runs with the deployer's authority. This may support access to the owner's central spreadsheet but creates a high-impact server-side security boundary; browser input must never be trusted.
+- `USER_ACCESSING`: script runs under the visitor's authority and does not automatically grant access to the owner's private central database.
+
+The user's phrase "anyone with the link" is not yet precise enough to select anonymous access versus any logged-in Google user. Assess both access options in the isolated POC where feasible. Do not create/deploy a test resource until cost and setup requirements are confirmed free; do not touch production resources. Do not infer the final selection from the wording alone.
+
+Official Google references:
+- https://developers.google.com/apps-script/guides/web
+- https://developers.google.com/apps-script/api/reference/rest/v1/projects.deployments
+- https://developers.google.com/apps-script/manifest/web-app-api-executable
