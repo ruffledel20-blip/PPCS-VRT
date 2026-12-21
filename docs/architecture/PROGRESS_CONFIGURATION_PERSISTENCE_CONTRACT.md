@@ -356,3 +356,23 @@ The classifier performs no writes and never retries or repairs. It does not prov
 
 
 **Implementation compatibility correction:** A source-to-source review against ProgressConfigurationService.gs confirmed that the existing audit detail builder stores the lifecycle marker under `Stage` (PREPARED / COMMITTED), not `State`. The candidate batch planner and batch outcome classifier were corrected to validate `Stage`, matching the actual service payload. All 31 planner tests and 21 classifier tests were rerun and passed; the 39-case service suite also passed (91/91 total).
+
+
+## 20. Reconciliation with the current staged service
+
+A direct review of ProgressConfigurationService.gs shows that the current service is still a staged writer. After the PREPARED audit event, it appends a Draft assignment, reads it back, closes the identified prior assignment, reads that back, activates the new assignment, reads it back, checks overlap, and finally appends the COMMITTED audit event. The candidate final-batch planner is not called by this service.
+
+The minimum source migration, if later approved, is:
+
+1. Keep the existing verified identity, permission/scope checks, script lock, idempotency checks, complete authoritative reads, pure write planner and separate PREPARED audit append.
+2. Extend the repository read contract to expose an exact physical row location for the identified prior assignment, together with the assignment/audit sheet IDs and verified header-to-column mapping. The existing service currently consumes logical row records and does not receive this physical mapping.
+3. Replace the Draft append, staged prior close, activation and separate COMMITTED append with one repository operation that submits the candidate final batch: prior Effective_To update (if replacing), new Active assignment append, and COMMITTED audit append.
+4. After the batch response, perform new complete authoritative reads of assignments and correlated audit events. Use the batch outcome classifier; return COMMITTED only for ALREADY_COMMITTED. Do not infer success from an API success response alone.
+5. If the batch call or read-back is ambiguous, preserve the PREPARED transaction and append a matching RECOVERY_REQUIRED marker where possible. The classifier may recognize one valid marker alongside a fully visible commit, or alongside a fully visible no-op. NOT_APPLIED still prohibits automatic replay. Partial or contradictory evidence remains MANUAL_REVIEW.
+6. Do not retain a fallback to the old multi-write staged sequence. If the atomic-batch repository operation is unavailable, fail closed.
+
+**Important limitation:** The candidate prior-row update uses a pre-read row index. Standard Sheets batchUpdate does not document a compare-and-swap condition for that row. A script lock blocks competing PPCS script executions, but not direct spreadsheet Editors. An editor could insert/delete rows or change the prior row between preflight and batch. The user's link-Editor sharing decision remains a known exposure if the spreadsheet URL is disclosed or obtained; withholding the URL reduces ordinary exposure but is not a technical lock. The batch improves application-level atomicity but cannot promise conflict-free behavior against direct editors.
+
+**Service compatibility finding:** The existing service catch path appends PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED with Result=Failed and Safe_Details.Stage=RECOVERY_REQUIRED after a post-PREPARED failure. The candidate batch classifier originally rejected every recovery marker, which would prevent it from recognizing an actually committed batch after a lost/ambiguous response. The classifier has now been adjusted to accept at most one recovery marker only when its actor, resource, correlation ID and transaction snapshot match. A valid marker does not convert a partial state into success; the full final assignment/audit state is still required. Failed events, duplicate markers or mismatched markers remain MANUAL_REVIEW.
+
+This is a source-only compatibility correction. The revised 24-case classifier harness has not yet been executed after the change. No real repository adapter, Google API call, workbook, OAuth, deployment or sharing change is authorized or implemented. The native identity/data-access blocker remains unresolved.
