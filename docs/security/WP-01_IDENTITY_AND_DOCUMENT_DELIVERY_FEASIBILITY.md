@@ -188,3 +188,19 @@ Official references:
 - https://developers.google.com/apps-script/guides/v8-runtime
 - https://developers.google.com/apps-script/reference/utilities/utilities
 - https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+
+
+## 12. Candidate verifier boundary outside Apps Script (2026-12-21)
+
+Cloudflare Workers Free is a candidate for a narrowly scoped token-verification endpoint because its official documentation lists native Web Crypto support, including RSASSA PKCS1 v1.5 verification. Its published Free plan is $0/month with a 100,000-request/day account limit and 10 ms CPU per request. Its paid plan starts at $5/month. No account or Worker has been created.
+
+Potential division of responsibility:
+- Worker: verify Google ID-token signature using Google's published keys; validate an allow-listed algorithm, issuer, exact audience, expiry and required claims; return only a minimal signed assertion bound to a one-time server challenge.
+- Apps Script: call the Worker from the server (not directly trust a browser-supplied verification result); validate the assertion's signature/binding/expiry; resolve verified `sub` to the linked PPCS identity; check user status, membership, feature/action permission and record scope; issue and revoke PPCS sessions; access Sheets/Drive only after authorization.
+- Worker must not receive PPCS project data, spreadsheet data, Drive documents or authorization policy.
+
+This boundary is not yet proven. The Worker assertion format, key management, secret rotation, replay prevention, CSRF controls, failure behavior, Google key rotation, CPU usage and free-tier enforcement all require design and synthetic tests. Exceeding the free tier must fail closed; no automatic upgrade or paid fallback is permitted. No Workers KV or other billable add-on is assumed.
+
+The `jsrsasign` project announced end of support on 14 August 2026 and npm package deprecation, so it is rejected as a new production authentication dependency despite its historical pure-JavaScript capabilities. `jose` supports Cloudflare Workers, but is not a drop-in Apps Script V8 verifier because Apps Script lacks the Web Crypto APIs used by supported runtimes.
+
+**Status:** Cloudflare Workers Free is a research candidate only, not an approved dependency or selected architecture. Explicit user authorization is required before creating an external account/resource.
