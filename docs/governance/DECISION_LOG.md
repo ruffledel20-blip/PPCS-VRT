@@ -299,7 +299,7 @@ Consequences and limits:
 - Direct spreadsheet edits bypass Web App feature/action permissions, input validation, workflow transitions, concurrency controls and application audit events. The system must not claim those controls govern direct edits.
 - The Web App may still apply Administrator-configured feature/action permissions and project-scoped workflow rules for actions performed through the application. Those controls are application workflow controls, not a barrier to the underlying spreadsheet.
 - The database is not private to the application owner. A user-executed Web App may be able to open the shared spreadsheet using SpreadsheetApp after the user authorizes the required scope and the spreadsheet is shared with that user; this must be proven in an isolated synthetic test.
-- All PPCS users means registered/intended application users. This decision does not by itself authorize anonymous public editing, sharing with unknown link-holders, or a change to the real spreadsheet's sharing settings. The exact sharing method and user onboarding must be documented before any real sharing change.
+- All PPCS users means registered/intended application users. This decision does not by itself authorize anonymous public editing, sharing with unknown link-holders, or a change to the real spreadsheet's sharing settings. The user subsequently selected the anyone-with-link Editor setting for the database, relying on not distributing its URL; see DEC-038.
 - Drive document folders/files are not included in this decision and remain subject to a separate access design.
 - No Firebase Authentication, Cloudflare Worker, other external identity verifier, paid service or billing activation is approved.
 - No Apps Script project, spreadsheet, deployment, production access or sharing-setting change is authorized by this decision.
@@ -333,3 +333,23 @@ Official references:
 - https://developers.google.com/apps-script/guides/web
 
 No Apps Script project, OAuth client, spreadsheet, deployment, sharing change, production access or paid resource has been created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-038 — Anyone-with-link Editor access for the Sheets database (2026-12-21)
+
+**Status: Confirmed user preference / design direction. No settings changed.**
+
+The user clarified that they intend to set the PPCS database spreadsheet to **Anyone with the link — Editor**, but will not distribute the spreadsheet URL. They intend to distribute only the PPCS Web App URL. The reason is that an Apps Script Web App executing as the accessing user needs the accessing user's Google account to have permission to the spreadsheet; the anyone-with-link Editor setting is the user's preferred way to provide that permission to external users without individually sharing the database URL.
+
+Consequences and boundaries:
+- The spreadsheet URL is not intentionally distributed to users, but anyone who obtains or discovers that URL and satisfies Google's access requirements can open and edit the workbook directly.
+- Not sharing the URL is a reduction in exposure, not an access-control boundary. The URL may be copied, forwarded, exposed through browser history, screenshots, logs, or another user's device.
+- Anyone who can directly edit the workbook can bypass Web App feature/action permissions, project membership checks, validation, workflow transitions, locking and application audit events. This is an explicit accepted design trade-off for the database.
+- The Web App URL and spreadsheet URL are separate. The Web App may still require each user to sign in with a Google account, authorize requested scopes, and execute as that user. The exact combination must be confirmed in the synthetic POC.
+- This decision applies to the Sheets database only. It does not make Drive document folders/files public or link-editable; Drive document delivery remains separate.
+- The decision does not authorize anonymous Web App access, any production sharing-setting change, deployment, production data access, or billing activation. The Web App's access setting remains a separate configuration item.
+- Firebase Authentication remains unapproved. Cloudflare and other external identity verifiers remain excluded. Zero-additional-cost policy remains binding.
+
+Required evidence: update the synthetic POC to test the dummy workbook with Anyone with the link — Editor; test from two distinct external Google accounts that have only the Web App URL and do not receive the spreadsheet URL; test that a user without the workbook link permission is denied; verify the effective-user identity and bounded read/write; and document the direct-edit consequence. Do not change the real PPCS spreadsheet's sharing setting as part of this work.
+
+This clarification supersedes the earlier DEC-036 wording that anyone-with-link access was not approved. It records the user's intended access model, not evidence that it works in Apps Script. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
