@@ -93,3 +93,12 @@ The current draft contains a policy conflict requiring user confirmation. The ba
 ## WP-01 schema reconciliation follow-up (2026-12-21)
 
 Aligned the main schema inventory with the project-controls data dictionary for Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports. Added field-level Milestones and Backup_Events definitions. The canonical field/relationship review remains open under AC-30.
+
+
+## WP-01 cross-table integrity rules (2026-12-21)
+
+Added Section 11 to DATA_DICTIONARY.md and Section 16 to DATABASE_SCHEMA.md. Rules cover parent-chain and same-project validation, project membership before project-scoped roles, scope/type checking for polymorphic references, same-project dependency endpoints, versioned calendar/baseline/document/progress relationships, same-project/currency adjustments, append-only history and archive rather than cascade deletion. Dependencies now carry Project_ID to support explicit same-project validation. The design notes that Sheets has no native foreign-key constraints and LockService does not provide multi-sheet transaction atomicity. Added AC-31; it remains Pending until the design and isolated platform feasibility are verified.
+
+## Open policy decision — portfolio membership and project code uniqueness (2026-12-21)
+
+The user has confirmed one organization with multiple portfolios and projects. The current draft says a project belongs to one portfolio unless a later approved design differs, but the data dictionary marks Portfolio_ID as a design decision and Project_Code uniqueness scope is not finalized. Confirm whether every project must belong to exactly one portfolio (recommended for consistent portfolio reporting) and whether Project_Code must be unique across the organization (recommended) or only within a portfolio. No schema enforcement choice is finalized until confirmed.
