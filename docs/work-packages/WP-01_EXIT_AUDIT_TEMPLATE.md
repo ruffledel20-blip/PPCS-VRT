@@ -470,3 +470,13 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-64 | Verify the data model can represent separate Project leaf/roll-up defaults, item-specific override precedence, non-overlapping effective periods, per-scope configuration versions and immutable formula-version selection; ensure no physical schema or initializer is changed before acceptance | Existing logical/physical schema comparison identified that the current assignment table lacks Assignment_Scope and Formula_Version; proposed correction documented | Partial — proposal prepared; user acceptance, physical-register update, resolver implementation and synthetic tests remain pending |
 
 **AC-64 evidence boundary:** No physical column, worksheet, initializer or production data was changed. The proposed Assignment_Scope and Formula_Version fields are not yet approved. No configuration resolver or integration code has been added. WP-01 remains open; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
+
+
+## WP-01 approved progress configuration schema correction (DEC-041)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D38 | Apply the approved progress configuration schema correction consistently to the physical register, logical schema and database initializer | DEC-041; PHYSICAL_COLUMN_REGISTER.md; DATABASE_SCHEMA.md section 11/11A; SetupDatabase.gs | Complete — source files updated together |
+| AC-65 | Verify the initializer and physical register contain identical ordered headers for all tables, including Assignment_Scope and Formula_Version; verify 44 tables / 446 columns and no duplicate or misordered headers | Updated `poc/database-setup/SetupDatabaseSchema.test.js`; direct source comparison required after the updates | Pending verification |
+
+**AC-65 evidence boundary:** This is a development source/schema change only. No existing Google workbook was migrated or modified. The initializer's existing schema mismatch protection may stop on an older workbook; do not run it against an existing development workbook until a backup-first, non-destructive migration has been designed and authorized. Resolver logic, effective-period conflict checks, method/version lookup and synthetic tests remain pending. WP-01 remains open; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
