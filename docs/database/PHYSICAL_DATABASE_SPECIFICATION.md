@@ -75,7 +75,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 ### Defined by the current logical dictionaries
 - Every table's declared primary ID is unique and immutable.
 - `User_Identities`: (`Identity_Provider`, `Provider_Subject`) is unique.
-- `Projects`: `Project_Code` is unique for the initial single-organization system.
+- `Projects`: `Project_Code` is a required business-facing code, but its uniqueness scope (organization-wide versus portfolio-wide) is not explicitly approved. Enforce Project_ID uniqueness only; do not reject duplicate Project_Code across projects until the scope is confirmed.
 - `Project_Calendars`: (`Project_ID`, `Calendar_Version`) is unique.
 - `Project_Baselines`: (`Project_ID`, `Baseline_Version`) is unique.
 - `Document_Versions`: (`Document_ID`, `Revision_No`) is unique.
@@ -85,10 +85,10 @@ The ordered physical column names and dictionary types/required rules for all 44
 - `Deliverables`: `Deliverable_Code` is unique within a project when supplied.
 
 ### Additional constraints to confirm before implementation
-- Confirm whether WBS sequence numbers must be unique within each parent.
+- Confirm whether WBS sequence numbers must be unique within each parent. The dictionaries require non-negative ordering values but do not explicitly define uniqueness.
 - Finalize the `Operation_Journal` idempotency composite key; current design says actor/operation scope but does not fully define the composite columns.
-- Define overlap prevention for effective periods in `User_Roles`, `User_Permission_Overrides` and `Progress_Method_Assignments`.
-- Confirm duplicate dependency prevention and whether reverse-direction duplicates are equivalent for each relationship type.
+- Define overlap prevention and precedence for effective periods in `User_Roles`, `User_Permission_Overrides` and `Progress_Method_Assignments`; the current dictionary rules do not fully define collision handling.
+- Confirm duplicate dependency prevention and whether reverse-direction duplicates are equivalent for each relationship type. Keep cycle and self-link rejection separate from duplicate-edge policy.
 - Define conflict resolution when multiple active role assignments contribute permissions at the same scope.
 
 ## 4. Relationship and deletion policy
@@ -132,6 +132,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 ## 7. Outstanding decisions and implementation blockers
 
 - Complete exact specifications for composite/polymorphic fields not yet fully typed in the dictionaries.
+- Resolve `Project_Code` uniqueness scope before enforcing it as a business key; the required field is clear, but organization-wide versus portfolio-wide uniqueness is not approved.
 - Confirm the operation journal idempotency composite key and retention period.
 - Confirm archive/restore and retention rules by entity, including when permanent destruction is necessary.
 - Define measurable Sheets quota, size, concurrency, lock-wait and recovery pass/fail gates using synthetic workload.
@@ -140,5 +141,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 - No numeric maximum for users, projects, records, concurrent users or file sizes is approved until capacity evidence exists.
 
 ## 8. Status and limitations
+
+The `Project_Code` uniqueness scope remains unresolved despite the required field being present in the canonical dictionary; this specification deliberately does not infer a constraint. WBS sequence uniqueness, dependency duplicate semantics, permission/method effective-period collisions and idempotency scope also remain open.
 
 This is a first physical mapping specification, not a final migration script, a created Google Sheets workbook, a deployed app or a passed security/capacity test. The dictionaries remain authoritative for detailed field types and rules. Proposed or unresolved rules remain pending. WP-01 cannot exit until formal exit criteria and user acceptance are met.
