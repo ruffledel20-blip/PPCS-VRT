@@ -835,3 +835,19 @@ undefined
 - WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
 
 **Next step:** Review the candidate planner against the actual Apps Script Advanced Sheets Service request shapes and design the ambiguous-batch-response classifier. Keep all Google adapters disabled.
+
+
+## 67. Candidate atomic-batch outcome classifier (2026-12-21)
+
+- Continued from the candidate batch planner. The branch remained development only; no new branch or Google resource was created.
+- Added ProgressConfigurationBatchRecoveryRules.gs and poc/progress-configuration/ProgressConfigurationBatchRecoveryRules.test.js.
+- The classifier requires complete authoritative assignment and correlated-audit read envelopes. It returns ALREADY_COMMITTED only when the exact new Active assignment, matching PREPARED/COMMITTED events and prior closure (when applicable) are all present, with no overlapping Active assignment for the same configuration key.
+- It returns NOT_APPLIED only when no new row or commit event is visible and the prior row remains unchanged. It explicitly does not authorize replay. A fresh lock and full preflight are required before considering another attempt.
+- All mixed, duplicate, malformed, mismatched, overlapping or incomplete states stop for MANUAL_REVIEW. The helper never writes, repairs or retries.
+- Added regression tests for no-op state, fully committed state, first assignment, partial evidence, duplicate events, incomplete reads, changed prior rows and overlapping active assignments. Corrected a fixture that initially omitted the unchanged prior row, and fixed a date-regex escaping issue discovered during testing.
+- **Test results:** batch planner 31/31, batch outcome classifier 21/21 and existing service 39/39; 91/91 passed in an isolated JavaScript runtime. This is not Node CLI, Apps Script, Google Sheets, actual adapter, LockService, concurrency or live integration.
+- Updated persistence contract section 19, WP01-D51 / AC-78, WP-01 Exit Audit and README.
+- No Google API call, workbook, OAuth client, deployment, sharing change, production data or paid service was used.
+- WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
+
+**Next step:** Reconcile the candidate one-batch protocol with the current staged service interface and determine the minimum safe migration path without integrating a real Google adapter. Keep the real adapter disabled until identity/data-access feasibility is resolved.
