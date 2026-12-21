@@ -309,7 +309,7 @@ Approval events are append-only. Current status is derived from valid events and
 
 Reject self-dependencies and any dependency that creates a circular path.
 
-**Proposed duplicate rule:** An active duplicate is defined by the same Project_ID, directed predecessor type/ID, directed successor type/ID and Relationship_Type. Reject a second active row with that same combination even if Lag_Days differs; change lag through a controlled, audited update to the existing dependency. Reverse direction is not treated as an equivalent duplicate, but any reverse or other edge that creates a cycle is rejected. This proposed rule remains subject to review before implementation.
+**Confirmed duplicate rule (DEC-032):** Within one Project, an active dependency is unique by Project_ID + directed predecessor type/ID + directed successor type/ID + Relationship_Type. Lag_Days is excluded from the uniqueness key. Reject a second active row even when its lag differs; change lag through an authorized, validated and audited update to the existing dependency. Reverse direction is distinct, but any edge that creates a cycle is rejected. The application must enforce these checks server-side; concurrency-safe read/validate/write and synthetic verification remain pending.
 
 ### Progress history supersession
 
