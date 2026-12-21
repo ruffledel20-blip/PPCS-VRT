@@ -157,3 +157,16 @@ Add the following synthetic checks if the test environment can support them with
 - DEP-08: Confirm the exact deployment access/execution values and consent behavior in evidence.
 
 If any test requires billing activation, a paid Cloud project, chargeable resource or unclear cost, stop and ask. No test deployment or setting change is authorized by this plan alone.
+
+
+## 12. Repository-only probe scaffold (2026-12-21)
+
+A deliberately limited, synthetic-only Apps Script probe has been prepared under `poc/security-identity/`:
+
+- `README.md` states the safety boundary, preparation steps and what the probe cannot prove.
+- `Code.gs` serves a static shell and a harmless POST request-shape diagnostic. It does not access Sheets or Drive, authenticate users, authorize requests, log or store request values, or return protected data.
+- `Index.html` checks only whether the page can call a fixed server function.
+
+The POST diagnostic reports only body presence/length, content-type availability and whether the parsed request parameter map contains the `g_csrf_token` field. It cannot read or compare the incoming cookie header and deliberately reports `csrfDoubleSubmitVerified: false`. It must not be mistaken for GIS CSRF protection or an identity proof.
+
+**Status: prepared, not deployed and not executed.** No Apps Script project, OAuth client, test spreadsheet, Drive folder or deployment has been created. No Google sharing settings have been changed. This scaffold is not an authentication implementation and must never be connected to production data. The remaining ID, CSRF, session, authorization, document-delivery and capacity tests remain Pending.
