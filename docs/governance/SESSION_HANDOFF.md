@@ -537,3 +537,16 @@ undefined
 - Added WP01-D30 / AC-57. The effective-user mapping and shared dummy-workbook access remain untested. The identity gate is not passed.
 - No Apps Script project, OAuth client, spreadsheet, deployment, sharing change, production access, paid service, billing activation or external verifier was created/used.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## 46. Native Google identity/shared database POC source prepared (2026-12-21)
+
+- Added source-only POC folder poc/native-identity-shared-database/ containing Code.gs, Index.html, appsscript.json, README.md and EVIDENCE_LOG_TEMPLATE.md.
+- The POC tests the candidate USER_ACCESSING execution model and Apps Script's built-in ScriptApp.getIdentityToken() method. The token is obtained server-side from the Apps Script runtime, decoded server-side, and never returned, logged or persisted. Only a short subject fingerprint and non-secret flags are returned for synthetic comparison.
+- The POC checks the accessing user's permission to a dummy spreadsheet and can write only fixed test values to B2:C2 after workbook title, tab and A1 marker guards pass and the user confirms the write.
+- Candidate manifest requests openid, userinfo.email and spreadsheets scopes; access is ANYONE (signed-in Google accounts), execution is USER_ACCESSING. This is not production deployment approval.
+- Static JavaScript parsing passed for Code.gs and JSON parsing passed for appsscript.json. Manual source review confirms no external verifier, no UrlFetch/Drive access, no production IDs, and no token storage/logging/return.
+- Added WP01-D31 / AC-58. This is source-only evidence, not Apps Script runtime proof. AC-56 and AC-57 remain Pending until an explicitly authorized synthetic run.
+- No Apps Script project, test workbook, synthetic account, deployment, sharing change, production access, paid service or billing activation was created or used.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
