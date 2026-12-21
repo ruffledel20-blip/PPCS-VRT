@@ -40,9 +40,9 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Baseline_Approvals` | `Baseline_Approval_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID + Action_At |
 | `Modules` | `Module_ID` | Proposed: Project_ID + Sequence_No among siblings | Project_ID + Sequence_No |
 | `Activities` | `Activity_ID` | Proposed: Module_ID + Sequence_No among siblings | Module_ID + Sequence_No |
-| `Tasks` | `Task_ID` | Primary key only; additional business uniqueness not yet approved | Activity_ID + Status; Owner_User_ID |
-| `Sub_Tasks` | `Sub_Task_ID` | Primary key only; additional business uniqueness not yet approved | Task_ID + Status; Owner_User_ID |
-| `Dependencies` | `Dependency_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + predecessor endpoint; successor endpoint |
+| `Tasks` | `Task_ID` | Proposed: Activity_ID + Sequence_No among siblings | Activity_ID + Sequence_No; Status; Owner_User_ID |
+| `Sub_Tasks` | `Sub_Task_ID` | Proposed: Task_ID + Sequence_No among siblings | Task_ID + Sequence_No; Status; Owner_User_ID |
+| `Dependencies` | `Dependency_ID` | Proposed: Project_ID + directed predecessor + directed successor + Relationship_Type among Active rows | Project_ID + predecessor endpoint; successor endpoint |
 | `Progress_Method_Catalog` | `Method_Code` | Primary key only; additional business uniqueness not yet approved | Method_Category + Is_Active |
 | `Progress_Method_Assignments` | `Assignment_ID` | No overlapping active periods for same Project_ID + Target_Type + normalized Target_ID | Project_ID + Target_Type + Target_ID + effective period |
 | `Progress_Observations` | `Observation_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Entity_Type + Entity_ID + Reporting_Date |
