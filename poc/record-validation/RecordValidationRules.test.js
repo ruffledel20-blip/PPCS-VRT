@@ -149,5 +149,5 @@ testCase('rejects unknown rule properties instead of silently ignoring them', ()
   assert.strictEqual(result.code, 'INVALID_SCHEMA');
 });
 
-process.stdout.write('\n' + passed + '/' + (passed + failed) + ' record-shape tests passed.\\n');
+process.stdout.write('\n' + passed + '/' + (passed + failed) + ' record-shape tests passed.\n');
 if (failed) process.exitCode = 1;
