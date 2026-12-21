@@ -253,3 +253,16 @@ No application source files have been generated yet. Begin source-code work when
 - Reviewed file transfer: ContentService is textual; `google.script.run` supports strings/objects but not arbitrary binary Blob return values and is asynchronous. Bounded Base64 server-mediated transfer is only a small-file experiment, not a production decision.
 - Updated SECURITY_POC_PLAN.md, WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md, WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md and WP-01_EXIT_AUDIT_TEMPLATE.md.
 - AC-24, AC-25, AC-27 and AC-28 remain Pending. No POC, source code, deployment, production data access, live test, billing activation or paid service used. WP-01 remains open; WP-09 remains final live testing and acceptance.
+
+
+## 21. User-preferred Web App and spreadsheet sharing arrangement (2026-12-21)
+
+- User prefers the PPCS Web App to be accessible to anyone with its link.
+- User is willing to configure the Google Sheets database as Anyone with the link — Editor, while not intentionally distributing the spreadsheet URL to application users.
+- This is recorded as a design preference only. No Google sharing setting has been changed and no production sharing configuration is approved.
+- A public Web App URL does not authenticate a visitor. Protected data remains subject to verified identity and server-side per-operation authorization.
+- Anyone who obtains an Editor-enabled spreadsheet URL can bypass PPCS and directly modify the database. Not intentionally distributing the URL is not an access-control mechanism. The user has not explicitly accepted this as a production risk exception.
+- The preference applies only to the database, not Drive document storage. Drive files/folders remain private.
+- Added DEC-025 and AC-34; AC-34 is Pending. Updated architecture, identity/document-delivery, document-isolation, security POC and cost/resource records.
+- No actual sharing settings, synthetic test resources, production data, deployment or paid services were changed or created.
+- Continue WP-01; do not start WP-02 until the formal WP-01 Exit Audit is complete and accepted. WP-09 remains the final integrated/live testing and acceptance stage.
