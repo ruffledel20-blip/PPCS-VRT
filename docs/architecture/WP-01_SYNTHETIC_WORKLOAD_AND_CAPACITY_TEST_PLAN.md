@@ -143,3 +143,7 @@ No numerical pass threshold is assumed here. Select thresholds based on the user
 ## 10. Next required input
 
 The user must provide or approve low, expected and peak workload assumptions in Section 2. If the user does not know them yet, the team may first produce a draft planning scenario clearly labelled as an estimate; it must not be represented as a guaranteed supported capacity.
+
+## 11. Operation journal sizing and test coverage
+
+Count one Operation_Journal row per logical operation and one Operation_Events row per operation step, retry, verification and recovery event. Include failed, abandoned and recovered operations in retention estimates. The journal is operational metadata, not a transaction engine. Synthetic tests must interrupt execution after each planned step, repeat requests with the same idempotency key, attempt a conflicting payload with the same key, and verify that the application never duplicates completed writes or reports a partial operation as successful. Verify that recovery cannot overwrite a newer unrelated change. These tests are part of the AC-33 journal design review and AC-32 capacity/recovery evidence.
