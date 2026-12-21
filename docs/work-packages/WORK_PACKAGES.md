@@ -227,3 +227,12 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Recorded DEC-033 in the Decision Log and replaced the former open scheduling questions in PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md. Added implementation safeguards for calendar-version use, conflicting date inputs, impact preview, explicit authorized rescheduling, parent roll-up and deferred features.
 - Business design questions are closed. Schedule-engine implementation, server-side date/dependency validation, impact preview, explicit rescheduling, calendar integration and synthetic verification remain pending.
 - This approval does not authorize live testing, production changes, deployment or paid services. WP-01 remains in progress; WP-02 remains gated by formal WP-01 exit audit and acceptance; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 37. DEC-033 schedule-rules helper preparation (2026-12-21)
+
+- Added root-level `ScheduleRules.gs` for inclusive working-day calculations, holiday/effective-period validation, FS/SS/FF/SF impact assessment without automatic movement, parent immediate-child roll-up and Project-scope checks.
+- Added `poc/schedule-rules/ScheduleRules.test.js` and README. 29 synthetic cases passed in the isolated Node.js v22.16.0 test run.
+- This is isolated pure-helper evidence only, not Apps Script, Sheets, security, concurrency, audit, integration or live testing.
+- Schema gap: Tasks/Sub_Tasks have planned start/finish but no persisted Planned_Duration; Modules/Activities have no planned-date fields. Calculations remain in memory; no columns added or approved. Milestone Forecast_Date requires a trusted adapter mapping.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No Google resources, deployments, production data, sharing changes or paid services used.
