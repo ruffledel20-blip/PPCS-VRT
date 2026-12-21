@@ -587,3 +587,14 @@ undefined
 - Updated DECISION_LOG (DEC-040), WP-01 Exit Audit (AC-44), WORK_PACKAGES and COST_AND_RESOURCE_REGISTER.
 - Source has not been run in Apps Script. No Google spreadsheet, Apps Script project or deployment was created; no sharing setting or production data was changed; no paid service or billing activation was used.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 50. WP-01 database setup marker and repeatable sharing tests (2026-12-21)
+
+- Rechecked development head and branch list before continuing; no additional branch was created. Inactive main remains untouched.
+- Improved root SetupDatabase.gs: new development database gets the Drive description marker PPCS-VRT:DEVELOPMENT-DATABASE:SETUP-OWNED:V1; later opens require both exact workbook title and marker before reading schema data or changing sharing. This guards against accidental selection of an unrelated same-named workbook; it is not a security boundary.
+- Added poc/database-setup/SetupDatabaseSharing.test.js and README. Seven isolated mocked-DriveApp cases passed: set link-editor access, idempotency, read-only inspection, wrong-title denial, missing-marker denial, Drive policy failure and post-change verification failure.
+- Source and test harness syntax parsing passed. The seven cases were executed in an isolated JavaScript runtime; the documented Node.js CLI command has not yet been run locally and Apps Script runtime remains untested.
+- Updated WP-01 Exit Audit with WP01-D34 / AC-61 and clarified AC-44. No Google resource was created, no actual sharing permission changed, no deployment or production data access occurred, and no paid service/billing activation was used.
+- Official Google Apps Script Drive documentation confirms the methods and scopes used. Anyone-with-the-link access can be prohibited by Google Workspace administrators and may be available without sign-in to a person who has the link.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
