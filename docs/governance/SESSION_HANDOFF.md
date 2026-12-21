@@ -673,3 +673,17 @@ undefined
 - WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
 
 **Next step:** Continue WP-01 by designing the server-side persistence contract for progress configuration writes (identity/permission gate, target/project verification, lock and fresh-read sequence, write recovery and append-only audit), while keeping actual Apps Script/Sheets integration and synthetic Google resource creation on hold until separately authorized and confirmed free of charge. Do not run the revised initializer against an older workbook.
+
+
+
+## 57. Progress configuration persistence contract (2026-12-21)
+
+- Rechecked live repository at session start: `development` head was `cc042eafcc19a33f49aded3fed63e014a050f2a6`; branches remained `development` and inactive `main` only. No new branch was created.
+- Reviewed existing progress write planner, progress resolver, physical database register, logical schema, Administrator permission model, identity feasibility documents and work-package tracking.
+- Added `docs/architecture/PROGRESS_CONFIGURATION_PERSISTENCE_CONTRACT.md` (WP01-D42 / AC-69). It defines browser/server trust boundaries, identity and project-scoped permission checks, authoritative target validation, script-wide locking, fresh reads under lock, staged Draft → prior-period close → new Active sequence, append-only Security_Audit prepare/commit/failure events, Correlation_ID idempotency and fail-closed recovery.
+- The contract explicitly recognizes that Sheets has no multi-row transaction and that LockService only serializes executions of this script project; direct workbook Editors can bypass application controls and locks. The current Anyone-with-link Editor choice remains a material limitation and is not represented as tamper-proof security.
+- Updated the progress framework, Work Package register and WP-01 Exit Audit. AC-69 is Partial: the contract is documented and schema-aligned, but no Apps Script service, identity proof, permission catalogue entry, lock, recovery, Sheets or runtime test exists.
+- No Apps Script project, Google workbook, Drive folder, OAuth client or deployment was created. No sharing setting, script property or production data changed. No paid service or billing activation occurred.
+- WP-01 remains open; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
+
+**Next step:** Define the exact permission-catalogue action and a pure transaction recovery/state-transition helper for the staged write protocol. Keep all actual Apps Script/Sheets integration and resource creation on hold until the identity/data-access design is proven and the user explicitly authorizes a zero-cost test.
