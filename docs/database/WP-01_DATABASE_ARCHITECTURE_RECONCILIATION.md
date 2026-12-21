@@ -233,3 +233,12 @@ No dedicated validator/service was found in the current repository tree for user
 Required implementation sequence: (1) define one authoritative server-side validator/service boundary per business operation; (2) load trusted rows and derive all parent/project/scope context on the server; (3) authorize the actor and operation; (4) acquire the shared lock and re-read; (5) run field, foreign-key, uniqueness, effective-period and workflow checks; (6) persist using the documented recoverable operation pattern; (7) append audit evidence and verify the outcome. Client-side validation and Google Sheets cell formatting must never be treated as integrity enforcement.
 
 This inventory is source review only. It does not prove any helper is wired to the Web App or Google Sheets. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 20. WP01-D68 — database integrity and validator-to-test matrix (2026-12-21)
+
+Added `docs/database/WP-01_DATABASE_INTEGRITY_VALIDATION_MATRIX.md`, covering all 44 physical tables. The matrix records the documented record identifier, explicit relationships and composite uniqueness, conditional fields/workflows, current validator source and minimum synthetic positive/negative test cases. It distinguishes confirmed rules from unresolved design questions and does not infer unspecified keys, scales, enums or workflows.
+
+The matrix also defines cross-table enforcement requirements: typed references, server-derived project/portfolio context, membership/role separation, inclusive effective periods, append-only history, immutable snapshots, lock/re-read concurrency checks, idempotency and recovery. Existing pure helpers are mapped only to the scope they actually implement; no complete Sheets-backed 44-table service exists.
+
+This is a source-derived design inventory, not implementation or test evidence. Maximum field lengths, numeric precision, some natural keys/catalogues and several business workflows remain open. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance. No Google resource, runtime, deployment, production data or paid service was used.
