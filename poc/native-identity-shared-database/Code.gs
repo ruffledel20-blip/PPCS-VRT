@@ -225,7 +225,7 @@ function isAllowedSyntheticSubject_(fingerprint) {
     .getProperty(PPCS_POC.ALLOWED_SUBJECTS_PROPERTY);
   if (!raw) return false;
 
-  var allowed = raw.split(/\\r?\\n/).map(function (value) {
+  var allowed = raw.split(/\r?\n/).map(function (value) {
     return value.trim();
   }).filter(function (value) {
     return value.length > 0;
