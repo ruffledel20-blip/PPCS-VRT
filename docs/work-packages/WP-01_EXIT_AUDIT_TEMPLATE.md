@@ -518,3 +518,21 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - The earlier-schema migration is documented but not executed.
 - Native Google identity/shared-database POC, Apps Script/Sheets integration, permission enforcement, server-side locking and other outstanding WP-01 criteria remain open.
 - No Work Package transition is authorized. WP-02 remains gated; WP-09 remains the final live testing, verification and acceptance package.
+
+
+
+## WP01-D42 / AC-69 — Server-side progress configuration persistence contract (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D42 | Document server-side identity/permission gates, project and target validation, locking, staged writes, recovery, idempotency and audit | `docs/architecture/PROGRESS_CONFIGURATION_PERSISTENCE_CONTRACT.md` | Complete — design only |
+| AC-69 | Verify trusted-input boundary, fresh reads under lock, staged Draft/close/activate sequence, recovery at failure points, request deduplication, append-only Security_Audit events and direct-editor limitations | Contract reviewed against current `Security_Audit` and assignment physical schemas | Partial — design only; implementation and runtime evidence pending |
+
+**AC-69 evidence boundary:** The contract does not prove native Google identity, create a permission-catalogue entry, implement a server service or protect against direct spreadsheet Editors. The existing external-account identity blocker remains. The shared workbook Editor risk remains explicitly accepted as a design limitation, not application security.
+
+## WP-01 exit gate status after this work
+
+- WP-01 remains **in progress** and is not approved for closure.
+- The persistence contract is a design deliverable only; no service or Google Sheets integration has been implemented.
+- Native identity feasibility, server-side permission catalogue finalization, data-access architecture, runtime integration, locking/recovery verification and other WP-01 criteria remain open.
+- No Work Package transition is authorized. WP-02 remains gated; WP-09 remains the final live testing, verification and acceptance package.
