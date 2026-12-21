@@ -1,0 +1,82 @@
+# PPCS Native Identity + Shared Sheets Feasibility Probe
+
+**Status:** Source prepared only. Not deployed, not executed, and not proof of authentication.  
+**Work package:** WP-01  
+**Related decisions:** DEC-034, DEC-036, DEC-037  
+**Acceptance criteria:** AC-56 and AC-57
+
+## Purpose
+
+This isolated proof-of-concept tests whether a Google Apps Script Web App can:
+1. Execute as the external Google account accessing it.
+2. Obtain a Google OpenID Connect identity token directly from Apps Script.
+3. Read the stable Google subject identifier (sub) from that runtime-issued token.
+4. Access a separate dummy Google Sheet when the accessing user has Editor permission.
+5. Fail when the accessing user does not have permission to the dummy Sheet.
+
+This is not the PPCS application and does not connect to the real PPCS database or Drive documents.
+
+## Important safety limits
+
+- Use a separate Apps Script project and a separate dummy Google spreadsheet only.
+- Never configure the real PPCS spreadsheet ID in the script property.
+- Do not enter passwords, tokens, secrets, real client information or production identifiers.
+- The raw identity token is never returned to the browser, logged or stored.
+- The returned subject fingerprint is a short SHA-256 diagnostic hash for comparing synthetic test accounts. It is not a login credential or a replacement identity key.
+- The write test changes only cells B2:C2 in a tab named PPCS_POC_TEST, after checking the workbook title prefix and A1 marker.
+- The test must not be deployed until the user explicitly authorizes the test resource/deployment and the exact Google setup is confirmed to be free.
+- No Firebase, Cloudflare, external identity verifier, paid API, billing activation or paid quota is used.
+- Do not use this POC for WP-09 live testing.
+
+## Files
+
+- Code.gs — server-side identity and dummy workbook checks.
+- Index.html — simple test screen.
+- appsscript.json — candidate OAuth scopes and Web App settings.
+- EVIDENCE_LOG_TEMPLATE.md — record for a future authorized synthetic run.
+
+## Candidate Apps Script settings
+
+The manifest currently specifies:
+- Web App access: ANYONE (any logged-in Google account; not anonymous access).
+- Execution: USER_ACCESSING (runs as the user accessing the Web App).
+- Scopes: openid, userinfo.email and spreadsheets.
+
+These are candidate POC settings only. They are not production deployment approval. Do not switch to ANYONE_ANONYMOUS.
+
+## Synthetic workbook preparation
+
+Only after a separate test workbook is explicitly authorized and created:
+
+1. Name it with this exact prefix: [PPCS SYNTHETIC TEST]
+2. Create a tab named PPCS_POC_TEST.
+3. Put this exact text in cell A1: PPCS POC ONLY - SYNTHETIC DATA.
+4. Leave cells B2:C2 empty. The probe writes only to these two cells.
+5. Share the dummy workbook with synthetic test accounts as needed to test Editor access and denied access. Do not share the production workbook.
+6. In the separate Apps Script project's Script Properties, set PPCS_POC_SPREADSHEET_ID to the dummy workbook ID. Do not expose this property in the browser.
+
+## Test sequence
+
+1. Confirm all setup steps are free and require no billing activation. If uncertain, stop and ask.
+2. Deploy only the separate POC project as a Web App, executing as the accessing user. Keep access limited to signed-in Google accounts.
+3. Open the test Web App using synthetic Google account A and authorize the requested scopes.
+4. Run the identity check. Record whether a token was issued, whether sub was present, the masked subject fingerprint, issuer/expiry checks, and whether the token email matched the active/effective account. Never record the raw token or full sub.
+5. Repeat with synthetic Google account A in a new session. The fingerprint should match.
+6. Repeat with synthetic Google account B. Its fingerprint should differ from account A.
+7. Share the dummy workbook with account A as Editor. Run the workbook access check and the explicit dummy write test. Confirm B2:C2 changed as expected.
+8. Test an account without workbook permission. Workbook access and write must fail.
+9. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
+10. Record exact settings, scopes, errors and results in the evidence template.
+
+## Interpretation
+
+- A passing identity check establishes only that Apps Script returned a token for the effective user and that the expected claims were present. The test must separately establish that the effective user is the external visitor, not the deployer.
+- A matching subject fingerprint across sessions and a different fingerprint for a second account is evidence that sub is stable and account-specific.
+- A passing workbook check establishes only that the accessing user can access that dummy workbook.
+- A passing write check establishes only that the user's own Editor permission works through this POC.
+- The POC does not prove project-level application permissions, client document isolation, production security, capacity or WP-09 acceptance.
+- Direct spreadsheet Editors can bypass Web App permissions and edit workbook data directly. This is an accepted design trade-off under DEC-036 and must be disclosed to PPCS users.
+
+## Current result
+
+Not run. No Apps Script project, test spreadsheet, synthetic account, deployment or sharing change has been created. No production data has been accessed. AC-56 and AC-57 remain Pending.
