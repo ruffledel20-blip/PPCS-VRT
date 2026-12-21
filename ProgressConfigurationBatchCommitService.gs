@@ -333,8 +333,17 @@ function executePpcsProgressConfigurationAtomicCommit(input, ports) {
     assignmentRead = null;
     auditRead = null;
   }
-  if (!_ppcsAtomicCommitReadValid_(assignmentRead) ||
-      !_ppcsAtomicCommitReadValid_(auditRead)) {
+  // Read-back must prove it came from the same configured workbook and
+  // canonical physical tables as preflight. A generic "complete" envelope
+  // cannot safely confirm a write to the intended database/sheets.
+  if (!_ppcsAtomicCommitSheetReadValid_(
+        assignmentRead, input, input.assignmentSheetId,
+        PPCS_PROGRESS_BATCH_ASSIGNMENT_HEADERS_, true
+      ) ||
+      !_ppcsAtomicCommitSheetReadValid_(
+        auditRead, input, input.auditSheetId,
+        PPCS_PROGRESS_BATCH_AUDIT_HEADERS_, false
+      )) {
     // Best-effort marker only; it does not convert incomplete reads into proof.
     try {
       ports.repository.appendAuditEvent(_ppcsAtomicCommitMakeAudit_(
