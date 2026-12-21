@@ -918,3 +918,12 @@ AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet 
 
 
 **Regression safeguard:** the database setup schema test source was extended to compare the canonical Progress_Method_Assignments field order with the initializer. This prevents the dictionary from silently reverting to the former 13-field definition. The test was not executed as part of this source-only review.
+## WP-01 Exit Audit — validator coverage inventory (2026-12-21)
+
+Evidence reviewed: existing ProjectRules.gs, WbsSequenceRules.gs, DependencyRules.gs, ScheduleRules.gs and ProgressConfiguration* components, their synthetic harnesses and the canonical data dictionary.
+
+Result: pure helpers exist for project/portfolio integrity, WBS sibling sequence, dependency graph constraints, schedule calculations and progress configuration. They are not complete Sheets-backed application services. They do not by themselves provide trusted row loading, authorization, lock/re-read, persistence and audit as one integrated operation.
+
+Gaps: no dedicated validator/service found for identity/user lifecycle, roles/membership/permission scope, calendar/holiday administration, milestone lifecycle, baseline snapshots/approval transitions, document/version access, project-controls/finance, backup/restore or general operation-journal recovery. Project date/status/manager membership and complete WBS parent-chain validation also need explicit coverage.
+
+Acceptance status: source inventory only. These gaps remain WP-01 design/implementation work. No live or integrated test was performed; WP-01 remains OPEN and WP-02 remains gated.
