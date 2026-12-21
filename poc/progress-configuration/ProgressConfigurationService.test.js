@@ -699,10 +699,20 @@ function runPpcsProgressConfigurationServiceTests() {
   });
 
   test('atomic physical mapping failure stops before batch and preserves PREPARED evidence', function() {
-    var f = _ppcsServiceTestPorts_({ atomicBatch: true, invalidAtomicPhysicalMap: true });
-    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-MAP-FAIL' }), f.ports);
+    var old = {
+      Assignment_ID: 'OLD-MAP-FAIL', Project_ID: 'PROJECT-1', Target_Type: 'Project', Target_ID: '',
+      Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Formula_Version: '1.0',
+      Weight_Basis: 'Duration', Effective_From: '2026-01-01', Effective_To: '',
+      Configuration_Version: 1, Configured_By: 'USER-A', Configured_At: '2026-01-01T00:00:00.000Z',
+      Change_Reason: 'Original', Status: 'Active'
+    };
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true, invalidAtomicPhysicalMap: true, assignments: [old] });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
+      Correlation_ID: 'REQ-ATOMIC-MAP-FAIL', Effective_From: '2027-01-01',
+      Close_Assignment_ID: 'OLD-MAP-FAIL'
+    }), f.ports);
     _ppcsServiceTestAssert_(r.status === 'INCOMPLETE', 'unverified row mapping must stop');
-    _ppcsServiceTestAssert_(!f.state.batchCalls && !f.state.assignments.length, 'batch must not be submitted');
+    _ppcsServiceTestAssert_(!f.state.batchCalls && f.state.assignments.length === 1, 'batch must not be submitted and prior must remain unchanged');
     _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED'; }), 'prepared event remains');
     _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
   });
