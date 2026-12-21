@@ -168,3 +168,12 @@ The user approved the initial scheduling rules. The canonical scheduling design 
 This closes the initial scheduling business-decision questions only. The database and application must retain calendar-version identity for schedule calculations and baselines, support auditable rescheduling decisions, and avoid rewriting historical snapshots. Any fields needed for proposed-date impact previews and rescheduling audit events must be reconciled against the existing schema before implementation; do not add duplicate fields without a schema review.
 
 **Remaining evidence:** server-side schedule calculations, calendar/date validation, dependency constraint impact preview, explicit rescheduling authorization/audit, parent roll-up and synthetic verification are not yet proven. No live or integrated test was performed. WP-01 remains in progress.
+
+
+## 13. DEC-033 schedule-helper and schema-boundary reconciliation (2026-12-21)
+
+Prepared `ScheduleRules.gs` and the offline synthetic harness. The helper consumes a trusted server-adapter shape: Project_ID, Calendar_ID/version, ISO weekday numbers normalized from stored `Working_Days`, holiday dates and inclusive effective dates. These normalized inputs are not new persisted fields.
+
+**Schema gap before integration:** Tasks/Sub_Tasks store `Planned_Start` and `Planned_Finish`, but no `Planned_Duration`; Modules/Activities do not store planned dates; Milestones expose `Forecast_Date` and need a trusted adapter mapping to both schedule endpoints. The helper calculates duration and parent summaries in memory only. Do not add columns or persist derived parent values without schema reconciliation and approval.
+
+The helper does not read/write Sheets, activate calendars, authorize users, lock concurrent updates, persist impact previews/reschedule confirmations or append audit history. The isolated Node.js synthetic result is not Apps Script, Google integration, security or live-test evidence. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
