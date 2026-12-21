@@ -83,7 +83,7 @@ A baseline header identifies a version; its Baseline_Items hold the version's fr
 
 | Milestones | Milestone_ID, Project_ID, Milestone_Name, Baseline_Date, Forecast_Date, Actual_Date, Status | Track significant project events |
 
-The exact task and sub-task date and progress rules must be defined before implementation. Parent progress should be derived from immediate children using positive sibling-relative weights, rather than adding the same work repeatedly at multiple hierarchy levels. Progress is entered only at leaf work items; parent progress is calculated.
+**WBS ordering rule (DEC-031):** `Sequence_No` is a non-negative integer unique among siblings sharing the same immediate parent. The uniqueness keys are (`Project_ID`, `Sequence_No`) for Modules, (`Module_ID`, `Sequence_No`) for Activities, (`Activity_ID`, `Sequence_No`) for Tasks, and (`Task_ID`, `Sequence_No`) for Sub_Tasks. Sequence values may be reused under different parents. Create/update/reorder operations must enforce the relevant parent-scoped key server-side; reordering must not change record IDs or approved baseline snapshots.\n\nThe exact task and sub-task date and progress rules must be defined before implementation. Parent progress should be derived from immediate children using positive sibling-relative weights, rather than adding the same work repeatedly at multiple hierarchy levels. Progress is entered only at leaf work items; parent progress is calculated.
 
 ### D. Project controls
 
