@@ -608,3 +608,12 @@ undefined
 - Added WP01-D35 / AC-62 to the WP-01 Exit Audit and updated WORK_PACKAGES. This is source-level consistency evidence only, not a live Google Sheets test or WP exit approval.
 - No Google resources, sharing settings, deployments, production data, paid services or billing activation were used.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 52. WP-01 initial progress calculation source component (2026-12-21)
+
+- Rechecked the `development` branch head before continuing; it was `f40ce55cb98b57faeab2acbe0d3b13c94e2fff86`. Branch list remained `development` and inactive `main` only.
+- Added root `ProgressRules.gs` as a pure calculation component for duration, quantity, manual percentage, manual weighted roll-up and automatic weighted roll-up. It requires trusted whole working-day counts, comparable quantity units and consistent baseline-budget currency; it rejects duplicate children and missing/invalid results; it never silently selects equal weights.
+- Added `poc/progress/ProgressRules.test.js` and README. Twenty-eight synthetic cases were executed against the helper in an isolated JavaScript runtime; 28/28 passed. The test harness syntax and helper syntax parsed. The Node CLI harness has not been executed and there is no Apps Script/Sheets integration evidence.
+- Updated PROGRESS_CALCULATION_FRAMEWORK.md and WP-01 Exit Audit (WP01-D36 / AC-63). The proposed initial workflow policy remains unapproved; the helper does not implement authorization, observations/review, calendar date arithmetic, configuration resolution, persistence, locks, snapshots or audit events.
+- No Google resource, actual sharing change, deployment, production data access, paid service or billing activation occurred. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
