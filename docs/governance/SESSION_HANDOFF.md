@@ -644,3 +644,16 @@ undefined
 - WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Run direct source comparison of all 44 tables and 446 ordered columns, syntax-check the changed JavaScript, and then implement a pure progress configuration resolver with tests for override precedence, leaf/roll-up defaults, effective-date gaps/overlaps, formula-version pinning and invalid configurations. Do not yet integrate with Sheets or modify a workbook.
+
+
+## 55. Progress configuration resolver and schema verification (2026-12-21)
+
+- Completed DEC-041 implementation: the physical register and `SetupDatabase.gs` now match at 44 tables / 446 ordered columns. Added the two approved assignment fields and composite method-version identity. Direct comparison of current GitHub source files returned zero table/header/order/duplicate errors. Syntax parsing passed for `SetupDatabase.gs` and the schema harness. AC-65 marked Complete for source-level consistency only.
+- Added `ProgressConfigurationRules.gs`, a pure resolver, plus `poc/progress-configuration/ProgressConfigurationRules.test.js` and README.
+- Resolver behavior: Project results use ROLLUP_DEFAULT; WBS items use exact ENTITY_OVERRIDE first and otherwise the Project LEAF_DEFAULT or ROLLUP_DEFAULT based on server-supplied immediate-child shape. Overrides do not cascade. Dates are inclusive; active overlaps, missing/duplicate method-version catalogue entries, invalid configuration versions, unsupported methods and category/shape mismatches fail closed. Formula version is pinned in the returned assignment snapshot.
+- Executed 24 synthetic tests against the actual helper and test body in an isolated JavaScript runtime; 24/24 passed. During testing, corrected a date-regex escaping issue, tightened method category versus target-shape validation, and corrected the harness footer from 23 to 24. Source and test harness syntax parsing passed. Node CLI, Apps Script, Sheets and service integration remain untested.
+- Added WP01-D39 / AC-66; AC-66 is Partial. The helper does not authorize, read/write Sheets, lock concurrent changes, enforce sequential configuration version creation, persist audit/history or migrate existing workbooks. Future service must derive WBS shape and normalize dates from trusted records.
+- Existing Google development workbook has not been migrated or modified. Before using revised initializer against a pre-existing workbook, design a backup-first, non-destructive migration. No Google resource, deployment, production access, paid service or billing activation occurred.
+- WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Review and implement the controlled assignment-write rules (version increment within exact target/scope, effective-period closure and overlap prevention) as a pure helper and synthetic tests, then design a backup-first migration for any existing development workbook before Apps Script integration.
