@@ -164,3 +164,8 @@ Completed a documentary consistency pass across DATABASE_SCHEMA.md, DATA_DICTION
 Recorded WP01-D15 / AC-42 in the WP-01 exit audit. The review confirms the documented relationship controls for the WBS parent chain, membership versus role assignment, polymorphic scope, calendar/baseline snapshots, same-project dependencies, progress history, document/review/finance/operation ownership and no-cascade history retention. It deliberately leaves unresolved rules open: Project_Code uniqueness scope, sibling Sequence_No uniqueness, role/override/method effective-period collision handling, dependency duplicate/reverse-edge policy, exact operation idempotency composite and retention periods.
 
 This is a documentary review only. No application code, workbook, migration, deployment, test or production data operation occurred. WP-01 remains in progress; WP-02 remains gated by formal WP-01 exit audit and user acceptance; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-030 — Project Code uniqueness confirmed (2026-12-21)
+
+The user confirmed that Project_Code is unique within its assigned Portfolio; different Portfolios may reuse the same code. The business key is (`Portfolio_ID`, `Project_Code`). The physical database specification, canonical data dictionary, physical column register and relationship reconciliation were updated. Portfolio reassignment must validate that the destination Portfolio has no duplicate code and must be authorized/audited. The design question is closed; application enforcement and automated tests remain pending.
