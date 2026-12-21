@@ -69,7 +69,7 @@ See `docs/governance/USER_DESIGN_DECISIONS_2026-12-21.md` for the full decision 
 
 ## Current status
 
-The repository contains the reconciled 46-table / 465-column database foundation and source-only setup initializer. The user-run synthetic native identity/shared-Sheets POC supports the selected Anyone-with-link Editor model; production session lifecycle and full permission enforcement remain WP-02 work. No PPCS production deployment or production data changes have been made.
+The repository contains the reconciled 46-table / 465-column database foundation and source-only setup initializer. **WP-01 is closed following the user's accepted Exit Audit (2026-12-22). WP-02 is in progress and currently paused at the end of the 2026-12-22 session**, after repository-wide inventory, bounded scope definition and initial security-method research. Production session lifecycle and full permission enforcement remain WP-02 work. No PPCS production deployment or production data changes have been made. Resume from `docs/governance/SESSION_HANDOFF.md` section 74 and `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md`.
 
 
 ## Calendar and scheduling design
@@ -85,7 +85,7 @@ The Google-native stack is fixed by DEC-052. The user-run synthetic native ident
 
 ## Document access isolation design
 
-`docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` defines the proposed document metadata and revision model, explicit Client visibility, server-side authorization for every document operation, private Drive storage and synthetic security scenarios. Secure external identity and authenticated file delivery remain unproven; the design is not approved for implementation and WP-01 remains open.
+`docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` defines the document metadata and revision model, explicit Client visibility, server-side authorization for every document operation, private Drive storage and synthetic security scenarios. WP-01's bounded architecture/design exit has since been accepted; secure external identity and authenticated file delivery remain unproven and are WP-02 carry-forwards. This design does not establish that the controls are implemented or tested.
 
 ## User and permission database
 
@@ -94,14 +94,14 @@ The proposed database separates PPCS user profiles, verified external identity l
 
 ## Database design reconciliation
 
-The WP-01 database schema and data dictionary are undergoing canonical reconciliation before source-code implementation. Duplicate document and progress-history definitions have been retired in favor of versioned document records and progress observation/calculation history. Calendar versions, whole-working-day dependency lag and Administrator-configurable permission entities are being aligned across the schema and supporting design documents. See `docs/database/DATABASE_SCHEMA.md` and `docs/database/DATA_DICTIONARY.md`. AC-30 remains pending.
+The WP-01 database schema and data dictionary reconciliation was completed as part of the accepted WP-01 foundation. Duplicate document and progress-history definitions were retired in favor of versioned document records and progress observation/calculation history. Calendar versions, whole-working-day dependency lag and Administrator-configurable permission entities are recorded in the design baseline. See `docs/database/DATABASE_SCHEMA.md` and `docs/database/DATA_DICTIONARY.md`. The approved design baseline does not imply that the database has been initialized in Google Sheets or that application workflows are implemented.
 
 
 ## Initial source code — database foundation
 
 `SetupDatabase.gs` provides `previewDatabaseSetup()`, `setupDatabase()` and `verifyDatabaseSchema()` for the current 46-table / 465-column development database layout. The initializer creates a separate development spreadsheet only when the user manually runs it, stores its ID in Script Properties, preserves existing rows and unexpected tabs, and stops on header mismatches. In accordance with DEC-040, it is designed to configure and verify **Anyone with the link — Editor** on the specifically marked development spreadsheet only. It does not deploy the Web App, add sample data, change Drive document/folder sharing or access production records.
 
-**Status:** source prepared in the `development` branch; not executed in Apps Script. No Google spreadsheet or other Google resource has been created by this repository change. An older 444-column workbook must not be passed to the revised initializer until the approved backup-first migration is completed. The database schema remains a WP-01 draft and must not be used as a production database.
+**Status:** source prepared in the `development` branch; not executed in Apps Script. No Google spreadsheet or other Google resource has been created by this repository change. An older 444-column workbook must not be passed to the revised initializer until the approved backup-first migration is completed. The schema is the accepted WP-01 development design baseline, not a production database or evidence of live initialization.
 
 
 ## Progress configuration source components
@@ -127,3 +127,8 @@ The service is not ready for real data or protected writes. Native external-user
 ## Portfolio and Project candidate integrity
 
 `PortfolioProjectReferenceRules.gs` validates active Portfolio owners and active same-project Project Manager membership. `PortfolioProjectValidationRules.gs` composes these checks with field rules, Project-to-Portfolio existence, portfolio-scoped Project_Code uniqueness and create/update ID integrity. Project Manager membership is not a permission grant; the calling service must separately authorize actions. These helpers are pure and do not read/write Sheets, lock, or audit. Their synthetic cases are documented in `docs/database/RECORD_VALIDATION_CONTRACT.md`.
+
+
+## Session pause — 2026-12-22
+
+The programme is paused at the user's request after WP-01 acceptance and the initial WP-02 repository/design assessment. WP-01 is closed; WP-02 remains in progress but no authentication implementation or schema change has been made. The next session should resume from the WP-02 handoff and resolve the remaining KDF, Google identity verification and minimal schema design questions before writing security code. See `docs/governance/SESSION_HANDOFF.md` section 74. All zero-cost, single-`development`-branch and no-production-change controls remain binding.
