@@ -489,3 +489,14 @@ PPCS may display an external repository/document link to a Client only after the
 This does not make every repository link public or anonymous and does not automatically grant or broaden permissions at the external repository. The destination service may still require its own sign-in or file permission. PPCS link visibility does not itself revoke access already granted by the destination service. Where the destination supports independent access controls, those controls and revocation behavior must be documented. No paid service is permitted without separate approval.
 
 This is a binding product/security requirement, not proof of technical feasibility. Apps Script execution-authority and content-transfer constraints remain unresolved. A secure solution must be demonstrated within existing free capabilities. If that cannot be done, defer document access or return the architecture for a user decision; do not use direct Drive sharing or a paid service. Operational implementation belongs WP-02 after WP-01 exit; WP-01 G03 retains the feasibility disposition. No resource creation, deployment, production change or live test is authorized.
+
+
+## DEC-046 — Initial active-project workload planning assumption (2026-12-21)
+
+**Status: Confirmed for planning by user.**
+
+The user estimates that PPCS will handle fewer than 10 active projects at a time. For conservative capacity planning, represent this as **up to 9 active projects organization-wide** in the expected and peak workload scenarios. The low scenario remains TBD.
+
+This is an initial workload assumption, not a tested system limit, capacity guarantee or performance commitment. It does not determine portfolio count, archived-project retention, internal/external user counts, WBS records per project, history/retention volumes, concurrent users, document volumes or attachment storage. Those inputs remain TBD and must not be invented. A project-count assumption alone is insufficient to calculate row/cell sizing or approve capacity.
+
+The assumption authorizes documentation/planning only. It does not authorize synthetic Google resource creation, capacity testing, deployment, production changes, paid services or billing activation. The existing zero-additional-cost, single-\`development\`-branch, no-production-change-without-explicit-authorization and WP-09 final integrated/live testing controls remain in force. WP-01 remains OPEN.
