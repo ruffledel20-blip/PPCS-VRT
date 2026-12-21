@@ -624,3 +624,29 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 **Approvals:** No new business rule or production authorization is requested or implied by this source-only work.
 
 **Exit decision:** WP-01 remains **OPEN**. This audit entry does not approve WP-01 closure or advancement to WP-02. WP-09 remains the final live testing, verification and acceptance package. No Google resources, sharing changes, deployment, production data access or paid service was used.
+
+## WP-01 Exit Audit — D47 / AC-74 audit-history integrity review (2026-12-21)
+
+**Deliverable:** Source-only service safeguards and synthetic cases for contradictory, duplicate, malformed and mismatched transaction audit records.
+
+**Evidence reviewed:**
+- ProgressConfigurationService.gs now classifies duplicate COMMITTED/FAILED terminal events and COMMITTED + FAILED conflicts as MANUAL_REVIEW.
+- A COMMITTED retry requires exactly one matching PREPARED event and the same assignment ID. A recovery-required event can coexist with a persisted COMMITTED event after an ambiguous commit append; the committed result is still recognized without another write.
+- FAILED + recovery-required conflicts, invalid event results, mismatched resource types/IDs and multiple PREPARED events stop for manual review.
+- Malformed or incomplete request descriptors are MANUAL_REVIEW; a valid different request descriptor remains REJECTED.
+- Key-scoped audit validation now refuses malformed PREPARED records and conflicting terminal events. The adapter contract explicitly forbids silently filtering out an unclassifiable PREPARED record.
+- Added five service tests covering contradictory terminal events, duplicate commits, malformed key-scoped PREPARED details, conflicting key history and malformed correlated details.
+- Service harness: 36/36 passed. Resolver 24/24, write planner 34/34 and recovery planner 23/23 also passed; 117/117 total in an isolated JavaScript runtime.
+
+**Acceptance status:** **Partial — isolated synthetic tests passed.** Node CLI, Apps Script, Sheets, actual repository adapter, LockService, concurrency and live integration remain untested.
+
+**Defects / risks / dependencies remaining:**
+- No Google Sheets repository adapter exists.
+- Native external-user identity and workbook data-access feasibility remain unresolved.
+- Key-scoped repository reader must surface malformed PREPARED rows or return an explicit error; adapter behavior is not implemented or verified.
+- Recovery-required transactions still require controlled manual inspection; automatic recovery writes are not implemented.
+- Direct spreadsheet Editors can bypass application checks and audit controls.
+
+**Approvals:** No new business rule, Google resource creation, sharing change, deployment or production authorization is requested or implied.
+
+**Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resources, production data, paid service or billing activation was used.
