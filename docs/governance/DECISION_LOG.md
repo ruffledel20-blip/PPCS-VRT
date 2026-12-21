@@ -307,3 +307,29 @@ Consequences and limits:
 Required next evidence: verify in a separate synthetic environment that an external user's own Google identity is available in the accessing-user execution context, that a user with spreadsheet Editor permission can read/write the dummy workbook through the Web App, that a user without spreadsheet permission is denied, and that the consent/revocation behavior and cost remain acceptable. Do not use real user or project data. This is not WP-09 live testing.
 
 The direct-edit risk is accepted as a design trade-off for the shared database. It must be disclosed to PPCS users and reflected in backup, audit and recovery design. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## DEC-037 — Native Apps Script OpenID identity-token capability (2026-12-21)
+
+Status: Technical finding; no new user business decision.
+
+Official Apps Script documentation states that ScriptApp.getIdentityToken() returns an OpenID Connect identity token for the effective user when the openid OAuth scope has been granted. The documentation demonstrates decoding the token payload to obtain the user's Google profile ID. Google's OpenID Connect reference identifies sub as a stable, never-reused identifier and explicitly says not to use email as the primary identity key.
+
+This provides a promising native route for the PPCS identity requirement:
+- Configure the Web App to execute as the accessing user, not the deployer.
+- Request the openid scope and the userinfo.email scope only if the application needs the contact email claim.
+- Obtain the identity token inside the server-side Apps Script execution; do not accept a token or identity payload from the browser.
+- Extract the sub claim from the token returned directly by ScriptApp.getIdentityToken(). Treat it as the stable external identity key. Email remains contact information only.
+- Do not log, store in Sheets, return to the browser, or expose the raw identity token.
+- Fail closed if the token is null, malformed, lacks sub, or does not represent the expected execution context.
+- Do not use this pattern to accept arbitrary browser-supplied JWTs. The trust premise is specifically that the token is returned by the Apps Script runtime for the effective user.
+
+This is a documentation-based feasibility finding, not a completed authentication proof. The key unresolved point is whether the effective user in the chosen USER_ACCESSING Web App deployment is reliably the accessing external user and whether the token claims can be safely consumed as documented. A synthetic test must verify this along with shared workbook access. No external verifier is required by this candidate.
+
+Official references:
+- https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
+- https://developers.google.com/identity/openid-connect/reference
+- https://developers.google.com/apps-script/guides/web
+
+No Apps Script project, OAuth client, spreadsheet, deployment, sharing change, production access or paid resource has been created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
