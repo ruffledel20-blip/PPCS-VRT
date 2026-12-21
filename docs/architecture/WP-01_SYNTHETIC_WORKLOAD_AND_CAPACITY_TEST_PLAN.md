@@ -465,6 +465,12 @@ This section maps all 46 canonical physical tables to the approved workload inpu
 - DEC-050's 70/80/90/95/100% notification thresholds are approved design thresholds. They are not the numeric stop criteria for synthetic performance tests; those still require separate definition before any test.
 - No single complete workbook forecast is defensible yet because the unknown row drivers, expected-density rates and allocated grid dimensions remain unresolved. Do not invent them or silently reduce the approved history/retention requirements.
 
+### Exact stop and recovery boundary clarification
+
+For measurable resources, the approved alert bands remain 70%, 80%, 90% and 95%; 100% or the applicable hard limit is CAPACITY STOP. Preflight must reject an operation before its first mutation if current usage is already at the hard limit or projected post-operation usage would reach or exceed it. In particular, sum allocated grid cells across every worksheet and compare the projected grid after the proposed row/column/tab expansion with the applicable Sheets file limit. A request must not consume the final available capacity and then attempt to write a success/audit record.
+
+Recovery from a measurable-resource stop requires a fresh measurement in the correct account context showing usage below 95%, plus sufficient headroom for the next intended operation. For opaque Apps Script quotas, retain UNAVAILABLE until an authoritative quota error occurs; recovery requires evidence that the condition cleared, not merely an assumed reset. No lower stop threshold, extra reserve percentage, workload reduction or retention change is introduced.
+
 ### Bounded next step
 
 Resolve only the material multipliers that change the architecture decision: (1) which WBS levels receive weekly progress observations and calculation snapshots; (2) what each baseline version captures; and (3) retention/volume rules for audit and operation-history tables. First inspect existing design documents and source for any already-defined rules before asking the user. No runtime test, Google resource creation, deployment or production change is authorized by this model.
