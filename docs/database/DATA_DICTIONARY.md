@@ -244,7 +244,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Module_ID | Text ID | Yes | Unique |
 | Project_ID | Text ID | Yes | Parent project |
 | Module_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
+| Sequence_No | Integer | Yes | Non-negative integer; unique among siblings sharing the same immediate parent (DEC-031) |
 | Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -255,7 +255,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Activity_ID | Text ID | Yes | Unique |
 | Module_ID | Text ID | Yes | Parent module |
 | Activity_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
+| Sequence_No | Integer | Yes | Non-negative integer; unique among siblings sharing the same immediate parent (DEC-031) |
 | Weight | Decimal | Conditional | Required and positive only when a selected manual-weighted roll-up uses this child weight; not required for other progress methods |
 | Status | Enum | Yes | Planned, Active, Completed, On Hold, Cancelled |
 
@@ -266,7 +266,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Task_ID | Text ID | Yes | Unique |
 | Activity_ID | Text ID | Yes | Parent activity |
 | Task_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
+| Sequence_No | Integer | Yes | Non-negative integer; unique among siblings sharing the same immediate parent (DEC-031) |
 | Owner_User_ID | Text ID | No | Must be an authorized project member |
 | Planned_Start | Date | No | Validate against Planned_Finish |
 | Planned_Finish | Date | No | Validate against Planned_Start |
@@ -283,7 +283,7 @@ Approval events are append-only. Current status is derived from valid events and
 | Sub_Task_ID | Text ID | Yes | Unique |
 | Task_ID | Text ID | Yes | Parent task |
 | Sub_Task_Name | Text | Yes | Non-empty |
-| Sequence_No | Integer | Yes | Non-negative ordering value; proposed unique among records with the same immediate parent to provide deterministic sibling ordering |
+| Sequence_No | Integer | Yes | Non-negative integer; unique among siblings sharing the same immediate parent (DEC-031) |
 | Owner_User_ID | Text ID | No | Must be an authorized project member |
 | Planned_Start | Date | No | Validate against Planned_Finish |
 | Planned_Finish | Date | No | Validate against Planned_Start |
@@ -669,7 +669,7 @@ A successful copy operation is not a valid recovery point until verification suc
 - User_Roles: prevent overlapping active periods for the same user, role template and exact scope. Different role templates may be active simultaneously; applicable role permissions combine. Direct user Deny, scope specificity and mandatory security guardrails remain governed by the Administrator Permission Model.
 - User_Permission_Overrides: prevent overlapping active periods for the same user, permission and exact scope, regardless of Effect. Close the previous interval before creating a replacement; never allow simultaneous Allow and Deny rows for the same permission/scope.
 - Progress_Method_Assignments: prevent overlapping active periods for the same target. Project default and more-specific work-item assignments are different targets; the most-specific applicable assignment wins. Configuration versions increase per target.
-- WBS Sequence_No: proposed unique value among siblings sharing the same immediate parent. Reordering is a controlled server-side operation and must not change record IDs or approved baseline snapshots. This remains a proposal pending user acceptance.
+- WBS Sequence_No (DEC-031): unique non-negative integer among siblings sharing the same immediate parent. Enforce (`Project_ID`, `Sequence_No`) for Modules, (`Module_ID`, `Sequence_No`) for Activities, (`Activity_ID`, `Sequence_No`) for Tasks and (`Task_ID`, `Sequence_No`) for Sub_Tasks. Values may be reused under different parents. Create/update/reorder validation is server-side; reordering must not change record IDs or rewrite approved baseline snapshots.
 
 ## 11. Cross-table relationship and integrity rules (proposed)
 
