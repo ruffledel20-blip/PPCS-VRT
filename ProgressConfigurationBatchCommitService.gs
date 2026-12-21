@@ -79,6 +79,101 @@ function _ppcsAtomicCommitPreparedValid_(input) {
 }
 
 /**
+ * Re-read and validate the persisted PREPARED event and current assignment state
+ * immediately before the batch. This is a preflight, not compare-and-swap:
+ * direct spreadsheet Editors can still change rows after this read.
+ */
+function _ppcsAtomicCommitPreflight_(input, repository) {
+  var assignmentRead;
+  var auditRead;
+  try {
+    assignmentRead = repository.readAssignments(input.transaction.New_Assignment.Project_ID);
+    auditRead = repository.readAuditEvents(input.correlationId);
+  } catch (error) {
+    return { status: 'INCOMPLETE', explanation: 'The pre-batch authoritative reads could not be completed.' };
+  }
+  if (!_ppcsAtomicCommitReadValid_(assignmentRead) ||
+      !_ppcsAtomicCommitReadValid_(auditRead)) {
+    return { status: 'INCOMPLETE', explanation: 'The pre-batch reads were not confirmed complete and authoritative.' };
+  }
+
+  var assignment = input.transaction.New_Assignment;
+  if (assignmentRead.rows.some(function(row) {
+    return !row || row.Project_ID !== assignment.Project_ID;
+  })) {
+    return { status: 'MANUAL_REVIEW', explanation: 'The assignment read contains a row outside the requested project or a malformed row.' };
+  }
+  if (auditRead.rows.some(function(event) {
+    return !event || event.Correlation_ID !== input.correlationId;
+  })) {
+    return { status: 'MANUAL_REVIEW', explanation: 'The correlated audit read contains an unscoped or malformed event.' };
+  }
+
+  var prepared = auditRead.rows.filter(function(event) {
+    return event.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED';
+  });
+  if (prepared.length !== 1) {
+    return { status: 'MANUAL_REVIEW', explanation: 'Exactly one persisted PREPARED event is required before the final batch.' };
+  }
+  var persistedInput = Object.assign({}, input, { preparedEvent: prepared[0] });
+  if (!_ppcsAtomicCommitPreparedValid_(persistedInput) ||
+      !input.preparedEvent ||
+      input.preparedEvent.Event_ID !== prepared[0].Event_ID ||
+      input.preparedEvent.Safe_Details !== prepared[0].Safe_Details ||
+      input.preparedEvent.Event_At !== prepared[0].Event_At) {
+    return { status: 'MANUAL_REVIEW', explanation: 'The persisted PREPARED event does not exactly match the caller snapshot.' };
+  }
+
+  var terminal = auditRead.rows.filter(function(event) {
+    return event.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED' ||
+      event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' ||
+      event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
+  });
+  if (terminal.length) {
+    return { status: 'MANUAL_REVIEW', explanation: 'A terminal or recovery event already exists before the final batch.' };
+  }
+
+  var assignmentIdRows = assignmentRead.rows.filter(function(row) {
+    return row.Assignment_ID === assignment.Assignment_ID;
+  });
+  if (assignmentIdRows.length) {
+    return { status: 'MANUAL_REVIEW', explanation: 'The new assignment ID already exists before the final batch.' };
+  }
+
+  var prior = input.priorMapping || null;
+  if (prior) {
+    if (!prior.record || !Number.isInteger(prior.rowIndex) || prior.rowIndex < 1) {
+      return { status: 'MANUAL_REVIEW', explanation: 'The prior assignment row mapping is incomplete.' };
+    }
+    var matches = assignmentRead.rows.filter(function(row) {
+      return row.Assignment_ID === prior.record.Assignment_ID;
+    });
+    if (matches.length !== 1 ||
+        !_ppcsBatchRecoveryAssignmentMatches_(matches[0], prior.record)) {
+      return { status: 'MANUAL_REVIEW', explanation: 'The prior assignment changed or is not uniquely present in the pre-batch read.' };
+    }
+  }
+
+  for (var i = 0; i < assignmentRead.rows.length; i++) {
+    var row = assignmentRead.rows[i];
+    if (row.Status !== 'Active' ||
+        (prior && row.Assignment_ID === prior.record.Assignment_ID) ||
+        !_ppcsBatchRecoverySameKey_(row, assignment)) continue;
+    var overlap = _ppcsBatchRecoveryDatesOverlap_(row, assignment);
+    if (overlap === null || overlap) {
+      return { status: 'MANUAL_REVIEW', explanation: 'Another Active assignment overlaps the proposed configuration period or has invalid dates.' };
+    }
+  }
+
+  return {
+    status: 'READY',
+    assignmentsRead: assignmentRead,
+    auditRead: auditRead,
+    preparedEvent: prepared[0]
+  };
+}
+
+/**
  * Finalizes an already-prepared transaction through one atomic batch request.
  *
  * input:
@@ -129,6 +224,15 @@ function executePpcsProgressConfigurationAtomicCommit(input, ports) {
       tx.New_Assignment.Configured_By !== input.actorUserId ||
       !_ppcsAtomicCommitPreparedValid_(input)) {
     return _ppcsAtomicCommitResult_('REJECTED', 'The persisted PREPARED event does not match the trusted transaction.');
+  }
+
+  var preflight = _ppcsAtomicCommitPreflight_(input, ports.repository);
+  if (!preflight || preflight.status !== 'READY') {
+    return _ppcsAtomicCommitResult_(
+      preflight && preflight.status ? preflight.status : 'MANUAL_REVIEW',
+      preflight && preflight.explanation ? preflight.explanation : 'The pre-batch state could not be verified.',
+      { recoveryRequired: true }
+    );
   }
 
   var committedEvent = _ppcsAtomicCommitMakeAudit_(
