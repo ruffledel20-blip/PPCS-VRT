@@ -184,3 +184,10 @@ The helper does not read/write Sheets, activate calendars, authorize users, lock
 The apparent schedule-field gap can be handled without adding columns. Recommended approach: live Task/Sub_Task rows continue storing their existing Planned_Start and Planned_Finish; Planned_Duration is a transient/derived value calculated from those dates and the selected calendar. If a user enters start + duration or finish + duration, the server derives the missing date and persists only the existing date fields. Module and Activity schedule summaries are calculated from immediate children and are not stored as new columns. Baseline_Items already contains Planned_Duration, so the approved snapshot can preserve the calculated value with its dates and calendar version.
 
 This is a technical implementation recommendation, not an additional user-approved business decision. Do not change the physical column register unless a later requirement proves a persisted value is necessary and the user has reviewed the schema impact.
+
+
+## 15. DEC-031 WBS sibling sequence helper preparation (2026-12-21)
+
+Added `WbsSequenceRules.gs` with pure create/update validation for Modules, Activities, Tasks and Sub_Tasks, plus a complete-sibling reorder planner. The helper uses the exact parent keys in DEC-031 and rejects malformed existing rows and pre-existing sibling duplicates rather than silently repairing them. The reorder plan preserves record IDs and explicitly does not alter approved baseline snapshots.
+
+30 synthetic cases passed in an isolated JavaScript runtime using the repository helper and test source. This is not a Node.js process, Apps Script runtime, Sheets integration, authorization, concurrent-write, audit-persistence or live test. The helper performs no reads/writes or locking. A trusted server adapter must load the complete authoritative sibling set, authorize the actor, acquire a lock, re-read while locked, validate, apply a safe bounded reorder write and append an audit event. WP-01 remains open.
