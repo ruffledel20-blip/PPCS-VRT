@@ -53,7 +53,7 @@ test('Active + closed prior directs commit audit', () => {
   action(run({ currentAssignments: [old, Object.assign({}, expected, { Status: 'Active' })] }), 'APPEND_COMMIT');
 });
 test('Active new row without prior close is manual review', () => {
-  action(run({ currentAssignments: [prior, Object.assign({}, expected, { Status: 'Active' })] }), 'MANUAL_REVIEW');
+  manual(run({ currentAssignments: [prior, Object.assign({}, expected, { Status: 'Active' })] }));
 });
 test('No new row and unchanged prior records failure', () => action(run({ currentAssignments: [prior] }), 'RECORD_FAILED'));
 test('No new row and changed prior is manual review', () => {
