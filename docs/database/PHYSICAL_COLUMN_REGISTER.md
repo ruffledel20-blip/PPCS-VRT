@@ -500,9 +500,9 @@
 | Column order | Physical column name | Data type | Required | Validation / meaning |
 |---:|---|---|---|---|
 | 1 | `Operation_ID` | Text ID | Yes | Server-generated immutable primary key |
-| 2 | `Idempotency_Key` | Text | Yes | Unique within Actor_User_ID + Operation_Type; client-generated high-entropy key reused only for retries of the same action |
-| 4 | `Intent_Fingerprint` | Text (SHA-256 hex) | Yes | Server-computed digest of canonical allowlisted operation intent; excludes credentials, tokens, secrets and sensitive document content |
-| 4 | `Operation_Type` | Enum | Yes | Server-allowlisted business operation code; never a browser-supplied function or table name |
+| 2 | `Idempotency_Key` | Text | Yes | Client-generated high-entropy key; unique within Actor_User_ID + Operation_Type; reuse only for retry of the same action |
+| 3 | `Intent_Fingerprint` | Text (64-character SHA-256 hex) | Yes | Server-computed digest of canonical allowlisted operation intent; excludes credentials, tokens, secrets and sensitive document content |
+| 4 | `Operation_Type` | Enum/Text | Yes | Server-allowlisted business operation code; never a browser-supplied function or table name |
 | 5 | `Actor_User_ID` | Text ID | Yes | Server-verified initiating PPCS user |
 | 6 | `Project_ID` | Text ID | Conditional | Required for project-scoped operation; must match every affected project record |
 | 7 | `Status` | Enum | Yes | Prepared, Applied, Failed, Recovery_Required, Recovered, Abandoned; server-controlled transitions |
