@@ -117,3 +117,14 @@ The user narrowed the WP-01 planning workload to **1 Portfolio and 5 active Proj
 All other DEC-047 assumptions remain unchanged: internal/external account populations, concurrency, milestones, dependencies, weekly progress reporting, five-year progress history, 10 baseline versions, risks/issues/deliverables/change requests, cost transactions, reports, documents, versions, access events, attachment size, document/access history and weekly manual backup with its approved retention/RPO/RTO and free-storage-only constraint.
 
 The revised source-only full-density subtotal across the eight directly modelled tables is **842,756 data rows and 9,258,268 cells including one header per table**. The conditional complete 10-version baseline snapshot scenario is **8,422,550 rows / 117,915,711 cells** if every baseline captures every entity at maximum density. This remains a stress scenario, not a forecast or test result; the full snapshot scenario exceeds the 20-million-cell Sheets ceiling. No capacity test or resource operation is authorized.
+
+
+## 12. Resource-capacity monitoring and notifications (DEC-050)
+
+The user approved separate capacity notifications at 70% (early warning), 80% (warning), 90% (high usage), 95% (critical) and 100% (limit reached). Notify the Administrator with the resource name, actual measured usage, applicable limit, percentage consumed, remaining capacity and recommended action.
+
+Monitor spreadsheet cells, available Google Drive storage, Apps Script quotas/execution resources and other applicable platform limits independently. Never combine unlike resources into one percentage. Only show a percentage when both usage and the applicable limit are reliably measurable; otherwise show **Unavailable / Not measured** rather than guessing.
+
+Alert on first crossing of each threshold, suppress duplicates within the same band, retain alert history and alert again at the next higher threshold. A recovery notice may be issued when utilization falls below a crossed threshold. At 100%, block affected operations where necessary to prevent failure or data loss, while preserving safe reads and recovery/administrative access where possible. Do not delete data or reduce retention automatically.
+
+This is a design decision, not implemented behavior. Use free/no-additional-cost monitoring only; stop and ask if cost is unclear. WP-01/G04 remains OPEN pending bounded zero-cost feasibility and design; implementation follows the approved work-package sequence after WP-01 exit acceptance.
