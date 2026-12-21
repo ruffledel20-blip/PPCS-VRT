@@ -261,3 +261,18 @@ This current-status note supersedes earlier proposed/open feasibility language i
 - PPCS may display an external repository/document link to a Client only after server-side authorization for that specific link; destination-side authentication and file permissions remain independently applicable (DEC-045). Private Drive file delivery and automatic destination ACL changes are not part of the selected design.
 - WP01-G02 foundational validation is PASS based on 138/138 isolated synthetic cases. WP01-G03 is recommended PASS for bounded identity/data-access feasibility. WP01-G06 is PASS for source-review and isolated setup-test scope. WP01-G04 capacity and WP01-G05 backup/recovery remain open; WP01-G01 architecture/schema remains partial pending final targeted reconciliation. WP-01 is not closed.
 - Final integrated/live validation remains WP-09. No production deployment, database migration, production sharing change or production data operation is authorized.
+
+
+## 23. Administrator-controlled Client identity methods — DEC-055 (2026-12-22)
+
+The Administrator identifies which sign-in identity belongs to each external Client PPCS account and assigns the Client role and applicable permissions to that PPCS User_ID. Both methods are required design options:
+- PPCS-managed username and password.
+- A server-verified Google account identity linked to the PPCS user.
+
+Authentication method, PPCS user profile, Client classification/role, project membership and feature/action permissions are separate concepts. A Gmail address or valid PPCS username alone does not grant Client status. A successful sign-in must resolve to the exact active PPCS User_ID; the server then evaluates status, membership, role, permission, scope and workflow rules on every protected operation. No email-only auto-linking or role inference is allowed.
+
+The existing native identity POC proves only its tested signed-in Google-account path. It does not prove username/password-only entry, anonymous deployment access, or safe server-side Sheets access for a user without a Google identity. Before G03 can pass, WP-01 must document a zero-cost, Google-native feasible deployment/execution model for both methods, or return a precise no-go for a required path to the user. Do not silently remove either method, assume that a login form bypasses Apps Script deployment authentication, or introduce another platform.
+
+Username/password security must not store plaintext or reversible credentials. A vetted salted, deliberately expensive password-hashing/KDF design, plus reset, throttling/lockout, session expiry, logout, revocation and audit controls, is a mandatory design prerequisite. No specific password algorithm or implementation is approved by this requirement alone.
+
+This is a binding product requirement, not evidence of implemented authentication. Session lifecycle and full server-side authorization remain WP-02 implementation scope after accepted WP-01 exit; WP-09 remains final integrated/live testing and acceptance.
