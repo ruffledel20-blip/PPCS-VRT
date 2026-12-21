@@ -68,9 +68,9 @@ Only after a separate test workbook is explicitly authorized and created:
 5. Repeat with synthetic Google account A in a new session. The fingerprint should match.
 6. Repeat with synthetic Google account B. Its fingerprint should differ from account A.
 7. Give account A and account B only the Web App URL. Confirm both pass the server-side POC allowlist and can perform the bounded dummy write to B2:C2.
-9. Open the Web App with control account C. The identity diagnostic should work, but workbook access and write must be denied by the server-side POC allowlist. This is an application-level denial, not a Google Sheets permission denial: the anyone-with-link setting does not create a per-user deny list.
+8. Open the Web App with control account C. The identity diagnostic should work, but workbook access and write must be denied by the server-side POC allowlist. This is an application-level denial, not a Google Sheets permission denial: the anyone-with-link setting does not create a per-user deny list.
 10. Separately verify the direct-link consequence by opening the dummy workbook URL with a test account. Record whether Google allows direct Editor access and whether a resource key is required. Do not send this URL to ordinary test users.
-11. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
+10. Revoke the Apps Script authorization for one test account and repeat. The test must fail safely or prompt for authorization again.
 11. Record exact settings, scopes, errors and results in the evidence template.
 
 ## Interpretation
