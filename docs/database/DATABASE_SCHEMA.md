@@ -89,18 +89,18 @@ The exact task and sub-task date and progress rules must be defined before imple
 
 | Table | Key fields | Purpose |
 |---|---|---|
-| Risks | Risk_ID, Project_ID, Description, Probability, Impact, Rating, Owner_User_ID, Status | Risk register |
-| Issues | Issue_ID, Project_ID, Description, Priority, Owner_User_ID, Due_Date, Status | Issue register |
-| Deliverables | Deliverable_ID, Project_ID, Name, Due_Date, Owner_User_ID, Review_Status | Deliverable tracking |
-| Deliverable_Reviews | Review_ID, Deliverable_ID, Reviewer_User_ID, Decision, Comments, Reviewed_At | Review and approval history |
-| Change_Requests | Change_ID, Project_ID, Description, Requested_By, Impact_Summary, Decision, Decision_By, Decision_At | Controlled change requests |
+| Risks | Risk_ID, Project_ID, Risk_Title, Cause, Event, Effect, Probability, Impact, Risk_Score, Response_Strategy, Owner_User_ID, Response_Due_Date, Status | Risk register with configurable rating thresholds |
+| Issues | Issue_ID, Project_ID, Issue_Title, Description, Priority, Owner_User_ID, Date_Raised, Due_Date, Status, Resolution | Issue register |
+| Deliverables | Deliverable_ID, Project_ID, Deliverable_Code, Deliverable_Name, Description, Owner_User_ID, Planned_Submission_Date, Forecast_Submission_Date, Actual_Submission_Date, Review_Status, Client_Visible | Deliverable tracking |
+| Deliverable_Reviews | Review_ID, Deliverable_ID, Reviewer_User_ID, Decision, Comments, Reviewed_At, Review_Version | Append-only review history |
+| Change_Requests | Change_ID, Project_ID, Change_Title, Change_Description, Requested_By, Date_Requested, Schedule_Impact, Cost_Impact, Scope_Impact, Risk_Impact, Decision, Decision_By, Decision_At, Decision_Comments | Controlled change requests and decisions |
 
 ### E. Finance and reporting
 
 | Table | Key fields | Purpose |
 |---|---|---|
-| Budgets | Budget_ID, Project_ID, Currency, Approved_Budget, Budget_Status | Project budget record |
-| Cost_Transactions | Transaction_ID, Project_ID, Transaction_Date, Cost_Type, Amount, Description, Source_Reference | Actual cost transactions |
+| Budgets | Budget_ID, Project_ID, Budget_Version, Currency_Code, Approved_Budget, Status, Approved_By, Approved_At | Versioned project budget record |
+| Cost_Transactions | Transaction_ID, Project_ID, Transaction_Date, Cost_Type, Amount, Currency_Code, Description, Source_Reference, Adjustment_Of_Transaction_ID, Adjustment_Status, Approved_By, Approved_At, Entered_By, Entered_At | Actual, commitment and linked signed adjustment transactions |
 | Project_Reports | Report_ID, Project_ID, Reporting_Period_Start, Reporting_Period_End, Prepared_By, Executive_Summary, Report_Status | Periodic project reporting snapshots |
 
 
