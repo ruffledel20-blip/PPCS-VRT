@@ -1,7 +1,7 @@
 # PPCS Cost and Resource Register
 
 **Policy:** Zero additional cost  
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-22
 
 ## 1. Binding rule
 
@@ -188,3 +188,12 @@ Do not treat DriveApp.getStorageUsed() as total Google Account storage consumpti
 DriveApp File.getSize() returns 0 for Google Workspace application files and cannot estimate native Sheets backup-copy size. Google confirms collaborative Google files created or edited after 1 June 2021 count toward account storage. Do not use a zero file-size result as evidence that a backup consumes no storage.
 
 No new platform, paid service or storage purchase is introduced. No account storage was measured and no backup/restore test was run.
+
+
+## 21. WP-02 session close — zero-cost confirmation (2026-12-22)
+
+The user requested a pause after WP-02 repository inventory, bounded design documentation and initial security-method research. This session used the existing GitHub Free repository/documentation workflow only. No paid service, subscription, usage-based service, billing activation, storage purchase, external platform or new Google resource was used or created.
+
+No Apps Script project, spreadsheet, Drive folder, OAuth client, deployment, backup or restore was created or executed. No Google account, workbook, sharing setting or production data was accessed or changed. No application code or database schema was changed, and no tests were run. No cost incurred.
+
+At the next session, continue using existing free resources only. Before any OAuth credential, Google resource, synthetic test spreadsheet or other resource is created/altered, confirm its exact cost and obtain the separate explicit authorization required by the programme controls. If cost is unclear, stop and ask.
