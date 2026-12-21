@@ -736,3 +736,13 @@ WP-01 remains OPEN and not ready for exit. WP-02 remains gated. WP-09 remains re
 **Workload status:** low/expected/peak inputs remain TBD; the workload model is formula-driven and no numeric user/project capacity is approved. AC-32 remains Pending. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
 
 **Evidence boundary:** source inspection only; no Apps Script execution, Google resource, sharing change, deployment, production data or paid service was used.
+
+## WP-01 setup preview / partial-initialization review (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D65 | Review initializer preview, execution order and interrupted-setup behavior | Source inspection of previewDatabaseSetup(), setupDatabase(), _initializePpcsWorksheets() and verifyDatabaseSchema() in SetupDatabase.gs | Complete — source-level review only |
+
+**Finding:** previewDatabaseSetup() is read-only. setupDatabase() writes sequentially and is not an all-or-nothing transaction. A later mismatch/service failure can leave earlier missing worksheets or headers created. Existing data rows are not cleared; a corrected rerun is intended to resume safely. Operators must inspect the setup result and run verifyDatabaseSchema() before treating setup as complete.
+
+**Follow-up:** a future migration runner should preflight every existing worksheet/header before performing any writes, record a planned change set, and provide explicit resumable recovery. No migration runner or runtime proof exists. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
