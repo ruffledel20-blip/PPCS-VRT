@@ -303,3 +303,22 @@ The test must distinguish two separate controls:
 The POC allowlist is a test-only stand-in. The production application must enforce active user status, Administrator-assigned feature/action permissions, project membership, record scope and workflow state from authoritative server-side data on every protected operation. Every callable server function that reads or changes protected data must apply these checks. Do not accept browser-supplied User_ID, role, permission, Project_ID or scope as authority.
 
 Do not apply this setting to the real PPCS database. No real sharing setting, deployment, production access or paid service is authorized. The user accepts the risk that a person who obtains the database URL can edit the workbook directly. Firebase and Cloudflare remain unapproved.
+
+## 15. Review of user-supplied Security.gs reference (2026-12-21)
+
+The user supplied a 658-line server-side `Security.gs` reference but did not have its matching frontend login code. The file was reviewed as a reference only; it was not copied into PPCS.
+
+Useful patterns to consider in a future PPCS implementation:
+- Build a server-controlled authentication context for every protected request.
+- Use expiring and revocable sessions; store only a cryptographic hash of a session bearer value.
+- Restrict callable server functions through an explicit API allowlist.
+- Enforce feature/action permission, project scope and record scope on the server for each operation.
+- Record security-relevant events with deliberate secret redaction.
+
+Do not copy the reference implementation wholesale. Its email-based identity matching conflicts with the PPCS stable external `sub` identity key; its fixed role ceilings conflict with the approved Administrator-configurable feature/action permission model; and its custom password authentication is not currently required. Its Google ID-token flow sends a browser-supplied token to Google's `tokeninfo` endpoint, which is not accepted as the production verification design. The global mutable dispatch-token/context approach also requires a separate concurrency and request-isolation review before any adaptation.
+
+The repository already contains `poc/native-identity-shared-database/` with a server-side `ScriptApp.getIdentityToken()` candidate and a diagnostic `Index.html`, as well as `poc/security-identity/` with a separate request-surface diagnostic. These are distinct probes, not duplicate production login implementations. The native probe obtains its token directly from Apps Script for the effective user rather than accepting a token from the browser. Google documents this method as returning an OpenID Connect token for the effective user when the `openid` scope is granted. The probe remains unexecuted and must not be treated as proof that the visitor is the effective user until the synthetic A/B/C account tests are completed.
+
+Source-review items to resolve before any authorized synthetic run: compare the token audience against the expected Apps Script project audience (the current probe checks only that an audience claim is present); make the evidence record distinguish effective-user identity from visitor identity; confirm repeat-session subject stability and cross-account separation; and verify that unallowlisted accounts are denied before any spreadsheet read or write. Do not return the raw token, full `sub`, or email to the browser or logs.
+
+No frontend login implementation, session service or production authentication code has been added. No Google project, OAuth client, spreadsheet, deployment, sharing change, paid service or production access was created or used. All identity/security acceptance criteria remain pending.
