@@ -493,3 +493,14 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 - Added a commit-audit failure case: the service must not report COMMITTED if the final commit event cannot be persisted; it attempts a recovery-required event and leaves the prepared event for reconciliation.
 - Added a recovery-audit failure case: if the recovery-required event also fails, the service returns INCOMPLETE with an explicit manual-inspection warning and retains the prepared event as the available evidence.
 - These cases are added to the harness but have not yet been executed in Node.js or Apps Script. No Google resources or live data are involved. WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing.
+
+## WP-01 progress configuration ambiguous-write review (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D46 | Harden the progress configuration service's retry classification for an ambiguous PREPARED audit append and add source-level failure injection for ambiguous repository writes | ProgressConfigurationService.gs; poc/progress-configuration/ProgressConfigurationService.test.js; persistence contract section 14 | Complete — source and synthetic cases added |
+| AC-73 | Verify persist-then-throw handling for PREPARED/Draft/close/activate/COMMITTED/RECOVERY_REQUIRED writes, post-write assignment read failures, and pre-write repository read failures; prove no blind replay or false success | Harness now contains 31 cases. Added tests cover persisted-then-thrown writes and reads, terminal FAILED classification after ambiguous PREPARED append, manual-review blocking, and idempotent recognition of a persisted COMMITTED event | Partial — cases added, not executed; Node CLI, Apps Script, Sheets, lock/concurrency and real adapter behavior remain unverified |
+
+**AC-73 evidence boundary:** The service now checks terminal FAILED events before PREPARED recovery. This is necessary because PREPARED is appended before assignment mutations; if that append reports an error after persisting, the service records a pre-write failure and no assignment write has started. Ambiguous assignment or update outcomes remain INCOMPLETE and require manual reconciliation. A persisted COMMITTED event is recognized on retry before a recovery marker, preventing duplicate writes. The harness has not been executed after these additions. No Google resources or live data were used.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
