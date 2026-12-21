@@ -309,3 +309,14 @@ No application source files have been generated yet. Begin source-code work when
 - This was a source-document review and correction only. No application source code, migration, tests, Google resources, deployment, production data or sharing settings were changed. No paid services or billing activation used.
 - WP-01 remains open. Identity, CSRF, session, authorization, document-delivery, capacity/concurrency and operation-recovery evidence remain pending. WP-02 remains gated by formal WP-01 exit audit and acceptance; WP-09 remains final integrated/live testing and acceptance.
 - Next: resolve the three open design questions and produce the final physical table/column specification before beginning application implementation.
+
+## 26. WP-01 user-confirmed design decisions (2026-12-21)
+
+- Reverified the repository before changes: `development` was identical to the previously recorded head `e1254cd7434e8ca823d00f90867e3b5377da799f`; branch list remains `development` and inactive `main` only.
+- User confirmed every Project must belong to exactly one Portfolio. Recorded DEC-027; `Projects.Portfolio_ID` is mandatory, non-null and must reference one existing Portfolio in the same organization.
+- User answered that calendar versions should align with the Project Schedule. Recorded DEC-028 as explicit inclusive `Effective_From` and `Effective_To` periods, with no overlapping periods; current open-ended version may have blank `Effective_To`; schedule calculations and baselines retain the exact calendar version used. This interpretation is documented so it can be corrected if it does not match the user's intended meaning.
+- User confirmed an independent second-person baseline approver is not required. Recorded DEC-029: the submitter may approve their own baseline if they have explicit project-scoped Approve Baseline permission. This does not make approval automatic or grant it to every Project Lead by title; server-side permission checks and audit records remain mandatory.
+- Updated decision log, database/architecture reconciliation register, calendar/scheduling design, WP-01 exit audit and work-package register. DBR-02, DBR-04 and DBR-05 are resolved at design-decision level.
+- No application code or migration was created; no Google resource, deployment, sharing change, production access or live test occurred. No paid service or cost incurred.
+- WP-01 remains open. Physical schema/table specification, relationship/cascade reconciliation, identity/CSRF/session authorization, private document delivery, capacity/concurrency and operation recovery evidence remain pending. WP-02 remains gated by formal WP-01 exit audit and user acceptance; WP-09 remains final live testing and acceptance.
+- Next: reconcile mandatory Portfolio_ID and calendar Effective_To in the canonical schema/dictionary and continue the physical schema specification.
