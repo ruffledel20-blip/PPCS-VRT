@@ -233,7 +233,7 @@ A Baseline_Item is a snapshot record, not a live mirror. After approval, ordinar
 | Action_At | Timestamp | Yes | Server-generated |
 | Comments | Text | No | Reason or approval comments |
 
-Approval events are append-only. Current status is derived from valid events and controlled state transitions; an old event must never be rewritten to change history. Proposed allowed transitions: Draft → Submitted; Submitted → Approved, Rejected or Withdrawn; Approved → Superseded only when a later version is approved. Rejected and Withdrawn are terminal. A revision after rejection or withdrawal creates a new baseline version. Enforce transitions and actor permissions on the server. Proposed separation of duties: Project Lead submits; designated Management approver approves or rejects; the submitter cannot approve their own version. Final role assignment is subject to WP-02 and user approval.
+Approval events are append-only. Current status is derived from valid events and controlled state transitions; an old event must never be rewritten to change history. Proposed allowed transitions: Draft → Submitted; Submitted → Approved, Rejected or Withdrawn; Approved → Superseded only when a later version is approved. Rejected and Withdrawn are terminal. A revision after rejection or withdrawal creates a new baseline version. Enforce transitions and actor permissions on the server. Confirmed approval rule (DEC-029): the submitter may also approve the same baseline version when the same verified user has explicit project-scoped Approve Baseline permission and the baseline is in Submitted state. A different approver is not mandatory. Role title alone does not grant the action; actor and timestamps are retained in the append-only approval history.
 
 ## 4. Work breakdown and schedule
 
@@ -659,7 +659,7 @@ The following constraints apply to every server-side create, update, archive, re
 
 | Relationship | Required integrity rule |
 |---|---|
-| Portfolio → Project | Every project must reference one existing portfolio if the one-project/one-portfolio policy is approved. The Portfolio_ID mandatory/optional decision remains open; do not implement inconsistent null handling. |
+| Portfolio → Project | Every Project must reference exactly one existing Portfolio in the same organization. Portfolio_ID is mandatory; reject null, invalid, cross-organization or multi-portfolio assignment. |
 | Project → Module → Activity → Task → Sub_Task | Each child must reference exactly one existing immediate parent. The complete parent chain must resolve to the same Project_ID. Reparenting is a controlled change and must not rewrite approved baseline snapshots. |
 | Project → Project_Members | Membership Project_ID and User_ID must reference existing records. Active membership is unique per project/user pair. Membership does not itself grant access. |
 | User_Roles → Roles / scope | Role_ID and User_ID must exist. Global scope has no Scope_ID; Portfolio and Project scopes must reference an existing entity of the declared type. Project-scoped role assignments require active membership in that exact project. Effective_To cannot precede Effective_From. |
