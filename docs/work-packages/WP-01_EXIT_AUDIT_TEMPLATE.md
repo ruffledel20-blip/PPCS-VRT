@@ -528,7 +528,7 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | WP01-D42 | Document server-side identity/permission gates, project and target validation, locking, staged writes, recovery, idempotency and audit | `docs/architecture/PROGRESS_CONFIGURATION_PERSISTENCE_CONTRACT.md` | Complete — design only |
 | AC-69 | Verify trusted-input boundary, fresh reads under lock, staged Draft/close/activate sequence, recovery at failure points, request deduplication, append-only Security_Audit events and direct-editor limitations | Contract reviewed against current `Security_Audit` and assignment physical schemas | Partial — design only; implementation and runtime evidence pending |
 
-**AC-69 evidence boundary:** The contract does not prove native Google identity, create a permission-catalogue entry, implement a server service or protect against direct spreadsheet Editors. The existing external-account identity blocker remains. The shared workbook Editor risk remains explicitly accepted as a design limitation, not application security.
+**AC-69 evidence boundary:** The contract does not prove native Google identity, insert the defined `PROGRESS + CONFIGURE` permission pair into the catalogue, implement a server service or protect against direct spreadsheet Editors. The existing external-account identity blocker remains. The shared workbook Editor risk remains explicitly accepted as a design limitation, not application security.
 
 ## WP-01 exit gate status after this work
 
