@@ -160,3 +160,11 @@ No application source files have been generated yet. Begin source-code work when
 - No password, raw ID token, access/refresh token or secret is stored in Sheets.
 - Updated the database schema, data dictionary, Administrator permission model and decision log. All identity/linking rules remain proposed pending a secure zero-cost identity proof.
 - No source code, POC, deployment, live test or production data operation occurred. WP-01 remains open; AC-24 and other security gates remain Pending.
+
+
+## 17. WP-01 manual backup/recovery design update
+
+- Expanded the backup design to define a user-initiated backup package, private manifest, verification checklist, test-location restore process and explicit production-restore gate.
+- Added proposed Backup_Events metadata to the schema and data dictionary.
+- No automatic backup or deletion is proposed; the user initiates backup/recovery. Frequency, retention duration and recovery objectives remain open for user decision.
+- Added AC-29 to the WP-01 exit audit. It remains Pending until a non-live restore is demonstrated. No backup/restore has been performed.
