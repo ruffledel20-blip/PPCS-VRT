@@ -195,3 +195,8 @@ The database inventory and supporting dictionaries are being reconciled before i
 ## 21. Project-controls schema alignment (proposed)
 
 The canonical schema inventory now aligns its key fields for Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports with the project-controls data dictionary. Milestones and Backup_Events have explicit field-level dictionary definitions. These are logical design specifications only. Baseline approval authority remains an open governance decision; no role is granted approval authority solely by role name or Administrator status.
+
+
+## 14. Sheets capacity and concurrency gate
+
+Google Sheets remains a candidate data store only. Its current 20-million-cell spreadsheet ceiling is a hard limit, not an approved PPCS operating target. The Sheets API has per-minute quotas and payload/timeout constraints; Apps Script has execution and simultaneous-run limits. The system must use bounded batch operations, server-side pagination, short critical-section locks, idempotent journaled multi-sheet operations and recovery handling. Direct user edits to underlying sheets are prohibited because they bypass application controls. No maximum user/project/record count is approved. The platform is not accepted until isolated synthetic capacity and interrupted-write recovery evidence exists. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md and docs/governance/COST_AND_RESOURCE_REGISTER.md.
