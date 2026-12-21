@@ -46,12 +46,15 @@ function _ppcsServiceTestPorts_(options) {
           .map(function(x) { return Object.assign({}, x); });
       },
       readAuditEventsForKey: function(projectId, targetType, targetId, scope) {
-        return state.events.filter(function(event) {
+        var correlations = state.events.filter(function(event) {
           if (event.Event_Type !== 'PROGRESS_CONFIG_WRITE_PREPARED') return false;
           var details = JSON.parse(event.Safe_Details || '{}');
           var row = details.Transaction && details.Transaction.New_Assignment;
           return row && row.Project_ID === projectId && row.Target_Type === targetType &&
             (row.Target_ID || '') === (targetId || '') && row.Assignment_Scope === scope;
+        }).map(function(event) { return event.Correlation_ID; });
+        return state.events.filter(function(event) {
+          return correlations.indexOf(event.Correlation_ID) >= 0;
         }).map(function(x) { return Object.assign({}, x); });
       },
       appendAssignment: function(row) {
@@ -245,6 +248,18 @@ function runPpcsProgressConfigurationServiceTests() {
     var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-NEW' }), f.ports);
     _ppcsServiceTestAssert_(r.status === 'RECOVERY_REQUIRED', 'unresolved same-key transaction blocks new version');
     _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment is written while prior transaction is unresolved');
+  });
+
+
+  test('a later distinct request can create the next non-overlapping version', function() {
+    var f = _ppcsServiceTestPorts_();
+    var first = executePpcsProgressConfiguration(_ppcsServiceTestRequest_(), f.ports);
+    var second = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
+      Correlation_ID: 'REQ-002', Effective_From: '2027-01-01', Change_Reason: 'Next period'
+    }), f.ports);
+    _ppcsServiceTestAssert_(first.status === 'COMMITTED' && second.status === 'COMMITTED', 'both distinct periods should commit');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 2, 'two assignment versions expected');
+    _ppcsServiceTestAssert_(f.state.assignments[1].Configuration_Version === 2, 'version should increment');
   });
 
   return { passed: passed, failed: 0 };
