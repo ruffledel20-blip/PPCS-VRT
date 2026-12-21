@@ -144,3 +144,16 @@ Official references:
 - https://developers.google.com/workspace/sheets/api/limits
 - https://developers.google.com/apps-script/guides/services/quotas
 - https://developers.google.com/apps-script/reference/lock/lock-service
+
+
+## 11. Detailed GIS token, CSRF and Apps Script request-interface review (2026-12-21)
+
+A focused review of Google's current official documentation is recorded in `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md`.
+
+Google Identity Services requires server-side ID-token signature verification using Google's rotating public keys, exact audience validation, issuer validation and expiry validation. Google directs applications to use `sub` as the stable user identifier and describes double-submit-cookie CSRF validation for the GIS POST flow. Google's tokeninfo endpoint is described as a debugging endpoint and is not accepted as the production verifier.
+
+Apps Script documents that an owner-executed web app may not receive the active visitor's email through `Session.getActiveUser().getEmail()`; the effective user is the script owner. Apps Script's documented web-app event object exposes request parameters and POST body content but does not document a general incoming HTTP-header interface. Therefore, the standard GIS cookie/body CSRF comparison must be explicitly tested; do not assume the Apps Script endpoint can read the cookie.
+
+A potential custom verification library or bounded session mechanism is not approved merely because it can be written in JavaScript. The POC must prove signature verification, key rotation, CSRF, session expiry/revocation, replay prevention and account/project authorization in the actual Apps Script V8 runtime. Never accept a decoded but unsigned JWT payload, email-only identity, browser-supplied role or Project_ID.
+
+**Current result:** no production-suitable Apps Script identity implementation has been demonstrated. Neither execution mode is approved. AC-24 and AC-28 remain Pending. No test deployment, production data or paid service was used.
