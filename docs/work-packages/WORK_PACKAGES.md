@@ -1068,3 +1068,8 @@ The current document design stores each immutable revision as a new Drive file. 
 This is a stress bound, not an expected usage forecast. Cloudflare R2's 10 GB-month free allowance does not cover the maximum and overage is billable; it is not approved as a workaround. Detailed calculations and official references are in the platform feasibility assessment section 12 and capacity plan section 28.
 
 Open inputs: average/upper-percentile attachment size, normal retained versions, whether each revision must be a full separate file, actual Drive headroom, and interpretation of the 15 MB limit. Preserve approved maxima until the user decides otherwise. No Drive account/storage measurement or resource operation was performed. WP01-G03/G04 remain OPEN.
+
+
+## WP-01 consolidated capacity and storage inputs pending — 2026-12-21
+
+A single consolidated decision request is recorded in section 29 of the capacity plan. It asks for expected/peak WBS density, weekly progress-observation coverage, typical retained document versions and average file size, actual shared Google Account free-storage headroom, daily operation volume, and permission for design-only Cloudflare Workers Free + D1 comparison. Each proposed value is explicitly a planning recommendation, not an approved requirement. No accepted maximum, retention period, 20-concurrent-user assumption or zero-cost boundary is changed.
