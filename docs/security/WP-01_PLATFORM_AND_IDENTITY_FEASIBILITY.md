@@ -386,3 +386,19 @@ G03 must now assess these deployment and execution dependencies for both methods
 For username/password, no plaintext or reversibly encrypted password storage is permitted. Before implementation, define a vetted salted, deliberately expensive password-hashing/KDF method and the associated reset, throttling/lockout, session expiry, logout, revocation and audit controls. A fast unsalted digest is not acceptable. No specific algorithm is selected here.
 
 **Status:** Product requirement confirmed; technical feasibility for username/password-only entry remains unproven. The Google-account POC remains bounded evidence only. G03 is therefore OPEN pending a documented feasibility/no-go disposition for both paths. No implementation, live Google resource, deployment, production data, billing or paid service was used.
+
+
+## 21. DEC-055 working-reference evidence and G03 disposition (2026-12-22)
+
+The user confirmed direct successful use of the previously supplied working Apps Script program: the Web App can be opened without signing into Google, and a registered username/password can authenticate against credential information saved in the program's database. The source files `Security.gs` and `index.html` were retrieved from the prior conversation and inspected; they show database-backed username/password credentials, password salt/hash fields, a PBKDF2-style HMAC-SHA-256 routine (120,000 configured iterations), failed-attempt lockout, hashed bearer-session storage, eight-hour expiry, revocation, audit events, a central API dispatcher and a Google Identity Services sign-in path.
+
+Google's official Apps Script deployment configuration supports access `ANYONE_ANONYMOUS` and execution `USER_DEPLOYING`. This is the compatible design pattern for password-only Clients who do not authorize Google access. Under deployer execution, the server must not rely on `Session.getActiveUser().getEmail()` to identify such Clients; it must authenticate the supplied username/password and resolve a valid server-side session to the exact PPCS `User_ID` before any protected operation. The user's working-program confirmation provides practical evidence of this access pattern, but the reference deployment's exact settings have not been independently inspected and PPCS has not been deployed or tested.
+
+**WP01-G03: PASS for bounded zero-cost feasibility only.** The Google-account path remains supported by the separate user-run synthetic POC. The username/password-only path is supported by the user's working-reference confirmation and inspected source. Transfer production implementation, security review and integration to WP-02. Do not treat the reference code as drop-in or security-certified.
+
+Reuse/adaptation findings:
+- Reuse as reference: database-backed credential/session model, salted password derivation, random bearer token, token-digest persistence, expiry/revocation, audit, dispatcher and dual sign-in UI.
+- Adapt: PPCS canonical `User_ID`, explicit Google identity links, Administrator-controlled Client role assignment, PPCS permission catalogue and project scope, canonical schema/initializer, and trusted server-side session checks on every protected operation.
+- Verify before reuse: password KDF design and implementation, concurrency-safe rate limiting/lockout, browser `sessionStorage` bearer-token/XSS exposure, session expiry/revocation behavior, Google ID-token verification and non-email-only identity linking, and authorization coverage of every API route.
+
+The reference uses an email lookup for its Google sign-in mapping; PPCS must instead use a verified, explicitly registered identity link and must not auto-link by email. The reference's PBKDF2-style routine and 120,000-iteration setting are observations, not an approved PPCS algorithm or parameter. The exact reference deployment settings remain unverified. No live Google resource or PPCS deployment was accessed or changed.
