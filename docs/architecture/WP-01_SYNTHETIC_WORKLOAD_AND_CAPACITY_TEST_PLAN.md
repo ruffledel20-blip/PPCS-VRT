@@ -382,3 +382,28 @@ This is a conditional maximum-density stress case, not a forecast. It still exce
 Do not silently reduce per-parent WBS maxima, baseline versions, history or retention. Model realistic expected density separately and use the 20-million-cell limit as a hard boundary, not a target. No capacity test or Google resource operation is authorized by this calculation.
 
 **Gate:** WP01-G04 remains OPEN. AC-32 remains not demonstrated. WP-01 remains OPEN; WP-02 remains gated by the formal user-accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 21. DEC-050 capacity monitoring thresholds and notification design (2026-12-21)
+
+The user approved monitoring actual resource utilization and notifying the Administrator at these independent thresholds:
+
+| Utilization | Severity | Notification intent |
+|---:|---|---|
+| 70% | Early warning | Capacity is increasing. |
+| 80% | Warning | Review usage and plan ahead. |
+| 90% | High usage | Capacity action is recommended. |
+| 95% | Critical | Prompt action is required to prevent disruption. |
+| 100% | Limit reached | Notify; block affected operations where necessary to prevent failure or data loss. |
+
+Measure resources independently, where technically measurable and applicable:
+1. Spreadsheet cells used / current applicable Google Sheets file limit.
+2. Google Drive storage used / available storage for the account or storage pool actually used.
+3. Apps Script quota/execution consumption / applicable quota.
+4. Other platform resource limits that could prevent normal PPCS operation.
+
+For every resource, retain its measurement method, numerator, denominator, measurement timestamp, percentage consumed and remaining capacity. Do not create one blended capacity score. Use current published limits and actual available account storage; do not assume that the full free Drive allowance is available to PPCS. If usage or limit cannot be reliably measured, report **Unavailable / Not measured** rather than guessing or showing a misleading percentage.
+
+Alert on first crossing of each threshold; suppress duplicates within the same threshold band; retain alert history and alert again on the next higher threshold. A recovery notice may be sent when utilization falls below a previously crossed threshold. At 100%, block only operations that would exceed the limit or risk failure/data loss, where technically enforceable; preserve safe reads and recovery/administrative access where possible. Never silently delete records or shorten retention to recover capacity.
+
+This decision defines notification thresholds, not proven telemetry or platform capability. Monitoring frequency, quota-measurement feasibility, alert delivery channel, persistence and safeguards require bounded design. No paid monitoring, paid quota, storage purchase or billing activation is permitted. No runtime test or resource operation is authorized. WP01-G04 remains OPEN pending the complete table/history model and zero-cost feasibility disposition.
