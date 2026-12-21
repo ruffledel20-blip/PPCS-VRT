@@ -66,7 +66,7 @@ The provider subject (for Google, the verified `sub` claim) is the stable extern
 | Project_Baselines | Baseline_ID, Project_ID, Baseline_Version, Baseline_Status, Project_Calendar_ID, Project_Calendar_Version, Created_At, Created_By | Preserve baseline version headers, lifecycle and the calendar version used for PV |
 | Baseline_Items | Baseline_Item_ID, Baseline_ID, Entity_Type, Entity_ID, Parent_Entity_ID, Planned_Start, Planned_Finish, Planned_Duration, Planned_Weight, Budgeted_Cost | Preserve the approved planned values for individual project work items |
 | Baseline_Approvals | Baseline_Approval_ID, Baseline_ID, Action, Actor_User_ID, Action_At, Comments | Preserve submission, approval, rejection and withdrawal events |
-| Project_Calendars | Calendar_ID, Project_ID, Calendar_Name, Calendar_Version, Working_Days, Hours_Per_Day, Time_Zone, Effective_From, Calendar_Status | Define versioned project working time |
+| Project_Calendars | Calendar_ID, Project_ID, Calendar_Name, Calendar_Version, Working_Days, Hours_Per_Day, Time_Zone, Effective_From, Effective_To, Calendar_Status | Define versioned project working time |
 | Project_Holidays | Holiday_ID, Calendar_ID, Holiday_Date, Description | Record non-working dates |
 
 A baseline header identifies a version; its Baseline_Items hold the version's frozen planning values. The header also records the exact Project_Calendar_ID and Project_Calendar_Version used for time-phased calculations. Baseline_Approvals records the approval history as events. Once approved, a baseline and its items must not be silently overwritten. A change to an approved plan creates a new baseline version, leaving the earlier approved version intact.
@@ -303,3 +303,10 @@ The detailed relationship and field-level validation rules are defined in Sectio
 Operation_Journal is the current status record; Operation_Events is the immutable event trail. Do not store passwords, tokens, credentials, full request bodies or sensitive document content in either table. Idempotency_Key must be unique within the defined actor/operation scope. A retry with the same key and same operation intent returns the recorded result or recovery state; a different intent using the same key is rejected. A completed operation must not be applied again.
 
 Proposed states: Prepared, Applied, Failed, Recovery_Required, Recovered, and Abandoned. Only controlled server-side transitions are permitted. A failure after any write must leave a detectable state. The operation is not reported as successful until all required steps are verified. Recovery must be idempotent, auditable and limited to the affected operation; it must not silently roll back unrelated or newer user changes. The final transition matrix and compensation behavior require design review before implementation.
+
+
+## 18. Confirmed portfolio, calendar and baseline approval decisions
+
+- Every Project must reference exactly one Portfolio. `Projects.Portfolio_ID` is mandatory and must resolve to an existing Portfolio in the same organization.
+- Project calendar versions have inclusive `Effective_From` and `Effective_To`; only the current open-ended version may have a blank `Effective_To`. Effective periods must not overlap. Schedule calculations and approved baselines retain the exact calendar version used.
+- Baseline approval may be performed by the submitting user when that user has explicit project-scoped Approve Baseline permission. An independent second approver is not mandatory. Approval events retain the actor and timestamp.
