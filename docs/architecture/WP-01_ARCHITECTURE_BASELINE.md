@@ -292,3 +292,12 @@ This section supersedes the older current-status statements in sections 22–23 
 - G08 formal Exit Audit prepared and submitted for user acceptance; not accepted yet.
 
 **Overall WP-01 remains OPEN pending explicit user acceptance. WP-02 remains gated. WP-09 remains final integrated/live testing and acceptance.** Do not repeat completed evidence or reopen passed bounded gates absent new contradictory material information. No production deployment, database migration, sharing change or production data operation is authorized.
+
+
+## 25. WP-01 Exit Audit acceptance and architecture handoff (2026-12-22)
+
+The user explicitly accepted the consolidated WP-01 Exit Audit. WP-01 is CLOSED for the bounded architecture/database foundation and feasibility/design scope. WP-02 is authorized to begin the existing security/identity implementation scope.
+
+No architecture baseline or schema scope is silently expanded by this acceptance. WP-02 must adapt the supplied working authentication reference to the canonical PPCS `User_ID`, explicit verified Google identity links, Administrator-controlled Client roles, and server-side project/feature/action authorization. The reference's email-only Google mapping, custom KDF parameters and browser `sessionStorage` bearer-token approach are not approved as drop-in controls. Backup implementation remains sequenced after the trusted identity/session/permission foundation; a synthetic restore resource still requires separate explicit no-cost authorization.
+
+This closure does not claim implementation, live deployment, production security certification, runtime performance, operational backup/restore or final integrated acceptance. WP-09 remains final integrated/live testing and acceptance. Zero-cost, single-`development`-branch and explicit production-authorization constraints remain binding.
