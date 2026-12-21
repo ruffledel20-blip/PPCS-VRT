@@ -710,3 +710,17 @@ undefined
 - Added a synthetic mismatch case. The recovery harness now passes 23/23 cases in an isolated JavaScript runtime.
 - Re-ran all progress configuration helper harnesses together: resolver 24/24, write planner 34/34, recovery planner 23/23. All three source files and harnesses passed syntax parsing. These remain isolated JavaScript runtime checks, not Node CLI, Apps Script, Sheets, LockService or live tests.
 - The current design pair remains `PROGRESS + CONFIGURE`; no Permission_Catalog rows were inserted. WP-01 remains open and WP-02 gated.
+
+
+
+## 60. Progress configuration contract consistency check (2026-12-21)
+
+- Reconciled the persistence contract against the current physical schemas for Progress_Method_Assignments, Security_Audit, Feature_Catalog, Action_Catalog and Permission_Catalog.
+- Confirmed the staged persistence sequence is consistent with assignment statuses (Draft and Active), inclusive Effective_To closure, server-generated actor/timestamp/IDs, Security_Audit Result values and Correlation_ID field.
+- Hardened recovery correlation checks so all related events must refer to the same Progress_Method_Assignment resource and Assignment_ID. Added a mismatch test.
+- Executed all three current progress-configuration harnesses against their actual helpers in one isolated JavaScript runtime: resolver 24/24, assignment write planner 34/34, recovery planner 23/23. All six helper/test source files parsed successfully. No Node CLI, Apps Script, Sheets, LockService, concurrent execution or live validation is claimed.
+- Corrected the progress POC README recovery test count to 23. Verified the Work Package register still records WP-01 open, WP-02 gated and the WP-01 Exit Audit outstanding.
+- Current branch verification after documentation updates: `development` = `a98ff23ac686332ee55f8854f64d0f21d8173cf3`; only `development` and inactive `main` exist.
+- No Apps Script project, Google workbook, Drive folder, OAuth client, deployment or sharing change was made. No production data was accessed. No paid service or billing activation occurred.
+
+**Next step:** Prepare a source-only progress configuration orchestration service that consumes the write and recovery planners through injected identity, permission, lock, repository and audit interfaces. Its default identity/authorization adapters must fail closed; test the orchestration only with an in-memory fake repository and fake lock. Do not connect to Google Sheets, create Google resources, deploy or enable protected writes until identity/data-access feasibility is resolved and the user explicitly approves a zero-cost test.
