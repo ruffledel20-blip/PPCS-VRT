@@ -1,7 +1,7 @@
 # Selectable Progress Calculation Framework
 
 **Work package:** WP-01 — Architecture and Database Foundation  
-**Status:** Design proposal based on user-confirmed requirements; formula and data-model details require WP-01 review and acceptance. Pure calculation source component `ProgressRules.gs` and an offline synthetic test harness are now prepared; they are not yet integrated with Apps Script services or approved as final workflow policy.  
+**Status:** Progress configuration schema correction approved by user under DEC-041; resolver behavior and remaining progress workflow policies still require WP-01 implementation and verification. Pure calculation source component `ProgressRules.gs` and an offline synthetic test harness are now prepared; they are not yet integrated with Apps Script services or approved as final workflow policy.  
 **Branch:** development
 
 ## 1. Purpose
@@ -94,12 +94,12 @@ The system must not silently choose a basis. The selected basis, source values a
 ### Progress_Method_Catalog
 A controlled catalogue of supported methods and versions.
 
-Fields: Method_Code, Method_Name, Method_Category (Leaf or Rollup), Formula_Version, Required_Inputs, Description, Is_Active.
+Fields: Method_Code, Method_Name, Method_Category (Leaf or Rollup), Formula_Version, Required_Inputs, Description, Is_Active. The catalogue version key is (`Method_Code`, `Formula_Version`); Method_Code identifies the stable method family and Formula_Version identifies an immutable formula definition.
 
 ### Progress_Method_Assignments
 Stores the selected method and configuration for a project or work item.
 
-Fields: Assignment_ID, Project_ID, Target_Type (Project, Module, Activity, Task, Sub_Task), Target_ID (blank only for Project default), Method_Code, Weight_Basis (Manual, Duration, Quantity, Baseline_Budget, Explicit_Equal), Effective_From, Effective_To, Configuration_Version, Status, Configured_By, Configured_At, Change_Reason.
+Fields: Assignment_ID, Project_ID, Target_Type (Project, Module, Activity, Task, Sub_Task), Target_ID (blank for Project defaults), Assignment_Scope (LEAF_DEFAULT, ROLLUP_DEFAULT, ENTITY_OVERRIDE), Method_Code, Formula_Version, Weight_Basis (Manual, Duration, Quantity, Baseline_Budget, Explicit_Equal), Effective_From, Effective_To, Configuration_Version, Status, Configured_By, Configured_At, Change_Reason.
 
 ### Progress_Observations
 Stores dated inputs supplied or confirmed by users.
@@ -175,7 +175,7 @@ The component is deliberately limited to arithmetic and validation. It does not 
 The initial policy in section 9 remains proposed and is not silently promoted to approved policy by the existence of this helper. Test source: `poc/progress/ProgressRules.test.js`; instructions: `poc/progress/README.md`. Twenty-eight synthetic cases were executed against the helper in an isolated JavaScript runtime and passed. The Node CLI harness and Apps Script runtime have not yet been executed.
 
 
-## 12. Configuration resolution — schema gap and proposed correction (2026-12-21)
+## 12. Configuration resolution — approved schema correction (DEC-041, 2026-12-21)
 
 A review of the existing logical schema and physical column register found that the current `Progress_Method_Assignments` shape cannot safely represent all configuration behavior described in this framework:
 
@@ -183,7 +183,7 @@ A review of the existing logical schema and physical column register found that 
 2. The catalogue contains `Formula_Version`, and calculation history records the version used, but an assignment does not pin the formula version it selected. A later catalogue update could otherwise change the formula used by an existing active assignment.
 3. `Configuration_Version` is described as sequential per target, but once a Project has two defaults it must be sequential within the specific configuration purpose, not shared ambiguously.
 
-### Proposed minimal logical correction — not yet approved
+### Approved minimal logical correction
 
 Add two fields to `Progress_Method_Assignments`:
 
@@ -212,4 +212,9 @@ The existing physical register and `SetupDatabase.gs` remain unchanged pending a
 
 The configuration resolver must test: both independent Project defaults; item override precedence; correct leaf/parent default selection; Task leaf versus Task with Sub-Tasks; date boundaries; gaps and overlapping active assignments; duplicate versions; inactive/draft/superseded rows; inactive or missing formula versions; wrong-project and wrong-target IDs; unsupported method/category combinations; and historical version pinning. It must use only server-loaded WBS and assignment records. No browser-supplied target shape, project ID, method, formula version or effective date may be trusted.
 
-This is a design proposal, not a new user-approved business decision. WP-01 remains open and WP-02 remains gated.
+The user approved this schema correction. The physical column register and SetupDatabase.gs have been updated together. Resolver implementation, repeatable synthetic tests, and any development-workbook migration remain WP-01 work. WP-01 remains open and WP-02 remains gated.
+
+
+### Physical implementation status after DEC-041
+
+The canonical physical register and root `SetupDatabase.gs` now include `Assignment_Scope` and `Formula_Version` in `Progress_Method_Assignments`. The expected schema is 44 tables and 446 ordered columns. Existing workbooks created before this source change will not gain the two columns automatically merely because the source changed; a controlled development-only migration is required and must preserve all existing rows. Do not run the revised initializer against an older workbook until the migration/backup path is defined and explicitly selected.
