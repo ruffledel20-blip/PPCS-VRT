@@ -181,3 +181,17 @@ Stop implementation if the only workable approach requires public Drive links, s
 ## 11. Approval state
 
 This document is a proposed design only. The metadata structures and authorization rules require reconciliation into the final schema and data dictionary. The Drive mediation and file-transfer mechanism remain unproven. No application source code, POC, deployment, live test or production data operation is authorized by this document.
+
+
+## 12. Focused review of Apps Script file-transfer options (2026-12-21)
+
+The detailed feasibility assessment is in `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md`.
+
+Current documented interface constraints:
+- ContentService returns textual TextOutput; it is not documented as a general binary file-streaming service.
+- `google.script.run` can return primitive values, strings and supported arrays/objects, but not arbitrary binary Blob values. Its calls are asynchronous and may complete out of order.
+- A bounded Base64 string response from a server-authorized `google.script.run` call is a possible small-file experiment. It is not yet proven safe, scalable or within acceptable free quotas. Test encoded payload size, runtime, memory, concurrency, failure behavior and browser-side reconstruction.
+- Every request must authenticate the session and re-check current membership, permission, confidentiality, Client_Visible and document-version status. Never trust a Drive file ID from the browser.
+- No direct Drive URL, public link, broad folder sharing, reusable owner credential or unprotected cache entry is permitted.
+
+The POC must test the standard GIS CSRF flow and Apps Script request interface before accepting the identity mechanism. File delivery is not safe until identity and session revocation have passed. AC-25 and AC-27 remain Pending. No POC, deployment or production document operation has occurred.
