@@ -26,6 +26,40 @@ function _ppcsAtomicCommitReadValid_(read) {
     Array.isArray(read.rows);
 }
 
+function _ppcsAtomicCommitSheetReadValid_(read, input, expectedSheetId, expectedHeaders, requirePhysicalRows) {
+  if (!_ppcsAtomicCommitReadValid_(read) ||
+      read.spreadsheetId !== input.spreadsheetId ||
+      read.sheetId !== expectedSheetId ||
+      read.headerRowIndex !== 0 ||
+      !Array.isArray(read.headers) ||
+      read.headers.length !== expectedHeaders.length ||
+      !read.headers.every(function(header, index) { return header === expectedHeaders[index]; })) {
+    return false;
+  }
+  if (!requirePhysicalRows) return true;
+  if (read.dataStartRowIndex !== 1 ||
+      !Array.isArray(read.physicalRows) ||
+      read.physicalRows.length !== read.rows.length) return false;
+
+  var recordIds = Object.create(null);
+  var rowIndexes = Object.create(null);
+  for (var i = 0; i < read.physicalRows.length; i++) {
+    var mapping = read.physicalRows[i];
+    if (!mapping || typeof mapping.recordId !== 'string' || !mapping.recordId.trim() ||
+        !Number.isInteger(mapping.rowIndex) || mapping.rowIndex < 1 ||
+        mapping.readId !== read.readId ||
+        recordIds[mapping.recordId] || rowIndexes[mapping.rowIndex]) return false;
+    recordIds[mapping.recordId] = true;
+    rowIndexes[mapping.rowIndex] = true;
+  }
+  for (var j = 0; j < read.rows.length; j++) {
+    var record = read.rows[j];
+    if (!record || typeof record.Assignment_ID !== 'string' ||
+        !record.Assignment_ID.trim() || !recordIds[record.Assignment_ID]) return false;
+  }
+  return true;
+}
+
 function _ppcsAtomicCommitMakeAudit_(ports, input, eventType, result, stage) {
   return {
     Event_ID: ports.ids.newEventId(),
@@ -92,8 +126,14 @@ function _ppcsAtomicCommitPreflight_(input, repository) {
   } catch (error) {
     return { status: 'INCOMPLETE', explanation: 'The pre-batch authoritative reads could not be completed.' };
   }
-  if (!_ppcsAtomicCommitReadValid_(assignmentRead) ||
-      !_ppcsAtomicCommitReadValid_(auditRead)) {
+  if (!_ppcsAtomicCommitSheetReadValid_(
+        assignmentRead, input, input.assignmentSheetId,
+        PPCS_PROGRESS_BATCH_ASSIGNMENT_HEADERS_, true
+      ) ||
+      !_ppcsAtomicCommitSheetReadValid_(
+        auditRead, input, input.auditSheetId,
+        PPCS_PROGRESS_BATCH_AUDIT_HEADERS_, false
+      )) {
     return { status: 'INCOMPLETE', explanation: 'The pre-batch reads were not confirmed complete and authoritative.' };
   }
 
@@ -140,18 +180,35 @@ function _ppcsAtomicCommitPreflight_(input, repository) {
     return { status: 'MANUAL_REVIEW', explanation: 'The new assignment ID already exists before the final batch.' };
   }
 
-  var prior = input.priorMapping || null;
-  if (prior) {
-    if (!prior.record || !Number.isInteger(prior.rowIndex) || prior.rowIndex < 1) {
-      return { status: 'REJECTED', explanation: 'The prior assignment row mapping is incomplete or invalid.' };
+  var priorInput = input.priorMapping || null;
+  var prior = null;
+  if (priorInput) {
+    if (!priorInput.record ||
+        typeof priorInput.record.Assignment_ID !== 'string' ||
+        typeof priorInput.expectedEffectiveTo !== 'string' ||
+        typeof priorInput.newEffectiveTo !== 'string') {
+      return { status: 'REJECTED', explanation: 'The prior assignment descriptor is incomplete or invalid.' };
     }
     var matches = assignmentRead.rows.filter(function(row) {
-      return row.Assignment_ID === prior.record.Assignment_ID;
+      return row.Assignment_ID === priorInput.record.Assignment_ID;
     });
     if (matches.length !== 1 ||
-        !_ppcsBatchRecoveryAssignmentMatches_(matches[0], prior.record)) {
+        !_ppcsBatchRecoveryAssignmentMatches_(matches[0], priorInput.record)) {
       return { status: 'MANUAL_REVIEW', explanation: 'The prior assignment changed or is not uniquely present in the pre-batch read.' };
     }
+    var physicalMatches = assignmentRead.physicalRows.filter(function(mapping) {
+      return mapping.recordId === priorInput.record.Assignment_ID &&
+        mapping.readId === assignmentRead.readId;
+    });
+    if (physicalMatches.length !== 1) {
+      return { status: 'MANUAL_REVIEW', explanation: 'The prior assignment has no unique physical row mapping from the same authoritative read.' };
+    }
+    prior = {
+      rowIndex: physicalMatches[0].rowIndex,
+      record: priorInput.record,
+      expectedEffectiveTo: priorInput.expectedEffectiveTo,
+      newEffectiveTo: priorInput.newEffectiveTo
+    };
   }
 
   for (var i = 0; i < assignmentRead.rows.length; i++) {
@@ -169,7 +226,8 @@ function _ppcsAtomicCommitPreflight_(input, repository) {
     status: 'READY',
     assignmentsRead: assignmentRead,
     auditRead: auditRead,
-    preparedEvent: prepared[0]
+    preparedEvent: prepared[0],
+    priorMapping: prior
   };
 }
 
@@ -194,7 +252,7 @@ function _ppcsAtomicCommitPreflight_(input, repository) {
  */
 function executePpcsProgressConfigurationAtomicCommit(input, ports) {
   var required = [
-    [input, 'assignmentSheetId'], [input, 'auditSheetId'],
+    [input, 'spreadsheetId'], [input, 'assignmentSheetId'], [input, 'auditSheetId'],
     [input, 'actorUserId'], [input, 'correlationId'],
     [input, 'requestDescriptor'], [input, 'transaction'],
     [input, 'preparedEvent']
@@ -245,7 +303,7 @@ function executePpcsProgressConfigurationAtomicCommit(input, ports) {
     actorUserId: input.actorUserId,
     newAssignment: tx.New_Assignment,
     committedEvent: committedEvent,
-    prior: input.priorMapping || null
+    prior: preflight.priorMapping || null
   });
   if (!plan || plan.ok !== true || !plan.requestBody) {
     return _ppcsAtomicCommitResult_('REJECTED',
@@ -287,10 +345,10 @@ function executePpcsProgressConfigurationAtomicCommit(input, ports) {
     newAssignment: tx.New_Assignment,
     assignmentsRead: assignmentRead,
     auditRead: auditRead,
-    prior: input.priorMapping ? {
-      record: input.priorMapping.record,
-      expectedEffectiveTo: input.priorMapping.expectedEffectiveTo,
-      newEffectiveTo: input.priorMapping.newEffectiveTo
+    prior: preflight.priorMapping ? {
+      record: preflight.priorMapping.record,
+      expectedEffectiveTo: preflight.priorMapping.expectedEffectiveTo,
+      newEffectiveTo: preflight.priorMapping.newEffectiveTo
     } : null
   });
 
