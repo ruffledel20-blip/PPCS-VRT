@@ -128,3 +128,18 @@ Do not weaken identity, authorization, privacy or audit controls to preserve the
 - Apps Script HTML Service communication and legal RPC data types: https://developers.google.com/apps-script/guides/html/communication
 - Apps Script ContentService and TextOutput: https://developers.google.com/apps-script/reference/content/content-service
 - Google tokeninfo endpoint documentation (debugging use): https://developers.google.com/identity/openid-connect/reference
+
+
+## 9. User-preferred Web App and spreadsheet sharing arrangement (2026-12-21)
+
+The user prefers the Web App to be accessible to anyone with its link and is willing to set the Google Sheets database to **Anyone with the link — Editor**, while not intentionally distributing the spreadsheet URL to application users.
+
+This changes the access-design question but does not resolve the identity or authorization gate:
+- A visitor being able to open the Web App URL is not proof of identity and must not grant access to PPCS records.
+- Authentication must still verify the user and establish a server-controlled session; every protected operation must re-check account status, project membership, feature/action permission and record scope.
+- The Web App must not expose the spreadsheet URL or direct spreadsheet access details in its UI, client-side code, responses or logs.
+- If the spreadsheet is configured as Anyone with the link — Editor, any person who obtains the URL can directly modify it outside the Web App. Not intentionally distributing the URL does not prevent forwarding, accidental exposure or other disclosure.
+- The direct-edit route bypasses server validation, authorization, approval workflows, audit logging, locking and operation-journal controls. This is a material residual integrity and confidentiality risk.
+- The preference applies to the Sheets database only; it does not permit public sharing of Drive document folders or files.
+
+**Current status:** preference recorded for design assessment only. No actual spreadsheet or Web App sharing settings were changed. The real database must not be used for a public-sharing experiment. If this option is evaluated, use a separate synthetic spreadsheet only, with no real or production data and no paid resources. The user has not yet explicitly accepted the direct-edit risk as a production control exception. AC-24, AC-25, AC-27 and AC-28 remain Pending.
