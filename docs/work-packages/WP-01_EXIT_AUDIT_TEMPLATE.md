@@ -1110,7 +1110,7 @@ All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do 
 | Gate | Current result | Outstanding evidence / dependency |
 |---|---|---|
 | WP01-G01 Architecture/schema | Partial — source/document reconciliation substantially completed; canonical initializer and physical register contain 46 tables and 465 ordered columns. | Only a specific newly identified mismatch may trigger targeted correction. |
-| WP01-G02 Foundational data integrity | Partial — generic shape, Portfolio/Project and Users/Project_Members pure candidates are present. Latest tranche: 39/39 isolated synthetic cases. | Do not expand to all 45 table validators; later-WP operational validators are transferred. |
+| WP01-G02 Foundational data integrity | Pass — 138/138 isolated synthetic cases passed across generic record shape (39), Portfolio/Project field rules (18), reference rules (19), composed candidate validation (23) and Users/Project_Members (39). | Scope remains bounded to the generic shape and foundational Portfolio/Project and Users/Project_Members candidates. Do not expand to all 46 table validators or build Sheets-backed operational services in WP-01; later-WP validators transfer to their owning WPs. |
 | WP01-G03 Identity/data access | Pass recommended — bounded native identity/shared-Sheets feasibility evidence obtained from the user-run synthetic POC. | Accounts A/B/C were exercised. B passed identity and POC allowlist checks and verified a dummy write under Anyone-with-link Editor; C was denied by the POC allowlist. B's Restricted rerun returned server-call-failed/write-call-failed and is not a pass; it does not prove Restricted access. The selected link-Editor model and direct-edit residual risk are accepted under DEC-038/039. DEC-045 defines PPCS authorization before external document-link display; destination access remains independent. Session lifecycle and full permission enforcement transfer to WP-02. See identity feasibility section 20. |
 | WP01-G04 Capacity/concurrency | Not passed — bounded Google-native design drafted. | Review/accept docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. Measurable Sheets grid and owner-context Drive storage checks are defined; opaque Apps Script quotas must remain UNAVAILABLE and stop on actual quota errors. No runtime/capacity test has run; owner storage context and live quota behavior remain unverified. No speculative workload questionnaire is required. |
 | WP01-G05 Backup/recovery | Not passed — DEC-047 policy is approved and design reconciled; operational evidence remains outstanding. | Weekly manual, 12-week retention, RPO 7 days, RTO 2 business days and existing free Drive only are confirmed. No backup/restore rehearsal has run. DriveApp.getStorageUsed() is Drive-only, not total Drive+Gmail+Photos usage; native Sheets File.getSize() returns 0. Total owner headroom must be measured through Google Drive API about.get in the designated owner context (if available at no cost) or manually confirmed. Synthetic restore requires explicit authorization. See BACKUP_AND_RECOVERY_DESIGN.md section 15. |
@@ -1188,3 +1188,21 @@ No backup has been created and no restore rehearsal has been run. No live accoun
 **Limitations:** These checks do not run inside Google Apps Script, do not create a Google spreadsheet, do not change or verify real sharing, and do not prove Google account quota/storage availability. The sharing tests use mocks. No deployment, production data or billing activation occurred.
 
 **Gate disposition:** WP01-G06 PASS for its defined source-review and isolated synthetic-evidence scope. Apps Script runtime and final integrated/live behavior remain WP-09; no production setup or sharing change is authorized.
+
+
+## WP-01 Exit Audit evidence update — foundational record integrity tests (2026-12-21)
+
+Executed the exact synthetic test-script contents from the repository in an isolated JavaScript V8 harness. Repository source files were supplied in memory; Node filesystem/VM access was mocked, and assertions were implemented in the harness. This was not Node CLI, Apps Script runtime, Google Sheets integration or production testing.
+
+| Test suite | Result |
+|---|---:|
+| Generic RecordValidationRules | 39/39 PASS |
+| Portfolio/Project field rules | 18/18 PASS |
+| Portfolio/Project reference rules | 19/19 PASS |
+| Composed Portfolio/Project candidate validation | 23/23 PASS |
+| Users/Project_Members field and reference rules | 39/39 PASS |
+| **Total** | **138/138 PASS** |
+
+The suites cover record shape, required/optional fields, exact types/enums/date validation, unknown-field rejection, Portfolio/Project owner and parent references, project-scoped Project_Code uniqueness, manager membership validation, user status, membership uniqueness and historical non-active memberships. The helpers remain pure candidates; they do not provide authentication/session lifecycle, Administrator permission enforcement, authoritative Sheets reads, locks, persistence or audit integration.
+
+**Gate disposition:** WP01-G02 PASS for the defined foundational data-integrity scope. Do not expand into table-by-table validators or later-WP operational services. No Google resources, deployment, production data, billing or paid service were used.
