@@ -247,3 +247,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 **Evidence:** DEC-030 in `docs/governance/DECISION_LOG.md`; `DATA_DICTIONARY.md`; `PHYSICAL_DATABASE_SPECIFICATION.md`; `PHYSICAL_COLUMN_REGISTER.md`; reconciliation register Section 10.
 
 **Audit status:** Business-rule decision closed; documentary alignment updated. Implementation and automated duplicate/reassignment checks remain pending. This does not close WP-01 or satisfy its security/capacity/identity exit gates.
+
+
+## Additional WP-01 integrity specification — effective periods and retry identity (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D16 | Define inclusive effective-period collision rules for roles, user overrides and progress-method assignments; define operation idempotency composite and same-key/different-intent detection | `DATA_DICTIONARY.md` Sections 2, 8, 11 and 13; `DATABASE_SCHEMA.md`; `PHYSICAL_DATABASE_SPECIFICATION.md`; `PHYSICAL_COLUMN_REGISTER.md` | Documentary design updated; synthetic implementation verification pending |
+| AC-43 | The same role/override/method target cannot have ambiguous overlapping active periods; distinct roles/scopes retain intended overlap; operation retries are uniquely scoped and reject same-key/different-intent requests using a server-computed intent fingerprint | Data Dictionary effective-period rules; Operation_Journal + Operation_Events; reconciliation Section 11 | Partial — rules documented; no application code or interrupted-write test has been executed |
+
+**AC-43 limitation:** `Intent_Fingerprint` is a proposed required field and its canonicalization/hash implementation remains to be designed and verified. WBS sibling Sequence_No uniqueness and dependency duplicate semantics remain proposals subject to user acceptance. Retention periods remain open. This criterion does not close WP-01 or permit WP-02/live testing.
