@@ -80,7 +80,7 @@ The repository has been initialized. Architecture and database design are in pro
 
 ## External identity and platform feasibility
 
-The proposed Apps Script/Sheets/Drive architecture remains subject to external identity, document isolation, quota and capacity proof. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. No production deployment or identity proof-of-concept has been performed.
+The proposed Apps Script/Sheets/Drive architecture remains subject to external identity, document isolation, quota and capacity proof. A synthetic native Google identity/shared-database POC has been prepared as source but has not been executed. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md. No production deployment or runtime identity proof has been performed.
 
 
 ## Document access isolation design
