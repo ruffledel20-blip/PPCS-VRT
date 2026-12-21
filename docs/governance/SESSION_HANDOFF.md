@@ -364,3 +364,15 @@ No application source files have been generated yet. Begin source-code work when
 - Portfolio reassignment must check destination-Portfolio uniqueness before saving and must be authorized and audited.
 - Business-rule decision is closed; implementation and automated checks remain pending. WP-01 remains in progress. Do not begin WP-02 or live testing; WP-09 remains the final integrated/live testing and acceptance stage.
 - No application source, workbook, migration, Apps Script project, OAuth client, Drive folder, deployment, production data access or sharing-setting change. No paid service or billing activation used.
+
+
+## 31. WP-01 effective-period and idempotency reconciliation (2026-12-21)
+
+- Reverified development at 0eae76db36ff77ecd55cb7555708ef065bf3ca1f before work; it was identical to the prior checkpoint. Branch list remains development and inactive main only. General commit search surfaced a README update on another branch; it was not incorporated and no branch was created/used.
+- Corrected stale open-decision text in DECISION_LOG.md: DEC-027 portfolio cardinality, DEC-029 baseline self-approval and DEC-030 Project_Code uniqueness are confirmed and must not remain open. The old portfolio/project-code open-policy paragraph is marked superseded.
+- Specified inclusive effective-period collision rules: same user + role + exact scope cannot have overlapping active role-assignment intervals; different role templates may overlap. Same user + permission + exact scope cannot have overlapping active overrides regardless of Allow/Deny. Same target cannot have overlapping active progress-method assignments; work-item-specific assignment overrides the project default.
+- Specified Operation_Journal uniqueness as Actor_User_ID + Operation_Type + Idempotency_Key. Added required server-computed Intent_Fingerprint (64-character SHA-256 hex) of canonical allowlisted intent, excluding credentials/tokens/secrets/sensitive document contents. Same key + same fingerprint is a retry; same key + different fingerprint is rejected.
+- Corrected the User_Permission_Overrides table formatting after placing the effective-period explanation outside the field table. Corrected Operation_Journal physical column numbering and added Intent_Fingerprint. Physical inventory is 44 tables, 439 logical field rows and 443 physical columns.
+- Documented proposed WBS sibling Sequence_No uniqueness and dependency duplicate key semantics; both remain subject to user acceptance. Retention/permanent destruction remains open.
+- Added WP01-D16 / AC-43. No application source, workbook, schema migration, test, Apps Script project, OAuth client, Drive folder, deployment, production data access or sharing-setting change. No paid service or billing activation used.
+- WP-01 remains in progress; WP-02 has not started; WP-09 remains final integrated/live testing and acceptance. Identity, CSRF/session, authorization, private Drive delivery, capacity/concurrency, backup/recovery and operation-recovery evidence remain pending.
