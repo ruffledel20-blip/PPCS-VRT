@@ -485,3 +485,11 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 - Hardened the common audit-event builder to reject any Result value outside the physical enum before returning an event for persistence.
 - Added a regression case for the recovery-required event and a test that invalid `ManualReview` values are rejected. The synthetic test suite now contains 18 cases.
 - This is source-level correction only. No Node CLI, Apps Script, Sheets or live tests are claimed. WP-01 remains open; WP-02 gated; WP-09 reserved for final live testing and acceptance. No Google resources, production data, sharing changes, deployments or paid services were used.
+
+
+## WP-01 service audit append failure cases (2026-12-21)
+
+- Extended the in-memory service harness with controlled audit-event append failures.
+- Added a commit-audit failure case: the service must not report COMMITTED if the final commit event cannot be persisted; it attempts a recovery-required event and leaves the prepared event for reconciliation.
+- Added a recovery-audit failure case: if the recovery-required event also fails, the service returns INCOMPLETE with an explicit manual-inspection warning and retains the prepared event as the available evidence.
+- These cases are added to the harness but have not yet been executed in Node.js or Apps Script. No Google resources or live data are involved. WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing.
