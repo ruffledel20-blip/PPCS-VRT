@@ -276,3 +276,19 @@ The existing native identity POC proves only its tested signed-in Google-account
 Username/password security must not store plaintext or reversible credentials. A vetted salted, deliberately expensive password-hashing/KDF design, plus reset, throttling/lockout, session expiry, logout, revocation and audit controls, is a mandatory design prerequisite. No specific password algorithm or implementation is approved by this requirement alone.
 
 This is a binding product requirement, not evidence of implemented authentication. Session lifecycle and full server-side authorization remain WP-02 implementation scope after accepted WP-01 exit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 24. Current controlling WP-01 status after DEC-055 and formal audit preparation (2026-12-22)
+
+This section supersedes the older current-status statements in sections 22–23 wherever they conflict, especially earlier statements that G03 was conditional or that username/password-only access had not been demonstrated.
+
+- G01 PASS: 46-table/465-column source/document reconciliation; no live workbook or migration claim.
+- G02 PASS: 138/138 isolated synthetic foundational helper cases; no Sheets/security integration claim.
+- G03 PASS for bounded feasibility only: the user confirmed the supplied working program accepts username/password without Google sign-in when its credential data is registered in the database; the separate three-account POC supports only its tested Google-account route. PPCS implementation and production security remain WP-02/WP-09 work.
+- G04 PASS for documentary capacity design only; maximum-density stress case is a conditional Sheets ceiling NO-GO, not a typical-use forecast or runtime performance test.
+- G05 PASS for backup/recovery design and dependency transfer only under DEC-054; implementation and synthetic restore rehearsal transfer to WP-02 after trusted session/permission foundation.
+- G06 PASS for source review and isolated synthetic setup/sharing checks only; no live Google setup or production mutation.
+- G07 PASS for decision, risk and dependency ownership/handover completeness.
+- G08 formal Exit Audit prepared and submitted for user acceptance; not accepted yet.
+
+**Overall WP-01 remains OPEN pending explicit user acceptance. WP-02 remains gated. WP-09 remains final integrated/live testing and acceptance.** Do not repeat completed evidence or reopen passed bounded gates absent new contradictory material information. No production deployment, database migration, sharing change or production data operation is authorized.
