@@ -163,7 +163,7 @@ This document is an initial design baseline for review. It does not authorize pr
 
 ## 16. Calendar and scheduling design extension (proposed)
 
-The detailed project calendar and scheduling specification is in `PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`. It defines explicit project calendars, version retention, time-zone/date-only conventions, whole working-day durations, FS/SS/FF/SF dependency constraints, non-negative working-day lag, cycle prevention, derived parent dates, controlled rescheduling after calendar changes, and baseline snapshots. Critical-path calculation and advanced scheduling are deferred until separately designed and verified. All additions remain proposed pending user review.
+The detailed project calendar and scheduling specification is in `PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`. It defines explicit project calendars, version retention, time-zone/date-only conventions, whole working-day durations, FS/SS/FF/SF dependency constraints, non-negative working-day lag, cycle prevention, derived parent dates, controlled rescheduling after calendar changes, and baseline snapshots. Under DEC-032, within a project the directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days; lag changes update the existing dependency, reverse direction is distinct, and cycle-producing edges are rejected. Application enforcement and synthetic verification remain pending. Critical-path calculation and advanced scheduling are deferred until separately designed and verified. Other unapproved scheduling conventions remain proposed.
 
 
 
