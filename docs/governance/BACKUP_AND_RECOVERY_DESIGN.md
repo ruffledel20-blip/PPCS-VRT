@@ -74,3 +74,62 @@ Required tests:
 ## 8. Approval state
 
 This is a proposed design, not an active backup system. No live spreadsheet has been created, copied or modified. The design must be validated against the user's existing account storage and quotas before implementation.
+
+
+## 9. Proposed manual backup package and register
+
+The user initiates each backup. The backup action must create a coherent package from a single confirmed source snapshot; it must not silently run on a timer or require a paid service.
+
+### 9.1 Backup package contents
+
+Each package should contain, as applicable:
+
+1. A dated private copy of the complete PPCS database spreadsheet, preserving sheet names, headers, formulas and values.
+2. A schema/version manifest identifying the application schema version and backup format.
+3. A backup manifest containing Backup_ID, source identifier, creation timestamp, initiating User_ID, package contents, sheet/table names, row counts where practical, and verification outcome.
+4. Separate exports of configuration/schema definitions needed to interpret the data, without credentials, tokens or secrets.
+5. A clear status: Started, Completed, Failed or Verification_Failed.
+
+The manifest must be stored alongside the backup in the restricted backup location. A backup is not reported as successful merely because a copy operation returned without an error.
+
+### 9.2 Backup verification
+
+Before marking a package Verified:
+
+- Confirm the copied file exists and is readable by the owner.
+- Compare expected and copied sheet names and header rows.
+- Compare row counts for each data sheet where practical.
+- Check representative permanent IDs and parent-child references.
+- Confirm required history/event sheets are present.
+- Confirm schema version and manifest match the package.
+- Record any skipped, incomplete or failed component.
+- Never claim that a checksum or integrity test was performed unless it was actually calculated.
+
+If verification fails, mark the package Verification_Failed and do not present it as a valid recovery point.
+
+### 9.3 Recovery workflow
+
+1. User selects a specific verified backup package and confirms its date/source.
+2. System restores into a separate test spreadsheet/location only.
+3. User reviews the restore report: sheet/header match, row counts, ID uniqueness, relationships, history records and configuration.
+4. Differences and data-loss window are displayed; newer live data must never be silently overwritten.
+5. A production restore remains blocked until the user gives explicit, separate authorization. The user must confirm the exact target and consequences immediately before the operation.
+6. Record the restore attempt and result. Preserve the original backup unchanged.
+
+### 9.4 Retention and storage safeguards
+
+- Do not automatically delete old backups in the initial design.
+- Do not promise unlimited retention or capacity.
+- Before creating a backup, check available account storage where a supported reliable check exists; otherwise require the owner to confirm sufficient space and provide a clear failure path.
+- Do not purchase additional storage, activate a paid backup service or enable billing.
+- The user's existing personal Google storage is shared with Gmail, Drive and Photos; PPCS must not assume that the full advertised allowance is available.
+- Manual initiation means no new backup is guaranteed unless the user initiates it. The interface should show the last verified backup date and warn when no verified backup exists.
+- Backup frequency, retention duration and recovery-point/recovery-time targets remain user decisions and must not be invented.
+
+## 10. Proposed backup metadata
+
+A Backup_Events table may record Backup_Event_ID, Backup_ID, Operation, Source_Reference, Destination_Reference, Initiated_By, Started_At, Completed_At, Status, Verification_Summary and Error_Code. Do not store public links, credentials or file contents in this table. The separate manifest remains with the backup package so that the package can be identified even if the live database is unavailable.
+
+## 11. Approval and test status
+
+This is a proposed manual process. No backup has been created and no restore has been executed. A safe non-live restore test is required before WP-01 can pass its recovery criterion. Production restore requires explicit user authorization. Backup retention, frequency and recovery objectives remain open.
