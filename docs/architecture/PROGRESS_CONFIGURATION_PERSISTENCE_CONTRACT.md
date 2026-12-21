@@ -483,3 +483,23 @@ The application service now supports an explicit trusted server-side `commitStra
 **Evidence boundary:** This integration is a source-level service orchestration path exercised with a fake repository. It is not a real Sheets adapter, Node CLI test, Apps Script execution, Google Sheets API request, LockService test or concurrent direct-editor test. The fake adapter's spreadsheet IDs, sheet IDs, header lists, physical row mappings and batch behavior are synthetic. The accepted direct-Editor interference limitation remains. No Google resource, workbook, OAuth, deployment, production data, sharing change or paid service was used.
 
 **Disposition:** The atomic strategy is integrated into the application service behind an explicit trusted server configuration, with no staged fallback in that mode. Keep the real Google adapter disabled until the external identity/private-data-access blocker is resolved and a zero-cost synthetic test is explicitly authorized. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains the final integrated/live testing and acceptance package.
+
+## 25. Atomic retry verification after ambiguous read-back
+
+The integrated test exposed a critical idempotency edge case: the atomic batch may successfully append both the Active assignment and its COMMITTED audit event, while the immediate post-batch read-back fails. The finalizer then appends a RECOVERY_REQUIRED marker. Previously, the outer service could see the COMMITTED event on retry and return ALREADY_COMMITTED without re-reading the assignment.
+
+**Correction:** In ATOMIC_BATCH mode, an existing COMMITTED event is no longer sufficient by itself for an idempotent success response. Before returning ALREADY_COMMITTED, the service now:
+1. Reads the current Project assignment rows through the complete authoritative repository-read contract.
+2. Requires exactly one row with the committed Assignment_ID.
+3. Compares the complete assignment record against the New_Assignment snapshot stored in the matching PREPARED event, including Active status and all configuration/version/actor/date fields.
+4. If replacing, requires exactly one prior assignment still Active with Effective_To equal to the recorded Prior_Close_Effective_To.
+5. Rejects any other overlapping Active assignment for the same configuration key.
+6. Returns INCOMPLETE if the verification read cannot be completed; returns MANUAL_REVIEW if the current records conflict. It does not replay or repair.
+
+This permits a retry to safely confirm a batch that actually applied after a transient read failure, while preventing an audit-only COMMITTED record from bypassing current-state verification. The existing staged mode retains its prior idempotency behavior; this stricter verification is applied to the integrated atomic strategy.
+
+**New error/recovery coverage:** Atomic service tests now cover PREPARED append failure, PREPARED append that persists then throws, preflight read failure, batch applied but post-batch read-back failure, recovery-marker append failure, retry after a temporary read-back failure, and a current assignment changed after commit. In the read-back failure case, the first call returns INCOMPLETE; the retry performs a new authoritative assignment read and returns ALREADY_COMMITTED only when the exact assignment and prior state match. A deliberately altered assignment returns MANUAL_REVIEW.
+
+**Evidence:** Integrated service/error-recovery suite 55/55; batch planner 31/31; batch outcome classifier 24/24; atomic finalizer 18/18. Total **128/128** isolated JavaScript cases. The fake repository simulates batch atomicity and authoritative read envelopes; no real adapter, Node CLI, Apps Script, Sheets API, LockService or concurrent-editor test was performed.
+
+**Disposition:** Atomic retry verification is implemented and covered synthetically. Real adapter and runtime remain unverified; external identity/private central data access and direct-editor interference remain unresolved. WP-01 remains OPEN, WP-02 gated, WP-09 reserved for final integrated/live testing and acceptance.
