@@ -182,3 +182,16 @@ The following published limits are planning boundaries, not an operating-capacit
 7. The direct-Editor race must be included as an explicit negative/limitation scenario. The test must not claim that LockService protects against manual spreadsheet edits.
 
 **Current status remains:** workload assumptions and numeric stop thresholds are not approved; row/cell sizing is not calculated from a reconciled canonical column inventory; no synthetic resource or test has been created. This section documents published limits and design implications only. AC-32 remains Pending/Not Demonstrated, and AC-33 remains Pending until the interrupted-operation evidence is complete.
+
+## 14. Canonical table/column inventory reconciliation (source-only, 2026-12-21)
+
+A repository source comparison was performed between:
+- docs/database/PHYSICAL_COLUMN_REGISTER.md;
+- the PPCS_TABLE_HEADERS object in SetupDatabase.gs; and
+- the table inventory listed in this workload plan.
+
+**Verified result:** all 44 canonical tables in the physical column register are present in SetupDatabase.gs; there are no missing or extra table keys. The 44 table headers total 446 physical columns. All 44 table names are also represented in the capacity plan's required sizing inventory.
+
+This closes the table-name/column-count inventory reconciliation for the current source version. It does not calculate allocated spreadsheet cells or expected data rows. Actual sheet grid dimensions (maximum rows × maximum columns), approved workload volumes, retained history, archive growth, formulas/formatting overhead and attachment storage remain to be measured or supplied. The 446 header cells are not the workbook's full allocated cell count.
+
+**Current result:** canonical table inventory reconciliation — Complete at source level; row-volume model and allocated-cell estimate — Pending; capacity test — Not run; AC-32 — Pending.
