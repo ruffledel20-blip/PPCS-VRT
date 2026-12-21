@@ -510,3 +510,17 @@ undefined
 - Recorded technical hold DEC-035 and WP01-D28 / AC-55. Native identity plus private central database access is not demonstrated; protected endpoint implementation must pause until the account/access model is resolved.
 - No code, Apps Script project, spreadsheet, OAuth client, deployment, sharing change, external service, production access or paid resource was created or used. No live testing occurred.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. The next decision needed is whether the system may be restricted to a single Google Workspace domain only if a genuinely zero-cost account arrangement is available, or whether the architecture must be reconsidered without weakening data isolation.
+
+
+
+## 44. DEC-036 — user accepts direct database Editor access (2026-12-21)
+
+- Rechecked the current development branch before changes: head eb63c41c7d3ac029d872ce3438991e564b20f9cd; branch list is development and inactive main. No new branch was created or used.
+- User confirmed that all intended PPCS users may have direct Editor access to the shared Sheets database. Firebase Authentication is not approved. No external identity verifier is approved.
+- Recorded DEC-036. Updated DEC-035 to clarify that its original technical hold assumed a private owner-only database; the user has now accepted shared Editor access, so that private-data requirement is relaxed for Sheets.
+- Revised candidate: Apps Script Web App executes as the accessing user; each user authorizes required Google scopes and accesses the shared spreadsheet using their own Google account. Official Google docs indicate the user's execution identity is available after authorization and SpreadsheetApp.openById requires the user's spreadsheet permission and Sheets scope.
+- Direct Editor access means users can read/edit the workbook outside the Web App, bypassing app-level feature/action controls, validation, workflow rules, locking and application audit. The database is not private from its Editors. The decision applies to intended PPCS users only; anonymous/unknown link-holders and anyone-with-link access are not approved by this decision. Actual sharing settings remain unchanged.
+- Updated platform/identity feasibility, identity/document-delivery feasibility, SECURITY_POC_PLAN, cost register, WP-01 Exit Audit and Work Package Register. Added WP01-D29 / AC-56.
+- AC-56 remains Pending: synthetic proof must confirm external-user identity, authorized access to a dummy workbook, denial without workbook permission, revocation behavior, exact scopes and zero-cost operation. Drive document access remains a separate open item.
+- No Apps Script project, spreadsheet, OAuth client, deployment, sharing change, production access, paid service, billing activation or live test was created/performed.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
