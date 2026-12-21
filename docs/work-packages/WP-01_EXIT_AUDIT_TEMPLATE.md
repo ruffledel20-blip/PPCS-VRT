@@ -224,7 +224,7 @@ WP01-D13 and AC-40 are not exit approvals. No spreadsheet workbook has been crea
 
 | ID | Deliverable / criterion | Evidence | Status |
 |---|---|---|---|
-| WP01-D14 | Consolidated ordered physical column register derived from canonical dictionaries | `docs/database/PHYSICAL_COLUMN_REGISTER.md` — 44 tables, 438 logical field rows expanded to 442 physical columns, with field names, types, required flags and validation rules | Draft prepared; detailed type/limit review pending |
+| WP01-D14 | Consolidated ordered physical column register derived from canonical dictionaries | `docs/database/PHYSICAL_COLUMN_REGISTER.md` — 44 tables, 440 logical field rows expanded to 444 physical columns, with field names, types, required flags and validation rules | Draft prepared; detailed type/limit review pending |
 | AC-41 | Every physical sheet column has a distinct header; grouped dictionary pairs are expanded; header order is traceable to canonical dictionaries | Physical column register v0.1 and physical database specification | Partial — documentation reconciled; no workbook or migration has been created or validated |
 
 WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, security, capacity, concurrency or recovery gates.
@@ -237,7 +237,7 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | WP01-D15 | Reconciled cross-table relationship and integrity review, including confirmed cardinalities, polymorphic scope checks, history/archive safeguards and explicit unresolved key rules | `docs/database/WP-01_DATABASE_ARCHITECTURE_RECONCILIATION.md` Section 10; `DATA_DICTIONARY.md` Section 11; `PHYSICAL_DATABASE_SPECIFICATION.md` Sections 3–7 | Documentary review recorded; implementation and independent validation pending |
 | AC-42 | The relationship register agrees with the confirmed portfolio/calendar/baseline decisions; every defined relationship has a server-side validation rule; unresolved business-key, effective-period, dependency-duplicate, idempotency and retention rules are explicitly identified rather than guessed | Reconciliation register Section 10; canonical relationship table; physical specification | Partial — document-level review completed; no automated integrity test or synthetic data test has been executed |
 
-**AC-42 limitation:** The review does not prove the Apps Script implementation can enforce these constraints, and it does not close WP-01. Project_Code uniqueness scope, sibling Sequence_No uniqueness, effective-period conflict resolution, dependency duplicate policy, exact idempotency composite and retention remain open. No workbook, migration, application code, deployment or live test was created or run.
+**AC-42 limitation:** The review does not prove the Apps Script implementation can enforce these constraints, and it does not close WP-01. Project_Code uniqueness is resolved by DEC-030. Effective-period rules and the operation idempotency composite/fingerprint are now documented, but implementation and synthetic retry/recovery verification remain pending. WBS sibling Sequence_No uniqueness and dependency duplicate semantics remain proposals subject to user acceptance; retention periods remain open. No workbook, migration, application code, deployment or live test was created or run.
 
 
 ## DEC-030 — Project Code uniqueness scope (2026-12-21)
