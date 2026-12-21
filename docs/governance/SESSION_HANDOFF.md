@@ -871,3 +871,19 @@ undefined
 - WP-01 remains OPEN and not ready for exit; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Execute the updated 24-case batch recovery harness and inspect any failures; then add service-level fake-repository tests for the proposed one-batch port before considering any source integration. Keep all real Google adapters and resource creation disabled until identity/data-access feasibility is resolved and a zero-cost test is explicitly authorized.
+
+
+
+## 69. Candidate atomic-commit finalizer and fake-repository verification (2026-12-21)
+
+- Reverified the live development branch at session start: head 35a4e7660aa06453cf3d616d744a0961ea6ea721; branches remain development and inactive main only.
+- Executed the revised batch outcome classifier: 24/24 synthetic cases passed in isolated JavaScript execution.
+- Added ProgressConfigurationBatchCommitService.gs as a candidate adapter-driven finalization layer for an already-prepared transaction. It creates the COMMITTED event, uses the candidate one-batch planner, submits exactly one repository batch call, and requires complete authoritative assignment/audit read-back and classifier confirmation. It never retries.
+- Added an in-memory fake repository test harness with 8 scenarios: replacement, first assignment, response lost after atomic apply, batch rejected before apply, tampered PREPARED actor, incomplete read-back, unexpected prior-row mutation and invalid row mapping. Result: 8/8 passed.
+- Reran existing ProgressConfigurationService test suite: 39/39 passed. Combined relevant test evidence: service 39/39, batch outcome classifier 24/24, candidate finalizer 8/8.
+- The fake repository simulates all-or-none batch behavior with cloned in-memory state. It is not a Google Sheets API, Apps Script, Node CLI, actual adapter, LockService, concurrency or live integration test.
+- Candidate finalizer is not wired into ProgressConfigurationService.gs; existing service still uses staged Draft/close/activate/commit operations. No actual Google adapter has been implemented.
+- No Google spreadsheet, OAuth client, deployment, sharing change, production data access or paid service was used.
+- WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Review candidate finalizer against the full existing service contract and close any missing safeguards before integrating it. Keep all Google adapters disabled until external-user identity/private-data-access feasibility is resolved and a free test is explicitly authorized.
