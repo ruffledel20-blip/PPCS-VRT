@@ -375,3 +375,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | AC-54 | Keep the security design proportionate while retaining minimum identity, server-side project/permission checks and private database/document access without unapproved external infrastructure | User explicitly rejected Cloudflare and requested basic security; native Google identity feasibility remains unresolved | Partial — scope decision accepted; technical feasibility and safe access model not yet demonstrated |
 
 **AC-54 boundary:** User approval to simplify security is not approval to omit identity verification, server-side authorization or project isolation. No Cloudflare account/Worker or other external verifier is approved. No deployment, sharing-setting change or live test occurred. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 native identity and central-data access boundary (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D28 | Assess the simplest native Apps Script Web App execution modes against external-user identity and private central database access | Official Google Web Apps, Session and Authorization documentation; updated platform and identity feasibility assessments | Complete — documentation assessment |
+| AC-55 | Demonstrate a zero-cost native configuration that reliably identifies external Google users and keeps central Sheets/Drive private while all protected access remains server-authorized | Owner execution retains private owner data access but may not expose visitor email; accessing-user execution exposes visitor identity but does not inherit owner's private data access. Sharing the central workbook with all users as Editor is rejected because it bypasses application controls. | Not passed — architecture hold |
+
+AC-55 boundary: This is a documented feasibility finding, not a live test. The synthetic Apps Script probe remains unexecuted. No Apps Script project, spreadsheet, OAuth client, deployment, sharing change, external service or paid resource was created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
