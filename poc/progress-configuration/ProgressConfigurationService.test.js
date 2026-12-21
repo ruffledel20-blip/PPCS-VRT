@@ -717,6 +717,33 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged fallback');
   });
 
+
+  test('atomic strategy preserves request idempotency and rejects changed descriptor', function() {
+    var f = _ppcsServiceTestPorts_({ atomicBatch: true });
+    var request = _ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-IDEMPOTENT' });
+    var first = executePpcsProgressConfiguration(request, f.ports);
+    var same = executePpcsProgressConfiguration(request, f.ports);
+    var changed = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({
+      Correlation_ID: 'REQ-ATOMIC-IDEMPOTENT',
+      Effective_From: '2027-01-01'
+    }), f.ports);
+    _ppcsServiceTestAssert_(first.status === 'COMMITTED', 'first atomic request should commit');
+    _ppcsServiceTestAssert_(same.status === 'ALREADY_COMMITTED', 'identical retry should return prior commit');
+    _ppcsServiceTestAssert_(changed.status === 'REJECTED', 'changed descriptor cannot reuse correlation ID');
+    _ppcsServiceTestAssert_(f.state.batchCalls === 1 && f.state.assignments.length === 1, 'idempotency must prevent duplicate batch or assignment');
+    _ppcsServiceTestAssert_(!f.state.appendAssignmentCalls && !f.state.updateAssignmentCalls, 'no staged writes');
+  });
+
+  test('atomic strategy rejects unverified identity before acquiring lock', function() {
+    var f = _ppcsServiceTestPorts_({
+      atomicBatch: true,
+      identity: { verified: false, active: true, actorUserId: 'USER-A' }
+    });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-ATOMIC-IDENTITY' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'DENIED', 'unverified identity must be denied');
+    _ppcsServiceTestAssert_(!f.state.released && !f.state.events.length && !f.state.batchCalls, 'no lock release or writes before authentication');
+  });
+
   return { passed: passed, failed: 0 };
 }
 
