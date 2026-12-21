@@ -2,7 +2,7 @@
 
 **Status:** WP-01 design draft v0.1 — not implementation-ready
 **Storage target:** one Google Sheets workbook, with one worksheet per logical table, subject to the identity, security and capacity feasibility gates.
-**Canonical field sources:** `DATA_DICTIONARY.md` and `PROJECT_CONTROLS_DATA_DICTIONARY.md`. Those dictionaries remain authoritative for field types, required/conditional status and validation.
+**Canonical field sources:** `DATA_DICTIONARY.md` and `PROJECT_CONTROLS_DATA_DICTIONARY.md`. The consolidated ordered physical headers, types, required flags and rules are listed in `PHYSICAL_COLUMN_REGISTER.md`. The source dictionaries remain authoritative.
 
 ## 1. Physical storage conventions
 
@@ -18,6 +18,8 @@
 10. Initial scope is one organization. Do not add organization tables/columns unless multi-organization support is separately approved.
 
 ## 2. Canonical table-to-sheet registry
+
+The ordered physical column names and dictionary types/required rules for all 44 tables are consolidated in `PHYSICAL_COLUMN_REGISTER.md` (442 separate physical columns after expanding paired labels). Use both documents together: this registry defines table keys/query behaviour; the column register defines the ordered sheet headers.
 
 | Sheet / table | Primary key | Additional uniqueness rule | Main lookup paths |
 |---|---|---|---|
