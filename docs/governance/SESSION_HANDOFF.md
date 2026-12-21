@@ -1372,3 +1372,10 @@ The source schema/register/initializer and offline test expectations are now ali
 ## 46. DEC-051 source schema reconciliation verified (2026-12-21)
 
 The new Baseline_Dependencies table is present in SetupDatabase.gs, PHYSICAL_COLUMN_REGISTER.md and DATA_DICTIONARY.md with the same ten ordered fields. DATABASE_SCHEMA.md, PHYSICAL_DATABASE_SPECIFICATION.md and the integrity matrix carry the new immutable baseline dependency snapshot relationship. Source-only comparison confirms 46 initializer tables / 465 columns and 46 physical-register tables / 465 columns. The offline SetupDatabaseSchema.test.js expectations and Baseline_Dependencies assertions are updated, but the test has not been executed. WP-01 remains OPEN; no workbook migration, runtime test, deployment or production change is authorized.
+
+
+## 47. WP-01 capacity consequence — complete baseline snapshot model (2026-12-21)
+
+The complete-baseline rule in DEC-051 changes the maximum-density capacity finding. Across the eight directly modelled live tables, Baseline_Items and Baseline_Dependencies, the ten-table subtotal is 127,223,989 cells including headers at maximum WBS density and 10 baseline versions. Even one complete baseline per project at that same WBS density gives approximately 21,054,849 cells before the other 36 tables, allocated blank grid dimensions and retained history. This exceeds the 20-million-cell Google Sheets limit.
+
+Google Sheets is therefore no-go for simultaneous maximum-density WBS and even one complete baseline per project under these assumptions. This is not a forecast of normal use. Expected-density workload remains unquantified; no scope/history reduction, automatic deletion or paid service is authorized. WP01-G04 remains OPEN pending a realistic density model and bounded zero-cost storage feasibility. No live test or migration performed.
