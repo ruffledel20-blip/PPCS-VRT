@@ -121,3 +121,10 @@ Official sources:
 ## WP-01 dictionary cleanup (2026-12-21)
 
 Removed the stale statement that Tasks and Sub_Tasks carry a current/display Progress field; the authoritative input and calculated-history tables remain Progress_Observations and Progress_Calculation_History. Consolidated duplicate Backup_Events definitions into one canonical proposed section. These are documentation corrections, not application implementation or test evidence.
+
+
+## WP-01 synthetic workload model and capacity test plan (2026-12-21)
+
+Created docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. It defines the workload inputs required for low/expected/peak scenarios; row/cell sizing equations; canonical table inventory; synthetic test stages for baseline performance, data growth, concurrent reads/writes, interrupted multi-step operations, transient/quota failures, retention growth and recovery; measurements and pass/fail gates; strict free-only and synthetic-data safeguards; and a pass/conditional/fail decision rule.
+
+No workload values or numeric performance thresholds were invented. User workload assumptions are not yet supplied; capacity sizing and tests therefore remain unexecuted. AC-32 remains Pending. Google Sheets remains a provisional candidate, not an approved production database.
