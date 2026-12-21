@@ -286,3 +286,14 @@ No application source files have been generated yet. Begin source-code work when
 - Status: source files prepared but not deployed or executed. No Apps Script project, OAuth client, spreadsheet, Drive folder or deployment created. No Google sharing settings changed. No production data accessed. No paid service or billing activation used.
 - AC-36 remains Pending; AC-24, AC-25, AC-27, AC-28, AC-34 and AC-35 remain Pending. WP-01 remains open; WP-02 must not start before the formal exit audit is completed and accepted. WP-09 remains the final integrated/live testing and acceptance stage.
 - Next: perform source-level review of the probe and identify the next safe feasibility step. Do not create Google resources or deploy until the exact setup is confirmed free and any required authorization is obtained. Do not transmit real or synthetic identity tokens until a secure CSRF and token-verification path has been established.
+
+## 24. WP-01 security probe source review and evidence template (2026-12-21)
+
+- Reverified `development` against the prior recorded head before work; it was identical. Branch list remains `development` and inactive `main`.
+- Reviewed the synthetic Apps Script probe source, its README and the security POC plan. Corrected an ambiguity: Apps Script's event parameter map observation does not establish whether a named parameter originated in the POST body or URL parameters.
+- Updated `poc/security-identity/Code.gs` to use the explicit field name `csrfFieldInEventParameters`, report only limited metadata and clearly state that no headers/cookies are inspected and CSRF is not verified.
+- Updated `poc/security-identity/README.md` with a harmless dummy request example and stronger interpretation limits. Added `poc/security-identity/EVIDENCE_LOG_TEMPLATE.md` for recording exact configuration and observed outcomes without secrets.
+- Updated the security POC plan, WP-01 exit audit and work-package register. No application implementation was started.
+- Status: source-level refinement only. No test was run; no Apps Script project, OAuth client, spreadsheet, Drive folder or deployment was created. No sharing settings changed; no production data accessed; no paid service or billing activation used.
+- All identity, CSRF, session, authorization, private-document delivery and capacity gates remain Pending. WP-01 remains open; WP-02 remains gated by formal WP-01 exit acceptance; WP-09 remains final integrated/live testing and acceptance.
+- Next: continue WP-01 design closure with source/schema reconciliation and safe feasibility preparation. Any actual Google resource creation/deployment requires a fresh free-cost check and explicit authorization where applicable.
