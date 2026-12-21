@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PPCS Native Identity Feasibility</title>
+    <style>
+      body { font: 16px Arial, sans-serif; max-width: 760px; margin: 28px auto; padding: 0 16px; color: #222; line-height: 1.45; }
+      .notice { border: 1px solid #b7791f; background: #fffaf0; padding: 14px; border-radius: 6px; }
+      button { padding: 10px 14px; margin: 8px 8px 8px 0; cursor: pointer; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f4f4; padding: 12px; border-radius: 6px; }
+      section { margin-top: 22px; }
+    </style>
+  </head>
+  <body>
+    <h1>PPCS Native Identity and Shared Database Feasibility</h1>
+    <div class="notice">
+      <strong>Synthetic-only test.</strong>
+      This is not the PPCS application. It must only be used with a separate
+      dummy spreadsheet. Never connect the real PPCS database or real project
+      records. The test does not store or display your raw identity token.
+    </div>
+
+    <section>
+      <h2>1. Google account identity</h2>
+      <p>Checks the identity token issued directly by Apps Script for the effective user.</p>
+      <button type="button" onclick="runCheck('identity')">Check my Google identity</button>
+      <pre id="identityResult">Not checked.</pre>
+    </section>
+
+    <section>
+      <h2>2. Dummy spreadsheet access</h2>
+      <p>Checks whether your Google account can open the configured synthetic workbook.</p>
+      <button type="button" onclick="runCheck('workbook')">Check dummy workbook access</button>
+      <pre id="workbookResult">Not checked.</pre>
+    </section>
+
+    <section>
+      <h2>3. Dummy spreadsheet write</h2>
+      <p>This writes a fixed marker and timestamp to the guarded test cells B2:C2 only.</p>
+      <button type="button" onclick="runWrite()">I confirm: write only to the synthetic test sheet</button>
+      <pre id="writeResult">No write attempted.</pre>
+    </section>
+
+    <script>
+      function show(id, value) {
+        document.getElementById(id).textContent =
+          JSON.stringify(value, null, 2);
+      }
+
+      function runCheck(which) {
+        var resultId = which === 'identity'
+          ? 'identityResult'
+          : 'workbookResult';
+        show(resultId, { status: 'checking' });
+
+        var runner = google.script.run
+          .withSuccessHandler(function (result) {
+            show(resultId, result);
+          })
+          .withFailureHandler(function () {
+            show(resultId, {
+              status: 'server-call-failed',
+              note: 'The test could not complete. Do not treat this as a pass.'
+            });
+          });
+
+        if (which === 'identity') {
+          runner.getIdentityDiagnostic();
+        } else {
+          runner.getDummyWorkbookDiagnostic();
+        }
+      }
+
+      function runWrite() {
+        show('writeResult', { status: 'waiting-for-server' });
+        google.script.run
+          .withSuccessHandler(function (result) {
+            show('writeResult', result);
+          })
+          .withFailureHandler(function () {
+            show('writeResult', {
+              status: 'write-call-failed',
+              writeVerified: false
+            });
+          })
+          .runDummyWriteTest('PPCS_SYNTHETIC_WRITE_CONFIRM');
+      }
+    </script>
+  </body>
+</html>
