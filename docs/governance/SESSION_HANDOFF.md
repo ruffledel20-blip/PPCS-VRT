@@ -385,3 +385,14 @@ No application source files have been generated yet. Begin source-code work when
 
 
 **WP-01 defect disposition update:** Updated the exit-audit defect register: WP01-OPEN-05 is closed at design-decision level by DEC-027; WP01-OPEN-06 is partially resolved by DEC-029, with detailed permissions/workflow safeguards still pending. AC-11 remains Pending until the complete permission matrix and server-side evidence exist.
+
+
+## 32. First PPCS principal source file — safe database initializer (2026-12-21)
+
+- Added root-level `SetupDatabase.gs` on `development`, generated from the reconciled physical column register (44 worksheets, 444 ordered headers).
+- Functions: `previewDatabaseSetup()` (no-write plan/inspection), `setupDatabase()` (manual creation/resumption of a separate development workbook), and `verifyDatabaseSchema()` (read-only header verification).
+- Safety behaviour: stores the created spreadsheet ID in Script Properties immediately; never clears rows or deletes tabs; preserves unexpected worksheets; verifies exact headers; stops on mismatch rather than guessing; no sharing or deployment changes; no sample data or production access.
+- Added WP01-D17 / AC-44 to the exit audit and updated README/work-package tracking.
+- Source preparation only. The code has not been run in Apps Script; no spreadsheet, OAuth client, Drive folder or deployment was created. The database schema remains draft. This source file does not implement authentication, authorization, CRUD or migrations.
+- Zero-cost boundary: no paid services or billing activation. A spreadsheet is created only if the user later manually runs `setupDatabase()` using existing Google account storage.
+- WP-01 remains in progress; WP-02 has not started; WP-09 remains final integrated/live testing and acceptance. Continue source-level review and bounded design closure; do not deploy or modify production without explicit authorization.
