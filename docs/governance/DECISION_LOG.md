@@ -550,3 +550,14 @@ The 20 internal and 20 external accounts are planning populations; an explicitly
 Weekly manual backup does not guarantee a recovery point every seven days. If the owner misses a backup, the 7-day RPO may not be met. Retention, RPO and RTO are policy targets, not demonstrated recovery performance. Confirm actual free Drive storage headroom before any backup or restore; stop if storage is insufficient, a purchase is suggested, or cost is unclear.
 
 No storage purchase, paid service, resource creation, capacity test, backup execution, restore, deployment or production change is authorized by this decision. Update the capacity plan, backup/recovery design, WP-01 gate register, user design decisions and session handoff. WP-01 remains OPEN; WP-02 remains gated pending accepted WP-01 exit audit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-048 — corrected portfolio workload assumption (2026-12-21)
+
+The user clarified the WP-01 workload model: **1 Portfolio** contains the **10 active Projects** organization-wide. The previously recorded 5-Portfolio planning assumption in DEC-047 is superseded for capacity modelling; the 10-project assumption remains unchanged. The per-parent WBS maxima remain 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task.
+
+This is a correction to the planning population, not a change to the product rule that every Project belongs to exactly one Portfolio. It does not alter any other DEC-047 workload, history, document, backup or recovery assumption. These values remain planning maxima, not technical limits, quota approvals, forecasts or demonstrated capacity.
+
+Under simultaneous full density, the directly modelled WBS-related tables contain 1,685,511 data rows across Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies. This is four fewer rows than the prior five-Portfolio scenario. The corresponding cell subtotal is 18,516,468 including one header row per table, before the other 37 tables, blank grid allocations and retained history. The conditional complete 10-version baseline snapshot scenario is unchanged because Portfolio rows are not part of the stated snapshot population.
+
+Do not silently reduce any approved WBS maxima or other history requirements. Continue distinguishing this extreme bound from realistic expected density. No capacity test, Google resource creation, deployment, production data access/change, paid service or billing activation is authorized. WP-01/G04 remains OPEN; WP-01 remains OPEN pending its formal accepted exit audit.
