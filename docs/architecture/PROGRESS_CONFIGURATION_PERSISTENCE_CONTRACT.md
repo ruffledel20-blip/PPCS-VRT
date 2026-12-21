@@ -353,3 +353,6 @@ The classifier requires complete authoritative assignment and correlated-audit r
 The classifier performs no writes and never retries or repairs. It does not prove read freshness, transactionally consistent snapshots, direct-editor exclusion or eventual completion of a timed-out request. Adapter-supplied read metadata remains an assertion. This helper is a candidate design artifact and is not integrated into the existing staged service.
 
 **Evidence:** 21/21 synthetic classifier tests passed in an isolated JavaScript runtime. Combined with the candidate batch planner (31/31) and existing service suite (39/39), 91/91 tests passed in the isolated runtime. This is not Node CLI, Apps Script, Google Sheets, actual adapter, LockService, concurrency or live integration evidence.
+
+
+**Implementation compatibility correction:** A source-to-source review against ProgressConfigurationService.gs confirmed that the existing audit detail builder stores the lifecycle marker under `Stage` (PREPARED / COMMITTED), not `State`. The candidate batch planner and batch outcome classifier were corrected to validate `Stage`, matching the actual service payload. All 31 planner tests and 21 classifier tests were rerun and passed; the 39-case service suite also passed (91/91 total).
