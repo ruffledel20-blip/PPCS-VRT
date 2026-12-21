@@ -19,7 +19,7 @@
 
 ## 2. Canonical table-to-sheet registry
 
-The ordered physical column names and dictionary types/required rules for all 44 tables are consolidated in `PHYSICAL_COLUMN_REGISTER.md` (442 separate physical columns after expanding paired labels). Use both documents together: this registry defines table keys/query behaviour; the column register defines the ordered sheet headers.
+The ordered physical column names and dictionary types/required rules for all 44 tables are consolidated in `PHYSICAL_COLUMN_REGISTER.md` (444 separate physical columns after expanding paired labels). Use both documents together: this registry defines table keys/query behaviour; the column register defines the ordered sheet headers.
 
 | Sheet / table | Primary key | Additional uniqueness rule | Main lookup paths |
 |---|---|---|---|
