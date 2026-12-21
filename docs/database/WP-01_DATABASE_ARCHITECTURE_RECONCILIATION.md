@@ -100,7 +100,7 @@ The canonical relationship rules in Section 11 of `DATA_DICTIONARY.md` and Secti
 
 ### Unresolved relationship/key rules — do not infer
 
-2. Proposed WBS sibling `Sequence_No` uniqueness is documented in Section 11; user acceptance remains pending.
+2. WBS sibling `Sequence_No` uniqueness is confirmed by DEC-031 and reflected in the canonical dictionaries/physical specification; implementation and synthetic validation remain pending.
 4. Dependency duplicate and reverse-direction equivalence rules remain open, independently of self-link/cycle rejection.
 6. Retention periods and permanent-destruction eligibility remain open; no automatic deletion is assumed.
 
@@ -132,7 +132,7 @@ All intervals use inclusive Effective_From/Effective_To dates; a blank Effective
 
 ### Remaining proposed ordering/dependency rules
 
-- WBS sibling ordering proposal: `Sequence_No` is unique among records sharing the same immediate parent. Reordering is controlled, server-side and audited; IDs and approved baseline snapshots do not change. This remains subject to user acceptance.
+- WBS sibling ordering (DEC-031): `Sequence_No` is a non-negative integer unique among children sharing the same immediate parent. Enforce parent-scoped composite keys for Modules, Activities, Tasks and Sub_Tasks. Reordering is controlled, server-side and audited; IDs and approved baseline snapshots do not change. Business rule confirmed; implementation and tests remain pending.
 - Dependency duplicate proposal: same project + same directed predecessor type/ID + same directed successor type/ID + same Relationship_Type is a duplicate regardless of Lag_Days. Change lag through a controlled update. Reverse direction is distinct, but any edge creating a cycle is rejected. This remains subject to user acceptance.
 
 ### Physical column update
@@ -140,3 +140,8 @@ All intervals use inclusive Effective_From/Effective_To dates; a blank Effective
 Added `Intent_Fingerprint` to `Operation_Journal` and the physical column register. The inventory is now 44 logical tables, 440 logical field rows and 444 physical columns. The canonical dictionaries remain authoritative. Retention periods and permanent-destruction eligibility remain open; no automatic purge is permitted.
 
 **Evidence boundary:** source-document design reconciliation only. No application code, workbook, migration, synthetic operation test, security POC, deployment or live test was executed.
+
+
+### DEC-031 application to WBS integrity
+
+The user approved unique `Sequence_No` among siblings at all four WBS levels. Enforce (`Project_ID`, `Sequence_No`) for Modules, (`Module_ID`, `Sequence_No`) for Activities, (`Activity_ID`, `Sequence_No`) for Tasks and (`Task_ID`, `Sequence_No`) for Sub_Tasks. The same number may appear under another parent. Reject duplicate values within the same parent on create/update. Reordering must be authorized, server-side, audited, preserve IDs and leave approved baseline snapshots unchanged. This closes the business-decision blocker only; implementation verification remains pending.
