@@ -974,3 +974,20 @@ undefined
 - WP-01 remains OPEN and not ready for exit; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Continue the WP-01 identity/data-access feasibility review and the real-adapter contract only at the design/source level. Do not create a Google resource or connect a real adapter until the external-user identity and central-data access blocker is resolved and the zero-cost synthetic test is explicitly authorized.
+
+## Session handoff — PPCS repository-wide identity review (2026-12-21)
+
+**Verified repository state:** `ruffledel20-blip/PPCS-VRT`, branch `development`, head `c70f7d6127fa8b6567306a6b9422ca912ba6e964`. Branch list is `development` and `main`; `main` remains inactive and must not be used. The recursive development tree was retrieved without truncation. No open pull requests were returned. No code or Google resources were changed during the review itself.
+
+**Important repository findings:** Two existing security probes must be kept distinct. `poc/security-identity/` is only a static shell and request-shape diagnostic; it does not authenticate, authorize, verify CSRF, or access protected data. `poc/native-identity-shared-database/` is the more relevant candidate for the user's external Google-account requirement: it calls `ScriptApp.getIdentityToken()` server-side for the effective user and contains a simple `Index.html` diagnostic UI. Its manifest proposes `ANYONE` (signed-in Google accounts) and `USER_ACCESSING`, with `openid`, email and Sheets scopes. It is source-only, not deployed, and not proof of identity or database access.
+
+**Reference code disposition:** The user's supplied `Security.gs` is an architectural reference only. Reuse concepts, not the implementation. Do not adopt email as the identity key, fixed role ceilings, a password table, browser-supplied ID token plus `tokeninfo`, or global mutable dispatch state without a new design review. PPCS continues to use stable Google `sub` identity and Administrator-configurable feature/action permissions.
+
+**Next bounded work:**
+1. Re-read the latest `poc/native-identity-shared-database/Code.gs`, README and manifest before changing it.
+2. Strengthen the source-only diagnostic: expected audience check; explicit separation of token issuer/effective user/active user evidence; fail-closed handling; confirm no protected spreadsheet access occurs before the POC allowlist check.
+3. Reconcile the shared-Sheets Editor trade-off: this model may let external users access the workbook when executing as the accessing user, but direct Editors can bypass application permissions and audit controls. It does not solve private Drive document delivery.
+4. Prepare a test matrix for synthetic accounts A/B/C, repeat-session stable `sub`, unregistered account denial, read/write access to a clearly marked dummy workbook, and revoked authorization. Do not create resources, deploy, change sharing or access production until the user explicitly authorizes the exact free test setup.
+5. Continue the WP-01 identity/document/capacity gates. Do not start WP-02 before the formal WP-01 Exit Audit is documented and accepted. Keep WP-09 for final integrated/live validation and acceptance.
+
+**Cost and safety:** Zero additional cost; no billing activation; no paid service; no production data; no deployment; no Google resource or sharing change without explicit authorization. No WP-01 acceptance criterion is passed by this source review.
