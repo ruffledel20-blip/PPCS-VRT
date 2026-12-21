@@ -490,3 +490,31 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-66 | Verify exact item override precedence, non-cascading overrides, Project leaf/roll-up defaults, Task leaf/parent shape, inclusive effective dates, overlap rejection, missing configuration/version, formula-version pinning, method-category compatibility and fail-closed behavior | 24 synthetic tests executed against the actual helper and test body in an isolated JavaScript runtime; 24/24 passed after correcting date-regex escaping, method-category/target-shape validation and test count | Partial — pure resolver behavior passed; Node CLI, Apps Script, Sheets, authorization, lock/concurrency and migration tests remain pending |
 
 **AC-66 evidence boundary:** The resolver accepts only trusted, normalized rows supplied by a future server adapter. The adapter must derive WBS child shape from authoritative records and normalize dates to project-time-zone YYYY-MM-DD strings. The helper does not read/write Sheets, authorize users, enforce sequential version creation, acquire locks, persist configuration, migrate a workbook or append audit history. Existing catalogue versions remain usable by already-active pinned assignments when the catalogue row remains present; `Is_Active` controls availability for new assignment choices. No Google resource or live workbook was used. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## WP01-D40 / AC-67 — Controlled progress configuration assignment writes (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D40 | Prepare a pure write planner for new assignment versions, exact-scope sequencing, overlap prevention and explicit prior-period closure | `ProgressConfigurationWriteRules.gs`; `poc/progress-configuration/ProgressConfigurationWriteRules.test.js`; `poc/progress-configuration/WRITE_PLANNER_README.md` | Complete — source prepared |
+| AC-67 | Verify exact target/scope validation, method/formula catalogue availability, sequential version generation, immutable IDs, inclusive periods, overlap and closure handling, retroactive replacement rejection, change reasons and non-mutation | 34 synthetic cases executed against the actual helper and test body in an isolated JavaScript runtime; 34/34 passed; helper and harness syntax parsed | Partial — pure planner verified; Node CLI, Apps Script, Sheets, authorization, lock/concurrency and persistence remain pending |
+
+**AC-67 evidence boundary:** The planner returns an insert row and explicit prior-period close instructions only. It does not persist changes, authorize the actor, verify project/target ownership, lock concurrent writes or append audit history. The future server service must reload rows under a lock and verify the expected previous `Effective_To` before applying the plan.
+
+## WP01-D41 / AC-68 — Backup-first development database migration design (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D41 | Document a safe migration approach for the earlier development database assignment schema | `docs/database/DEVELOPMENT_DATABASE_MIGRATION_PLAN.md` | Complete — design only |
+| AC-68 | Define read-only preflight, deterministic mapping for the two new fields, preservation, candidate-first migration, verification, rollback and stop conditions | Old assignment layout reviewed at prior repository revision; scope derives only from target type plus unique catalogue category; formula version derives only from one unique catalogue row; ambiguous mappings and active overlaps block | Partial — no workbook inspected or migrated |
+
+**AC-68 evidence boundary:** The migration document does not authorize Google workbook access or modification. The original remains untouched; any future candidate creation/migration requires explicit approval and confirmation that free storage/quota is sufficient. No migration script has been written or run.
+
+## WP-01 exit gate status after this work
+
+- WP-01 remains **in progress** and is not approved for closure.
+- The progress assignment planner is source-level and isolated synthetic evidence only.
+- The earlier-schema migration is documented but not executed.
+- Native Google identity/shared-database POC, Apps Script/Sheets integration, permission enforcement, server-side locking and other outstanding WP-01 criteria remain open.
+- No Work Package transition is authorized. WP-02 remains gated; WP-09 remains the final live testing, verification and acceptance package.
