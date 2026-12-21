@@ -136,9 +136,9 @@ This is an isolated POC deployment, not a PPCS production deployment. Do not dep
 
 ## 9. Pass/fail rules
 
-The identity/data-access candidate is **not proven** unless all of the following are evidenced:
+The **full POC runbook** is not complete unless all of the following are evidenced:
 - A and B each have a stable, distinct subject fingerprint across sessions.
-- The runtime identity corresponds to the accessing account under `USER_ACCESSING`, not the script owner.
+- The runtime identity corresponds to the accessing account under USER_ACCESSING, not the script owner.
 - Issuer, expiry, expected audience, email-verified and effective-user consistency checks pass.
 - A and B are allowed by the server-side POC allowlist; C is denied before workbook read/write.
 - A and B can open the dummy workbook and complete the bounded write.
@@ -146,7 +146,9 @@ The identity/data-access candidate is **not proven** unless all of the following
 - Consent revocation fails safely.
 - No billing activation, paid service, paid quota or storage purchase was required.
 
-Any missing, ambiguous or failed condition means **NOT PASSED**. Do not infer success from a working page alone.
+Any missing, ambiguous or failed condition means the **full runbook is NOT PASSED**. Do not infer success from a working page alone.
+
+**WP01-G03 boundary:** the WP-01 feasibility gate is narrower than full authentication/session acceptance. It requires evidence that signed-in Google-account identity can be established under USER_ACCESSING, the POC allowlist can admit/deny accounts, and the selected Anyone-with-the-link Editor workbook can be read/written by an allowed external account at zero additional cost, with the direct-edit risk accurately disclosed. Consent revocation, session expiry/logout and full production permission enforcement are WP-02 responsibilities. The user-run results meet the bounded G03 feasibility scope but do not complete this full runbook.
 
 ## 10. Record and clean up
 
