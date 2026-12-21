@@ -355,3 +355,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | AC-52 | The identity design must identify a supported method to verify Google ID-token signatures and required claims in the chosen runtime, including key rotation, without tokeninfo-as-production-verifier, browser-trusted identity or unapproved paid services | Official documentation confirms Apps Script V8 lacks standard `crypto` / `SubtleCrypto`; no compatible verifier or zero-cost external verifier has been demonstrated | **Not passed — blocking WP-01 security feasibility item** |
 
 **AC-52 boundary:** This is a documented platform limitation and design-gate update, not a successful authentication proof. A maintained pure-JavaScript verifier or a separate zero-cost verification architecture may be researched, but must pass source review and synthetic positive/negative tests before isolated Apps Script runtime testing. No verifier, OAuth client, deployment or Google resource was created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 external verifier candidate research — Cloudflare Workers Free (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D26 | Research a possible external token-verification boundary that retains Apps Script data access and meets zero-cost constraints | Official Cloudflare Workers pricing, limits and Web Crypto documentation; updated identity feasibility assessments | Complete — candidate researched only |
+| AC-53 | A candidate verifier must support Google ID-token signature verification and claim validation while remaining within a strictly free, fail-closed operating limit; Apps Script retains all PPCS authorization/data duties | Cloudflare Workers Free lists $0/month, 100,000 requests/day, 10 ms CPU/request and native Web Crypto. Paid plan starts at $5/month. No deployment or synthetic runtime proof exists. | **Partial / not approved** — technically plausible candidate only; cost-control setup, account authorization, token verification, key rotation, assertion binding, replay/CSRF, CPU benchmark and end-to-end isolation remain untested |
+
+**AC-53 boundary:** No external account or Worker has been created. Free-tier published pricing is not proof of a user's account eligibility or a production capacity guarantee. Any setup requiring billing activation, payment, paid tier, paid add-on or unclear charges must stop. No auto-upgrade. If free limits are reached, authentication must fail closed. This candidate does not close AC-52 or the identity gate. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
