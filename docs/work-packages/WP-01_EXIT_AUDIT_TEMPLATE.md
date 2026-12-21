@@ -110,3 +110,9 @@ AC-24 through AC-26 are not passed. Current research identifies constraints but 
 | AC-27 | Document metadata, versioning, Client visibility, server-side operation checks, Drive privacy and authenticated file delivery are defined and proven feasible without exposing central Sheets/Drive resources | `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`, reconciled schema/data dictionary and isolated synthetic POC evidence for DOC-SEC-01 through DOC-SEC-15 | Pending |
 
 AC-27 remains Pending. The design document alone does not prove Apps Script identity propagation or secure server-mediated file transfer. No live or production test has been performed.
+
+## Additional WP-01 acceptance criterion — user database foundation
+
+| AC-28 | User profile, verified external identity links, account lifecycle history, project membership and scoped role/permission assignments are represented consistently without conflating email, identity, membership and role | Database schema/data dictionary, Administrator permission model, identity POC and non-live authorization evidence | Pending |
+
+AC-28 remains Pending. A documented data model is not proof of secure identity verification, session revocation or server-side authorization.
