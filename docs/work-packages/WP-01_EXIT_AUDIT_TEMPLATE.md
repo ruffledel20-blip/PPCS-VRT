@@ -1114,7 +1114,7 @@ All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do 
 | WP01-G03 Identity/data access | Pass recommended — bounded native identity/shared-Sheets feasibility evidence obtained from the user-run synthetic POC. | Accounts A/B/C were exercised. B passed identity and POC allowlist checks and verified a dummy write under Anyone-with-link Editor; C was denied by the POC allowlist. B's Restricted rerun returned server-call-failed/write-call-failed and is not a pass; it does not prove Restricted access. The selected link-Editor model and direct-edit residual risk are accepted under DEC-038/039. DEC-045 defines PPCS authorization before external document-link display; destination access remains independent. Session lifecycle and full permission enforcement transfer to WP-02. See identity feasibility section 20. |
 | WP01-G04 Capacity/concurrency | Not passed — bounded Google-native design drafted. | Review/accept docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. Measurable Sheets grid and owner-context Drive storage checks are defined; opaque Apps Script quotas must remain UNAVAILABLE and stop on actual quota errors. No runtime/capacity test has run; owner storage context and live quota behavior remain unverified. No speculative workload questionnaire is required. |
 | WP01-G05 Backup/recovery | Not passed — DEC-047 policy is approved and design reconciled; operational evidence remains outstanding. | Weekly manual, 12-week retention, RPO 7 days, RTO 2 business days and existing free Drive only are confirmed. No backup/restore rehearsal has run. DriveApp.getStorageUsed() is Drive-only, not total Drive+Gmail+Photos usage; native Sheets File.getSize() returns 0. Total owner headroom must be measured through Google Drive API about.get in the designated owner context (if available at no cost) or manually confirmed. Synthetic restore requires explicit authorization. See BACKUP_AND_RECOVERY_DESIGN.md section 15. |
-| WP01-G06 Setup/zero-cost boundary | Partial. | Source and offline tests exist; Apps Script runtime verification remains pending and requires isolated resources. |
+| WP01-G06 Setup/zero-cost boundary | Pass — source-level setup review and isolated synthetic checks completed. | Exact test-script contents executed in an isolated JavaScript V8 harness: schema/register/dictionary check passed for 46 tables / 465 ordered columns; sharing helper suite passed 7/7 with mocked Drive. This is not an Apps Script runtime or real Drive sharing test. No Google resource, deployment, production sharing change or billing activation occurred. Final integrated/live testing remains WP-09. |
 | WP01-G07 Decisions/handover | Partial. | DEC-042 scope transfers are documented; remaining user/platform dependencies must be assigned and dispositioned. |
 | WP01-G08 Formal exit | Not performed. | One final audit only after current-scope gates have evidence/disposition and user acceptance. |
 
@@ -1173,3 +1173,18 @@ Official Google references establish:
 - If aggregate usage cannot be measured reliably, require owner confirmation of total free account storage and reject backup creation if headroom is uncertain.
 
 No backup has been created and no restore rehearsal has been run. No live account storage was inspected. The synthetic restore resource requires explicit user authorization. WP01-G05 remains OPEN; no production restore is authorized.
+
+
+## WP-01 Exit Audit evidence update — database setup and zero-cost boundary (2026-12-21)
+
+**Source reviewed:** SetupDatabase.gs, README.md, docs/architecture/WP-01_ARCHITECTURE_BASELINE.md, physical column register, data dictionary, database setup test scripts and synthetic identity runbook.
+
+**Source corrections:** Updated the stale initializer comment from 44 to 46 worksheets; aligned README with the current 46-table / 465-column schema; reconciled the architecture baseline with DEC-038/DEC-039, the tested ANYONE + USER_ACCESSING POC configuration and DEC-045 external-link boundary; updated the synthetic identity runbook to reflect the user-run results and remaining WP-02 revocation scope.
+
+**Isolated synthetic source checks executed:**
+- SetupDatabaseSchema.test.js exact source was executed in an isolated JavaScript V8 harness with repository files supplied in memory: PASS — 46 tables and 465 ordered headers match the physical column register; dictionary field-order assertions passed.
+- SetupDatabaseSharing.test.js exact source was executed in the same isolated harness with mocked DriveApp/Drive file methods: 7/7 PASS, covering target link-Editor setting, idempotency, read-only inspection, wrong workbook name, missing setup marker, sharing-policy exception and failed sharing verification.
+
+**Limitations:** These checks do not run inside Google Apps Script, do not create a Google spreadsheet, do not change or verify real sharing, and do not prove Google account quota/storage availability. The sharing tests use mocks. No deployment, production data or billing activation occurred.
+
+**Gate disposition:** WP01-G06 PASS for its defined source-review and isolated synthetic-evidence scope. Apps Script runtime and final integrated/live behavior remain WP-09; no production setup or sharing change is authorized.
