@@ -390,3 +390,13 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Added WP01-D35 / AC-62 to the WP-01 Exit Audit. This is source consistency evidence only; it does not verify a live workbook or close WP-01.
 - No Google resource, sharing change, deployment, production data access, paid service or billing activation occurred.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 52. WP-01 initial progress calculation source component (2026-12-21)
+
+- Added root `ProgressRules.gs` with pure functions for duration progress, quantity progress, manual percentage validation, manual weighted roll-up, automatic weighting and automatic weighted roll-up.
+- The helpers validate whole working-day inputs, non-negative quantities, matching units, 0–100 percentages, positive weights, child results, comparable quantity units and consistent budget currency. They preserve quantity/time overruns and require explicit automatic weighting basis; equal weighting is never a fallback. Duplicate child IDs are rejected.
+- Added `poc/progress/ProgressRules.test.js` and README. Twenty-eight synthetic cases were executed against the helper in an isolated JavaScript runtime; 28/28 passed. Source and test-harness syntax parsing passed. The Node CLI harness has not yet been run locally; no Apps Script/Sheets integration test occurred.
+- Updated PROGRESS_CALCULATION_FRAMEWORK.md with the source boundary. Unapproved workflow policy (parent override, quantity review, cancellation and EV eligibility) remains a proposal and was not implemented.
+- Added WP01-D36 / AC-63 to the WP-01 Exit Audit. This is pure calculation evidence only and does not close WP-01.
+- No Google resources, sharing changes, deployment, production data access, paid service or billing activation occurred. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
