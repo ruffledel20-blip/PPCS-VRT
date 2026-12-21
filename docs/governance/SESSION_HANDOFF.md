@@ -1102,3 +1102,18 @@ The matrix records cross-table controls for typed references, server-derived pro
 **Next work:** turn the matrix into bounded implementation-ready validator/service specifications, beginning with the shared record-validation contract and foundational organization/portfolio/project/user/membership relationships. Resolve open design questions only where necessary; do not start WP-02 until WP-01 Exit Audit is passed.
 
 **Status and evidence:** WP01-D68 is documentation inventory only. No validators were implemented and no test was executed. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance. No Google resource, Apps Script runtime, deployment, production data or paid service was used.
+
+
+## 24. WP-01 generic record-shape validation foundation — 2026-12-21
+
+Repository-wide recheck at session start confirmed `development` head `26d7513ece4e8b774ddbe0328dcbed62f0dbe671`, matching recursive tree of 88 entries, not truncated; branches `development` and inactive `main`; no open pull requests. GitHub reports `main` as default branch, but programme work remains exclusively on `development` as instructed.
+
+Searched repository-wide for an existing generic record validator; none was found. Added `RecordValidationRules.gs`, `poc/record-validation/RecordValidationRules.test.js`, its README and `docs/database/RECORD_VALIDATION_CONTRACT.md`. The helper validates record shape/basic scalar types against an explicit server-owned field specification and rejects unknown fields. It does not normalize or coerce values.
+
+Executed the exact committed helper and test harness in an isolated JavaScript V8 runtime with minimal Node built-in shims: **39/39 synthetic cases passed**. A separate 12-case spot check also passed after correcting date/timestamp edge handling. This is source-level synthetic evidence only, not Node CLI or Apps Script execution, Sheets adapter, concurrency or live integration evidence.
+
+Recorded as WP01-D69 in the matrix, Work Package register and WP-01 Exit Audit template. The contract clearly excludes foreign keys, scope, uniqueness, effective dates, workflow, authorization, locks, persistence, audit and Google service integration. No table is considered fully validated by the generic helper.
+
+**Next work:** define explicit server-owned operation-specific field specifications for Portfolios and Projects, using only approved dictionary rules; add a separate trusted-row foreign-key/scope validator after confirming the repository has no equivalent. Then add synthetic cases and update tracking documents. Do not silently choose unspecified maximum lengths, precision, enums or status transitions.
+
+**Status/cost:** WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance. No Google resource, Apps Script execution, deployment, production data or paid service was used.
