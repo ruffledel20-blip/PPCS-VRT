@@ -33,6 +33,7 @@ function _ppcsProgressServiceDefaultPorts_() {
       readAssignments: unavailable,
       readCatalogue: unavailable,
       readAuditEvents: unavailable,
+      readAuditEventsForKey: unavailable,
       appendAssignment: unavailable,
       updateAssignment: unavailable,
       appendAuditEvent: unavailable
@@ -51,6 +52,7 @@ function _ppcsProgressServiceValidatePorts_(ports) {
     [ports && ports.repository, 'readAssignments'],
     [ports && ports.repository, 'readCatalogue'],
     [ports && ports.repository, 'readAuditEvents'],
+    [ports && ports.repository, 'readAuditEventsForKey'],
     [ports && ports.repository, 'appendAssignment'],
     [ports && ports.repository, 'updateAssignment'],
     [ports && ports.repository, 'appendAuditEvent'],
@@ -122,6 +124,53 @@ function _ppcsProgressServiceAssignmentMatches_(actual, expected) {
     if (actualValue !== expectedValue) return false;
   }
   return true;
+}
+
+
+function _ppcsProgressServiceParseAuditDetails_(event) {
+  try {
+    return typeof event.Safe_Details === 'string'
+      ? JSON.parse(event.Safe_Details) : (event.Safe_Details || {});
+  } catch (ignore) { return null; }
+}
+
+function _ppcsProgressServiceFindUnresolvedKeyTransaction_(events, key) {
+  if (!Array.isArray(events)) return { error: 'The key-scoped audit query returned invalid data.' };
+  var preparedByCorrelation = Object.create(null);
+  events.forEach(function(event) {
+    if (!event || !event.Correlation_ID) return;
+    if (event.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED' && event.Result === 'Success') {
+      var details = _ppcsProgressServiceParseAuditDetails_(event);
+      var tx = details && details.Transaction;
+      var row = tx && tx.New_Assignment;
+      if (row && _ppcsProgressServiceSameKey_(row, key)) {
+        preparedByCorrelation[event.Correlation_ID] = { event: event, transaction: tx };
+      }
+    }
+  });
+  var correlations = Object.keys(preparedByCorrelation);
+  for (var i = 0; i < correlations.length; i++) {
+    var correlationId = correlations[i];
+    var related = events.filter(function(event) { return event && event.Correlation_ID === correlationId; });
+    var hasCommit = related.some(function(event) {
+      return event.Event_Type === 'PROGRESS_CONFIG_WRITE_COMMITTED' && event.Result === 'Success';
+    });
+    var hasFailure = related.some(function(event) {
+      return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' && event.Result === 'Failed';
+    });
+    var hasRecoveryFlag = related.some(function(event) {
+      return event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED';
+    });
+    if (!hasCommit && !hasFailure) {
+      return {
+        correlationId: correlationId,
+        transaction: preparedByCorrelation[correlationId].transaction,
+        auditEvents: related,
+        recoveryRequired: hasRecoveryFlag
+      };
+    }
+  }
+  return null;
 }
 
 function _ppcsProgressServiceSameKey_(a, b) {
@@ -266,6 +315,32 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
         return _ppcsProgressServiceResult_('ALREADY_FAILED', 'The matching request was previously recorded as failed. Use a new request ID for a new intentional attempt.');
       }
       return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request ID has audit history that cannot be safely classified.');
+    }
+
+
+    var keyAudit = ports.repository.readAuditEventsForKey(
+      normalized.Project_ID, normalized.Target_Type, normalized.Target_ID,
+      normalized.Assignment_Scope
+    );
+    var unresolved = _ppcsProgressServiceFindUnresolvedKeyTransaction_(keyAudit, {
+      Project_ID: normalized.Project_ID,
+      Target_Type: normalized.Target_Type,
+      Target_ID: normalized.Target_ID,
+      Assignment_Scope: normalized.Assignment_Scope
+    });
+    if (unresolved && unresolved.error) {
+      return _ppcsProgressServiceResult_('MANUAL_REVIEW', unresolved.error);
+    }
+    if (unresolved) {
+      var rowsForRecovery = ports.repository.readAssignments(normalized.Project_ID);
+      var recoveryPlan = planPpcsProgressConfigurationRecovery({
+        transaction: unresolved.transaction,
+        currentAssignments: rowsForRecovery,
+        auditEvents: unresolved.auditEvents
+      });
+      return _ppcsProgressServiceResult_('RECOVERY_REQUIRED',
+        'An earlier write for this exact configuration key is unresolved. No new version was started.',
+        { recovery: recoveryPlan, Correlation_ID: unresolved.correlationId });
     }
 
     var existing = ports.repository.readAssignments(normalized.Project_ID);
