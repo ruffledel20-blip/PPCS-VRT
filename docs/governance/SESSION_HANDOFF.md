@@ -341,3 +341,16 @@ No application source files have been generated yet. Begin source-code work when
 - Updated `PHYSICAL_DATABASE_SPECIFICATION.md` to use the column register for ordered headers and field types. Added WP01-D14 and AC-41 to the exit audit template and updated the reconciliation/work-package registers.
 - These documents are still draft v0.1; no spreadsheet workbook, schema migration or application code exists. No type/size test, capacity test, security POC or live test has been run.
 - Remaining WP-01 work: validate safe text lengths and numeric precision, serialized snapshot size, all polymorphic field types, uniqueness/relationship/retention rules, idempotency key scope, permission/method effective periods, dependency duplicates, and Google platform identity/security/document/capacity/recovery feasibility.
+
+
+## 29. WP-01 relationship integrity reconciliation (2026-12-21)
+
+- Reverified the development branch at 4283dcd024d85e5cddfc57eb8110e8ad747b3048 before work; comparison against that checkpoint was identical. Branch list remains development and inactive main only.
+- Branch-wide review found that the relationship reconciliation register still had stale Section 2/Section 5 wording that treated DEC-027, DEC-028 and DEC-029 as unresolved, despite later sections recording the decisions as confirmed. Corrected the status and remaining-exit-blocker list.
+- Reviewed the cross-table relationship rules against the schema, detailed data dictionary and physical sheet mapping. Recorded a current relationship-integrity review in Section 10 of docs/database/WP-01_DATABASE_ARCHITECTURE_RECONCILIATION.md.
+- Corrected a literal escaped line break in the cross-table integrity table in DATA_DICTIONARY.md so the audit/history row is a valid Markdown table row.
+- Identified and documented a genuine unresolved key rule: Project_Code is required, but its uniqueness scope is not explicitly approved. The physical specification no longer assumes organization-wide uniqueness. Also left sibling Sequence_No uniqueness, effective-period collision/precedence, dependency duplicate/reverse-edge policy, exact operation idempotency composite and retention periods unresolved rather than inventing rules.
+- Updated PHYSICAL_DATABASE_SPECIFICATION.md, the WP-01 exit audit (WP01-D15 / AC-42), and the WP register.
+- Evidence boundary: documentation-only review. No app source, workbook, schema migration, test, Apps Script project, OAuth client, Drive folder, deployment, production data access or sharing-setting change. No paid service or billing activation used.
+- WP-01 remains in progress; WP-02 has not started; WP-09 remains final integrated/live testing and acceptance. Identity, CSRF/session, authorization, private Drive delivery, capacity/concurrency and operation-recovery evidence remain pending.
+- Next: continue bounded field/constraint reconciliation and close only the business rules that can be grounded in confirmed decisions; ask the user only where a business choice is essential. Keep source-code preparation moving on non-security-dependent pieces without assuming an unproven identity or document-delivery model.
