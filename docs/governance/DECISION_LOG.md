@@ -350,7 +350,7 @@ Consequences and boundaries:
 - The decision does not authorize anonymous Web App access, any production sharing-setting change, deployment, production data access, or billing activation. The Web App's access setting remains a separate configuration item.
 - Firebase Authentication remains unapproved. Cloudflare and other external identity verifiers remain excluded. Zero-additional-cost policy remains binding.
 
-Required evidence: update the synthetic POC to test the dummy workbook with Anyone with the link — Editor; test from two distinct external Google accounts that have only the Web App URL and do not receive the spreadsheet URL; test that a user without the workbook link permission is denied; verify the effective-user identity and bounded read/write; and document the direct-edit consequence. Do not change the real PPCS spreadsheet's sharing setting as part of this work.
+Required evidence: update the synthetic POC to test the dummy workbook with Anyone with the link — Editor; test from two distinct external Google accounts that have only the Web App URL and verify effective-user identity plus bounded read/write; test a control account denied by the POC's server-side application allowlist (not by the general link-sharing permission); and document direct-link access behavior, including any resource-key requirement. Do not change the real PPCS spreadsheet's sharing setting as part of this work.
 
 This clarification supersedes the earlier DEC-036 wording that anyone-with-link access was not approved. It records the user's intended access model, not evidence that it works in Apps Script. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
