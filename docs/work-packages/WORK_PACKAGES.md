@@ -132,3 +132,12 @@ Reviewed the repository-only probe and corrected the diagnostic wording: the eve
 ## WP-01 database and architecture reconciliation (2026-12-21)
 
 Added `docs/database/WP-01_DATABASE_ARCHITECTURE_RECONCILIATION.md` after comparing the schema, core data dictionary, project-controls dictionary, progress framework and calendar/scheduling design. Corrected the fixed-five-role wording and field restriction so the Roles table supports reusable built-in and Administrator-managed custom role templates; user-level feature/action permissions remain independently configurable. Logged unresolved portfolio assignment cardinality, calendar effective-period representation and baseline approver/separation-of-duties decisions. The reconciliation is document-level only; no application schema migration or tests occurred. WP-01 remains in progress.
+
+## WP-01 user decision closure — portfolio, calendar periods and baseline approval (2026-12-21)
+
+The user confirmed three previously open design decisions:
+- DEC-027: every Project belongs to exactly one Portfolio; `Projects.Portfolio_ID` is mandatory.
+- DEC-028: calendar versions have explicit inclusive effective periods aligned with the Project Schedule. Only the current open-ended version may omit `Effective_To`; periods must not overlap; schedule calculations/baselines retain exact version identity.
+- DEC-029: independent second-person baseline approval is not mandatory. The submitter may approve if explicitly authorized for the project-scoped Approve Baseline action; submitter/approver and timestamps remain audited.
+
+DBR-02, DBR-04 and DBR-05 are resolved at design-decision level. This is not a WP-01 exit: physical table/column specification and security, document delivery, capacity/concurrency and operation-recovery feasibility remain pending. No application code, Google resource, deployment or live test was created or run.
