@@ -43,7 +43,7 @@
 - Project lifecycle, portfolio closure/reassignment safeguards and archive/restore rules.
 - Expected user, project, WBS, history, transaction and document volumes for capacity sizing.
 - Backup/recovery objectives and entity-specific retention/permanent-destruction policy.
-- Review/acceptance of proposed WBS sibling Sequence_No uniqueness and dependency duplicate-edge semantics.
+- Implement and synthetically verify the confirmed DEC-031 WBS sibling Sequence_No rule and DEC-032 dependency duplicate/cycle rules; business decisions are closed.
 - Remaining field length/precision, snapshot-size, polymorphic-reference and implementation-level validation details.
 
 Decisions marked Proposed must not be treated as approved implementation requirements until validated and accepted. Decisions confirmed by DEC-027, DEC-028, DEC-029 and DEC-030 are closed at business-rule level and must not reappear as open decisions.
@@ -213,8 +213,8 @@ The current data-dictionary/physical-specification review now defines the follow
 - Effective dates are inclusive; a blank Effective_To means no scheduled end. For User_Roles, overlapping active periods are prohibited only for the same user + role template + exact scope. Different role templates may overlap and their applicable Allows combine, subject to the existing scope-specific direct Deny and mandatory security precedence.
 - User_Permission_Overrides may not have overlapping active periods for the same user + permission + exact scope, regardless of Allow/Deny. Different scopes may overlap and the most-specific applicable scope governs.
 - Progress_Method_Assignments may not overlap for the same target. A project default and a more-specific work-item assignment are distinct targets; the more-specific applicable assignment wins.
-- Proposed WBS sibling ordering uses unique Sequence_No values among children of the same immediate parent. This remains subject to user acceptance.
-- Proposed duplicate dependency key is Project_ID + directed predecessor type/ID + directed successor type/ID + Relationship_Type; Lag_Days is not part of the duplicate key. Change lag through a controlled update. Reverse direction is distinct but all cycle-producing edges are rejected. This remains subject to user acceptance.
+- WBS sibling ordering is confirmed by DEC-031; implementation and synthetic verification remain pending.
+- Dependency duplicate semantics are confirmed by DEC-032: within one project, the directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days. Change lag by updating the existing dependency. Reverse direction is distinct, but any edge that creates a cycle is rejected.
 - Operation idempotency uses Actor_User_ID + Operation_Type + Idempotency_Key, with a server-computed 64-character SHA-256 Intent_Fingerprint of canonical allowlisted intent. Reusing the same key with a different fingerprint is rejected. Secrets, tokens and sensitive document contents are excluded.
 
 These are design proposals, not proof of implementation or testing. Entity retention periods remain unapproved and no automatic permanent deletion is allowed.
@@ -230,3 +230,12 @@ These are design proposals, not proof of implementation or testing. Entity reten
 - Sub-Tasks within the same Task: unique by (`Task_ID`, `Sequence_No`).
 
 The value remains a non-negative integer. The same sequence number may be reused under a different parent. Reject a duplicate within the same parent on create or update. Reordering is a controlled, server-side operation; it must preserve record IDs, validate uniqueness and retain the audit trail. Approved baseline snapshots are not rewritten by live WBS reordering. This is a design rule; application enforcement and verification remain pending.
+
+
+## DEC-032 — Dependency duplicate and cycle rules (2026-12-21)
+
+**Status: Confirmed by user.** Within the same project, a dependency is a duplicate when it has the same directed predecessor type/ID, directed successor type/ID and Relationship_Type, regardless of Lag_Days. Lag_Days is not part of the uniqueness key. A lag change must update the existing dependency through an authorized, validated and audited operation; creating a second row with a different lag is rejected.
+
+The reverse direction is a distinct directed dependency, not a duplicate of the forward direction. However, every proposed edge must pass cycle detection; reject any dependency that would create a scheduling cycle. Existing same-project, eligible-endpoint, self-link and ancestor/descendant checks continue to apply. The application must enforce these rules server-side because Google Sheets has no native relational unique or cycle constraints.
+
+Business rule confirmed; application enforcement, concurrency handling and synthetic duplicate/update/reverse-edge/cycle verification remain pending. This decision does not constitute test evidence or close WP-01.
