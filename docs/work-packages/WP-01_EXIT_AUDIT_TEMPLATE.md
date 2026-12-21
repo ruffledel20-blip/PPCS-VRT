@@ -877,3 +877,11 @@ AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet 
 **Unresolved matters:** Low/expected/peak workload; expected/peak simultaneous users; p50/p95 and error/lock-wait thresholds; backup retention; Recovery Point Objective; Recovery Time Objective; minimum storage headroom; direct-editor interference risk; actual Google runtime/adapter evidence.
 
 **Audit conclusion:** This review does not pass the capacity, concurrency or recovery exit gates. It does not constitute the formal WP-01 exit audit or user acceptance. WP-01 remains OPEN; WP-02 is not authorized to start; WP-09 remains final integrated/live validation and acceptance. No Google resource, backup, restore, deployment, sharing change, production data or paid service was used.
+
+## WP-01 Exit Audit — canonical capacity inventory reconciliation (2026-12-21)
+
+**Evidence reviewed:** PHYSICAL_COLUMN_REGISTER.md, SetupDatabase.gs PPCS_TABLE_HEADERS and the table inventory in WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md.
+
+**Result:** Source comparison confirms 44 canonical table names in both the physical column register and initializer, with no missing or extra keys; the initializer headers total 446 columns; all 44 table names are represented in the capacity-plan inventory. WP01-D63 records this source-level completion.
+
+**Limitation:** This is not a live workbook cell count. The actual allocated grid size, row assumptions, retention growth, storage use and workload remain unmeasured. No spreadsheet was created or accessed. AC-32 remains Pending and this result does not close WP-01.
