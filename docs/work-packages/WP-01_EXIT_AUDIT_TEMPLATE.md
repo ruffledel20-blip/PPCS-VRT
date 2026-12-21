@@ -175,3 +175,16 @@ AC-34 remains Pending. The user preference for a Web App link accessible to anyo
 | AC-35 | The selected Apps Script Web App access level (logged-in Google users versus anonymous visitors) and execution identity (deployer versus accessing user) are explicitly chosen, documented and proven compatible with verified PPCS identity, server-side authorization and private central data access without additional cost | DEC-026; identity/platform feasibility assessment; isolated synthetic deployment evidence; explicit user selection | Pending |
 
 AC-35 remains Pending. Google documents `ANYONE` as any logged-in Google user and `ANYONE_ANONYMOUS` as any visitor including signed-out users. These settings only control entry to the Web App; neither grants PPCS data permissions. Execution as deployer versus accessing user is a separate setting with different data-access consequences. No deployment or setting change has been made.
+
+
+## Additional WP-01 deliverable — repository-only synthetic security probe
+
+| ID | Deliverable | Evidence | Status |
+|---|---|---|---|
+| WP01-D11 | Non-production Apps Script request-surface probe scaffold and safe preparation instructions | `poc/security-identity/README.md`, `Code.gs`, `Index.html` | Prepared; not deployed or executed |
+
+## Additional WP-01 acceptance criterion — probe safety and evidence boundary
+
+| AC-36 | The security probe is isolated from production, exposes no protected data or credentials, does not claim to authenticate or authorize users, and has documented execution/cost gates; any subsequent identity/CSRF/session test must be supported by actual isolated evidence | Repository code review; probe README; later isolated test evidence for any claimed capability | Pending |
+
+**AC-36 status note:** The repository-only scaffold has been added and reviewed at source level. It is intentionally limited to static-shell/server-call and request-shape diagnostics. It does not inspect incoming cookie headers, verify GIS CSRF, validate ID-token signatures, create sessions, enforce permissions or deliver files. It has not been deployed or run. AC-36 remains Pending until the safety review and any required isolated evidence are formally assessed. AC-24, AC-25, AC-27, AC-28, AC-34 and AC-35 remain Pending; this scaffold does not close those gates.
