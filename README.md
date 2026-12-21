@@ -112,3 +112,8 @@ The repository now contains pure progress calculation/configuration helpers and 
 - Synthetic harnesses are under `poc/progress` and `poc/progress-configuration`. The service's 17 synthetic cases passed in an isolated JavaScript runtime; Node CLI and Apps Script/Sheets integration remain untested.
 
 The service is not ready for real data or protected writes. Native external-user identity/data-access feasibility and actual authorization, lock and repository adapters remain unresolved. No Google resource or deployment has been created.
+
+
+## Generic record validation foundation
+
+`RecordValidationRules.gs` provides a pure reusable record-shape/type validator for future server-side table services. Its server-owned field specifications can define required/optional fields, scalar types, numeric/text bounds, enum values and date/timestamp formats. It rejects unknown fields and does not coerce or normalize values. It is not a complete database integrity service: foreign keys, authorization, composite uniqueness, workflow, locking, persistence and audit remain separate work. See `docs/database/RECORD_VALIDATION_CONTRACT.md`. Its 39 synthetic cases passed in an isolated JavaScript V8 run; Apps Script/Sheets integration remains untested.
