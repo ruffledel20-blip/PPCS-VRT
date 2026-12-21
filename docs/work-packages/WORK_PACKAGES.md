@@ -141,3 +141,10 @@ The user confirmed three previously open design decisions:
 - DEC-029: independent second-person baseline approval is not mandatory. The submitter may approve if explicitly authorized for the project-scoped Approve Baseline action; submitter/approver and timestamps remain audited.
 
 DBR-02, DBR-04 and DBR-05 are resolved at design-decision level. This is not a WP-01 exit: physical table/column specification and security, document delivery, capacity/concurrency and operation-recovery feasibility remain pending. No application code, Google resource, deployment or live test was created or run.
+
+
+## WP-01 physical database specification — first mapping draft (2026-12-21)
+
+Created `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md` with an initial 44-table/sheet registry derived from the core and project-controls dictionaries. It defines sheet/header conventions, primary-key mapping, known unique constraints, lookup/query paths, relationship and archive rules, and explicit unresolved constraints. Google Sheets is correctly treated as a flat worksheet store: it does not provide native foreign keys, relational indexes or multi-sheet transactions.
+
+The physical mapping is draft v0.1 only. It does not create a workbook or authorize implementation. Field-level type/validation reconciliation, idempotency scope, effective-period overlap rules, WBS sequence/dependency uniqueness, retention, security feasibility and synthetic capacity/recovery evidence remain pending. WP-01 stays in progress.
