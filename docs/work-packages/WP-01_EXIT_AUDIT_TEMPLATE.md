@@ -583,3 +583,12 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - The 17 tests use only an in-memory repository and fake lock. They are isolated JavaScript execution evidence, not Node CLI or Apps Script evidence.
 
 **WP-01 exit gate status:** WP-01 remains **open** and is not approved for closure. Native external Google identity and shared-database feasibility, actual authorization catalogue integration, Apps Script/Sheets adapters, migration, concurrency, quota/capacity and other outstanding criteria remain unresolved. WP-02 remains gated. WP-09 remains final integrated/live testing and acceptance. No Work Package transition is authorized.
+
+
+## WP-01 audit/schema correction — Security_Audit Result enum (2026-12-21)
+
+- Branch-wide source review identified a mismatch in `ProgressConfigurationService.gs`: recovery-required audit events used `Result=ManualReview`, but the physical `Security_Audit.Result` field allows only `Success`, `Denied` and `Failed`.
+- Corrected `PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED` to use `Result=Failed`; its `Event_Type` continues to distinguish the recovery-required state, so it remains non-terminal for transaction recovery classification.
+- Hardened the common audit-event builder to reject any Result value outside the physical enum before returning an event for persistence.
+- Added a regression case for the recovery-required event and a test that invalid `ManualReview` values are rejected. The synthetic test suite now contains 18 cases.
+- This is source-level correction only. No Node CLI, Apps Script, Sheets or live tests are claimed. WP-01 remains open; WP-02 gated; WP-09 reserved for final live testing and acceptance. No Google resources, production data, sharing changes, deployments or paid services were used.
