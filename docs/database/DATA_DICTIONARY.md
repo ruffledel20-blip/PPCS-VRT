@@ -129,7 +129,7 @@ A unique active membership rule must prevent duplicate active membership rows fo
 | Field | Type | Required | Rule |
 |---|---|---:|---|
 | Project_ID | Text ID | Yes | Unique |
-| Portfolio_ID | Text ID | Design decision | Must reference a portfolio if portfolio membership is mandatory |
+| Portfolio_ID | Text ID | Yes | Mandatory; must reference exactly one existing Portfolio in the same organization. A project cannot be unassigned or assigned to multiple portfolios. |
 | Project_Code | Text | Yes | Unique business-facing code |
 | Project_Name | Text | Yes | Non-empty |
 | Client_Reference | Text | No | Non-sensitive client reference |
@@ -153,7 +153,7 @@ A unique active membership rule must prevent duplicate active membership rows fo
 | Effective_From | Date | Yes | Date the version becomes effective |
 | Calendar_Status | Enum | Yes | Draft, Active, Superseded |
 
-An activated or baseline-referenced version is immutable. Changes create a new version. Only one active version per project may govern new planning at a time.
+An activated or baseline-referenced version is immutable. Changes create a new version. Only one active version per project may govern new planning at a time. Effective periods must not overlap; schedule calculations and baselines retain the exact version ID used, and its period must cover the schedule dates it governs.
 ### Project_Holidays
 
 | Field | Type | Required | Rule |
@@ -733,3 +733,10 @@ These rules are design constraints, not evidence that Google Sheets can safely e
 9. The journal does not make multiple Sheets writes atomic. It makes partial execution detectable and supports recovery; this distinction must remain visible to users and operators.
 10. Do not store full request bodies, credentials, identity tokens, access tokens, passwords or document contents in the journal.
 
+
+
+### Confirmed relationship and approval decisions (DEC-027 to DEC-029)
+
+- `Projects.Portfolio_ID` is mandatory and references exactly one Portfolio in the same organization. No null or multi-portfolio assignment is permitted in the initial design.
+- Calendar versions store inclusive `Effective_From` and `Effective_To`. `Effective_To` may be blank only for the current open-ended version. Effective periods for one project must not overlap; each schedule/baseline retains the exact calendar version used.
+- Baseline approval does not require a different person from the submitter. `Baseline_Approvals` must retain each event's actor; the submitter may also approve only when the same user has explicit project-scoped Approve Baseline permission and the baseline is in Submitted state. Role title alone does not grant this action.
