@@ -218,3 +218,15 @@ The current data-dictionary/physical-specification review now defines the follow
 - Operation idempotency uses Actor_User_ID + Operation_Type + Idempotency_Key, with a server-computed 64-character SHA-256 Intent_Fingerprint of canonical allowlisted intent. Reusing the same key with a different fingerprint is rejected. Secrets, tokens and sensitive document contents are excluded.
 
 These are design proposals, not proof of implementation or testing. Entity retention periods remain unapproved and no automatic permanent deletion is allowed.
+
+
+## DEC-031 — WBS sequence numbers are unique among siblings (2026-12-21)
+
+**Status: Confirmed by user.** At each level of the target hierarchy, `Sequence_No` must be unique among records that share the same immediate parent:
+
+- Modules within the same Project: unique by (`Project_ID`, `Sequence_No`).
+- Activities within the same Module: unique by (`Module_ID`, `Sequence_No`).
+- Tasks within the same Activity: unique by (`Activity_ID`, `Sequence_No`).
+- Sub-Tasks within the same Task: unique by (`Task_ID`, `Sequence_No`).
+
+The value remains a non-negative integer. The same sequence number may be reused under a different parent. Reject a duplicate within the same parent on create or update. Reordering is a controlled, server-side operation; it must preserve record IDs, validate uniqueness and retain the audit trail. Approved baseline snapshots are not rewritten by live WBS reordering. This is a design rule; application enforcement and verification remain pending.
