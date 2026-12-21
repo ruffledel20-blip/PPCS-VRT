@@ -172,7 +172,7 @@ The approved maxima (1,000 documents, 15 retained versions/document, 15 MB maxim
 
 A standard personal Google Account provides up to 15 GB shared among Drive, Gmail and Google Photos. The PPCS-available amount is unknown and not reserved for PPCS. At 15,000 version files, an average near 1 MB/version consumes the entire nominal allowance before existing account use, backups or headroom. These are stress calculations, not an expected-size forecast.
 
-Cloudflare R2's free Standard allowance is 10 GB-month and 1 million Class A / 10 million Class B operations; excess use is billed. It cannot support the 225 GB maximum within its free allowance and is not authorized unless a hard no-billing safeguard is demonstrated. Do not enable R2 or any pay-as-you-go resource under this programme.
+The earlier Cloudflare R2 comparison is historical research only and is withdrawn under DEC-052. No external storage provider may be used or further evaluated. If existing Google Drive capacity is insufficient, stop the affected operation and notify the Administrator; do not migrate files or activate billing.
 
 WP-01 must resolve average/upper-percentile attachment size, normal retained versions, full-file-per-revision requirement and actual Drive headroom before declaring document storage feasible. Preserve approved limits until the user decides otherwise.
 
