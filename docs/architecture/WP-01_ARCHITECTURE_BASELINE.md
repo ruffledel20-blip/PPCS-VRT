@@ -190,3 +190,8 @@ The logical user data model separates the PPCS profile (Users), verified externa
 ## 20. Canonical database schema reconciliation (proposed)
 
 The database inventory and supporting dictionaries are being reconciled before implementation. Canonical document storage uses Project_Documents, Document_Versions and Document_Access_Events; the older compact Project_Documents definition is superseded. Canonical progress inputs/results use Progress_Observations and Progress_Calculation_History; the compact Progress_History table is superseded. Project_Calendars is versioned and includes time zone/effective/status fields. Dependencies use non-negative whole working-day Lag_Days. User roles, feature/action catalogues, permission catalogues and user-level overrides are explicit logical entities. See DATABASE_SCHEMA.md and DATA_DICTIONARY.md. AC-30 remains Pending until the full field-level reconciliation is reviewed.
+
+
+## 21. Project-controls schema alignment (proposed)
+
+The canonical schema inventory now aligns its key fields for Risks, Issues, Deliverables, Deliverable_Reviews, Change_Requests, Budgets, Cost_Transactions and Project_Reports with the project-controls data dictionary. Milestones and Backup_Events have explicit field-level dictionary definitions. These are logical design specifications only. Baseline approval authority remains an open governance decision; no role is granted approval authority solely by role name or Administrator status.
