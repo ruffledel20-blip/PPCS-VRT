@@ -972,7 +972,7 @@ Acceptance status: source inventory only. These gaps remain WP-01 design/impleme
 
 **Result:** Portfolio candidate checks now combine documented field rules, active owner reference and server-resolved create/update ID integrity. Project candidate checks combine all documented field rules/date order, Portfolio existence, portfolio-scoped Project_Code uniqueness, Project_ID create/update semantics and active Project Manager user/membership. Existing Project rows with malformed Portfolio_ID/Project_Code or duplicate same-Portfolio Project_Code fail closed; cross-Portfolio code reuse remains allowed.
 
-**Synthetic results:** 19/19 reference cases, 23/23 composed candidate cases and 27/27 strengthened ProjectRules cases passed. With generic field-shape and Portfolio/Project field-rule harnesses, current pure validation evidence totals 126/126 isolated V8 cases.
+**Synthetic results:** 19/19 reference cases, 23/23 composed candidate cases and 28/28 strengthened ProjectRules cases passed. With generic field-shape and Portfolio/Project field-rule harnesses, current pure validation evidence totals 127/127 isolated V8 cases.
 
 **Limitations:** these are pure candidate validators over caller-supplied arrays. The server service must load/re-read authoritative rows under lock. Project Manager membership does not confer action permission; authorization, organization context, persistence, audit and Google Sheets integration remain outstanding. No Apps Script or live database test was performed.
 
