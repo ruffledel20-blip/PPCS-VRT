@@ -298,6 +298,18 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
       if (correlated.some(function(event) { return event.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; })) {
         return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'This request is already marked for manual recovery.');
       }
+      // A PREPARED append can persist and still report an error. In that
+      // specific pre-write path, the catch handler records FAILED because no
+      // assignment mutation has started. Classify that terminal event before
+      // looking for PREPARED; otherwise a safe failed request is misreported
+      // as an unresolved transaction.
+      if (correlated.some(function(event) {
+        return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED' &&
+          event.Result === 'Failed' &&
+          event.Resource_Type === 'Progress_Method_Assignment';
+      })) {
+        return _ppcsProgressServiceResult_('ALREADY_FAILED', 'The matching request was previously recorded as failed. Use a new request ID for a new intentional attempt.');
+      }
       var preparedEvent = correlated.find(function(event) {
         return event.Event_Type === 'PROGRESS_CONFIG_WRITE_PREPARED' && event.Result === 'Success';
       });
@@ -314,9 +326,6 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
         return _ppcsProgressServiceResult_('RECOVERY_REQUIRED',
           'An earlier attempt stopped partway through. It has not been repeated automatically; inspect the recovery classification before any repair.',
           { recovery: recovery });
-      }
-      if (correlated.some(function(event) { return event.Event_Type === 'PROGRESS_CONFIG_WRITE_FAILED'; })) {
-        return _ppcsProgressServiceResult_('ALREADY_FAILED', 'The matching request was previously recorded as failed. Use a new request ID for a new intentional attempt.');
       }
       return _ppcsProgressServiceResult_('MANUAL_REVIEW', 'The request ID has audit history that cannot be safely classified.');
     }
