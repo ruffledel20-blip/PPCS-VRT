@@ -1717,3 +1717,12 @@ WP-01 Exit Audit has been accepted and WP-01 is closed. WP-02 is now IN PROGRESS
 - Created `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md` and updated the WP Register to show WP-02 in progress.
 - No application source code or database schema changed. No tests were run. No Google resource, account, workbook, Drive folder, deployment, backup, restore, production data or billing was accessed/changed. No cost incurred.
 - Continue with schema design and security method evaluation. Do not create test resources or perform live Google testing without the applicable explicit authorization. WP-09 remains final integrated/live verification and acceptance.
+
+
+## 73. WP-02 follow-up research handoff (2026-12-22)
+
+Continue with section 13 of `docs/security/WP-02_SECURITY_IMPLEMENTATION_PLAN.md`:
+- Evaluate a pinned vendored `@noble/hashes` PBKDF2-HMAC-SHA256 implementation at 600,000 iterations. Treat it as a candidate only; independent Cure53 audit evidence is for v1.0.0, not the current 2.5.x release. Verify Apps Script V8 compatibility, published vectors and execution time before adoption.
+- Evaluate Google Identity Services authorization-code flow with backend code exchange directly to Google over HTTPS, then state/nonce/claim validation and stable `sub` mapping. Apps Script callback/redirect and CSRF handling remain unverified. Google says direct server-to-server ID-token responses using the client secret can be trusted as Google-issued; tokeninfo is debugging-only.
+- Do not adopt `jsrsasign` because it is end-of-support. Do not create/alter OAuth credentials or Google Cloud resources without separate explicit authorization and no-cost confirmation.
+- No dependency has been installed and no Google resource or live test has been used. No production changes.
