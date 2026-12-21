@@ -376,3 +376,25 @@ The minimum source migration, if later approved, is:
 **Service compatibility finding:** The existing service catch path appends PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED with Result=Failed and Safe_Details.Stage=RECOVERY_REQUIRED after a post-PREPARED failure. The candidate batch classifier originally rejected every recovery marker, which would prevent it from recognizing an actually committed batch after a lost/ambiguous response. The classifier has now been adjusted to accept at most one recovery marker only when its actor, resource, correlation ID and transaction snapshot match. A valid marker does not convert a partial state into success; the full final assignment/audit state is still required. Failed events, duplicate markers or mismatched markers remain MANUAL_REVIEW.
 
 This is a source-only compatibility correction. The revised 24-case classifier harness has not yet been executed after the change. No real repository adapter, Google API call, workbook, OAuth, deployment or sharing change is authorized or implemented. The native identity/data-access blocker remains unresolved.
+
+
+
+## 21. Candidate atomic-commit orchestration and fake-repository evidence
+
+Added ProgressConfigurationBatchCommitService.gs as a candidate finalization layer for an already-prepared transaction. It is adapter-driven and does not call Google APIs or Apps Script services. It is not wired into the existing ProgressConfigurationService.gs.
+
+The candidate finalizer requires a previously persisted and matching PREPARED event, trusted actor/correlation/transaction details, exact sheet IDs and (when replacing) a trusted prior-row mapping. It creates the COMMITTED audit record, invokes the pure one-batch planner, submits exactly one repository batch operation, and requires complete authoritative read-back through the batch outcome classifier before returning COMMITTED. It never retries. If the batch response is lost but read-back proves the full batch, it recognizes COMMITTED. If no write is visible, it records a recovery marker where possible and returns INCOMPLETE without replay. Incomplete reads return INCOMPLETE; conflicting or partial evidence returns MANUAL_REVIEW.
+
+Added poc/progress-configuration/ProgressConfigurationBatchCommitService.test.js with an in-memory fake repository. The fake applies batch subrequests to cloned state and publishes them together, modelling atomic all-or-none behavior; it is not the Google Sheets API. Eight scenarios passed in the isolated JavaScript execution environment:
+- replacement: one batch closes the prior period, appends the Active assignment and COMMITTED audit;
+- lost response after apply: authoritative read-back confirms COMMITTED without replay;
+- rejection before apply: no assignment mutation, recovery marker and no replay;
+- first assignment: one batch with two append operations;
+- tampered PREPARED actor: rejected before write;
+- incomplete read-back: no success claim and no replay;
+- unexpected prior-row change: MANUAL_REVIEW;
+- invalid physical row mapping: rejected before write.
+
+Regression results after these additions: existing progress-configuration service 39/39; batch outcome classifier 24/24; candidate atomic-commit fake-repository suite 8/8. These are isolated JavaScript tests, not Node CLI, Apps Script, Google Sheets API, actual adapter, LockService, concurrency or live integration.
+
+**Boundary:** The candidate finalizer is not yet integrated into the existing service. The existing service still uses the staged Draft/close/activate/commit repository methods. No real Google adapter was created. The identity/data-access blocker remains unresolved, and direct spreadsheet Editors remain outside LockService. The fake repository proves only the candidate orchestration contract under its simulated all-or-none behavior.
