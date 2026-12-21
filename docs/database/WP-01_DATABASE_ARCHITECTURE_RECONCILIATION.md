@@ -80,3 +80,8 @@ These resolve the three previously open decisions at design level only. They do 
 Added `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md`, a first-pass physical mapping of the logical model to 44 Google Sheets worksheet/table names. It records primary keys, known uniqueness rules, main lookup paths, relationship/archive policy, server-side validation and implementation blockers. It explicitly states that Sheets has no native relational indexes, foreign keys or multi-sheet transactions; listed lookup paths are application query patterns, not physical indexes.
 
 The mapping is deliberately a draft, not an implementation-ready schema. Outstanding items include the idempotency composite key, effective-period overlap rules for permission/method assignments, WBS sequence uniqueness, dependency duplicate semantics, retention periods, and complete field-by-field validation/type reconciliation. The core and project-controls dictionaries remain authoritative for detailed field definitions. No workbook or application code was created.
+
+
+## 9. Consolidated physical column register (2026-12-21)
+
+Created `docs/database/PHYSICAL_COLUMN_REGISTER.md` from the two canonical data dictionaries. It covers 44 tables, 438 logical field rows and 442 separate physical columns after expanding grouped pairs such as Created_By/Created_At into individual columns. Each physical column has an order, field name, source type, required flag and source validation rule. The register is an implementation aid, not approval of any source rule still marked Proposed or open. Safe maximum lengths, numeric precision, JSON/snapshot storage limits, retention and some polymorphic validations still require review.
