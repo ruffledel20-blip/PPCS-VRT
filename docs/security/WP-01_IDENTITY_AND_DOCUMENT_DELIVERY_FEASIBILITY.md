@@ -167,3 +167,24 @@ Official references:
 - Apps Script Web Apps: https://developers.google.com/apps-script/guides/web
 - Apps Script deployment API access and execution enums: https://developers.google.com/apps-script/api/reference/rest/v1/projects.deployments
 - Apps Script manifest access and execution values: https://developers.google.com/apps-script/manifest/web-app-api-executable
+
+
+## 11. Apps Script V8 cryptographic verification constraint (2026-12-21)
+
+Google's current Apps Script V8 runtime documentation explicitly lists the standard JavaScript `crypto` and `SubtleCrypto` APIs as unavailable. It also lists several standard encoding/runtime APIs that many Node.js/browser JWT libraries expect. Apps Script `Utilities` offers digest, HMAC and RSA signature-computation functions, but this assessment has not established a supported public-key JWT signature-verification method using those functions.
+
+This makes the previously described Apps Script-only ID-token verification route materially harder. Google requires verification of the JWT signature using its published keys plus issuer, audience and expiry validation. Decoding the JWT or calling `tokeninfo` is not an acceptable substitute.
+
+Possible routes remain unapproved:
+1. A maintained, independently reviewable pure-JavaScript verifier that is demonstrably compatible with Apps Script V8, with safe Google JWK retrieval/rotation, strict claim validation and a full negative/positive synthetic test suite.
+2. A separately hosted verification endpoint, only if its ongoing service, quota, data handling and deployment are confirmed to remain within the user's strict zero-cost policy. No provider is selected.
+3. A different free architecture with a supported identity verification layer, subject to the same security, privacy and cost gates.
+
+Do not implement a home-grown RSA/JWT verifier without a reviewed cryptographic implementation. Do not use Google's tokeninfo debugging endpoint as the production verifier. Do not treat the V8 label as proof of Node.js or Web Crypto compatibility.
+
+**Updated result:** identity feasibility remains NOT PASSED; AC-24 / AC-28 remain Pending. No token verifier, session, deployment, OAuth client or test resource has been created or executed. This is a technical finding, not a user-approved change to the PPCS business requirements.
+
+Official references:
+- https://developers.google.com/apps-script/guides/v8-runtime
+- https://developers.google.com/apps-script/reference/utilities/utilities
+- https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
