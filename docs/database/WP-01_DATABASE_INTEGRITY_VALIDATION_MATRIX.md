@@ -193,6 +193,6 @@ Strengthened `ProjectRules.gs` so malformed authoritative Project rows fail clos
 
 **Important boundary:** Project Manager membership does not grant action permission. The composed result explicitly signals that the calling service must perform a separate permission check. All authoritative arrays and update IDs must be resolved server-side. These are pure candidate validators only; they do not authenticate/authorize the actor, establish organization scope, lock/re-read, persist, audit or connect to Sheets.
 
-**Synthetic evidence:** Portfolio/Project reference tests 19/19; composed candidate tests 23/23; strengthened ProjectRules tests 27/27. Together with generic shape 39/39 and Portfolio/Project field rules 18/18, the five current harnesses total **126/126** isolated JavaScript V8 synthetic cases. No Apps Script/Sheets runtime, live data, concurrency or production test was performed.
+**Synthetic evidence:** Portfolio/Project reference tests 19/19; composed candidate tests 23/23; strengthened ProjectRules tests 28/28. Together with generic shape 39/39 and Portfolio/Project field rules 18/18, the five current harnesses total **127/127** isolated JavaScript V8 synthetic cases. No Apps Script/Sheets runtime, live data, concurrency or production test was performed.
 
 WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
