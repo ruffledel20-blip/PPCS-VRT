@@ -206,3 +206,20 @@ Updated isolated JavaScript results:
 - **Combined: 122/122**
 
 This is synthetic service integration only. The fake repository simulates Sheets batch behavior and physical row mapping. No Node CLI, Apps Script, real Sheets API, real adapter, LockService, concurrency test or Google resource was used. The external identity/private central data access blocker and direct-editor concurrency limitation remain unresolved. No production data, deployment, sharing change or paid service was used.
+
+## Atomic retry and ambiguous recovery hardening (2026-12-21)
+
+A critical retry issue was found and corrected. If a batch applied but its immediate read-back failed, the batch could already contain both the Active assignment and a COMMITTED audit event, followed by a RECOVERY_REQUIRED marker. The service previously could treat the COMMITTED event alone as sufficient on retry.
+
+In ATOMIC_BATCH mode, a retry now re-reads the Project's assignments and verifies the complete committed assignment against the PREPARED transaction snapshot. For replacements it also verifies the prior row's closure and checks for overlapping Active assignments. If the read is incomplete, the service returns INCOMPLETE; if the current records differ, it returns MANUAL_REVIEW. It never replays the batch. Only a matching authoritative current state returns ALREADY_COMMITTED.
+
+Added synthetic cases for PREPARED append failure and ambiguous append, preflight read failure, post-batch read-back failure, recovery-marker append failure, successful retry verification after a transient read failure, and altered committed assignment rejection.
+
+Updated isolated JavaScript results:
+- Integrated service/error-recovery: **55/55**
+- Batch planner: **31/31**
+- Batch classifier: **24/24**
+- Atomic finalizer: **18/18**
+- **Combined: 128/128**
+
+No real Sheets adapter, Node CLI, Apps Script, Sheets API, LockService, concurrency test or Google resource was used.
