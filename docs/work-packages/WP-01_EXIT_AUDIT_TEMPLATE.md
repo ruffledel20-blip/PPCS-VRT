@@ -676,3 +676,30 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 **Approvals:** No new business rule, Google resource creation, sharing change, deployment or production authorization is requested or implied.
 
 **Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resources, production data, paid service or billing activation was used.
+
+
+## WP-01 Exit Audit — D49 / AC-76 Google Sheets persistence feasibility (2026-12-21)
+
+**Deliverable:** Official platform-documentation review of Google Sheets batch atomicity, Apps Script locks, quotas/cost and collaborator concurrency limits.
+
+**Evidence reviewed:**
+- Google Sheets spreadsheets.batchUpdate applies the subrequests in one batch atomically; invalid subrequests cause the batch to fail without applying its updates.
+- Google warns that collaborator changes can affect the resulting spreadsheet state.
+- The standard Sheets REST batch request body does not expose a requiredRevisionId compare-and-swap field. The Google Docs WriteControl feature must not be assumed to exist for Sheets.
+- Apps Script getScriptLock() serializes code sections in the same script, not direct spreadsheet UI edits.
+- Google states Sheets API usage has no additional cost, subject to per-minute quotas and processing limits.
+- Drive revision history may be incomplete for frequently edited Google Sheets and may merge editor revisions, so it cannot provide row-level concurrency control.
+- A candidate final batch could close the prior assignment, append the new Active assignment and append the COMMITTED audit event atomically. PREPARED would remain a separate pre-write event, and read-back/retry classification would still be required.
+
+**Acceptance status:** **Partial — official documentation review completed.** No real adapter, Apps Script, Google Sheets request, test workbook or concurrency test was executed. The candidate batch strategy has not been implemented.
+
+**Defects / risks / dependencies remaining:**
+- External-user identity and private/shared workbook data access remain unresolved.
+- Direct spreadsheet Editors can change data outside the Apps Script lock; the chosen link-Editor sharing model accepts this bypass.
+- Standard Sheets API does not provide a documented compare-and-swap precondition in spreadsheets.batchUpdate.
+- The exact request builder, safe row mapping, batch write, ambiguous response recovery and actual Sheets read-after-write behaviour remain untested.
+- No Google Sheets repository adapter exists.
+
+**Approvals:** No change to DEC-038/040, no new business rule, Google resource creation, sharing change, deployment or production authorization is requested or implied. The single-batch design is a candidate technical direction only.
+
+**Exit decision:** WP-01 remains **OPEN**. This audit entry does not authorize advancement to WP-02. WP-09 remains the final integrated/live testing, verification and acceptance package. No Google resource, production data, paid service or billing activation was used.
