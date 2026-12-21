@@ -334,3 +334,13 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Static JavaScript parsing passed for Code.gs and JSON parsing passed for appsscript.json. Manual source review found no external verifier, UrlFetch, Drive access, production resource ID, token logging/persistence/return or deployment action.
 - Added WP01-D31 / AC-58. Source-level checks are complete/partial only; Apps Script runtime, identity mapping, dummy workbook read/write, revocation and cost behavior remain untested.
 - No Apps Script project, dummy spreadsheet, synthetic account, deployment, sharing change, paid service or production access was created. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 47. DEC-038 — Anyone-with-link Editor database sharing clarification (2026-12-21)
+
+- User clarified the intended arrangement: set the PPCS Sheets database to Anyone with the link — Editor, but distribute only the Web App URL and not intentionally share the spreadsheet URL.
+- The reason is to let external users access the database through a Web App executing as the accessing user, without individually sharing the workbook URL.
+- Recorded DEC-038 and corrected earlier wording that said anyone-with-link access was not approved. The user accepts that anyone who obtains the spreadsheet URL can edit the database directly. Withholding the URL is not an access-control boundary.
+- Added WP01-D32 / AC-59. The synthetic POC must reproduce the link-editor setting on a dummy workbook, give test users only the Web App URL, verify identity and read/write, and test denial for a control account without workbook permission.
+- This applies to Sheets only. Drive document files/folders remain separately protected. No real sharing setting, deployment, production access, billing activation or paid service was changed or used. Firebase and Cloudflare remain unapproved.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
