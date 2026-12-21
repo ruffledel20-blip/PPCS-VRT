@@ -41,7 +41,7 @@ Before reading or changing protected project data, the server must:
 3. Reject Pending, Suspended or Disabled accounts and revoked/unlinked identities.
 4. Resolve the project from authoritative data and verify it belongs to the expected organization and exactly one portfolio.
 5. For a Project default, verify the actor has permission to configure progress for that project. For an item override, verify the exact Module/Activity/Task/Sub_Task exists, its full parent chain resolves to the same Project_ID, and the actor is authorized for that project and action.
-6. Evaluate the current Administrator-configured feature/action permissions and all mandatory scope restrictions. The permission catalogue must contain a dedicated progress-configuration action; the exact Permission_ID / Permission_Code remains to be finalized in the permission catalogue.
+6. Evaluate the current Administrator-configured feature/action permissions and all mandatory scope restrictions. The permission catalogue must contain a dedicated progress-configuration action: Feature_Catalog `Feature_Code=PROGRESS` (display name `Progress`) paired with Action_Catalog `Action_Code=CONFIGURE` (display name `Configure`). Permission_Catalog must contain exactly one active row for that Feature_ID + Action_ID pair. Its Permission_ID is the generated stable row ID; do not invent or hard-code it. Role_Permissions or User_Permission_Overrides may grant it at Project scope, subject to active Project_Members and mandatory guardrails. This is a proposed catalogue definition for WP-02 to implement and verify; no catalogue row has been inserted.
 7. Deny by default if identity, account state, project, target, membership, permission or scope cannot be verified.
 
 A role title, hidden button, browser route or user-supplied project ID is not sufficient authorization. Ordinary progress-entry permission does not imply progress-configuration permission.
@@ -113,7 +113,7 @@ The staged Draft row is not a new business configuration until it becomes Active
 - If failure occurs after prior closure but before Draft activation, the resolver may report no applicable configuration for the new period. This is a deliberate fail-closed state; do not restore the old open-ended period automatically.
 - If failure occurs after activation but before the committed audit event, re-read the rows under the lock. If all planned final values match exactly, append the missing committed event; otherwise stop and require manual reconciliation.
 - A prepared event without a matching committed/failed outcome is an unresolved transaction. Subsequent writes for that key must stop until the service verifies and resolves it.
-- Recovery must compare exact IDs and expected prior values. It must never guess, overwrite unexpected direct edits or silently change a different assignment.
+- Recovery must compare exact IDs and expected prior values. The pure `planPpcsProgressConfigurationRecovery()` helper in `ProgressConfigurationRecoveryRules.gs` classifies a fresh snapshot into one safe next action or Manual Review; it never writes or mutates rows. Its 22 synthetic cases are in `poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js`. The service must execute only the returned action after re-reading under the lock. It must never guess, overwrite unexpected direct edits or silently change a different assignment.
 - If audit append fails, do not return success. Keep the prepared record and report a safe incomplete result for later reconciliation.
 
 The append-only transaction events use the existing `Security_Audit` fields, with `Correlation_ID` tying stages together. The application must treat audit rows as append-only and must never update a prior event to rewrite history.
@@ -172,7 +172,7 @@ These are synthetic/isolated acceptance checks, not WP-09 live testing.
 ## 10. Current blockers and evidence boundary
 
 - The native Google identity and private/shared workbook access model remains unproven for external Google accounts. The current identity POC is not production authentication.
-- The exact progress-configuration permission code/ID must be added to and approved within the feature/action permission catalogue.
+- The proposed permission pair `PROGRESS + CONFIGURE` must be inserted and verified in the feature/action permission catalogue in WP-02; the Permission_ID is generated from the actual row and is not hard-coded.
 - The Apps Script service, lock sequence, staged write/recovery adapter and audit integration have not been implemented or run.
 - No Node CLI, Apps Script, Sheets, concurrent execution or resource-level test is claimed by this design document.
 - No workbook was inspected, created, copied or modified. No sharing setting, script property or deployment changed. No production data was accessed. No paid service or billing activation occurred.
