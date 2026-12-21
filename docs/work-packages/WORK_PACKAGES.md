@@ -775,3 +775,16 @@ Important boundary: these are pure helpers or adapter-driven orchestration, not 
 Uncovered validator/service groups: identity and user lifecycle; roles/membership/permission scopes; calendar and holiday version administration; milestone lifecycle; baseline snapshot and approval transitions; document/version ownership and access; risks/issues/deliverables/change requests/budget/cost/report validation; backup/restore; and general operation journal recovery. Specific project date/status/manager membership checks and full WBS parent-chain validation also need explicit service rules.
 
 WP-01 remains OPEN. This inventory does not pass acceptance or authorize WP-02.
+
+
+## WP-01 database integrity and validator-to-test matrix (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D68 | Map documented integrity requirements for all physical tables to existing validator coverage, missing server-side services and minimum synthetic test cases | `docs/database/WP-01_DATABASE_INTEGRITY_VALIDATION_MATRIX.md`; 44-table source-derived matrix based on both data dictionaries, physical column register, initializer and existing validator inventory | Complete — initial design inventory; implementation and test execution pending |
+
+The matrix covers all 44 physical tables and identifies required/conditional fields, documented identifiers and composite keys, relationships, scope/date/workflow rules, current validator boundary and minimum test cases. It marks unresolved natural keys, enum catalogues, numeric scales and business workflows as OPEN rather than inventing rules.
+
+Cross-table requirements include server-derived project/portfolio ownership, typed polymorphic references, active membership for project roles, inclusive effective periods, append-only events, immutable approved snapshots/versions, lock-and-re-read concurrency checks, idempotency and recovery.
+
+**Status boundary:** this is not a complete approved validator specification and does not mean the 44 tables have working validators. The existing helper set remains partial; integrated Sheets-backed services and synthetic execution are still required. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance. No runtime, Google resource, deployment, production data or paid service was used.
