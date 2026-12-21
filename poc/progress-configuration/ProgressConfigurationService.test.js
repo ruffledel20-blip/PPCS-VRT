@@ -45,6 +45,15 @@ function _ppcsServiceTestPorts_(options) {
         return state.events.filter(function(x) { return x.Correlation_ID === correlationId; })
           .map(function(x) { return Object.assign({}, x); });
       },
+      readAuditEventsForKey: function(projectId, targetType, targetId, scope) {
+        return state.events.filter(function(event) {
+          if (event.Event_Type !== 'PROGRESS_CONFIG_WRITE_PREPARED') return false;
+          var details = JSON.parse(event.Safe_Details || '{}');
+          var row = details.Transaction && details.Transaction.New_Assignment;
+          return row && row.Project_ID === projectId && row.Target_Type === targetType &&
+            (row.Target_ID || '') === (targetId || '') && row.Assignment_Scope === scope;
+        }).map(function(x) { return Object.assign({}, x); });
+      },
       appendAssignment: function(row) {
         state.assignments.push(Object.assign({}, row));
       },
@@ -216,6 +225,28 @@ function runPpcsProgressConfigurationServiceTests() {
     _ppcsServiceTestAssert_(f.state.assignments.length === 1 && f.state.assignments[0].Status === 'Draft', 'Draft remains inert');
     _ppcsServiceTestAssert_(f.state.events.some(function(e) { return e.Event_Type === 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED'; }), 'recovery-required event recorded');
   });
+
+  test('unresolved prepared transaction blocks another request for the same key', function() {
+    var f = _ppcsServiceTestPorts_();
+    var row = {
+      Assignment_ID: 'PENDING-1', Project_ID: 'PROJECT-1', Target_Type: 'Project', Target_ID: '',
+      Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Formula_Version: '1.0',
+      Weight_Basis: 'Duration', Effective_From: '2026-12-01', Effective_To: '',
+      Configuration_Version: 1, Configured_By: 'USER-A', Configured_At: '2026-12-21T10:00:00.000Z',
+      Change_Reason: 'Pending', Status: 'Active'
+    };
+    var tx = { Correlation_ID: 'REQ-OLD', Actor_User_ID: 'USER-A', New_Assignment: row };
+    f.state.events.push({
+      Event_ID: 'EV-PENDING', Actor_User_ID: 'USER-A', Event_Type: 'PROGRESS_CONFIG_WRITE_PREPARED',
+      Event_At: '2026-12-21T10:00:00.000Z', Resource_Type: 'Progress_Method_Assignment',
+      Resource_ID: 'PENDING-1', Result: 'Success', Correlation_ID: 'REQ-OLD',
+      Safe_Details: JSON.stringify({ Request_Descriptor: 'prior', Transaction: tx })
+    });
+    var r = executePpcsProgressConfiguration(_ppcsServiceTestRequest_({ Correlation_ID: 'REQ-NEW' }), f.ports);
+    _ppcsServiceTestAssert_(r.status === 'RECOVERY_REQUIRED', 'unresolved same-key transaction blocks new version');
+    _ppcsServiceTestAssert_(f.state.assignments.length === 0, 'no assignment is written while prior transaction is unresolved');
+  });
+
   return { passed: passed, failed: 0 };
 }
 
