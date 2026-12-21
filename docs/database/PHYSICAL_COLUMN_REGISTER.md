@@ -109,7 +109,7 @@
 |---:|---|---|---|---|
 | 1 | `Project_ID` | Text ID | Yes | Unique |
 | 2 | `Portfolio_ID` | Text ID | Yes | Mandatory; must reference exactly one existing Portfolio in the same organization. A project cannot be unassigned or assigned to multiple portfolios. |
-| 3 | `Project_Code` | Text | Yes | Unique business-facing code |
+| 3 | `Project_Code` | Text | Yes | Unique within Portfolio_ID; reuse permitted across portfolios (DEC-030) |
 | 4 | `Project_Name` | Text | Yes | Non-empty |
 | 5 | `Client_Reference` | Text | No | Non-sensitive client reference |
 | 6 | `Start_Date` | Date | No | Must not be after Finish_Date |
