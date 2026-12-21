@@ -147,3 +147,38 @@ The user must provide or approve low, expected and peak workload assumptions in 
 ## 11. Operation journal sizing and test coverage
 
 Count one Operation_Journal row per logical operation and one Operation_Events row per operation step, retry, verification and recovery event. Include failed, abandoned and recovered operations in retention estimates. The journal is operational metadata, not a transaction engine. Synthetic tests must interrupt execution after each planned step, repeat requests with the same idempotency key, attempt a conflicting payload with the same key, and verify that the application never duplicates completed writes or reports a partial operation as successful. Verify that recovery cannot overwrite a newer unrelated change. These tests are part of the AC-33 journal design review and AC-32 capacity/recovery evidence.
+
+## 12. Current official platform-limit baseline (reviewed 2026-12-21)
+
+The following published limits are planning boundaries, not an operating-capacity promise. Google may change quotas without notice.
+
+| Area | Published limit / behavior | PPCS design consequence |
+|---|---|---|
+| Google Sheets file size | Up to 20 million cells or 100 MB for spreadsheets created in/converted to Google Sheets | Treat both as hard ceilings. Set a substantially lower operational stop threshold after workload sizing; do not design toward the ceiling. |
+| Apps Script execution | 6 minutes per execution | Every Web App request, backup, restore and batch must be bounded. Large jobs need resumable stages and visible status; never rely on one long-running request. |
+| Apps Script simultaneous execution | 30 per user; 1,000 per script | These are concurrency ceilings, not a guarantee that 30 simultaneous PPCS operations will perform acceptably. |
+| Sheets API request quota | 300 read requests/minute/project and 300 write requests/minute/project; 60 read and 60 write requests/minute/user/project | If the eventual adapter uses the Sheets API, account for both project-wide and per-user quotas. A single batch request counts as one request, regardless of its subrequests. |
+| Sheets API payload/time | Google recommends keeping request payloads around 2 MB; an API request processing beyond 180 seconds times out | Bound batch size and response size; measure actual payload and runtime. |
+| Apps Script LockService | Script lock serializes cooperating executions using that script lock; it does not lock out a person directly editing the spreadsheet in Drive | All PPCS writes must use the same server-side lock protocol and re-read after lock acquisition. Direct Editors remain outside the lock and can cause races. |
+
+**Quota interpretation:** Apps Script service quotas are per user and differ between consumer and Workspace accounts; they reset on a rolling 24-hour basis and may change. The published six-minute runtime and simultaneous-execution limits apply to both consumer and Workspace accounts in the current quota table. The Sheets API quotas above are separate from Apps Script service quotas. Do not assume one quota table describes every service used by the application.
+
+**Retry policy:** For Sheets API rate-limit responses, use bounded truncated exponential backoff with jitter and a maximum retry count. A retry must preserve the same logical operation/idempotency key. Never replay a non-idempotent write solely because the client timed out. A timeout or lost response must trigger authoritative outcome verification and the existing recovery state model.
+
+**Official sources:**
+- Apps Script quotas and limits: https://developers.google.com/apps-script/guides/services/quotas
+- Sheets API usage limits: https://developers.google.com/workspace/sheets/api/limits
+- LockService: https://developers.google.com/apps-script/reference/lock
+- Google Sheets file-size limit: https://support.google.com/drive/answer/37603
+
+## 13. Concurrency and capacity design implications
+
+1. The application must acquire the shared ScriptLock before any read-modify-write sequence that depends on uniqueness, sibling order, dependency cycle checks, progress assignment effective periods, financial approval state or operation-journal state.
+2. After acquiring the lock, it must re-read the authoritative records used by the decision, validate again, persist the change and audit event, flush pending spreadsheet writes before releasing the lock, and release in a guaranteed cleanup path.
+3. A ScriptLock is scoped to cooperating executions of the same Apps Script project. It does not prevent direct spreadsheet Editors from changing values, inserting/deleting rows or altering schema while PPCS is operating. DEC-038/039 accepts this direct-edit exposure; it remains an integrity risk and means Sheets cannot provide an absolute transaction boundary against direct Editors.
+4. Do not hold the global script lock while doing slow unrelated work such as rendering reports or transferring files. Keep the critical section as short as safely possible; split long work into resumable, idempotent stages.
+5. Reads that do not mutate state may be batched and cached only where the cache cannot outlive permission, membership, visibility or account-status changes. Protected document requests must re-check current authorization.
+6. Capacity testing must measure lock wait, lock timeout, queueing, p50/p95 response time, Apps Script execution time, API requests, payload size, retry count, quota headroom and integrity outcomes under the approved synthetic workload.
+7. The direct-Editor race must be included as an explicit negative/limitation scenario. The test must not claim that LockService protects against manual spreadsheet edits.
+
+**Current status remains:** workload assumptions and numeric stop thresholds are not approved; row/cell sizing is not calculated from a reconciled canonical column inventory; no synthetic resource or test has been created. This section documents published limits and design implications only. AC-32 remains Pending/Not Demonstrated, and AC-33 remains Pending until the interrupted-operation evidence is complete.
