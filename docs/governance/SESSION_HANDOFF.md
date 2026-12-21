@@ -851,3 +851,6 @@ undefined
 - WP-01 remains open; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
 
 **Next step:** Reconcile the candidate one-batch protocol with the current staged service interface and determine the minimum safe migration path without integrating a real Google adapter. Keep the real adapter disabled until identity/data-access feasibility is resolved.
+
+
+**Section 67 correction:** A direct comparison with `_ppcsProgressServiceAuditDetails_()` found that the service writes the lifecycle marker under `Stage`, not `State`. Corrected both candidate helpers and their synthetic fixtures to use the actual service field. Reran the service (39/39), batch planner (31/31) and batch outcome classifier (21/21): 91/91 passed. This source compatibility check still does not mean the candidate protocol is integrated.
