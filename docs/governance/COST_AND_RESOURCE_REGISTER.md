@@ -160,20 +160,11 @@ The database bootstrap source now configures Anyone with the link — Editor on 
 - The direct source comparison passed for 44 tables and 444 ordered columns. No spreadsheet, Apps Script project, deployment, sharing change or paid resource was created or used.
 
 
-## 17. Zero-cost backend alternatives — research screening (2026-12-21)
+## 17. Alternative platform screening withdrawn by DEC-052 (2026-12-21)
 
-The WP-01 platform assessment screened Cloudflare Workers Free + D1, Supabase Free/PostgreSQL and Firebase Spark/Firestore using current official published limits.
+The prior Cloudflare Workers + D1, Supabase and Firebase comparison is historical research only. It is not an approved option, approved alternative or active recommendation. The user reaffirmed the MASTER PROMPT and fixed the PPCS stack to Google Apps Script (backend), Google Sheets (database), existing Google Drive storage and GitHub Free (source control). Do not recommend or introduce another database, hosting or storage platform. Do not activate billing, paid quotas, usage-based services or paid tiers.
 
-| Candidate | Published free allowance relevant to PPCS | Material limitation | Current disposition |
-|---|---|---|---|
-| Cloudflare Workers Free + D1 | 100,000 Worker requests/day; 10 ms CPU/request; D1 500 MB/database, 5 GB/account, 5m rows read/day, 100k rows written/day; static assets free/unlimited | Daily D1 limits fail closed until reset; 10 ms CPU budget; manual export needed for 12-week backups | First research candidate only; not selected/proven |
-| Supabase Free | 500 MB Postgres/project; 50k MAU; 5 GB egress; 1 GB file storage | Free project may pause after 7 days of low activity; no automatic backups; Pro starts at $25/month | Secondary comparator only |
-| Firebase Spark + Firestore | 1 GiB; 50k reads/day; 20k writes/day; 20k deletes/day; 10 GiB outbound/month | NoSQL data model; over-quota service shuts off for rest of month; Cloud Functions unavailable on Spark; billing link upgrades to Blaze | Secondary comparator only |
-
-The Cloudflare candidate is worth a bounded architecture comparison because it offers a server-side Worker and relational SQLite D1 batches, but its free CPU/storage/row quotas may constrain PPCS. D1's 7-day Time Travel window does not replace the approved 12-week manual backup-copy retention; independent SQL export and restore verification would be needed. The Workers Paid plan starts at $5/month and is expressly prohibited for this programme.
-
-No platform has been selected. Do not create accounts/resources, link billing, deploy, transfer data or run a test without separate explicit authorization and a confirmed $0 path. Official source URLs and detailed limitations are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md, section 11.
-
+The approved operational response to capacity constraints is DEC-052 CAPACITY STOP: warn at the approved resource thresholds and cease normal application operations when any applicable hard Google limit is reached. If the Google-native free capacity is insufficient, stop and report the limitation; do not migrate platforms or silently reduce approved scope/history.
 
 ## 18. Document storage upper-bound and free-headroom warning (2026-12-21)
 
@@ -184,3 +175,8 @@ A standard personal Google Account provides up to 15 GB shared among Drive, Gmai
 Cloudflare R2's free Standard allowance is 10 GB-month and 1 million Class A / 10 million Class B operations; excess use is billed. It cannot support the 225 GB maximum within its free allowance and is not authorized unless a hard no-billing safeguard is demonstrated. Do not enable R2 or any pay-as-you-go resource under this programme.
 
 WP-01 must resolve average/upper-percentile attachment size, normal retained versions, full-file-per-revision requirement and actual Drive headroom before declaring document storage feasible. Preserve approved limits until the user decides otherwise.
+
+
+## 19. DEC-052 fixed Google-only stack and capacity-stop cost control (2026-12-21)
+
+Approved stack: Google Apps Script, Google Sheets, existing Google Drive capacity and GitHub Free. No external database, hosting, storage provider, paid monitoring, billing activation, paid quota or usage-based service. The application warns as resources approach their limits and enters CAPACITY STOP at a hard limit. Normal business operations and writes cease; only a static stop message and safe read-only Administrator diagnostics/recovery may remain where technically possible. No automatic deletion or retention reduction. If required functionality cannot run within existing Google free capacity, stop and explain rather than substitute a platform or incur cost.
