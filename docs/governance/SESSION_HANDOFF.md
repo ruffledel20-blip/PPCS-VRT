@@ -1138,7 +1138,7 @@ Added `PortfolioProjectReferenceRules.gs` and `PortfolioProjectValidationRules.g
 
 Strengthened `ProjectRules.gs` to reject malformed existing Project rows with missing/unknown Portfolio_ID or blank Project_Code and to detect duplicate existing codes within one Portfolio. Same Project_Code remains reusable across portfolios. Added/updated tests for these cases.
 
-**Test evidence:** 19/19 reference cases, 23/23 composed candidate cases, 24/24 ProjectRules cases. Previously run generic field-shape 39/39 and Portfolio/Project field 18/18. Combined current source-only synthetic evidence: **123/123** isolated V8 cases. The harnesses were run against exact committed source files in a JavaScript V8 runtime with minimal Node built-in shims. This is not Node CLI, Apps Script, Sheets adapter, concurrency or live testing.
+**Test evidence:** 19/19 reference cases, 23/23 composed candidate cases, 27/27 ProjectRules cases. Previously run generic field-shape 39/39 and Portfolio/Project field 18/18. Combined current source-only synthetic evidence: **126/126** isolated V8 cases. The harnesses were run against exact committed source files in a JavaScript V8 runtime with minimal Node built-in shims. This is not Node CLI, Apps Script, Sheets adapter, concurrency or live testing.
 
 Recorded as WP01-D71 in the matrix, Work Package register and Exit Audit template. No Google resource, deployment, production data or paid service used. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
 
