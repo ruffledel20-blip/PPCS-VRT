@@ -147,3 +147,20 @@ Key design findings:
 - A short-lived server-side session and bounded private-file delivery are POC hypotheses only. Each operation must re-check user status, membership and permission.
 
 No authentication mode, session design or document delivery method is approved. AC-24, AC-25, AC-27 and AC-28 remain Pending. No POC, deployment, production data access or paid service was used.
+
+
+## DEC-025 — Preferred Web App and database sharing arrangement (2026-12-21)
+
+**Status: User preference recorded; security assessment and production approval pending.**
+
+The user prefers the PPCS Web App to be accessible to anyone who has its link. The user is also willing to configure the Google Sheets database as **Anyone with the link — Editor**, while not intentionally distributing the spreadsheet link to application users. The intended user workflow remains exclusively through the Web App.
+
+Important boundaries and risk:
+- Web App link access and spreadsheet sharing are separate settings. Making the Web App accessible does not require making the spreadsheet public or link-editable.
+- Anyone who obtains the spreadsheet URL while it is configured as Anyone with the link — Editor can directly edit the database and bypass PPCS validation, permissions, approval workflows and application audit controls.
+- Keeping the spreadsheet URL undistributed reduces intended exposure but is not an authorization mechanism or guarantee that the URL cannot be disclosed.
+- The Web App must authenticate users and authorize every data operation server-side. A public Web App URL does not itself identify or authorize a user.
+- This preference applies to the spreadsheet database only. It does not authorize public sharing of Drive document folders or files; those remain private pending a separate design.
+- No actual Google sharing setting has been changed. No production sharing configuration is approved by this entry.
+
+Before production use, the direct-edit risk must be explicitly reviewed and accepted or the database must remain restricted. The isolated POC may assess the consequences using synthetic resources only; do not change sharing on the real database.
