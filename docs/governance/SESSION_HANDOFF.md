@@ -1338,3 +1338,14 @@ Alert on first crossing of each threshold; suppress duplicate notifications with
 This is a design decision only; no monitoring feature has been implemented or tested. Measurement feasibility, monitoring frequency, alert channel, alert persistence and safeguards require bounded design. Use free/no-additional-cost mechanisms only and stop if cost is unclear. WP-01/G04 remains OPEN; implementation follows the work-package sequence after WP-01 exit acceptance. WP-09 remains final integrated/live testing and acceptance.
 
 No runtime test, resource creation, deployment, production change, paid service or billing activation occurred. Only the existing development branch is used; main remains untouched.
+
+
+## 43. WP-01 continuation — 45-table row-driver mapping completed (2026-12-21)
+
+Repository-wide source-only review mapped all 45 physical tables and their verified column counts to approved workload inputs or explicit unknown multipliers in section 22 of docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. Directly countable examples include 100 Modules, 2,000 Activities, 40,000 Tasks, 800,000 Sub_Tasks, 150 Milestones, 500 Dependencies, 1,000 Project_Documents, 15,000 Document_Versions, 300,000 Document_Access_Events, 30,000 Cost_Transactions and 1,300 Project_Reports under the approved planning assumptions.
+
+The model identifies material unresolved drivers rather than inventing expected counts: weekly progress-observation granularity (conditional 208.0m Sub_Task-only or 218.4m Tasks-plus-Sub_Tasks rows over 260 weekly periods), baseline snapshot selection (conditional 8,422,550 Baseline_Items rows at full density), and retention/volume for audit, identity/session and operation history, plus calendars, reviews, budgets and archived projects. These conditional values are stress arithmetic, not forecasts or demonstrated capacity.
+
+DEC-050 alert thresholds are approved, but performance-test stop criteria remain separate and unapproved. No Apps Script execution, Google resource creation, capacity test, deployment, production change or paid service was used. WP01-G04 remains OPEN; WP-01 is not ready for exit; WP-02 remains gated by accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+
+Next action: inspect existing repository design/source for the three material unresolved multipliers (progress observation/calculation granularity, baseline snapshot selection, and audit/operation-history retention) before asking the user for any remaining decisions. Continue on development only; leave main untouched.
