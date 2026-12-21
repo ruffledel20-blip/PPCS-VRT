@@ -396,3 +396,13 @@ No application source files have been generated yet. Begin source-code work when
 - Source preparation only. The code has not been run in Apps Script; no spreadsheet, OAuth client, Drive folder or deployment was created. The database schema remains draft. This source file does not implement authentication, authorization, CRUD or migrations.
 - Zero-cost boundary: no paid services or billing activation. A spreadsheet is created only if the user later manually runs `setupDatabase()` using existing Google account storage.
 - WP-01 remains in progress; WP-02 has not started; WP-09 remains final integrated/live testing and acceptance. Continue source-level review and bounded design closure; do not deploy or modify production without explicit authorization.
+
+
+## 33. DEC-031 — WBS sibling sequence uniqueness (2026-12-21)
+
+- User approved unique non-negative `Sequence_No` among siblings at all four WBS levels.
+- Composite uniqueness keys: (`Project_ID`, `Sequence_No`) for Modules; (`Module_ID`, `Sequence_No`) for Activities; (`Activity_ID`, `Sequence_No`) for Tasks; (`Task_ID`, `Sequence_No`) for Sub_Tasks. Sequence values may be reused under different parents.
+- Reordering must be authorized, server-side and audited; it must preserve record IDs and must not rewrite approved baseline snapshots.
+- Recorded DEC-031 in the Decision Log and updated `DATABASE_SCHEMA.md`, `DATA_DICTIONARY.md`, `PHYSICAL_DATABASE_SPECIFICATION.md`, `PHYSICAL_COLUMN_REGISTER.md`, reconciliation register, Work Package Register and WP-01 Exit Audit (WP01-D18 / AC-45).
+- Business rule confirmed; implementation and synthetic duplicate/reorder/concurrency verification remain pending. Dependency duplicate semantics and retention periods remain open.
+- No workbook, Apps Script project, deployment, production data access, sharing-setting change or paid service was used. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
