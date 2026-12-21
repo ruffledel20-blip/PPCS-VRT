@@ -321,3 +321,21 @@ Therefore:
 - Drive revision history limitations: https://developers.google.com/workspace/drive/api/guides/manage-revisions and https://developers.google.com/workspace/drive/api/guides/change-overview
 
 **Conclusion:** Google Sheets can support an atomic multi-operation batch for the final transition, but it does not provide the full isolation/conditional-write guarantees of a transactional database against direct collaborators. A constrained adapter is technically plausible for PPCS-controlled writes, but the accepted link-Editor sharing model means direct-editor interference remains possible. Keep the adapter disabled until the identity/data-access blocker is resolved and the user authorizes a zero-cost synthetic adapter design/test stage.
+
+
+## 18. Candidate atomic final-batch planner (source-only)
+
+Added ProgressConfigurationBatchRules.gs and poc/progress-configuration/ProgressConfigurationBatchRules.test.js as a pure planner for the candidate final Sheets API batch described in section 17.
+
+The planner creates one spreadsheets.batchUpdate request body containing:
+- When replacing a prior assignment: one UpdateCellsRequest targeting only the prior row's Effective_To cell.
+- One AppendCellsRequest for the new Active Progress_Method_Assignments row.
+- One AppendCellsRequest for the successful PROGRESS_CONFIG_WRITE_COMMITTED Security_Audit row.
+
+For a first assignment with no prior row, the request contains only the two append operations. The planner maps the current physical column order (15 assignment columns and 9 audit columns), writes Configuration_Version as a number, keeps blank cells blank, and validates assignment/audit actor, resource ID, event type, result, correlation ID and transaction snapshot. It validates calendar dates and timestamps and checks that the supplied prior row has the same configuration key, Active status, expected Effective_To and a zero-based row index after the header.
+
+The helper returns a request body only. It does not call Google APIs, read Sheets, acquire a lock, prove that the row index remains current, verify a preflight read, or provide compare-and-swap protection. The caller must authenticate/authorize, acquire the script lock, read complete authoritative data, resolve the exact prior row mapping, and call the planner immediately before the write. Direct Editors remain outside the lock and can still change/insert rows between preflight and batch.
+
+The planner does not replace or integrate with the existing staged service. It is a candidate design artifact only. Do not connect it to real Sheets until the identity/data-access blocker is resolved and a zero-cost adapter test is explicitly authorized.
+
+**Evidence:** 31/31 synthetic planner tests passed in an isolated JavaScript runtime using the actual helper and test source. This does not verify the API payload against a live Google spreadsheet, Apps Script, actual row mapping, LockService, concurrent edits or ambiguous network outcomes.
