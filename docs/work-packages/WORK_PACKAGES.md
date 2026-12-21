@@ -709,3 +709,13 @@ WP-01 remains OPEN and is not ready for exit. WP-02 remains gated. WP-09 remains
 **Evidence boundary:** Documentation and official Google documentation review only. No Apps Script/Sheets/Drive runtime test, synthetic workload, backup, restore, Google resource, deployment, sharing change, production data or paid service was used. WP01-D62 does not pass AC-29, AC-32 or AC-33.
 
 WP-01 remains OPEN and not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+## WP-01 canonical capacity inventory reconciliation (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D63 | Reconcile the capacity-plan table inventory and initializer headers against the canonical physical column register | Source comparison of PHYSICAL_COLUMN_REGISTER.md, SetupDatabase.gs PPCS_TABLE_HEADERS and capacity-plan table inventory | Complete — source-level reconciliation |
+
+**Verified result:** 44 canonical tables are present in both the physical column register and SetupDatabase.gs, with no missing or extra table keys; their ordered headers total 446 columns. All 44 tables are included in the capacity-plan inventory.
+
+**Boundary:** This does not measure the live workbook's allocated grid cells (maximum rows × maximum columns per sheet), estimate data/history rows, or prove performance. Workload assumptions, row growth, retention and actual grid dimensions remain outstanding. AC-32 remains Pending; WP-01 remains OPEN.
