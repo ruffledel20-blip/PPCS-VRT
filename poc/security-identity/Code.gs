@@ -2,8 +2,8 @@
  * PPCS WP-01 security feasibility probe.
  *
  * SYNTHETIC ONLY — NOT AUTHENTICATION OR AUTHORIZATION.
- * This code intentionally has no access to Sheets, Drive, OAuth tokens,
- * user profiles, project data, or production resources.
+ * No Sheets, Drive, OAuth tokens, user profiles, project data, or production
+ * resources are accessed.
  */
 
 function doGet() {
@@ -11,10 +11,7 @@ function doGet() {
     .setTitle('PPCS Security Feasibility Probe');
 }
 
-/**
- * Returns only fixed capability information. It does not identify the
- * visitor and must never be interpreted as an authenticated session.
- */
+/** Fixed response only; this does not identify or authenticate the visitor. */
 function getProbeInfo() {
   return {
     probe: 'PPCS-WP01-SYNTHETIC-ONLY',
@@ -26,15 +23,15 @@ function getProbeInfo() {
 }
 
 /**
- * Harmless POST diagnostic.
+ * Harmless POST request-shape diagnostic.
  *
- * Never logs, stores, echoes or parses credential values. It reports only
- * whether a request body exists and whether a parameter with the standard
- * GIS CSRF field name is present in Apps Script's parsed parameter map.
+ * It does not parse, store, log, or echo the body. It reports only whether
+ * Apps Script supplied a postData object, its character length, content-type
+ * availability, and whether the event parameter map contains a field named
+ * g_csrf_token. The event parameter map is reported as-is: this probe does
+ * not claim that the field came from the POST body rather than the URL.
  *
- * This does NOT prove the double-submit-cookie check: Apps Script's event
- * object does not expose a documented general incoming-header interface,
- * so this code cannot compare a request-body token with a cookie header.
+ * No request headers or cookies are read. CSRF is NOT verified.
  */
 function doPost(e) {
   var parameters = (e && e.parameter) ? e.parameter : {};
@@ -44,14 +41,15 @@ function doPost(e) {
     probe: 'PPCS-WP01-SYNTHETIC-ONLY',
     status: 'request-shape-only',
     bodyReceived: !!postData,
-    bodyLength: postData && postData.contents
+    bodyLengthCharacters: postData && postData.contents
       ? postData.contents.length
       : 0,
     contentTypeAvailable: !!(postData && postData.type),
-    csrfParameterPresent: Object.prototype.hasOwnProperty.call(
+    csrfFieldInEventParameters: Object.prototype.hasOwnProperty.call(
       parameters,
       'g_csrf_token'
     ),
+    requestHeadersInspected: false,
     cookieHeaderReadable: false,
     csrfDoubleSubmitVerified: false,
     authenticationImplemented: false,
