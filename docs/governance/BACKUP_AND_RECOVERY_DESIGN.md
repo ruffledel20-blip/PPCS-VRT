@@ -245,3 +245,28 @@ If any required value/confirmation is missing, the account context does not matc
 ### 16.3 Current dependency status
 
 **NOT YET VERIFIED.** No Google Account was accessed, no storage figures or owner identity were supplied in the repository evidence, and no backup was created. This section resolves the evidence method and exact owner action; it does not falsely claim the account-specific dependency itself is satisfied. The user must provide the storage evidence above before WP01-G05 can pass its storage-verification criterion. Synthetic backup/restore rehearsal remains a separate dependency requiring explicit authorization for the exact no-cost test resource. Production restore remains separately prohibited without explicit authorization.
+
+
+## 17. User clarification — user-driven backups only (2026-12-21)
+
+**Controlling user direction:** the user will use their own existing free Google Drive storage. Every PPCS backup must be initiated deliberately by the user. There shall be no automatic backup, scheduled backup trigger, time-driven Apps Script trigger, background backup job, automatic duplicate/copy creation or automatic retention cleanup. This section supersedes any wording in earlier sections that could be read as requiring an automated backup schedule or a separate backup-owner account to be identified by a second party.
+
+### 17.1 Owner and destination
+
+The user is the designated backup owner. The backup destination is a private folder in the user's own existing free Google Drive account. The same Google account must be the authenticated account initiating the manual backup and owning the resulting copy. The server must enforce the Administrator-only backup action and verify the effective identity and Drive authority at execution; a browser-supplied email or client-side role is not proof. Do not store the user's full email address in public repository records.
+
+### 17.2 Manual initiation and storage control
+
+- A backup is created only after the user explicitly selects the backup action and confirms the operation. No schedule or automatic trigger may invoke it.
+- The interface should show the last verified backup date and package size/status where known, and explain that the user controls when another copy is made. The existing DEC-047 weekly manual initiation remains a target/reminder only; it is not a scheduled job and a missed target may breach the 7-day RPO.
+- Immediately before a user-requested backup, check total Google Account storage in the executing user's context if an approved Google-native, no-cost measurement is available. DriveApp.getStorageUsed() is Drive-only and must not be represented as total account headroom. If aggregate measurement is unavailable, ask the user to confirm sufficient free storage at that time. Do not require a storage screenshot or disclose account figures in the public repository as a prerequisite to design closure.
+- If available space is insufficient or cannot be reasonably confirmed, reject that requested backup before copying. Do not retry automatically, delete older backups, purchase storage or switch platforms. The user may decide whether to free space manually and initiate a new request.
+- After a successful copy, verify the package independently and report the result. A copy operation alone is not a verified backup.
+
+### 17.3 Retention and recovery
+
+The existing 12-week retention, 7-day RPO and 2-business-day RTO remain policy targets from DEC-047; they are not guarantees. No backup is automatically removed at 12 weeks. The system may flag a package for user review, but any deletion must be separately user-initiated, name the exact package(s), and require a newer independently verified backup. Restore remains user-initiated; first restore to a separate synthetic/test spreadsheet. Production restore requires separate explicit authorization.
+
+### 17.4 Dependency disposition
+
+The user has now identified their own existing free Google Drive as the backup destination and confirmed manual/user-driven operation. The former dependency to identify a separate backup-owner account and obtain storage screenshots in advance is **RESOLVED at the design/ownership level**. Actual available storage is not measured by this repository decision and must be checked or confirmed only when the user requests a backup. The manual backup and restore service is not yet implemented, no backup/restore has been executed, and the separately authorized synthetic restore rehearsal remains outstanding. WP01-G05 therefore remains OPEN for implementation feasibility and non-live recovery evidence, not because the user must now submit account storage figures before design can proceed.
