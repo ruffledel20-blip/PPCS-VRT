@@ -820,10 +820,10 @@ The generic shape helper is reused. Foreign keys, active owner/manager membershi
 
 | ID | Deliverable / criterion | Evidence | Status |
 |---|---|---|---|
-| WP01-D71 | Compose Portfolio and Project field, reference, uniqueness and create/update ID checks into reusable pure candidate validators | `PortfolioProjectReferenceRules.gs`, `PortfolioProjectValidationRules.gs`, strengthened `ProjectRules.gs`, and three synthetic harnesses | Complete — 66/66 cases across reference, composition and ProjectRules tests |
+| WP01-D71 | Compose Portfolio and Project field, reference, uniqueness and create/update ID checks into reusable pure candidate validators | `PortfolioProjectReferenceRules.gs`, `PortfolioProjectValidationRules.gs`, strengthened `ProjectRules.gs`, and three synthetic harnesses | Complete — 69/69 cases across reference, composition and ProjectRules tests |
 
 Portfolio candidates now validate field shape, active owner reference and existing Portfolio_ID integrity/create-update semantics. Project candidates validate field shape/date order, existing Portfolio reference, Project_Code uniqueness within Portfolio, Project_ID create/update semantics and active Project Manager membership in the same project. Existing Project rows with missing/unknown Portfolio_ID, blank code or duplicate same-Portfolio codes fail closed. Codes remain reusable across different portfolios.
 
 Project Manager membership is not permission. Actor authorization, manager action permission, organization context, server data loading, lock/re-read, persistence and audit remain unimplemented.
 
-**Combined pure validation evidence:** 39 generic shape + 18 Portfolio/Project field + 19 reference + 23 composed candidate + 24 ProjectRules = **123/123** isolated JavaScript V8 synthetic cases. No Apps Script/Sheets runtime or live test. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+**Combined pure validation evidence:** 39 generic shape + 18 Portfolio/Project field + 19 reference + 23 composed candidate + 27 ProjectRules = **126/126** isolated JavaScript V8 synthetic cases. No Apps Script/Sheets runtime or live test. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
