@@ -325,3 +325,24 @@ Do not silently lower the approved maxima, reduce baseline retention, omit histo
 5. No capacity test or Google resource creation is authorized by this calculation. No live workbook was inspected or changed. Stop if any further step entails cost, billing activation, paid quota or unclear storage.
 
 **Gate:** WP01-G04 remains OPEN. AC-32 remains not demonstrated. WP-01 remains OPEN; WP-02 remains gated by the accepted WP-01 Exit Audit; WP-09 remains the final integrated/live testing and acceptance stage.
+
+
+## 19. DEC-048 corrected portfolio count — source-only recalculation (2026-12-21)
+
+The user clarified that the 10 active Projects are all contained in **1 Portfolio**, not 5. This supersedes only the portfolio-count assumption in DEC-047; all other DEC-047 values remain in force, including 10 active Projects and the per-parent WBS maxima of 20 Modules/Project, 20 Activities/Module, 20 Tasks/Activity and 20 Sub-Tasks/Task.
+
+| Table | Full-density data rows | Columns | Cells including one header row |
+|---|---:|---:|---:|
+| Portfolios | 1 | 4 | 8 |
+| Projects | 10 | 10 | 110 |
+| Modules | 200 | 6 | 1,206 |
+| Activities | 4,000 | 6 | 24,006 |
+| Tasks | 80,000 | 11 | 880,011 |
+| Sub_Tasks | 1,600,000 | 11 | 17,600,011 |
+| Milestones | 300 | 7 | 2,107 |
+| Dependencies | 1,000 | 9 | 9,009 |
+| **Subtotal — these tables only** | **1,685,511** | — | **18,516,468** |
+
+The row subtotal is four lower than section 18; the cell subtotal is 16 lower because the Portfolio table has four fewer data rows at four columns each. All other table counts are unchanged. The result still excludes the other 37 tables, allocated blank grid cells, formulas/formatting overhead and retained history.
+
+The conditional complete baseline snapshot calculation in section 18 is unchanged: it does not include Portfolio rows. This remains a maximum-density arithmetic scenario, not a forecast or capacity test. Do not treat the revised subtotal as a complete workbook forecast or as evidence that Google Sheets can support the workload. G04 remains OPEN.
