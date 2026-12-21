@@ -93,3 +93,13 @@ WP-01 must remain open. WP-02 must not be treated as started until this audit is
 | AC-23 | Project calendar, date arithmetic, dependency constraints, lag, cycle prevention, parent summary dates and calendar-version baseline retention are defined consistently | `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`; design review and later non-live code evidence | Pending |
 
 AC-23 is not passed by the existence of the design document alone. User review/approval and implementation evidence remain outstanding. The document's synthetic examples are not executed application tests.
+
+
+
+## Additional WP-01 acceptance criteria — platform feasibility
+
+| AC-24 | External Google identity can be verified server-side using a production-suitable method at zero additional cost, without trusting browser-supplied identity | docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md; isolated synthetic proof-of-concept evidence | Pending |
+| AC-25 | External Client data and document access are isolated by server-side project permissions without exposing central Sheets/Drive resources | Security proof-of-concept and isolated document-access evidence | Pending |
+| AC-26 | Apps Script/Sheets/Drive capacity and quotas are assessed against an agreed synthetic workload and existing free-account limits | Quota review, workload assumptions and non-live capacity evidence | Pending |
+
+AC-24 through AC-26 are not passed. Current research identifies constraints but does not prove a secure architecture or usable capacity. No deployment, live test or production data access has occurred.
