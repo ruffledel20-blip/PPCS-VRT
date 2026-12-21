@@ -226,3 +226,15 @@ DEC-034 records the user's explicit rejection of Cloudflare Workers Free and dir
 - If the native approach cannot provide the minimum protections at zero cost, stop and report the exact blocker and simplest safe alternatives. Do not lower the minimum protection by trusting browser fields or sharing the central database.
 
 No external resource creation, deployment, billing activation, production data or sharing-setting change is authorized.
+
+
+## 17. Native Apps Script access-model finding (2026-12-21)
+
+A fresh official-documentation review confirms that Apps Script has two relevant execution modes, neither of which currently meets both PPCS requirements for external users and a private central database:
+
+1. Execute as deploying owner: owner-authorized Sheets/Drive access works, but the visitor's email may be unavailable through Session.getActiveUser().getEmail(). The web-app access gate requiring a signed-in Google account is not, by itself, a PPCS identity assertion.
+2. Execute as accessing user: the visitor's Google identity is available after authorization, but data access is limited to that user's authority. A private owner-owned central database is not automatically accessible.
+
+Do not solve this by making the central workbook Editor-accessible to all users, trusting browser fields, or treating an opaque temporary user key as verified identity. These approaches would bypass the required server-side authorization and/or fail to establish a stable PPCS identity.
+
+Status: native identity + private central database access remains not demonstrated. No external verifier is approved, and no Apps Script project, spreadsheet, deployment or sharing change was created. The synthetic probe remains a diagnostic scaffold only. Stop before protected application implementation until the user chooses an acceptable account/access restriction or the architecture is safely reconsidered.
