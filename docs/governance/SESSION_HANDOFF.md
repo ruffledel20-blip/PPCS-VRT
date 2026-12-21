@@ -931,3 +931,17 @@ undefined
 
  
 **Section 72 test-count correction:** Added a regression requiring logical Assignment_ID values and physical mapping record IDs to form the same unique one-to-one set. Candidate finalizer now passes 18/18; existing service 39/39; planner 31/31; classifier 24/24; combined 112/112 isolated JavaScript cases. The fake repository still does not establish actual Sheets row-mapping correctness.
+
+## 73. Atomic service orchestration integration (2026-12-21)
+
+- Reverified development branch before work: head 2c726ca4075e13790c98f3b304303102e18106b8; branch list development and inactive main only.
+- Added an explicit trusted server-side commitStrategy to ProgressConfigurationService.gs. ATOMIC_BATCH requires the atomic finalizer, trusted spreadsheet/sheet IDs and batchUpdate port. Missing requirements fail closed. Browser requests cannot choose strategy or provide database/sheet identifiers.
+- Integrated the atomic finalizer immediately after the existing service persists PREPARED. The same verified identity, active account, exact PROGRESS + CONFIGURE permission/target scope, script lock, request descriptor/Correlation_ID idempotency, key-scoped unresolved transaction check, authoritative assignment/catalogue planning and PREPARED event remain in the outer service.
+- The atomic finalizer executes while the outer lock remains held. Only its COMMITTED result becomes service COMMITTED. INCOMPLETE remains incomplete; all other unexpected outcomes require manual review. Atomic mode does not call staged appendAssignment/updateAssignment and has no staged fallback. The outer finally releases the lock.
+- Extended the existing service test fixture to provide a synthetic atomic Sheets-like repository and physical row mapping. Added integrated cases for initial assignment, replacement, lost batch response/read-back confirmation, request idempotency, changed descriptor rejection, identity denial, permission denial, lock contention/release, missing atomic adapter, rejected batch/recovery marker and invalid physical mapping.
+- Reran four relevant suites: integrated service 49/49, batch planner 31/31, batch classifier 24/24 and atomic finalizer 18/18. Total 122/122 isolated JavaScript cases.
+- One initial mapping test used a first-assignment fixture with no prior row; an empty physical map was correctly valid for that scenario. Corrected the test to use an actual prior assignment so it exercises the physical mapping rejection. The final full suite passed.
+- No Node CLI, Apps Script, real Sheets API, real adapter, LockService, concurrent-editor test, Google resource, workbook, OAuth, deployment, sharing change, production data or paid service was used.
+- Updated persistence contract section 24, POC README, WP register, WP-01 exit audit template and this handoff. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Review and test the atomic service error/recovery boundary, especially when PREPARED append, preflight read, batch submission, post-batch read-back or recovery-marker append has an ambiguous outcome. Then assess whether the source-level integration is ready for a real-adapter design review. Do not create a real Google adapter/resource until the external identity/private-data-access blocker is resolved and zero-cost synthetic testing is explicitly authorized.
