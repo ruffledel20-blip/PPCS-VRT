@@ -273,10 +273,10 @@
 
 | Column order | Physical column name | Data type | Required | Validation / meaning |
 |---:|---|---|---|---|
-| 1 | `Method_Code` | Text | Yes | Unique controlled method identifier |
+| 1 | `Method_Code` | Text | Yes | Stable controlled method-family identifier; unique only together with Formula_Version |
 | 2 | `Method_Name` | Text | Yes | Human-readable method name |
 | 3 | `Method_Category` | Enum | Yes | Leaf or Rollup |
-| 4 | `Formula_Version` | Text | Yes | Identifies the formula definition |
+| 4 | `Formula_Version` | Text | Yes | Immutable formula definition version; the pair (Method_Code, Formula_Version) is unique |
 | 5 | `Required_Inputs` | Text | Yes | Documented input requirements |
 | 6 | `Description` | Text | Yes | Plain-language explanation |
 | 7 | `Is_Active` | Boolean | Yes | Inactive methods cannot be newly assigned |
@@ -288,16 +288,18 @@
 | 1 | `Assignment_ID` | Text ID | Yes | Unique immutable ID |
 | 2 | `Project_ID` | Text ID | Yes | Parent project |
 | 3 | `Target_Type` | Enum | Yes | Project, Module, Activity, Task, Sub_Task |
-| 4 | `Target_ID` | Text ID | Conditional | Blank only for Project-level default |
-| 5 | `Method_Code` | Text | Yes | Must reference an active method |
-| 6 | `Weight_Basis` | Enum | Conditional | Manual, Duration, Quantity, Baseline_Budget, Explicit_Equal |
-| 7 | `Effective_From` | Date | Yes | Configuration start date |
-| 8 | `Effective_To` | Date | No | Must not precede Effective_From |
-| 9 | `Configuration_Version` | Integer | Yes | Sequential per target |
-| 10 | `Status` | Enum | Yes | Draft, Active, Superseded, Inactive |
-| 11 | `Configured_By` | Text ID | Yes | Authorized user |
-| 12 | `Configured_At` | Timestamp | Yes | Server-generated |
-| 13 | `Change_Reason` | Text | No | Required for material method changes |
+| 4 | `Target_ID` | Text ID | Conditional | Blank only for Project-level defaults; required for ENTITY_OVERRIDE |
+| 5 | `Assignment_Scope` | Enum | Yes | LEAF_DEFAULT, ROLLUP_DEFAULT, ENTITY_OVERRIDE; Project defaults use the first two, WBS item assignments use ENTITY_OVERRIDE |
+| 6 | `Method_Code` | Text | Yes | Stable method family; must pair with Formula_Version in Progress_Method_Catalog |
+| 7 | `Formula_Version` | Text | Yes | Pins the exact catalogue formula version used by this assignment |
+| 8 | `Weight_Basis` | Enum | Conditional | Manual, Duration, Quantity, Baseline_Budget, Explicit_Equal |
+| 9 | `Effective_From` | Date | Yes | Inclusive configuration start date |
+| 10 | `Effective_To` | Date | No | Inclusive end date; must not precede Effective_From; active ranges for the same project/target/scope must not overlap |
+| 11 | `Configuration_Version` | Integer | Yes | Positive sequential version within Project_ID + Target_Type + Target_ID + Assignment_Scope |
+| 12 | `Status` | Enum | Yes | Draft, Active, Superseded, Inactive |
+| 13 | `Configured_By` | Text ID | Yes | Authorized user |
+| 14 | `Configured_At` | Timestamp | Yes | Server-generated |
+| 15 | `Change_Reason` | Text | No | Required for material method changes |
 
 ## Progress_Observations
 
