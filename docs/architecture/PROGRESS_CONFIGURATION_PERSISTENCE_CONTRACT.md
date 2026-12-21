@@ -517,7 +517,7 @@ A complete/authoritative flag alone is not sufficient for the finalizer to confi
 
 If either post-batch read fails these checks, the finalizer returns INCOMPLETE, records a best-effort recovery marker, and prohibits replay. It does not classify the outcome from rows returned by an unexpected sheet or schema.
 
-**Regression evidence:** two cases deliberately changed the post-batch assignment sheet ID and audit header mapping after the batch. Both were rejected as INCOMPLETE; neither caused a second batch attempt. Atomic finalizer suite: 22/22.
+**Regression evidence:** four cases deliberately changed the post-batch assignment sheet ID, audit header mapping, or reused a preflight read ID. All were rejected as INCOMPLETE; none caused a second batch attempt. Atomic finalizer suite: 22/22.
 
 **Evidence boundary:** The checks validate the adapter's returned envelope; they do not independently prove that an adapter truthfully scanned the live workbook or that its read is transactionally consistent. No real adapter, Google API, Apps Script runtime, LockService or direct-editor concurrency test has been performed. The known direct-Editor race remains.
 
