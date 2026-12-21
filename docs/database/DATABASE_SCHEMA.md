@@ -79,7 +79,7 @@ A baseline header identifies a version; its Baseline_Items hold the version's fr
 | Activities | Activity_ID, Module_ID, Activity_Name, Sequence_No, Weight | Second level below Project; Weight supports module progress roll-up |
 | Tasks | Task_ID, Activity_ID, Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Task records; progress inputs/results are held in progress observation and calculation records |
 | Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Status | Lowest required hierarchy level; progress inputs/results are held in progress observation and calculation records |
-| Dependencies | Dependency_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag_Days, Status | Schedule logic between eligible work items and milestones; Lag_Days is a non-negative whole working-day integer |
+| Dependencies | Dependency_ID, Project_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag_Days, Status | Schedule logic between eligible work items and milestones; Lag_Days is a non-negative whole working-day integer |
 
 | Milestones | Milestone_ID, Project_ID, Milestone_Name, Baseline_Date, Forecast_Date, Actual_Date, Status | Track significant project events |
 
@@ -286,3 +286,8 @@ No password, raw identity token, access token, refresh token, client secret or o
 | Backup_Events | Backup_Event_ID, Backup_ID, Operation, Source_Reference, Destination_Reference, Initiated_By, Started_At, Completed_At, Status, Verification_Summary, Error_Code | Audit user-initiated backup and restore operations without storing file contents or credentials |
 
 The backup manifest is stored with the private backup package, not solely in the live database, so the package can still be identified if the live database is unavailable. No automatic retention deletion is proposed. Backup frequency, retention duration and recovery objectives remain open user decisions.
+
+
+## 16. Cross-table integrity and relationship controls (proposed)
+
+The detailed relationship and field-level validation rules are defined in Section 11 of `docs/database/DATA_DICTIONARY.md`. The implementation must enforce those rules server-side, including parent-chain project consistency, active membership before project-scoped role assignment, scope/type validation for polymorphic IDs, same-project dependency endpoints, immutable baseline/calendar/document/progress history, currency consistency and no cascade deletion of audit/history records. Google Sheets does not provide relational foreign-key constraints; the application must explicitly validate every referenced record and reject missing, ambiguous, cross-project or wrong-type references. LockService alone does not provide multi-sheet transaction atomicity. Capacity, consistency and concurrency remain unproven until isolated synthetic feasibility checks.
