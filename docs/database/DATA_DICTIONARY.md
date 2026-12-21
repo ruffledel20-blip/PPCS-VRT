@@ -772,3 +772,8 @@ The pure `ScheduleRules.gs` helper accepts `Planned_Duration` as an in-memory ca
 ### Schedule duration and parent summary persistence recommendation
 
 The recommended no-schema-change implementation is to derive live Task/Sub_Task Planned_Duration from the existing Planned_Start and Planned_Finish using the referenced Project calendar. A duration entered by the user may be used transiently to calculate the missing date; persist only the existing date fields. Module and Activity schedule summaries should be derived from immediate children rather than stored in new columns. `Baseline_Items.Planned_Duration` remains available to preserve the calculated duration in an approved snapshot. This is a technical recommendation, not a new business decision.
+
+
+### DEC-031 WBS sequence helper preparation
+
+Added `WbsSequenceRules.gs` as a pure validation/planning helper. It checks the four sibling scopes (Project_ID for Modules, Module_ID for Activities, Activity_ID for Tasks, Task_ID for Sub_Tasks), non-negative whole-number Sequence_No, same-parent duplicates, malformed existing sibling rows and complete reorder ID sets. The reorder helper returns a proposed ID-to-sequence mapping only; it does not write data. Server integration must authorize, re-read under a lock, apply the reorder safely and append audit history. Synthetic evidence and limitations are recorded in the WP-01 Exit Audit. Business rule DEC-031 remains confirmed; implementation integration is pending.
