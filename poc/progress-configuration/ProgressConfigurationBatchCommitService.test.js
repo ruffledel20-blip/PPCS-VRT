@@ -109,8 +109,8 @@ function fakeRepository(options) {
     },
     readAssignments: function() {
       state.reads++;
-      if (options.incompleteAssignmentRead) return { complete: false, source: 'AUTHORITATIVE', rows: [] };
-      if (options.mutatePriorOnRead) {
+      if (options.incompleteAssignmentRead && state.batchCalls > 0) return { complete: false, source: 'AUTHORITATIVE', rows: [] };
+      if (options.mutatePriorOnRead && state.batchCalls > 0) {
         var prior = state.assignments.filter(function(x) { return x.Assignment_ID === 'ASG-OLD'; })[0];
         if (prior) prior.Effective_To = '2026-06-29';
       }
@@ -120,7 +120,7 @@ function fakeRepository(options) {
     },
     readAuditEvents: function(correlationId) {
       state.reads++;
-      if (options.incompleteAuditRead) return { complete: false, source: 'AUTHORITATIVE', rows: [] };
+      if (options.incompleteAuditRead && state.batchCalls > 0) return { complete: false, source: 'AUTHORITATIVE', rows: [] };
       return { rows: state.audit.filter(function(x) { return x.Correlation_ID === correlationId; })
         .map(function(x) { return Object.assign({}, x); }),
         complete: true, source: 'AUTHORITATIVE', readId: 'ER-' + state.reads,
@@ -212,6 +212,52 @@ testCase('invalid prior row mapping is rejected before batch', function() {
   var bad = input({ priorMapping: Object.assign({}, input().priorMapping, { rowIndex: 0 }) });
   var r = executePpcsProgressConfigurationAtomicCommit(bad, ports(f));
   assert(r.status === 'REJECTED' && f.state.batchCalls === 0, 'invalid physical row mapping must stop');
+});
+
+
+testCase('missing persisted PREPARED event is rejected before batch', function() {
+  var f = fakeRepository({ audit: [] });
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'MANUAL_REVIEW', 'caller-supplied PREPARED must not substitute for persisted audit evidence');
+  assert(f.state.batchCalls === 0, 'no batch may run without persisted PREPARED');
+});
+
+testCase('duplicate persisted PREPARED events are rejected before batch', function() {
+  var tx = transaction();
+  var duplicate = Object.assign({}, preparedEvent(tx), { Event_ID: 'EV-PREP-DUP' });
+  var f = fakeRepository({ audit: [preparedEvent(tx), duplicate] });
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'MANUAL_REVIEW', 'duplicate PREPARED history must stop');
+  assert(f.state.batchCalls === 0, 'no batch may run');
+});
+
+testCase('stale prior assignment snapshot is rejected during preflight', function() {
+  var changed = Object.assign({}, oldAssignment(), { Change_Reason: 'Edited outside app' });
+  var f = fakeRepository({ assignments: [changed] });
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'MANUAL_REVIEW', 'prior snapshot mismatch must stop before batch');
+  assert(f.state.batchCalls === 0, 'stale prior mapping must not be written');
+});
+
+testCase('existing active overlap without prior mapping is rejected', function() {
+  var overlapping = Object.assign({}, oldAssignment(), {
+    Assignment_ID: 'ASG-OTHER',
+    Effective_From: '2026-06-01',
+    Effective_To: ''
+  });
+  var f = fakeRepository({ assignments: [overlapping] });
+  var noPrior = input({ priorMapping: null });
+  var r = executePpcsProgressConfigurationAtomicCommit(noPrior, ports(f));
+  assert(r.status === 'MANUAL_REVIEW', 'unresolved active overlap must stop');
+  assert(f.state.batchCalls === 0, 'no batch may run');
+});
+
+testCase('assignment read containing another project is rejected', function() {
+  var foreign = Object.assign({}, oldAssignment(), { Project_ID: 'P2' });
+  var f = fakeRepository({ assignments: [foreign] });
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'MANUAL_REVIEW', 'project-scoped read must not include another project');
+  assert(f.state.batchCalls === 0, 'no batch may run');
 });
 
 if (failed) throw new Error(JSON.stringify({ passed: passed, failed: failed, failures: failures }));
