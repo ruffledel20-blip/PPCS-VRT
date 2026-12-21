@@ -197,3 +197,12 @@ Idempotency binds the correlation ID to the authenticated actor and a determinis
 The synthetic service harness is `poc/progress-configuration/ProgressConfigurationService.test.js`; it covers 17 cases using an in-memory fake repository and fake lock. All 17 passed in an isolated JavaScript runtime during this session. The Node CLI command is documented but has not been run in Node. No Apps Script runtime, Google account, OAuth, spreadsheet, lock service, concurrent execution or live integration was tested.
 
 **Evidence boundary:** This is source-level orchestration only. It does not resolve the native external-user identity/data-access blocker, prove actual authorization, make Sheets transactions atomic, prevent direct edits by anyone holding the database link, or authorize protected writes. Do not connect real adapters or create Google resources until identity/data-access feasibility is resolved and the user explicitly approves a zero-cost test.
+
+
+### 11.1 Required repository adapter behavior
+
+The service's `repository.readAuditEventsForKey(projectId, targetType, targetId, assignmentScope)` method must return the complete audit history for every correlation ID whose successful PREPARED event describes that exact configuration key. It must include the matching PREPARED event and every later COMMITTED, FAILED or RECOVERY_REQUIRED event for each such correlation ID. Returning only PREPARED events would incorrectly make already-completed transactions appear unresolved.
+
+The service also requires `readAuditEvents(correlationId)` to return the complete history for that correlation ID. Both methods must return trusted rows from the configured repository; callers must not pass audit rows from the browser. The service treats missing, malformed or incomplete audit history as a stop condition.
+
+The service's `updateAssignment(id, patch, expectedValues)` adapter must update only the exact immutable Assignment_ID and verify expected old values at write time. It must not perform a broad range update. `appendAssignment` and `appendAuditEvent` must append rather than overwrite. The adapter must re-read rows after each stage because Google Sheets does not provide a multi-row transaction.
