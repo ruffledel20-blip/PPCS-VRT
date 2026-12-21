@@ -210,3 +210,10 @@ The workload model and test sequence are defined in docs/architecture/WP-01_SYNT
 ## 16. Multi-step operation journal
 
 The proposed Operation_Journal and append-only Operation_Events tables support idempotency, detection of partial multi-sheet operations and controlled recovery. They do not provide database transaction atomicity. Every operation must use server-allowlisted operation and step codes, server-verified actor/scope, unique idempotency keys, post-write validation and explicit recovery states. A completed operation must not be applied again; conflicting intent under the same key is rejected. Recovery must be idempotent and must not overwrite newer unrelated changes. See DATABASE_SCHEMA.md and DATA_DICTIONARY.md. AC-33 remains Pending until isolated synthetic interruption/retry/recovery evidence exists.
+
+
+## 17. Identity and document-delivery gate — current feasibility position
+
+See `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md`. Google Identity Services requires server-side signature verification with rotating keys, audience, issuer and expiry validation; use `sub`, not email, as the stable identity. GIS also documents CSRF validation. Apps Script's documented web-app request event does not document general incoming-header access, so the standard CSRF flow must be proven in an isolated POC before any authentication design is accepted.
+
+Neither Apps Script execution mode is approved: owner execution may not expose visitor email, while user execution runs under visitor authority and does not itself provide secure central owner-data access. ContentService is text-based; a bounded Base64 string via authenticated `google.script.run` is only a small-file transfer experiment. No document download architecture is approved until authentication, session revocation, server-side authorization, private Drive access and transfer behavior pass synthetic tests. AC-24, AC-25, AC-27 and AC-28 remain Pending.
