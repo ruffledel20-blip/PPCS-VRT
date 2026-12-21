@@ -379,3 +379,13 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Official Google Apps Script documentation confirms File.setSharing, getSharingAccess, getSharingPermission, getDescription and setDescription; Google Workspace administrators may prohibit Anyone-with-the-link access.
 - No Google spreadsheet, Apps Script project, deployment or production sharing change was created/performed. No paid service or billing activation was used.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 51. WP-01 physical schema register consistency check (2026-12-21)
+
+- Added poc/database-setup/SetupDatabaseSchema.test.js to compare the root SetupDatabase.gs header object against docs/database/PHYSICAL_COLUMN_REGISTER.md.
+- Direct comparison passed: 44 tables, 444 ordered physical columns, no missing/extra table, no header mismatch, no duplicate header and no column-order mismatch.
+- Added the repeatable Node.js command to poc/database-setup/README.md. The direct comparison was executed in an isolated JavaScript runtime; the documented Node CLI command has not yet been run in a local Node process, and no Apps Script/Sheets runtime test occurred.
+- Added WP01-D35 / AC-62 to the WP-01 Exit Audit. This is source consistency evidence only; it does not verify a live workbook or close WP-01.
+- No Google resource, sharing change, deployment, production data access, paid service or billing activation occurred.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
