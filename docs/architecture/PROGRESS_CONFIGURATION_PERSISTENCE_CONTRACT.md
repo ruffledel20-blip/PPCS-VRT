@@ -339,3 +339,17 @@ The helper returns a request body only. It does not call Google APIs, read Sheet
 The planner does not replace or integrate with the existing staged service. It is a candidate design artifact only. Do not connect it to real Sheets until the identity/data-access blocker is resolved and a zero-cost adapter test is explicitly authorized.
 
 **Evidence:** 31/31 synthetic planner tests passed in an isolated JavaScript runtime using the actual helper and test source. This does not verify the API payload against a live Google spreadsheet, Apps Script, actual row mapping, LockService, concurrent edits or ambiguous network outcomes.
+
+
+## 19. Candidate atomic-batch outcome classifier
+
+Added ProgressConfigurationBatchRecoveryRules.gs and poc/progress-configuration/ProgressConfigurationBatchRecoveryRules.test.js to classify a candidate final batch after an ambiguous API response.
+
+The classifier requires complete authoritative assignment and correlated-audit read envelopes. It recognizes only three outcomes:
+- ALREADY_COMMITTED: exactly one matching PREPARED and COMMITTED event, the exact new Active assignment, and (when replacing) the prior assignment closed exactly as expected, with no other overlapping Active assignment for the same configuration key.
+- NOT_APPLIED: the matching PREPARED event exists, the new assignment and COMMITTED event are absent, and the prior assignment remains unchanged. This result explicitly sets retryAllowed=false; it is not permission to replay. A fresh lock and full preflight are required before considering another attempt.
+- MANUAL_REVIEW: every other state, including duplicate/malformed audit events, partial/mismatched rows, missing/duplicated prior rows, changed prior-row fields, unexpected overlapping Active assignments, incomplete reads and contradictory commit evidence.
+
+The classifier performs no writes and never retries or repairs. It does not prove read freshness, transactionally consistent snapshots, direct-editor exclusion or eventual completion of a timed-out request. Adapter-supplied read metadata remains an assertion. This helper is a candidate design artifact and is not integrated into the existing staged service.
+
+**Evidence:** 21/21 synthetic classifier tests passed in an isolated JavaScript runtime. Combined with the candidate batch planner (31/31) and existing service suite (39/39), 91/91 tests passed in the isolated runtime. This is not Node CLI, Apps Script, Google Sheets, actual adapter, LockService, concurrency or live integration evidence.
