@@ -6,7 +6,7 @@
 
 **Physical rules:** Every field occupies one separate column. Paired labels in the dictionaries are expanded into separate columns. The first column is not assumed to be the primary key unless the table's primary key is explicitly identified in `PHYSICAL_DATABASE_SPECIFICATION.md`. Headers must match exactly; a mismatch stops writes.
 
-**Tables covered:** 44. **Logical field rows before expanding paired labels:** 440. **Physical columns after expansion:** 446.
+**Tables covered:** 46. **Physical columns after expansion:** 465. The earlier 44-table / 446-column inventory is superseded by the DEC-051 baseline-dependency schema extension and the reconciled initializer. The logical-field-row subtotal is omitted pending a fresh dictionary-wide recount.
 
 ## Users
 
