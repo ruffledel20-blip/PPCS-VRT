@@ -568,3 +568,17 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 
 
 **D50/D51 compatibility correction:** The candidate helpers initially expected a `State` field in audit details. Direct inspection of the existing service showed the actual field is `Stage`. Both helpers and their fixtures now use `Stage`; 31 batch planner, 21 batch recovery and 39 service tests passed (91/91 total).
+
+
+## WP-01 staged-service and batch-classifier reconciliation (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D52 | Reconcile the candidate atomic batch outcome classifier with the existing service's post-PREPARED recovery-event behavior | ProgressConfigurationBatchRecoveryRules.gs; poc/progress-configuration/ProgressConfigurationBatchRecoveryRules.test.js; persistence contract section 20 | Source correction added; runtime test pending |
+| AC-79 | Recognize a single valid RECOVERY_REQUIRED marker alongside a fully applied atomic batch or a fully visible no-op; reject mismatched/duplicate markers and all partial states; never permit automatic replay | Four regression scenarios added/revised; source inspected against the service's actual Stage and Result fields | Partial — test harness has not yet been executed after this change |
+
+**AC-79 evidence boundary:** The classifier now validates the recovery marker's actor, resource type/ID, correlation ID, Result=Failed and Safe_Details.Stage=RECOVERY_REQUIRED transaction snapshot. A valid marker does not bypass the requirement for exact assignment and COMMITTED audit evidence. The service itself is still staged and does not call the candidate planner. No Node CLI, Apps Script, Sheets API, actual adapter, LockService or concurrency test has been performed for this correction.
+
+**Minimum migration finding:** Preserve service identity/authorization/lock/idempotency/preflight/PREPARED steps; replace the staged Draft/close/activate/commit writes with one repository batch operation; then perform complete read-back and classify. The adapter must provide verified sheet IDs, column mapping and prior row index. Do not keep a staged-write fallback. Row-index preflight still cannot prevent direct-editor changes because the standard Sheets batch has no documented compare-and-swap condition.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource or paid service was used.
