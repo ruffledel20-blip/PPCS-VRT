@@ -752,3 +752,24 @@ Credential and identity safeguards:
 This decision confirms the required product behavior and supported identity choices; it does not claim either method is implemented or production-ready. WP-01 G03 must reassess zero-cost Google-native feasibility for both paths, particularly whether username/password-only Clients can reach the Web App and how server-side access to Sheets is safely performed without relying on the accessing user's Google identity. Do not silently drop either option. If a required path cannot be supported within the fixed zero-cost Google Apps Script/Sheets boundary, record a precise technical no-go and return the trade-off to the user; do not introduce another platform or incur cost.
 
 No code, Google resource, account, workbook, deployment, production data, billing or paid service was changed or used by this decision. WP-01 remains OPEN; WP-02 remains gated by accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-055 evidence addendum — working reference authentication program (2026-12-22)
+
+The user confirmed from direct use of the previously supplied working Google Apps Script program that its Web App can be opened without signing into a Google account and that a person can sign in with a username/password when that account's credential information has been registered in the program's database. This is user-confirmed working-reference evidence, not a PPCS deployment or production test.
+
+Source inspection of the supplied `Security.gs` and `index.html` confirms the reference implementation includes:
+- a database-backed credential record associated with a PPCS-reusable user key (`User_ID`), with a username, per-account salt and password hash; plaintext passwords are not written to the credential row;
+- a custom PBKDF2-style HMAC-SHA-256 derivation configured for 120,000 iterations, which requires independent security review before reuse and is not hereby approved as PPCS's final password-storage algorithm;
+- failed-attempt counting and a temporary lock after five failed attempts, which require concurrency/rate-limit review;
+- random bearer sessions, storing only a SHA-256 token digest, an eight-hour expiry, revocation and login audit events;
+- a central API dispatcher and server-side authentication/authorization wrappers; and
+- a Google Identity Services sign-in path that validates a Google ID token server-side.
+
+The reference code is reusable evidence and a starting point, not a drop-in PPCS security implementation. Required adaptations remain: PPCS canonical `User_ID` and explicit identity-link records; Administrator-controlled Client classification and permissions; PPCS feature/action/project-scope enforcement; integration with the canonical PPCS database initializer and schema; and review of the browser-held `sessionStorage` bearer token, XSS exposure, password derivation, login throttling under concurrent requests, session lifecycle and Google identity verification. The reference Google path resolves the account by email; PPCS must not use email matching alone to link an identity and must use the approved verified identity-link process.
+
+Google's official Apps Script deployment configuration supports `ANYONE_ANONYMOUS` access and `USER_DEPLOYING` execution. The user's successful no-Google-sign-in experience demonstrates the required access pattern in the reference program. For PPCS, this is the viable zero-cost deployment design to validate during WP-02 implementation; under deployer execution, the application must rely on its own database-backed session and authorization context, not assume the accessing person's Google email is available.
+
+**WP01-G03 disposition: PASS — bounded zero-cost feasibility only.** The signed-in Google-account path is supported by the existing user-run synthetic POC. The username/password-only path is supported by the user's direct confirmation of the working reference program and source inspection. This closes the WP-01 feasibility question; it does not certify PPCS implementation, production security, live Google deployment, or end-to-end authorization. Transfer authentication/session implementation and security verification to WP-02. Preserve the original DEC-055 product requirement and all security safeguards. WP-01 remains OPEN pending its other gates and formal Exit Audit/user acceptance; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+No PPCS application code, Google resource, account, workbook, deployment, production data, billing or paid service was changed or used. No tests were run in this session. No cost incurred.
