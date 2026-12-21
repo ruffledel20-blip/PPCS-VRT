@@ -202,13 +202,13 @@ Potential later additions include meeting management, quality inspections, permi
 
 ## 9. Open design questions
 
-1. Should each Project be required to belong to exactly one Portfolio? Current draft relationship: yes.
-2. Should users be allowed to hold different roles on different Projects? Current proposal: yes, through User_Roles, with each project-scoped assignment requiring active Project_Members membership.
-3. What exact initial feature/action catalogue should be offered to Administrators for per-user configuration?
-4. What baseline approval workflow and authorized approvers are required?
-5. What currencies and financial reporting rules are required?
-6. What are the expected number of projects, users and records?
-7. Is the proposed straight-line working-day time-phasing method acceptable for the initial version, or do project types require an explicitly maintained time-phased cost profile?
+1. What exact initial feature/action catalogue should be offered to Administrators for per-user configuration?
+2. What currencies and financial reporting rules are required?
+3. What are the expected number of projects, users and records?
+4. Is the proposed straight-line working-day time-phasing method acceptable for the initial version, or do project types require an explicitly maintained time-phased cost profile?
+5. Finalize the detailed physical table/column specification, query patterns, idempotency scope and retention rules.
+
+Portfolio cardinality and baseline submitter self-approval are resolved by DEC-027 and DEC-029. Calendar effective-period representation is resolved by DEC-028; separate scheduling conventions remain under review.
 
 ## 10. Approval state
 
