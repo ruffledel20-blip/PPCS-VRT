@@ -312,3 +312,15 @@ Proposed states: Prepared, Applied, Failed, Recovery_Required, Recovered, and Ab
 - Every Project must reference exactly one Portfolio. `Projects.Portfolio_ID` is mandatory and must resolve to an existing Portfolio in the same organization.
 - Project calendar versions have inclusive `Effective_From` and `Effective_To`; only the current open-ended version may have a blank `Effective_To`. Effective periods must not overlap. Schedule calculations and approved baselines retain the exact calendar version used.
 - Baseline approval may be performed by the submitting user when that user has explicit project-scoped Approve Baseline permission. An independent second approver is not mandatory. Approval events retain the actor and timestamp.
+
+
+## 11A. Progress configuration resolution gap (proposal; pending acceptance)
+
+The current logical `Progress_Method_Assignments` entity needs two additional fields before its intended precedence can be implemented safely:
+
+- `Assignment_Scope`: `LEAF_DEFAULT`, `ROLLUP_DEFAULT`, or `ENTITY_OVERRIDE`. This separates the Project's leaf-item default from its parent roll-up default and distinguishes a WBS-item-specific override.
+- `Formula_Version`: pins the exact calculation formula version selected by the assignment.
+
+The catalogue should allow multiple immutable versions of one method family, uniquely identified by (`Method_Code`, `Formula_Version`). Assignment configuration versions increment within the exact project/target/scope key. Active effective-date ranges are inclusive and must not overlap for the same key. An item-specific override applies only to that item; it does not cascade to descendants. The server resolves an override first, then the matching Project default based on the item's authoritative WBS shape.
+
+This is a logical proposal only. The physical column register and `SetupDatabase.gs` have not been changed. If accepted, the physical register, initializer, schema-consistency test and any migration plan must be updated together. See `docs/architecture/PROGRESS_CALCULATION_FRAMEWORK.md` section 12 for the full rules and required verification cases.
