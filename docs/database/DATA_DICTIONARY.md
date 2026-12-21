@@ -48,6 +48,22 @@
  
 A verified provider subject—not email—is the identity key. Never link accounts solely because two records have matching email text. Identity linking or replacement requires re-authentication and an audited, authorized procedure. The initial sign-in provider remains subject to the WP-01 identity feasibility gate.
 
+### Auth_Sessions
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Session_ID | Text ID | Yes | Unique, immutable server-generated session record ID |
+| User_ID | Text ID | Yes | Must reference one PPCS user; never accepted from an untrusted browser field as the session owner |
+| Token_Hash | Text (SHA-256 hex) | Yes | Hash of a high-entropy opaque application session token; unique; never store the raw token, Google identity token, OAuth access token or password |
+| Created_At | Timestamp | Yes | Server-generated login time |
+| Expires_At | Timestamp | Yes | Server-generated absolute expiry; initial policy is eight hours after creation |
+| Last_Seen_At | Timestamp | Yes | Server-maintained activity timestamp; writes must be throttled rather than updated on every API request |
+| Revoked_At | Timestamp | No | Set by logout, Administrator revocation or account-status invalidation |
+| Revocation_Reason | Text | No | Controlled safe reason; required when revoked; must not contain credentials or tokens |
+| Status | Enum | Yes | Active, Revoked, Expired; server-controlled and consistent with timestamps |
+
+A user may have multiple Active sessions at the same time; each successful login creates a new Session_ID and token. Logout revokes only the current session. An authorized Administrator may revoke an individual session or all sessions for a user. Suspended or Disabled users cannot use any session; status changes must revoke all active sessions. Every protected API request must validate the presented token hash, session status, expiry and current user status, then perform current authorization checks. A session does not itself grant feature, action, portfolio or project permission. Session records are retained for audit and are not physically deleted.
+
 ### User_Status_History
 
 | Field | Type | Required | Rule |
