@@ -33,19 +33,20 @@
 
 ## Open decisions
 
-- Final external Google identity verification and Apps Script execution model.
-- Project and document access isolation for external Clients.
-- Final project-to-portfolio cardinality and project lifecycle rules (current design: one project belongs to one portfolio).
-- Detailed role and project permission matrix, multi-role conflict handling and user-level overrides. The Administrator-configurable per-user feature/action model is documented; final catalogue and safeguards remain to be specified.
-- Whether straight-line PV time-phasing is acceptable for the initial version or projects require non-linear cost profiles.
-- Review and approval of proposed initial progress policy: parent manual override, enabled automatic weighting bases, quantity approval default, duration-only treatment and cancelled/incomplete child handling.
-- Detailed signed actual-cost adjustment workflow, audit controls and Project Lead/Administrator permission boundaries.
-- Baseline-specific approval authority and self-approval/separation-of-duties rule, considering the user's Project Lead approval authority.
-- Expected user, project and record volumes.
-- Final database columns, validation rules and backup approach.
+- Final external Google identity verification and Apps Script execution model, including CSRF/session handling, at zero additional cost.
+- Secure project and document access isolation for external Clients, including the unresolved risk in the user's preferred Sheets link-editor arrangement (DEC-025); no sharing settings have been changed.
+- Final approval of the proposed Google Apps Script / Sheets / Drive implementation stack after identity, security, capacity and recovery feasibility evidence.
+- Detailed feature/action catalogue and final permission matrix, including protected Administrator/owner controls and workflow-specific approval boundaries. Existing permission precedence and scope rules remain the design baseline.
+- Whether straight-line PV time-phasing is suitable for all initial project types or whether a non-linear profile is required.
+- Review and approval of proposed initial progress policy: parent manual override, automatic weighting bases, quantity review default, duration-only treatment and cancelled/incomplete child handling.
+- Detailed signed Actual Cost adjustment workflow and the exact user permission catalogue for finance approvals.
+- Project lifecycle, portfolio closure/reassignment safeguards and archive/restore rules.
+- Expected user, project, WBS, history, transaction and document volumes for capacity sizing.
+- Backup/recovery objectives and entity-specific retention/permanent-destruction policy.
+- Review/acceptance of proposed WBS sibling Sequence_No uniqueness and dependency duplicate-edge semantics.
+- Remaining field length/precision, snapshot-size, polymorphic-reference and implementation-level validation details.
 
-Decisions marked Proposed must not be treated as approved implementation requirements until validated and accepted.
-
+Decisions marked Proposed must not be treated as approved implementation requirements until validated and accepted. Decisions confirmed by DEC-027, DEC-028, DEC-029 and DEC-030 are closed at business-rule level and must not reappear as open decisions.
 
 ## WP-01 calendar and scheduling proposals (2026-12-21)
 
@@ -100,9 +101,9 @@ Aligned the main schema inventory with the project-controls data dictionary for 
 
 Added Section 11 to DATA_DICTIONARY.md and Section 16 to DATABASE_SCHEMA.md. Rules cover parent-chain and same-project validation, project membership before project-scoped roles, scope/type checking for polymorphic references, same-project dependency endpoints, versioned calendar/baseline/document/progress relationships, same-project/currency adjustments, append-only history and archive rather than cascade deletion. Dependencies now carry Project_ID to support explicit same-project validation. The design notes that Sheets has no native foreign-key constraints and LockService does not provide multi-sheet transaction atomicity. Added AC-31; it remains Pending until the design and isolated platform feasibility are verified.
 
-## Open policy decision — portfolio membership and project code uniqueness (2026-12-21)
+## Superseded portfolio/project policy note (2026-12-21)
 
-The user has confirmed one organization with multiple portfolios and projects. The current draft says a project belongs to one portfolio unless a later approved design differs, but the data dictionary marks Portfolio_ID as a design decision and Project_Code uniqueness scope is not finalized. Confirm whether every project must belong to exactly one portfolio (recommended for consistent portfolio reporting) and whether Project_Code must be unique across the organization (recommended) or only within a portfolio. No schema enforcement choice is finalized until confirmed.
+The earlier open question about portfolio membership and Project_Code uniqueness is superseded by user-confirmed DEC-027 and DEC-030. Every Project belongs to exactly one Portfolio; Project_Code is unique within that Portfolio and may be reused in a different Portfolio. Do not ask the user to reconfirm these matters or treat them as open.
 
 
 ## WP-01 updated Google Sheets and Apps Script capacity assessment (2026-12-21)
@@ -203,3 +204,17 @@ Official Google references:
 ## DEC-030 — Project Code is unique within its portfolio (2026-12-21)
 
 **Status: Confirmed by user.** `Project_Code` must be unique within its assigned Portfolio, not across the entire organization. Different Portfolios may reuse the same Project_Code. Enforce the composite business key (`Portfolio_ID`, `Project_Code`). Since every Project belongs to exactly one Portfolio under DEC-027, the portfolio scope is mandatory. Reject duplicate codes within the same Portfolio; allow the same code in different Portfolios. Portfolio reassignment must revalidate the destination Portfolio's code uniqueness and remain controlled, authorized and audited. Do not treat Project_Code alone as globally unique.
+
+
+## WP-01 relationship integrity proposals (2026-12-21)
+
+The current data-dictionary/physical-specification review now defines the following proposed enforcement rules, subject to WP-01 design review and user acceptance before implementation:
+
+- Effective dates are inclusive; a blank Effective_To means no scheduled end. For User_Roles, overlapping active periods are prohibited only for the same user + role template + exact scope. Different role templates may overlap and their applicable Allows combine, subject to the existing scope-specific direct Deny and mandatory security precedence.
+- User_Permission_Overrides may not have overlapping active periods for the same user + permission + exact scope, regardless of Allow/Deny. Different scopes may overlap and the most-specific applicable scope governs.
+- Progress_Method_Assignments may not overlap for the same target. A project default and a more-specific work-item assignment are distinct targets; the more-specific applicable assignment wins.
+- Proposed WBS sibling ordering uses unique Sequence_No values among children of the same immediate parent. This remains subject to user acceptance.
+- Proposed duplicate dependency key is Project_ID + directed predecessor type/ID + directed successor type/ID + Relationship_Type; Lag_Days is not part of the duplicate key. Change lag through a controlled update. Reverse direction is distinct but all cycle-producing edges are rejected. This remains subject to user acceptance.
+- Operation idempotency uses Actor_User_ID + Operation_Type + Idempotency_Key, with a server-computed 64-character SHA-256 Intent_Fingerprint of canonical allowlisted intent. Reusing the same key with a different fingerprint is rejected. Secrets, tokens and sensitive document contents are excluded.
+
+These are design proposals, not proof of implementation or testing. Entity retention periods remain unapproved and no automatic permanent deletion is allowed.
