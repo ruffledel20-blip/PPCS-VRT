@@ -57,3 +57,11 @@ The service contains no Apps Script, Sheets, Drive, OAuth or other Google adapte
 
 
 **Audit append failure tests:** The harness now includes controlled failure cases for commit-event append and recovery-required-event append. These are regression cases only until executed; the Node CLI and Apps Script/Sheets runtime remain untested.
+
+## Latest orchestration failure-path additions (2026-12-21)
+
+The current ProgressConfigurationService.test.js harness contains **31 synthetic cases**. New cases inject repository operations that persist a change and then throw, including Draft append, prior-period closure, activation and audit append. They also inject assignment read-back and pre-write repository read failures.
+
+The service now classifies a terminal pre-write FAILED event before a matching PREPARED event. This matters when the PREPARED audit append persisted but returned an error: assignment writes have not yet begun, so a recorded FAILED event is terminal and must not be treated as a partially written assignment transaction.
+
+The cases are **added but not yet executed**. Run the documented Node command only in a local environment with Node.js; no test pass is claimed for this latest 31-case version. The tests use an in-memory fake repository only. No Google APIs, Sheets, Drive, OAuth, Apps Script deployment, production data or paid service is involved.
