@@ -1245,6 +1245,11 @@ No production resources or data were accessed, no Google resource was created, n
 
 ## 35. DEC-045 — PPCS Web-App-only Client document access — 2026-12-21
 
-The user confirmed that Clients must access documents only through the PPCS Web App. Direct Google Drive links and direct Drive Viewer permissions are prohibited. Source files/folders remain private. Each document request must be reauthorized server-side against current session/account status, project scope/membership, feature/action permission, Client visibility and version lifecycle. The server mediates delivery without exposing reusable Drive URLs or owner credentials. Client access remains view-only; revoked access blocks subsequent requests.
+The user clarified that external repository/document links displayed in the PPCS Web App are accessible to Clients and confirmed that Clients may open those links directly once PPCS has authorized and displayed them. PPCS must perform server-side checks before exposing each link: current account/session status, project scope/membership, feature/action permission, Client visibility and document/version state. The destination may be an external repository; PPCS need not stream the file itself.
+
+This does not imply that every destination is public or anonymous, nor does it automatically grant or broaden external repository permissions. The destination may require its own sign-in or file-level access. Link visibility in PPCS is not proof that downstream access is revoked when PPCS access changes.
 
 This is a binding product/security constraint, not proven feasibility. WP-01 G03 must assess private server-mediated delivery within existing free capabilities; direct Drive sharing is not a fallback. Operational implementation belongs WP-02 after WP-01 exit. If no secure zero-cost solution is demonstrated, defer document access or return the architecture for a user decision. No Google resource, ACL, deployment, production data or live test was changed. WP-01 remains OPEN; WP-02 gated; WP-09 final.
+
+
+DEC-045 correction: Clients may open external repository/document links directly after PPCS authorizes and displays the specific link. This supersedes the Web-App-only interpretation recorded above; destination-side authentication and permissions remain independently applicable.
