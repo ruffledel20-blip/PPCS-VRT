@@ -788,3 +788,16 @@ The matrix covers all 44 physical tables and identifies required/conditional fie
 Cross-table requirements include server-derived project/portfolio ownership, typed polymorphic references, active membership for project roles, inclusive effective periods, append-only events, immutable approved snapshots/versions, lock-and-re-read concurrency checks, idempotency and recovery.
 
 **Status boundary:** this is not a complete approved validator specification and does not mean the 44 tables have working validators. The existing helper set remains partial; integrated Sheets-backed services and synthetic execution are still required. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance. No runtime, Google resource, deployment, production data or paid service was used.
+
+
+## WP-01 generic record-shape validation foundation (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D69 | Implement and synthetically verify a reusable server-side record-shape/type validation helper | `RecordValidationRules.gs`, `poc/record-validation/RecordValidationRules.test.js`, `docs/database/RECORD_VALIDATION_CONTRACT.md` | Complete — 39/39 isolated V8 synthetic cases passed; no Apps Script/Sheets integration |
+
+The helper validates against an explicit server-owned specification: required/optional presence, nullability, blank text, scalar types, finite numeric ranges/integer constraints, text length constraints when specified, enum membership, Gregorian dates, ISO timestamps with timezone, array/object shape and unknown-field rejection. It does not coerce or normalize values and does not invent table-specific limits.
+
+**Boundary:** this is a reusable field-shape layer only. It does not implement table-specific schemas, foreign keys, same-project/portfolio scope, composite uniqueness, date overlap, workflow transitions, authorization, locking, persistence, audit or a Google Sheets adapter. No table is considered fully validated by this helper alone.
+
+**Evidence:** exact committed helper and test harness executed in an isolated JavaScript V8 runtime with minimal Node built-in shims: 39/39 passed. No Apps Script, Google resources, live database, deployment, production data or paid service was used. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
