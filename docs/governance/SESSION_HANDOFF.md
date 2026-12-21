@@ -274,3 +274,15 @@ No application source files have been generated yet. Begin source-code work when
 - Neither entry setting authenticates a PPCS account or authorizes project records. Server-side verified identity, membership and feature/action permission remain mandatory.
 - Added DEC-026 and AC-35 (Pending); updated architecture, identity feasibility, security POC and WP-01 Exit Audit.
 - No deployment, Google setting change, production data access or paid resource was used.
+
+
+## 23. Repository-only WP-01 security probe scaffold (2026-12-21)
+
+- Rechecked the current `development` head and branch list before work; only `development` and inactive `main` exist. The current branch head initially matched the previously recorded commit.
+- Inspected the full repository tree and current WP-01 handoff, security POC plan, work package register, exit audit, architecture baseline and cost register. No application source or existing security probe code was present; avoided duplicating existing design documents.
+- Added `poc/security-identity/README.md`, `Code.gs` and `Index.html` on `development`.
+- The scaffold is deliberately non-production: static page, fixed server communication check and a POST request-shape diagnostic that never logs, stores or echoes request values. It has no Sheets/Drive access, authentication, authorization, token verification, session or document-delivery logic. It cannot inspect cookie headers or prove GIS double-submit-cookie CSRF.
+- Added WP01-D11 and AC-36 to `WP-01_EXIT_AUDIT_TEMPLATE.md`; updated `SECURITY_POC_PLAN.md`, `WORK_PACKAGES.md` and `COST_AND_RESOURCE_REGISTER.md`.
+- Status: source files prepared but not deployed or executed. No Apps Script project, OAuth client, spreadsheet, Drive folder or deployment created. No Google sharing settings changed. No production data accessed. No paid service or billing activation used.
+- AC-36 remains Pending; AC-24, AC-25, AC-27, AC-28, AC-34 and AC-35 remain Pending. WP-01 remains open; WP-02 must not start before the formal exit audit is completed and accepted. WP-09 remains the final integrated/live testing and acceptance stage.
+- Next: perform source-level review of the probe and identify the next safe feasibility step. Do not create Google resources or deploy until the exact setup is confirmed free and any required authorization is obtained. Do not transmit real or synthetic identity tokens until a secure CSRF and token-verification path has been established.
