@@ -25,9 +25,9 @@
 | OAuth scopes | Pending |
 | Synthetic account A | Alias only; do not record email |
 | Synthetic account B | Alias only; do not record email |
-| Dummy workbook permission for A | Pending |
-| Dummy workbook permission for B | Pending |
-| Spreadsheet ID property configured | Yes / No |\n| Allowed subject fingerprints configured (A and B only) | Yes / No |
+| Dummy workbook sharing | Anyone with the link — Editor |
+| Spreadsheet ID property configured | Yes / No |
+| Allowed subject fingerprints configured (A and B only) | Yes / No |
 | Consent/revocation behavior | Pending |
 
 ## Identity test results
