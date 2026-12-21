@@ -928,3 +928,6 @@ undefined
 - No Node CLI, Apps Script, Sheets API, real adapter, LockService, concurrent-edit test, Google resource, workbook, OAuth, deployment, sharing change, production data or paid service was used.
 
 **Next step:** Add service-level fake-repository integration tests that exercise identity, authorization, lock acquisition/release, idempotency, PREPARED persistence and finalizer outcome handling as one flow, while retaining the no-fallback rule. Keep the real adapter and all Google resource creation disabled until the external identity/private-data-access blocker is resolved and a zero-cost synthetic test is explicitly authorized.
+
+ 
+**Section 72 test-count correction:** Added a regression requiring logical Assignment_ID values and physical mapping record IDs to form the same unique one-to-one set. Candidate finalizer now passes 18/18; existing service 39/39; planner 31/31; classifier 24/24; combined 112/112 isolated JavaScript cases. The fake repository still does not establish actual Sheets row-mapping correctness.
