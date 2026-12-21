@@ -102,3 +102,22 @@ Added Section 11 to DATA_DICTIONARY.md and Section 16 to DATABASE_SCHEMA.md. Rul
 ## Open policy decision — portfolio membership and project code uniqueness (2026-12-21)
 
 The user has confirmed one organization with multiple portfolios and projects. The current draft says a project belongs to one portfolio unless a later approved design differs, but the data dictionary marks Portfolio_ID as a design decision and Project_Code uniqueness scope is not finalized. Confirm whether every project must belong to exactly one portfolio (recommended for consistent portfolio reporting) and whether Project_Code must be unique across the organization (recommended) or only within a portfolio. No schema enforcement choice is finalized until confirmed.
+
+
+## WP-01 updated Google Sheets and Apps Script capacity assessment (2026-12-21)
+
+Reviewed current official Google documentation. Sheets now has a 20-million-cell-per-spreadsheet hard ceiling (announced September 2026); this is not an operational capacity target or performance guarantee. Sheets API standard quotas are 300 read/write requests per minute per project and 60 per user per project; Google recommends approximately 2 MB maximum payloads and documents a 180-second request processing timeout. A single Sheets API request is atomic, but a sequence of requests is not one transaction. Google states Sheets API use has no additional cost. Apps Script ordinary executions have a six-minute limit and published simultaneous execution limits of 30 per user and 1,000 per script; limits can change. LockService serializes selected code sections but does not make multiple sheet writes transactional.
+
+Design direction recorded (not yet implementation-approved): bounded batch operations, server-side pagination, private owner-only data sheets, short critical-section locks, operation journals with idempotency and compensation/recovery for partial multi-sheet updates, bounded retry/backoff, and warning/stop thresholds below the hard cell ceiling. No direct user edits to source data sheets. AC-32 added and remains Pending until workload targets are established and synthetic capacity/interrupted-write tests provide evidence.
+
+Open decision: expected PPCS workload is still unknown. Need user-approved planning assumptions for number of internal users, external Clients, simultaneous active users, portfolios, projects per portfolio, WBS records per project, history/transaction/document volumes and attachment sizes. Do not infer a supported capacity from Google's product limits. No paid quota increase or upgrade is permitted.
+
+Official sources:
+- https://workspaceupdates.googleblog.com/2026/09/doubled-cell-limits-in-google-sheets-now-generally-available.html
+- https://developers.google.com/workspace/sheets/api/limits
+- https://developers.google.com/apps-script/guides/services/quotas
+- https://developers.google.com/apps-script/reference/lock/lock-service
+
+## WP-01 dictionary cleanup (2026-12-21)
+
+Removed the stale statement that Tasks and Sub_Tasks carry a current/display Progress field; the authoritative input and calculated-history tables remain Progress_Observations and Progress_Calculation_History. Consolidated duplicate Backup_Events definitions into one canonical proposed section. These are documentation corrections, not application implementation or test evidence.
