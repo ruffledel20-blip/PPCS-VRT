@@ -1,7 +1,7 @@
 # Selectable Progress Calculation Framework
 
 **Work package:** WP-01 — Architecture and Database Foundation  
-**Status:** Design proposal based on user-confirmed requirements; formula and data-model details require WP-01 review and acceptance.  
+**Status:** Design proposal based on user-confirmed requirements; formula and data-model details require WP-01 review and acceptance. Pure calculation source component `ProgressRules.gs` and an offline synthetic test harness are now prepared; they are not yet integrated with Apps Script services or approved as final workflow policy.  
 **Branch:** development
 
 ## 1. Purpose
@@ -164,3 +164,12 @@ These are design recommendations to be reviewed during WP-01. They are not user-
 ## 10. Synthetic verification cases
 
 The companion document `docs/architecture/WP-01_PROGRESS_CALCULATION_VERIFICATION_CASES.md` contains positive arithmetic cases, invalid-input cases, calendar boundaries, mixed-method roll-ups and Earned Value safeguards. These are design-level expected results only, not executed application tests or live validation.
+
+
+## 11. Initial source component — calculation boundary
+
+`ProgressRules.gs` implements pure calculation functions for duration, quantity, manual percentage, manual weighted roll-up and automatic weighted roll-up. It returns either a calculated numeric percentage with explanation and relevant overrun/child-weight snapshot, or `NOT_CALCULABLE` with a reason. Duration inputs are whole working-day counts supplied by a trusted calendar service; this file does not calculate dates or holidays. Automatic weighting requires an explicitly supplied basis (`Duration`, `Quantity`, `Baseline_Budget` or `Explicit_Equal`); it never chooses equal weights as a fallback. Quantity and budget weighting require comparable units/currency. Parent calculations use only the immediate child list supplied by the caller.
+
+The component is deliberately limited to arithmetic and validation. It does not authenticate/authorize, read/write Sheets, resolve effective assignments, approve quantity observations, decide cancellation treatment, apply parent direct override, determine EV eligibility, create IDs, persist immutable snapshots or append audit events. A future server-side service must load authoritative inputs, enforce scope/permission/workflow, acquire suitable locks, re-read data and persist calculation history. Browser-supplied percentages, weights, child IDs or financial values must not be trusted.
+
+The initial policy in section 9 remains proposed and is not silently promoted to approved policy by the existence of this helper. Test source: `poc/progress/ProgressRules.test.js`; instructions: `poc/progress/README.md`. Twenty-eight synthetic cases were executed against the helper in an isolated JavaScript runtime and passed. The Node CLI harness and Apps Script runtime have not yet been executed.
