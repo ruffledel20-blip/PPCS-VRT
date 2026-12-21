@@ -464,3 +464,15 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **AC-71 evidence boundary:** The `PROGRESS + CONFIGURE` pair is a proposed catalogue definition. It has not been inserted into any database or tested against live permissions.
 
 WP-01 remains open and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing and acceptance.
+
+
+## WP-01 progress configuration orchestration service (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D45 | Prepare a fail-closed, adapter-driven service that authenticates the actor, checks the exact project-scoped PROGRESS + CONFIGURE permission, locks, re-reads trusted rows, uses the write planner, stages Draft/close/activate writes, audits each stage and checks idempotency/recovery | `ProgressConfigurationService.gs`; `poc/progress-configuration/ProgressConfigurationService.test.js` | Complete — source-only orchestration prepared |
+| AC-72 | Verify successful create/replacement, version progression, same-request idempotency, actor/descriptor mismatch rejection, identity/account/permission/lock denial, planner rejection, unresolved same-key transaction blocking, recovery classification and partial-failure fail-closed behavior | 17 synthetic cases executed against the actual resolver, write planner, recovery planner, service and test body in an isolated JavaScript runtime; 17/17 passed | Partial — source behavior passed in isolated runtime; Node CLI, Apps Script, Sheets, actual identity, authorization adapter, lock/concurrency and resource integration remain pending |
+
+**AC-72 evidence boundary:** The service has no Google Apps Script, Sheets, Drive, OAuth or production adapter. All identity, authorization, lock, repository, audit, clock and ID operations are injected. Missing adapters fail closed. Tests use an in-memory fake repository and fake lock. The service classifies interrupted writes with the recovery planner but does not automatically execute repair actions; unresolved transactions block subsequent writes for the same configuration key. It does not prove real identity, real permissions, Apps Script lock behavior, simultaneous execution or spreadsheet persistence.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance. No Google resource, sharing setting, deployment, production data, paid service or billing activation was used or changed.
