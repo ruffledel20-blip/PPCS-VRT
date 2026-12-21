@@ -220,3 +220,10 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Before integration, the server service must authorize the actor, re-read current dependencies/endpoints under a suitable lock, validate and write inside the protected section, then append an audit event. Concurrent-write safety remains pending.
 - Updated DEC-032 dictionary wording and scheduling design; added WP01-D20 / AC-47 to the WP-01 Exit Audit.
 - WP-01 remains in progress. WP-02 remains gated by the formal exit audit and user acceptance; WP-09 remains the final integrated/live testing and acceptance stage. No Google resource, deployment, production data or paid service was used.
+
+## 36. DEC-033 — Initial scheduling conventions approved (2026-12-21)
+
+- User confirmed all seven initial scheduling rules: whole working-day duration with inclusive start/finish; reject non-working planned dates without auto-shifting; one active project calendar version for new planning; FS/SS/FF/SF dependencies with zero or positive whole-working-day lag only; no automatic successor movement when dependencies change; parent dates derived from immediate children with duration as the overall calendar span; and defer critical-path calculations until the basic scheduling engine is implemented and verified.
+- Recorded DEC-033 in the Decision Log and replaced the former open scheduling questions in PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md. Added implementation safeguards for calendar-version use, conflicting date inputs, impact preview, explicit authorized rescheduling, parent roll-up and deferred features.
+- Business design questions are closed. Schedule-engine implementation, server-side date/dependency validation, impact preview, explicit rescheduling, calendar integration and synthetic verification remain pending.
+- This approval does not authorize live testing, production changes, deployment or paid services. WP-01 remains in progress; WP-02 remains gated by formal WP-01 exit audit and acceptance; WP-09 remains final integrated/live testing and acceptance.
