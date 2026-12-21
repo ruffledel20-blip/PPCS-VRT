@@ -460,3 +460,13 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-63 | Verify duration, quantity, manual percentage, manual weighted and automatic weighted arithmetic; reject invalid/missing/incomparable inputs; preserve overruns; require explicit weighting basis; reject duplicate children; and return Not calculable rather than inventing a value | 28 synthetic cases executed against the helper in an isolated JavaScript runtime; all 28 passed | Partial — arithmetic/source behavior passed; Node CLI harness and Apps Script integration remain pending |
 
 **AC-63 evidence boundary:** The helper is pure JavaScript and has no Google Sheets, Drive, identity, authorization, configuration-resolution, workflow, lock, persistence or audit integration. Inputs must be loaded and validated by a trusted server service. The helper does not resolve calendar dates; it accepts whole working-day counts. The proposed initial progress policy in section 9 of PROGRESS_CALCULATION_FRAMEWORK.md remains unapproved. AC-63 does not close progress policy, canonical schema, identity, capacity, document isolation or recovery criteria. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 progress configuration resolution and version pinning review (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D37 | Define deterministic progress-method configuration resolution, including independent leaf and roll-up defaults, item overrides, effective dates and formula-version pinning | PROGRESS_CALCULATION_FRAMEWORK.md section 12; DATABASE_SCHEMA.md section 11A | Complete — design gap and minimal logical correction documented as a proposal |
+| AC-64 | Verify the data model can represent separate Project leaf/roll-up defaults, item-specific override precedence, non-overlapping effective periods, per-scope configuration versions and immutable formula-version selection; ensure no physical schema or initializer is changed before acceptance | Existing logical/physical schema comparison identified that the current assignment table lacks Assignment_Scope and Formula_Version; proposed correction documented | Partial — proposal prepared; user acceptance, physical-register update, resolver implementation and synthetic tests remain pending |
+
+**AC-64 evidence boundary:** No physical column, worksheet, initializer or production data was changed. The proposed Assignment_Scope and Formula_Version fields are not yet approved. No configuration resolver or integration code has been added. WP-01 remains open; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance.
