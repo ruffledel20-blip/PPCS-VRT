@@ -382,6 +382,17 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | ID | Deliverable / criterion | Evidence | Status |
 |---|---|---|---|
 | WP01-D28 | Assess the simplest native Apps Script Web App execution modes against external-user identity and private central database access | Official Google Web Apps, Session and Authorization documentation; updated platform and identity feasibility assessments | Complete — documentation assessment |
-| AC-55 | Demonstrate a zero-cost native configuration that reliably identifies external Google users and keeps central Sheets/Drive private while all protected access remains server-authorized | Owner execution retains private owner data access but may not expose visitor email; accessing-user execution exposes visitor identity but does not inherit owner's private data access. Sharing the central workbook with all users as Editor is rejected because it bypasses application controls. | Not passed — architecture hold |
+| AC-55 | Demonstrate a zero-cost native configuration that reliably identifies external Google users and keeps central Sheets/Drive private while all protected access remains server-authorized | Original criterion based on private central data; the user later accepted direct database Editor access under DEC-036. This criterion is superseded for the Sheets database by AC-56; Drive document isolation remains separate. | Superseded — do not use as current database-access gate |
 
 AC-55 boundary: This is a documented feasibility finding, not a live test. The synthetic Apps Script probe remains unexecuted. No Apps Script project, spreadsheet, OAuth client, deployment, sharing change, external service or paid resource was created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## WP-01 user decision — accept direct database Editor access (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D29 | Record the user's acceptance of direct Editor access to the shared Sheets database and revise the native identity/access feasibility design | DEC-036; revised platform/identity assessment, identity/document-delivery assessment, SECURITY_POC_PLAN and cost register | Complete — decision recorded |
+| AC-56 | Demonstrate that a zero-cost Apps Script Web App executing as the accessing user can identify an external Google user after authorization and read/write a shared dummy spreadsheet using that user's own Editor permission, with unpermitted accounts denied and no paid/external identity service | Official Apps Script Web Apps, Session, authorization and SpreadsheetApp documentation; isolated synthetic test evidence still required | Pending — candidate identified, not yet proven |
+
+**AC-56 evidence boundary:** the user has accepted the direct-edit risk for intended PPCS users. That means spreadsheet Editors can bypass Web App permissions and directly view/change the underlying workbook; this limitation must be disclosed and mitigated with backups, integrity checks and recovery. No actual sharing setting, test resource or deployment has been changed/created. AC-56 must be proven with synthetic accounts and a dummy workbook before the architecture is accepted. Drive document access remains separate. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
