@@ -759,3 +759,6 @@ WP-01 remains OPEN and not ready for exit. WP-02 remains gated. WP-09 remains re
 **Control boundary:** field-level validation, conditional requirements, foreign keys, composite uniqueness and effective-date overlap rules must be enforced by trusted server-side application services; Sheets formatting or client-side validation is not an authorization/integrity control. Detailed type/length/precision review and validator-to-test mapping remain open. WP-01 remains OPEN; WP-02 gated; WP-09 reserved for final integrated/live testing and acceptance.
 
 **Evidence boundary:** repository source review only. No Apps Script execution, workbook, migration, deployment, production data or paid service was used.
+
+
+**Regression safeguard:** `poc/database-setup/SetupDatabaseSchema.test.js` now also compares the canonical Progress_Method_Assignments field order against the initializer, including Assignment_Scope and Formula_Version. The harness source was updated; execution remains pending and is not claimed as a passed test.
