@@ -238,3 +238,12 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | AC-42 | The relationship register agrees with the confirmed portfolio/calendar/baseline decisions; every defined relationship has a server-side validation rule; unresolved business-key, effective-period, dependency-duplicate, idempotency and retention rules are explicitly identified rather than guessed | Reconciliation register Section 10; canonical relationship table; physical specification | Partial — document-level review completed; no automated integrity test or synthetic data test has been executed |
 
 **AC-42 limitation:** The review does not prove the Apps Script implementation can enforce these constraints, and it does not close WP-01. Project_Code uniqueness scope, sibling Sequence_No uniqueness, effective-period conflict resolution, dependency duplicate policy, exact idempotency composite and retention remain open. No workbook, migration, application code, deployment or live test was created or run.
+
+
+## DEC-030 — Project Code uniqueness scope (2026-12-21)
+
+**User decision:** Project_Code is unique only within its assigned Portfolio. Different Portfolios may reuse the same code. The canonical business key is (`Portfolio_ID`, `Project_Code`). Duplicate codes within one Portfolio must be rejected. Portfolio reassignment must validate destination-Portfolio uniqueness and be authorized/audited.
+
+**Evidence:** DEC-030 in `docs/governance/DECISION_LOG.md`; `DATA_DICTIONARY.md`; `PHYSICAL_DATABASE_SPECIFICATION.md`; `PHYSICAL_COLUMN_REGISTER.md`; reconciliation register Section 10.
+
+**Audit status:** Business-rule decision closed; documentary alignment updated. Implementation and automated duplicate/reassignment checks remain pending. This does not close WP-01 or satisfy its security/capacity/identity exit gates.
