@@ -396,3 +396,14 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-56 | Demonstrate that a zero-cost Apps Script Web App executing as the accessing user can identify an external Google user after authorization and read/write a shared dummy spreadsheet using that user's own Editor permission, with unpermitted accounts denied and no paid/external identity service | Official Apps Script Web Apps, Session, authorization and SpreadsheetApp documentation; isolated synthetic test evidence still required | Pending — candidate identified, not yet proven |
 
 **AC-56 evidence boundary:** the user has accepted the direct-edit risk for intended PPCS users. That means spreadsheet Editors can bypass Web App permissions and directly view/change the underlying workbook; this limitation must be disclosed and mitigated with backups, integrity checks and recovery. No actual sharing setting, test resource or deployment has been changed/created. AC-56 must be proven with synthetic accounts and a dummy workbook before the architecture is accepted. Drive document access remains separate. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+
+## WP-01 native Apps Script OpenID identity-token feasibility finding (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D30 | Assess the built-in Apps Script OpenID identity-token method as a native route to the stable Google subject identifier without an external verifier | DEC-037; official ScriptApp.getIdentityToken and Google OpenID Connect documentation; revised identity feasibility and POC plan | Complete — documentation finding only |
+| AC-57 | Demonstrate in a USER_ACCESSING Web App that ScriptApp.getIdentityToken() represents the actual external accessing user, returns the stable sub claim, and works alongside that user's authorized access to the shared dummy spreadsheet without paid/external identity infrastructure | Isolated synthetic account and dummy-workbook evidence required; no runtime test has been performed | Pending — promising native candidate, not proven |
+
+**AC-57 evidence boundary:** only a token returned directly by ScriptApp.getIdentityToken() inside server-side code may be decoded for this candidate. Do not accept arbitrary browser-supplied tokens, expose/log/persist raw tokens, or claim a verified result until the effective-user mapping is demonstrated. No test resource or deployment has been created. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
