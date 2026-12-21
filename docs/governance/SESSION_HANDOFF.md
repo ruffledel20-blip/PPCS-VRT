@@ -1185,3 +1185,6 @@ Applied the approved fixed-scope baseline to the accumulated WP-01 register and 
 The Exit Audit now states that historical Pending AC entries transferred to later WPs do not block WP-01 closure. Current WP-01 closure uses eight bounded gates: architecture/schema, foundational data integrity, platform/identity feasibility, capacity/concurrency, backup/recovery, setup/zero-cost boundary, decisions/risks/handover, and formal user-accepted PASS audit. WP-01 remains OPEN; the scope change does not waive genuine feasibility gates. WP-02 remains gated; WP-09 remains final.
 
 No product requirements were deleted; work and evidence were reassigned to their owning WP to prevent duplicate audits and scope creep. No new branch, Google resource, deployment, production data access or paid service was used.
+
+
+**WP-01 validator boundary clarification:** executable validation in WP-01 is limited to the shared generic record-shape helper and foundational Portfolio/Project and Users/Project_Members candidate checks. The remaining 44-table inventory is a schema/relationship reference, not a requirement to build 44 validators or complete database services before WP-01 closes. Operational validation and workflows transfer to WP-02 through WP-08 according to DEC-042.
