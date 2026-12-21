@@ -190,3 +190,11 @@ AC-35 remains Pending. Google documents `ANYONE` as any logged-in Google user an
 **AC-36 status note:** The repository-only scaffold has been added and reviewed at source level. It is intentionally limited to static-shell/server-call and request-shape diagnostics. It does not inspect incoming cookie headers, verify GIS CSRF, validate ID-token signatures, create sessions, enforce permissions or deliver files. It has not been deployed or run. AC-36 remains Pending until the safety review and any required isolated evidence are formally assessed. AC-24, AC-25, AC-27, AC-28, AC-34 and AC-35 remain Pending; this scaffold does not close those gates.
 
 **AC-36 source-review refinement (2026-12-21):** The probe's event parameter field is now explicitly described as an event-parameter-map observation only; it does not prove that a field was supplied in the POST body. It does not inspect headers/cookies or verify CSRF. Added `poc/security-identity/EVIDENCE_LOG_TEMPLATE.md` to prevent unsupported test claims. The probe remains unexecuted and AC-36 remains Pending.
+
+## Additional WP-01 design deliverable — database/architecture reconciliation
+
+| ID | Deliverable | Evidence | Status |
+|---|---|---|---|
+| WP01-D12 | Cross-document database and architecture reconciliation register | `docs/database/WP-01_DATABASE_ARCHITECTURE_RECONCILIATION.md` | Prepared; open decisions remain |
+
+**Reconciliation note:** Corrected the fixed-five-role description so Roles are reusable templates and Administrator-managed custom templates are supported. Open items include mandatory vs optional portfolio assignment, calendar effective-period representation and baseline approver/self-approval rules. The detailed dictionaries remain the field-level basis; abbreviated schema tables are summaries. This is a document review only, not implementation or test evidence.
