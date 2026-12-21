@@ -28,7 +28,7 @@
 
 - Architecture baseline and target hierarchy.
 - Logical database schema, canonical data dictionary and relationship model. Progress, permissions, project-controls and finance entities are included as data-model definitions only; their business workflows belong to later WPs.
-- Physical database specification and ordered column register for all 44 tables.
+- Physical database specification and ordered column register for all 46 tables / 465 ordered columns.
 - Database initializer, safe setup/preview/sharing boundary and schema verification.
 - Foundational record-shape, reference and database-integrity rules, including organization/portfolio/project/user/membership foundations.
 - Zero-cost platform feasibility, capacity/concurrency and operation-recovery feasibility.
@@ -39,7 +39,7 @@ Supporting documents may describe later-WP requirements, but their operational f
 
 ## WP-01 outstanding work — fixed-scope list
 
-1. **Architecture/schema closure:** reconcile the canonical logical and physical definitions, relationship constraints, version references and initializer behavior. Reuse the completed 44-table/446-column inventory and prior reconciliation evidence; do not repeat it without a discrepancy.
+1. **Architecture/schema closure:** reconcile the canonical logical and physical definitions, relationship constraints, version references and initializer behavior. Reuse the completed 46-table/465-column inventory and prior reconciliation evidence; do not repeat it without a discrepancy.
 2. **Foundational integrity:** the WP-01 executable validator boundary is the shared generic record-shape helper plus foundational Portfolio/Project and Users/Project_Members field/reference candidates. These are already present in the repository and must be reused. For the other tables, WP-01 requires canonical schema/relationship definitions only; it does not require 44 separate validators or complete Sheets-backed services. Operational validators and workflows belong to their owning later WPs.
 3. **Platform feasibility:** close the documented zero-cost feasibility assessment for external identity, central Sheets access and private Drive document delivery. WP-01 must record a viable architecture or a clear no-go/decision dependency; it must not build the full login, session or permission system.
 4. **Capacity/concurrency:** complete workload assumptions and non-live feasibility evidence or record the precise user input/platform limitation that prevents closure. Do not invent workload numbers or performance thresholds.
