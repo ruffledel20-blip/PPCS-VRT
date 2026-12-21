@@ -885,3 +885,16 @@ AC-86 remains Partial. Regression cases for a wrong post-batch assignment sheet 
 **Result:** Source comparison confirms 44 canonical table names in both the physical column register and initializer, with no missing or extra keys; the initializer headers total 446 columns; all 44 table names are represented in the capacity-plan inventory. WP01-D63 records this source-level completion.
 
 **Limitation:** This is not a live workbook cell count. The actual allocated grid size, row assumptions, retention growth, storage use and workload remain unmeasured. No spreadsheet was created or accessed. AC-32 remains Pending and this result does not close WP-01.
+
+
+## WP-01 Exit Audit — physical database specification and initializer reconciliation (2026-12-21)
+
+**Evidence reviewed:** `docs/database/PHYSICAL_DATABASE_SPECIFICATION.md`, `docs/database/PHYSICAL_COLUMN_REGISTER.md`, `SetupDatabase.gs`, and the capacity-plan sizing inventory.
+
+**Schema/header result:** all 44 table names and all ordered headers match exactly between the initializer and physical column register. Both contain 446 physical columns. The older 444-column summaries in the specification/register were stale and have been corrected. No missing/extra header or order mismatch was found.
+
+**Initializer behavior confirmed from source:** creates or resumes a setup-owned development workbook; applies and verifies the approved link-editor setting to that development workbook; creates missing expected tabs; writes headers only to blank tabs; stops on mismatched headers or extra populated columns; freezes row 1 and applies basic header formatting; preserves and reports unexpected tabs.
+
+**Gaps confirmed:** no explicit maximum row/column sizing, field data validation, dropdowns, formulas, filters, protected ranges or relational constraints are implemented in this initializer. The actual workbook grid dimensions and Drive sharing behavior have not been tested at runtime.
+
+**Acceptance status:** source-level schema and initializer reconciliation is complete. Allocated cell sizing, approved workload assumptions, runtime verification and capacity tests remain pending. AC-32 remains Pending. This audit entry does not close WP-01 or authorize WP-02.
