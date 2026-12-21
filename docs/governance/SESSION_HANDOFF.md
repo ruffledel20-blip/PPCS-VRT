@@ -1270,3 +1270,27 @@ The user estimates fewer than 10 active projects at a time. For conservative pla
 Updated the WP-01 synthetic workload/capacity plan, WP-01 gate register, decision log and user design decisions. Other workload dimensions (internal/external users, portfolios, WBS density, retained history, concurrency, documents, attachment storage) and numeric pass/stop thresholds remain TBD. G04 is therefore only partially informed and remains OPEN; project count alone does not support row/cell sizing or a capacity claim.
 
 No capacity test, Google resource creation, Apps Script execution, deployment, production data access/change, paid service or billing activation occurred. Only the single \`development\` branch was modified. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains reserved for final integrated/live testing and acceptance. Next bounded work: continue G03 zero-cost identity/document-link feasibility disposition, then resolve remaining G04 inputs and G05/G06 prerequisites without repeating completed audits or creating resources without explicit authorization.
+
+
+## 38. DEC-047 — consolidated workload and backup/recovery assumptions approved (2026-12-21)
+
+The user answered all 29 WP-01 capacity and backup/recovery questions and accepted the proposed values:
+
+- 20 internal accounts, 20 external Client accounts, 20 concurrent users.
+- 5 portfolios and 10 active projects organization-wide. This supersedes DEC-046's earlier up-to-9 assumption.
+- 20 Modules/project, 20 Activities/Module, 20 Tasks/Activity and 20 Sub-Tasks/Task.
+- 30 milestones, 100 dependencies, 10 baseline versions, 100 risks, 100 issues, 100 deliverables and 50 change requests per project.
+- Weekly progress reporting; 5-year progress history.
+- 100 cost transactions/project/month; 52 reports/project/year.
+- 200 documents/project; 15 versions/document; 200 access events/project/month; 15 MB maximum attachment size; 5-year document/access history.
+- Weekly manual backup; 12-week retention; RPO 7 days; RTO 2 business days; existing free Google Drive storage only, no additional purchase.
+
+Full-density WBS arithmetic is 160,000 Sub-Tasks/project and 1,600,000 across 10 active projects. This is a severe stress bound, not a forecast or proof that Sheets can support it. The capacity plan must separately model realistic expected density and map inputs to physical tables, retained history, allocated grid cells and Drive bytes. No capacity claim or test result may be inferred from assumptions.
+
+A missed manual weekly backup can breach the 7-day RPO. Show last verified backup age and warn when overdue. Confirm actual free Drive storage headroom before backup. Retention, RPO and RTO are policy targets, not demonstrated performance.
+
+Before this update, the live development head was verified as 40071f10bf420da0fd8f0fff6ffac0024b3b0641 and the current branch tree and relevant tracking files were inspected. All writes are confined to the existing development branch; main remains untouched.
+
+WP-01 remains OPEN. G04 has approved inputs but still needs physical-table row modelling, expected-density assumptions, quota/stop-threshold analysis and separately authorized synthetic evidence. G05 has policy targets but needs storage-headroom confirmation and a separately authorized synthetic backup/restore rehearsal. G03 identity/data-access feasibility and G06 runtime setup remain open. WP-02 remains gated until a user-accepted PASS exit audit; WP-09 remains final integrated/live testing and acceptance.
+
+No Google resource, capacity test, backup/restore, deployment or production data access/change occurred. No paid service, storage purchase or billing activation occurred. No additional branch was created or modified.
