@@ -209,3 +209,10 @@ Paired logical labels such as `Created_By / Created_At` are intentionally expand
 **Validation boundary:** the dictionaries describe required conditions, field ranges, uniqueness and relationships, but Google Sheets cells do not enforce relational foreign keys, composite uniqueness, conditional requirements or cross-row/date-range rules. The Web App's trusted server layer must validate all of these on every create/update, using authoritative rows and a lock/re-read/write/audit sequence. UI controls and sheet formatting are usability aids only. This source review does not prove those runtime controls exist.
 
 **Remaining review:** confirm every physical table has one canonical field definition; resolve type/length/precision and enum catalogue treatment; map every unique key, foreign-key and conditional rule to a named server-side validator and synthetic case. No live workbook, Apps Script runtime, migration, deployment or paid service was used.
+
+
+## 18. WP01-D66 — field-level dictionary reconciliation (2026-12-21)
+
+The canonical field comparison found one material field-set mismatch: the core dictionary's Progress_Method_Assignments table had 13 fields, while the physical register and SetupDatabase.gs had 15. The two established DEC-041 fields were Assignment_Scope and Formula_Version. The core dictionary has been corrected to the existing 15-field order and now states the scope-specific targeting, formula-version pinning and effective-period/version rules. No physical schema or migration change was needed.
+
+The database setup regression harness now checks that the canonical assignment dictionary field names and order match the initializer. The harness source was updated but has not been executed in this session. Type/length/precision normalization and full validator-to-test mapping remain open.
