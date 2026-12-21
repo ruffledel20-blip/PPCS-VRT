@@ -27,7 +27,7 @@
 | Synthetic account B | Alias only; do not record email |
 | Dummy workbook permission for A | Pending |
 | Dummy workbook permission for B | Pending |
-| Script property configured | Yes / No |
+| Spreadsheet ID property configured | Yes / No |\n| Allowed subject fingerprints configured (A and B only) | Yes / No |
 | Consent/revocation behavior | Pending |
 
 ## Identity test results
@@ -54,8 +54,8 @@
 | Account B receives only Web App URL and opens dummy workbook through app | Allowed | Pending | Pending |
 | Account A performs bounded write | Allowed | Pending | Pending |
 | Write is visible in B2:C2 only | Yes | Pending | Pending |
-| Control account without workbook link permission | Denied | Pending | Pending |
-| Direct access by a person given the dummy workbook URL | Editor access expected | Pending | Pending |
+| Control account C not on server-side POC allowlist | Application access denied | Pending | Pending |
+| Direct access by a person given the dummy workbook URL | Record actual Google behavior, including any resource-key requirement | Pending | Pending |
 | Workbook title/tab/A1 safety guards | All pass | Pending | Pending |
 
 ## Evidence and observations
@@ -66,7 +66,7 @@ Record:
 - Non-sensitive screenshots or outcome descriptions.
 - Exact error categories without tokens or personal data.
 - Whether the effective user was the external visitor.
-- Whether two synthetic accounts produced distinct stable subject fingerprints.
+- Whether two synthetic accounts produced distinct stable subject fingerprints.\n- Whether the POC server-side allowlist permits A and B and denies C, even though the Sheet is configured for anyone-with-link Editor access.\n- Whether direct workbook access works when a tester has the spreadsheet URL and any required resource key.
 - Any unexpected access or write behavior.
 
 ## Conclusion
