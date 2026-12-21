@@ -384,29 +384,21 @@ Do not silently reduce per-parent WBS maxima, baseline versions, history or rete
 **Gate:** WP01-G04 remains OPEN. AC-32 remains not demonstrated. WP-01 remains OPEN; WP-02 remains gated by the formal user-accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
 
 
-## 21. DEC-050 capacity monitoring thresholds and notification design (2026-12-21)
+## 21. DEC-050 thresholds and DEC-052 capacity-stop feasibility (2026-12-21)
 
-The user approved monitoring actual resource utilization and notifying the Administrator at these independent thresholds:
+Retain the independent 70%, 80%, 90%, 95% and 100% thresholds for resources whose usage and applicable limit can be measured reliably. Notify on first crossing of each band, suppress duplicate alerts within the band, and notify again at the next higher band. Include measurement method, used amount, limit, remaining capacity, timestamp and measurement context. Do not calculate a percentage for an opaque quota.
 
-| Utilization | Severity | Notification intent |
-|---:|---|---|
-| 70% | Early warning | Capacity is increasing. |
-| 80% | Warning | Review usage and plan ahead. |
-| 90% | High usage | Capacity action is recommended. |
-| 95% | Critical | Prompt action is required to prevent disruption. |
-| 100% | Limit reached | Notify; block affected operations where necessary to prevent failure or data loss. |
+The Google-native measurement boundary is now documented in docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md:
+- Sheets allocated grid can be measured by summing every sheet's maximum rows multiplied by maximum columns; projected grid growth must be checked before expansion.
+- DriveApp.getStorageUsed() and getStorageLimit() expose current-user Drive storage bytes. They are only valid for PPCS owner headroom if the executing identity is proven to be the owner/account holding PPCS files. Otherwise mark owner headroom UNAVAILABLE and require owner-side confirmation before storage-consuming work.
+- Apps Script does not expose a general live remaining-quota counter for every service. Use any specific documented remaining-quota method where applicable; otherwise mark the metric UNAVAILABLE and stop on an actual quota exception.
+- Apps Script execution history is diagnostic, not a live application quota meter.
 
-Measure resources independently, where technically measurable and applicable:
-1. Spreadsheet cells used / current applicable Google Sheets file limit.
-2. Google Drive storage used / available storage for the account or storage pool actually used.
-3. Apps Script quota/execution consumption / applicable quota.
-4. Other platform resource limits that could prevent normal PPCS operation.
+CAPACITY STOP is a mandatory server-side gate. It blocks ordinary business reads/writes, uploads, baseline/progress submissions, history-generating operations, backups and background work. The gate fails closed on stopped, unreadable or invalid state, checks projected resource growth before mutation, and does not retry or continue partial operations after a quota/limit failure. The stop state must not rely solely on the workbook whose capacity may be exhausted. ScriptProperties is a candidate external-to-workbook marker but remains subject to Apps Script limits and is not an infallible control plane.
 
-For every resource, retain its measurement method, numerator, denominator, measurement timestamp, percentage consumed and remaining capacity. Do not create one blended capacity score. Use current published limits and actual available account storage; do not assume that the full free Drive allowance is available to PPCS. If usage or limit cannot be reliably measured, report **Unavailable / Not measured** rather than guessing or showing a misleading percentage.
+**Platform limitation:** when Apps Script itself cannot start or is terminated by a hard platform quota, the app may be unable to persist a stop marker, send a notification or render a custom static stop page. The user may receive Google's platform error. Do not claim guaranteed predictive warnings for opaque quotas or guaranteed custom messaging during a Google-level execution block.
 
-Alert on first crossing of each threshold; suppress duplicates within the same threshold band; retain alert history and alert again on the next higher threshold. A recovery notice may be sent when utilization falls below a previously crossed threshold. At 100%, block only operations that would exceed the limit or risk failure/data loss, where technically enforceable; preserve safe reads and recovery/administrative access where possible. Never silently delete records or shorten retention to recover capacity.
-
-This decision defines notification thresholds, not proven telemetry or platform capability. Monitoring frequency, quota-measurement feasibility, alert delivery channel, persistence and safeguards require bounded design. No paid monitoring, paid quota, storage purchase or billing activation is permitted. No runtime test or resource operation is authorized. WP01-G04 remains OPEN pending the complete table/history model and zero-cost feasibility disposition.
+No live account storage measurement, resource creation, runtime test, deployment or production operation has occurred. WP01-G04 remains OPEN pending review of the bounded design and evidence boundary. See the new Google-native capacity-stop design for the complete gate, state machine, recovery, atomicity limits and acceptance checks.
 
 
 ## 22. Complete physical-table row-driver map — source-only sizing (2026-12-21)
@@ -615,3 +607,11 @@ PPCS remains on the MASTER PROMPT's Google-native stack only: Apps Script backen
 Keep the 70%/80%/90%/95%/100% independent alerts from DEC-050. When any applicable hard operating limit is reached, enter CAPACITY STOP: cease normal operations, reject new business transactions and all state-changing/background work, fail closed with a clear stop notification, and do not retry or partially continue after a quota-exceeded response. Only a minimal static stop/status message and safe read-only Administrator diagnostics/recovery may remain available where technically possible without using the exhausted resource. Resume only after the resource is verified below its safe threshold and the stop condition is cleared through an authorized process. Never delete data or shorten retention automatically to regain capacity. If preflight measurement is unavailable, report it as unmeasured and fail closed on the first actual quota/limit error. The 95% alert should provide advance warning; the final stop must not rely on writing an alert to an already-full resource.
 
 This is a binding design rule, not implementation/test evidence.
+
+## 31. WP-01 Google-native capacity-stop design baseline (2026-12-21)
+
+Added docs/architecture/WP-01_GOOGLE_NATIVE_CAPACITY_STOP_DESIGN.md. It converts DEC-050/DEC-052 into a bounded implementation contract covering measurable resources, the 70/80/90/95/100 thresholds, owner-context Drive storage checks, server-side gating, CAPACITY STOP states, quota failures, notification limitations, operation consistency, recovery authorization and source-level acceptance checks.
+
+The key feasibility finding is that Drive storage can be measured through DriveApp only for the executing user's storage context; Apps Script does not expose a general live remaining-quota counter for every service. If the executing identity is not proven to be the owner of the PPCS storage, owner Drive headroom must be marked UNAVAILABLE. Opaque quotas must not be assigned invented percentages. A Google-level execution block may prevent custom notification/status rendering.
+
+This is a design artifact only. No application source code was changed; no Apps Script runtime, Google account storage, workbook, deployment, test resource or production data was accessed. No test was run. WP01-G04 remains OPEN pending bounded design review and later evidence; WP-02 remains gated by the accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance.
