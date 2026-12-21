@@ -174,23 +174,7 @@ Assume the reporting period contains two eligible Actual transactions of 1,200 a
 
 ## 7. Project documents
 
-### Project_Documents
-
-| Field | Type | Required | Rule |
-|---|---|---:|---|
-| Document_ID | Text ID | Yes | Unique |
-| Project_ID | Text ID | Yes | Must reference a project |
-| Drive_File_ID | Text | Conditional | Reference only; not a security control |
-| Document_Name | Text | Yes | Display name |
-| Document_Type | Text | No | Controlled category |
-| Version_Label | Text | No | Business-facing version |
-| Access_Class | Enum | Yes | Internal, Project, Client |
-| Client_Visible | Boolean | Yes | Default false |
-| Document_Status | Enum | Yes | Draft, Current, Superseded, Archived |
-| Uploaded_By | Text ID | Yes | Verified actor |
-| Uploaded_At | Timestamp | Yes | Server-generated |
-
-Drive permissions must be aligned with PPCS permissions. A hidden link or a Drive file ID is not sufficient protection. If the application cannot enforce the intended document audience reliably, client document sharing must remain disabled until a safe design is proven.
+The legacy compact `Project_Documents` definition in this document is superseded by the canonical document register and immutable revision model in `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` and the corresponding `Project_Documents`, `Document_Versions` and `Document_Access_Events` definitions in `docs/database/DATA_DICTIONARY.md`. Do not create a second Project_Documents table or use Drive_File_ID as an authorization mechanism. The canonical design requires explicit Client_Visible state, confidentiality class, server-side authorization on every operation and private Drive storage. The download/preview mechanism remains a feasibility gate.
 
 ## 8. Design cautions
 
