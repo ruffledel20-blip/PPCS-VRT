@@ -84,8 +84,19 @@ setupNames.forEach((tableName) => {
 });
 
 assert.strictEqual(setupNames.length, 44, 'Expected 44 physical tables');
-assert.strictEqual(setupColumnCount, 444, 'Expected 444 physical columns');
-assert.strictEqual(registerColumnCount, 444, 'Register should contain 444 columns');
+assert.strictEqual(setupColumnCount, 446, 'Expected 446 physical columns');
+assert.strictEqual(registerColumnCount, 446, 'Register should contain 446 columns');
+
+assert.deepStrictEqual(
+  setupHeaders.Progress_Method_Assignments.slice(0, 8),
+  ['Assignment_ID', 'Project_ID', 'Target_Type', 'Target_ID', 'Assignment_Scope', 'Method_Code', 'Formula_Version', 'Weight_Basis'],
+  'Progress assignments must include scope and pinned formula version before weighting inputs'
+);
+assert.deepStrictEqual(
+  setupHeaders.Progress_Method_Catalog,
+  ['Method_Code', 'Method_Name', 'Method_Category', 'Formula_Version', 'Required_Inputs', 'Description', 'Is_Active'],
+  'Progress method catalogue must retain the formula version as part of its composite key'
+);
 
 process.stdout.write(
   'PASS: ' + setupNames.length + ' tables and ' +
