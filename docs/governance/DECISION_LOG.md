@@ -466,3 +466,14 @@ PPCS permits a user to remain signed in through multiple devices and browsers si
 - Session history is retained. Last_Seen_At updates must be throttled to avoid a database write on every request; the exact interval is an implementation detail for WP-02.
 
 The canonical schema adds Auth_Sessions with nine fields. The physical initializer and schema consistency test must remain aligned. Session authentication, lifecycle services, UI and permission enforcement belong to WP-02; this decision does not authorize production deployment, live testing before WP-09, Google resource creation or paid services. WP-01 remains OPEN until its own mandatory gates and user-accepted exit audit are complete.
+
+
+## DEC-044 — Separate external Client accounts from internal users; permit explicitly approved dual classification (2026-12-21)
+
+**Status: Confirmed by user.**
+
+Clients are external users; all other PPCS roles are internal organizational users. By default, a person must not be treated as both an external Client and an internal user. The same person may hold both classifications under one PPCS account only when an Administrator explicitly allows it. This is an exception requiring an explicit, auditable Administrator authorization; it is not automatic based on matching email addresses, project membership or identity-provider claims.
+
+The account and authorization design must preserve the distinction between external Client access and internal organizational access. Dual classification does not automatically grant internal access to every portfolio/project or remove Client-facing restrictions. Effective access remains subject to explicit role/feature/action permissions, scope, membership and server-side authorization; mandatory security restrictions and explicit Deny take precedence. The system must record who authorized the dual classification, when, and the resulting role/classification change.
+
+This is a design decision only. It does not authorize production changes or deployment. Implementation and verification remain subject to the applicable Work Package gates, zero-additional-cost constraint, single `development` branch and WP-09 final integrated/live testing.
