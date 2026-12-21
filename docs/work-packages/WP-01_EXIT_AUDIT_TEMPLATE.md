@@ -365,3 +365,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | AC-53 | A candidate verifier must support Google ID-token signature verification and claim validation while remaining within a strictly free, fail-closed operating limit; Apps Script retains all PPCS authorization/data duties | Cloudflare Workers Free lists $0/month, 100,000 requests/day, 10 ms CPU/request and native Web Crypto. Paid plan starts at $5/month. No deployment or synthetic runtime proof exists. | **Partial / not approved** — technically plausible candidate only; cost-control setup, account authorization, token verification, key rotation, assertion binding, replay/CSRF, CPU benchmark and end-to-end isolation remain untested |
 
 **AC-53 boundary:** No external account or Worker has been created. Free-tier published pricing is not proof of a user's account eligibility or a production capacity guarantee. Any setup requiring billing activation, payment, paid tier, paid add-on or unclear charges must stop. No auto-upgrade. If free limits are reached, authentication must fail closed. This candidate does not close AC-52 or the identity gate. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 user decision — reject Cloudflare verifier and simplify security (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D27 | Record the user's rejection of Cloudflare Workers Free and re-scope identity feasibility toward the simplest supported Google-native access model | DEC-034; updated platform/identity assessment and SECURITY_POC_PLAN | Complete — decision recorded |
+| AC-54 | Keep the security design proportionate while retaining minimum identity, server-side project/permission checks and private database/document access without unapproved external infrastructure | User explicitly rejected Cloudflare and requested basic security; native Google identity feasibility remains unresolved | Partial — scope decision accepted; technical feasibility and safe access model not yet demonstrated |
+
+**AC-54 boundary:** User approval to simplify security is not approval to omit identity verification, server-side authorization or project isolation. No Cloudflare account/Worker or other external verifier is approved. No deployment, sharing-setting change or live test occurred. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
