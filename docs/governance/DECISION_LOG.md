@@ -681,3 +681,16 @@ The implementation-ready design is recorded in docs/architecture/WP-01_GOOGLE_NA
 Every server-side entry point must pass a fail-closed capacity gate. The gate checks the stop state, applicable telemetry and projected resource growth before mutation. STOPPED blocks ordinary business reads/writes and background work; quota/limit errors do not trigger blind retries or continuation of multi-step operations. Recovery requires Administrator authorization and fresh evidence. ScriptProperties is only a candidate stop-state store and is not an infallible control plane.
 
 A Google-level Apps Script execution/quota block may prevent PPCS code from persisting its stop marker, sending a notification or rendering a custom status page. This limitation must be disclosed; no guaranteed custom messaging during platform-level unavailability is claimed. This clarification does not change DEC-052's fixed stack or authorize implementation, live resources, deployment, production changes or tests.
+
+
+## DEC-047 / DEC-052 storage-measurement clarification (2026-12-21)
+
+The approved backup policy remains weekly manual initiation, 12-week retention, RPO 7 days, RTO 2 business days and existing free Google Drive storage only. A current official-documentation review narrows the storage-measurement method:
+
+- Apps Script DriveApp.getStorageUsed() reports the current user's Drive usage; it is not the total Google Account usage across Drive, Gmail and Photos.
+- Google Drive API v3 about.get exposes storageQuota.usage (total across services), usageInDrive, usageInDriveTrash and limit. It may be used only in the designated backup-owner context and only if the Apps Script Advanced Drive Service is available and authorized without cost.
+- Apps Script File.getSize() returns 0 for Google Workspace application files, so it cannot be used to estimate the size of a native Sheets backup copy. Google Account storage guidance confirms that collaborative Google files created/edited after 1 June 2021 count toward storage.
+- If aggregate storage cannot be measured reliably, total account headroom is UNAVAILABLE and the designated owner must manually confirm sufficient free account storage before a backup. If headroom is insufficient or uncertain, stop the backup operation.
+- No automatic backup deletion is authorized. At 12 weeks, packages are flagged for owner review; manual deletion requires a newer verified backup and explicit confirmation of exact package(s).
+
+This is a technical clarification of the existing zero-cost backup decision, not a change to DEC-047 or DEC-052. No API was enabled, no account storage was measured, and no backup/restore was run.
