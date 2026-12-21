@@ -46,6 +46,12 @@ Not every table needs every common field. Event and history tables should preser
 | Roles | Role_ID, Role_Name, Description | Define the five application roles |
 | Permissions | Permission_ID, Resource, Action, Description | Define individual permitted actions |
 | Role_Permissions | Role_ID, Permission_ID | Assign default permissions to roles |
+| User_Roles | User_Role_ID, User_ID, Role_ID, Scope_Type, Scope_ID, Status, Effective_From, Effective_To | Assign one or more role templates to a user at Global, Portfolio or Project scope |
+| Feature_Catalog | Feature_ID, Feature_Code, Feature_Name, Parent_Feature_ID, Is_Active | Define configurable application features/tabs |
+| Action_Catalog | Action_ID, Action_Code, Action_Name, Is_Active | Define configurable actions |
+| Permission_Catalog | Permission_ID, Feature_ID, Action_ID, Is_Active | Define feature/action permissions |
+| User_Permission_Overrides | Override_ID, User_ID, Permission_ID, Effect, Scope_Type, Scope_ID, Effective_From, Effective_To, Reason | Store per-user Allow/Deny exceptions with scope and audit fields |
+| Access_Audit | Access_Audit_ID, Actor_User_ID, Target_User_ID, Permission_ID, Scope_Type, Scope_ID, Change_Type, Changed_At | Preserve permission and access-configuration changes |
 | Project_Members | Project_Member_ID, Project_ID, User_ID, Membership_Status, Start_Date, End_Date | Grant a user membership in a particular project; roles are assigned separately in User_Roles |
 | Security_Audit | Event_ID, Actor_User_ID, Event_Type, Resource_Type, Resource_ID, Result, Event_At | Record important security and access events |
 
@@ -60,7 +66,7 @@ The provider subject (for Google, the verified `sub` claim) is the stable extern
 | Project_Baselines | Baseline_ID, Project_ID, Baseline_Version, Baseline_Status, Project_Calendar_ID, Project_Calendar_Version, Created_At, Created_By | Preserve baseline version headers, lifecycle and the calendar version used for PV |
 | Baseline_Items | Baseline_Item_ID, Baseline_ID, Entity_Type, Entity_ID, Parent_Entity_ID, Planned_Start, Planned_Finish, Planned_Duration, Planned_Weight, Budgeted_Cost | Preserve the approved planned values for individual project work items |
 | Baseline_Approvals | Baseline_Approval_ID, Baseline_ID, Action, Actor_User_ID, Action_At, Comments | Preserve submission, approval, rejection and withdrawal events |
-| Project_Calendars | Calendar_ID, Project_ID, Calendar_Name, Working_Days, Hours_Per_Day | Define project working time |
+| Project_Calendars | Calendar_ID, Project_ID, Calendar_Name, Calendar_Version, Working_Days, Hours_Per_Day, Time_Zone, Effective_From, Calendar_Status | Define versioned project working time |
 | Project_Holidays | Holiday_ID, Calendar_ID, Holiday_Date, Description | Record non-working dates |
 
 A baseline header identifies a version; its Baseline_Items hold the version's frozen planning values. The header also records the exact Project_Calendar_ID and Project_Calendar_Version used for time-phased calculations. Baseline_Approvals records the approval history as events. Once approved, a baseline and its items must not be silently overwritten. A change to an approved plan creates a new baseline version, leaving the earlier approved version intact.
@@ -73,8 +79,8 @@ A baseline header identifies a version; its Baseline_Items hold the version's fr
 | Activities | Activity_ID, Module_ID, Activity_Name, Sequence_No, Weight | Second level below Project; Weight supports module progress roll-up |
 | Tasks | Task_ID, Activity_ID, Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Actual_Start, Actual_Finish, Weight, Progress | Task records |
 | Sub_Tasks | Sub_Task_ID, Task_ID, Sub_Task_Name, Owner_User_ID, Planned_Start, Planned_Finish, Weight, Progress | Lowest required hierarchy level |
-| Dependencies | Dependency_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag | Schedule logic between work items |
-| Progress_History | Progress_Event_ID, Entity_Type, Entity_ID, Previous_Progress, New_Progress, Changed_By, Changed_At, Note | Preserve progress changes |
+| Dependencies | Dependency_ID, Predecessor_Type, Predecessor_ID, Successor_Type, Successor_ID, Relationship_Type, Lag_Days, Status | Schedule logic between eligible work items and milestones; Lag_Days is a non-negative whole working-day integer |
+| Progress_History | Progress_Event_ID, Entity_Type, Entity_ID, Previous_Progress, New_Progress, Changed_By, Changed_At, Note | Preserve user-entered progress observations/events where applicable; calculated results are retained in Progress_Calculation_History |
 | Milestones | Milestone_ID, Project_ID, Milestone_Name, Baseline_Date, Forecast_Date, Actual_Date, Status | Track significant project events |
 
 The exact task and sub-task date and progress rules must be defined before implementation. Parent progress should be derived from immediate children using positive sibling-relative weights, rather than adding the same work repeatedly at multiple hierarchy levels. Progress is entered only at leaf work items; parent progress is calculated.
@@ -95,8 +101,8 @@ The exact task and sub-task date and progress rules must be defined before imple
 |---|---|---|
 | Budgets | Budget_ID, Project_ID, Currency, Approved_Budget, Budget_Status | Project budget record |
 | Cost_Transactions | Transaction_ID, Project_ID, Transaction_Date, Cost_Type, Amount, Description, Source_Reference | Actual cost transactions |
-| Project_Reports | Report_ID, Project_ID, Reporting_Period, Prepared_By, Summary, Status | Periodic project reporting |
-| Project_Documents | Document_ID, Project_ID, Drive_File_ID, Document_Name, Document_Type, Access_Class, Status | Controlled document references |
+| Project_Reports | Report_ID, Project_ID, Reporting_Period_Start, Reporting_Period_End, Prepared_By, Executive_Summary, Report_Status | Periodic project reporting snapshots |
+
 
 Document access must be independently enforced and tested. Storing a Drive file ID in this table does not itself secure the file.
 
@@ -242,7 +248,7 @@ Effective access is calculated on the server. Direct Deny overrides inherited Al
 The detailed calendar and scheduling rules are maintained in `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md`. This addendum supplements the initial schema: calendar versions require an IANA `Time_Zone` and controlled effective/activation history; planned durations use whole working days, inclusive of start and finish; planned dates on non-working days are rejected rather than silently shifted; dependency lag is a non-negative whole number of working days; negative lead is deferred; dependencies must remain within one project and must not connect a parent to its descendant or create a cycle. Approved baselines must snapshot the calendar version, time zone, planned dates/durations and dependency relationship/lag values. Parent dates are derived from immediate children. All these rules remain proposed pending review.
 
 
-## 6. Document control and access-isolation extension (proposed)
+## 13. Document control and access-isolation extension (proposed)
 
 The detailed design is in `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md`. The following logical tables are proposed; they must be reconciled into the final sheet/column specification before implementation.
 
@@ -265,7 +271,7 @@ Rules:
 10. The design-level cases DOC-SEC-01 through DOC-SEC-15 are in the document-access design. They are not executed tests.
 
 
-## 7. User account and identity model (proposed)
+## 14. User account and identity model (proposed)
 
 The Users table is the PPCS profile and account record. User_Identities stores external sign-in identities separately so identity-provider identifiers are not confused with editable profile/contact information. User_Status_History is append-only. A user may have multiple identity records only where a supported provider and secure linking process are explicitly approved; the initial intended provider is Google.
 
@@ -273,7 +279,7 @@ Project_Members represents project membership only. User_Roles represents role a
 
 No password, raw identity token, access token, refresh token, client secret or other credential is stored in the Sheets database. Identity linking, email changes, account suspension and recovery require server-verified procedures and audit history. Profile email is contact information, not proof of identity.
 
-## 8. Backup event metadata (proposed)
+## 15. Backup event metadata (proposed)
 
 | Table | Key fields | Purpose |
 |---|---|---|
