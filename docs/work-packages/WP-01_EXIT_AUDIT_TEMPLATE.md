@@ -834,3 +834,9 @@ AC-83 remains Partial. The source boundary rejects incomplete or inconsistent ma
 
  
 **AC-83 evidence correction:** Duplicate logical Assignment_ID values and mismatched logical/physical mapping ID sets are also rejected. Candidate finalizer tests now pass 18/18 and combined isolated synthetic cases pass 112/112. AC-83 remains Partial; no actual Google Sheets adapter or runtime has been tested.
+
+## Additional WP-01 acceptance criterion — atomic service orchestration
+
+| AC-84 | The application service's explicit ATOMIC_BATCH mode preserves identity, authorization/scope, lock lifecycle, request idempotency, unresolved-key recovery and PREPARED audit controls; invokes atomic finalization; returns COMMITTED only after exact authoritative read-back; and never falls back to staged writes | ProgressConfigurationService.gs, ProgressConfigurationBatchCommitService.gs, integrated fake-repository service tests, persistence contract section 24 | Partial — 49/49 integrated service cases and 122/122 combined isolated synthetic cases; no real Sheets adapter/runtime |
+
+AC-84 remains Partial. The integration is exercised against a fake repository only. The server-side strategy, spreadsheet ID and sheet IDs are synthetic test inputs. No real Google Sheets adapter, Apps Script execution, Sheets API request, LockService or concurrency test has been performed. The identity/private-data-access blocker remains unresolved, and direct spreadsheet Editors can still interfere after preflight.
