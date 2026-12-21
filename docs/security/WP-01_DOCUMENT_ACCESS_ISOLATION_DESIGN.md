@@ -195,3 +195,17 @@ Current documented interface constraints:
 - No direct Drive URL, public link, broad folder sharing, reusable owner credential or unprotected cache entry is permitted.
 
 The POC must test the standard GIS CSRF flow and Apps Script request interface before accepting the identity mechanism. File delivery is not safe until identity and session revocation have passed. AC-25 and AC-27 remain Pending. No POC, deployment or production document operation has occurred.
+
+
+## 9. Separation of Web App access, database sharing and document sharing
+
+The user prefers the PPCS Web App to be openable by anyone with its link and is willing to make the Sheets database Anyone with the link — Editor, without intentionally distributing the spreadsheet URL to users. This is a user preference for the application/database arrangement, not an approved production security configuration.
+
+The controls must remain separate:
+- Opening the Web App URL must expose only the public application shell/sign-in entry point until the visitor is authenticated.
+- Every document listing, preview and download must require a verified server-side identity, active project membership, current feature/action permission, confidentiality check and explicit Client_Visible status.
+- The Web App must never expose a Drive file URL, central folder URL, owner credential or unrestricted database URL.
+- Public/link-editable Sheets sharing, if used, allows anyone who obtains the spreadsheet URL to bypass PPCS and directly modify database contents. This can corrupt document metadata, access settings and audit records. Link secrecy does not prevent this bypass.
+- This preference does not authorize public or broad Drive sharing. Document files and folders remain private; a Drive file ID is only an internal locator and is never authorization.
+
+No actual sharing settings have been changed. Any test of link-editable database sharing must use a separate synthetic spreadsheet and must be explicitly authorized before changing that test resource's sharing setting. AC-25 and AC-27 remain Pending.
