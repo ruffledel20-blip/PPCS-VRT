@@ -236,7 +236,25 @@ A baseline header identifies one version. Its frozen work-item values are stored
 | Currency | Text | Conditional | ISO 4217 currency code required when Budgeted_Cost is populated |
 | Snapshot_At | Timestamp | Yes | Server-generated capture time |
 
-A Baseline_Item is a snapshot record, not a live mirror. After approval, ordinary operations must not edit or delete it. The source entity ID is retained for traceability even if the live item is later archived. For initial Earned Value calculations, assign Budgeted_Cost only to leaf-level cost accounts: Tasks without Sub-Tasks or their Sub-Tasks. Do not budget both a parent Task and its Sub-Tasks. Parent totals are calculated by roll-up.
+A Baseline_Item is a snapshot record, not a live mirror. Every in-scope Project, Module, Activity, Task, Sub_Task and Milestone is captured, even when optional planned/cost fields are blank or not applicable. After approval, ordinary operations must not edit or delete it. The source entity ID is retained for traceability even if the live item is later archived. For initial Earned Value calculations, assign Budgeted_Cost only to leaf-level cost accounts: Tasks without Sub-Tasks or their Sub-Tasks. Do not budget both a parent Task and its Sub-Tasks. Parent totals are calculated by roll-up.
+
+
+### Baseline_Dependencies
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Baseline_Dependency_ID | Text ID | Yes | Unique immutable snapshot ID |
+| Baseline_ID | Text ID | Yes | Must reference one baseline |
+| Source_Dependency_ID | Text ID | Yes | Live dependency ID at capture time; retained only as historical traceability |
+| Predecessor_Type | Enum | Yes | Activity, Task, Sub_Task, Milestone |
+| Predecessor_ID | Text ID | Yes | Must match a captured Baseline_Items entity in the same baseline |
+| Successor_Type | Enum | Yes | Activity, Task, Sub_Task, Milestone |
+| Successor_ID | Text ID | Yes | Must match a captured Baseline_Items entity in the same baseline |
+| Relationship_Type | Enum | Yes | FS, SS, FF, SF |
+| Lag_Days | Integer | Yes | Non-negative whole working days copied from the live dependency |
+| Snapshot_At | Timestamp | Yes | Server-generated capture time |
+
+A baseline captures every active dependency in its project at the same controlled capture point as its Baseline_Items. Both endpoints must be present in that baseline's item snapshot. The relationship type and lag are frozen; later live dependency changes must not mutate the baseline snapshot. Snapshot rows are immutable. One Baseline_Dependencies row represents one active dependency at capture time.
 
 ### Baseline_Approvals
 
@@ -705,6 +723,7 @@ The following constraints apply to every server-side create, update, archive, re
 | Role_Permissions / User_Permission_Overrides → Permission_Catalog | Permission_ID must exist and be active. Overrides must reference an existing user; Portfolio/Project scope must resolve to the matching scope entity. Own_Record scope must be enforced against the server-resolved record owner, not a client-supplied owner ID. |
 | Project_Calendars → Project_Holidays | Calendar_ID must resolve to a calendar version. A holiday must be unique per calendar version/date. Approved baseline calendar references must resolve to a retained immutable version. |
 | Project_Baselines → Baseline_Items / Baseline_Approvals | Every child record must reference one baseline. The baseline, calendar version and all snapshot source entities must belong to the same project. Baseline version is unique within project. Baseline item Entity_Type/Entity_ID and parent pair must resolve to a valid source chain at snapshot time; historical snapshot remains valid after source archival. |
+| Project_Baselines → Baseline_Dependencies | Every row references one baseline; both typed endpoints must resolve to Baseline_Items in that same baseline and project. Source_Dependency_ID is traceability only. Snapshot relationship and lag are immutable. |
 | Dependencies → schedule endpoints | Both typed endpoint IDs must exist, be eligible schedule entities, belong to the same Project_ID, and differ. Endpoint type must match the table containing the referenced ID. Reject ancestor/descendant-invalid links and cycles. Under DEC-032, enforce uniqueness of the directed predecessor type/ID + successor type/ID + Relationship_Type within the Project, excluding Lag_Days from the key; reverse direction is distinct but must still pass cycle detection. |
 | Progress_Method_Assignments → target | Project_ID must own the target. A Project target has no Target_ID; every other Target_Type requires an ID whose actual entity type and project match. Only one effective active assignment may apply to a target at a given date after precedence rules are resolved. |
 | Progress_Observations / Progress_Calculation_History → target | Project_ID, Entity_Type and Entity_ID must resolve to the same work item and project. Source_Observation_ID must reference an observation for the same entity/project/reporting date where applicable. Calculation snapshots are immutable. |
