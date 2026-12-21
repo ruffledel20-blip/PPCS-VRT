@@ -66,7 +66,7 @@ These are sizing equations, not capacity promises. The calculation must use actu
 ## 4. Required table inventory for sizing
 
 At minimum, count rows and columns for:
-- Identity and permissions: Users, User_Identities, User_Status_History, Roles, Role_Permissions, User_Roles, Feature_Catalog, Action_Catalog, Permission_Catalog, User_Permission_Overrides, Access_Audit, Project_Members, Security_Audit.
+- Identity and permissions: Users, User_Identities, Auth_Sessions, User_Status_History, Roles, Role_Permissions, User_Roles, Feature_Catalog, Action_Catalog, Permission_Catalog, User_Permission_Overrides, Access_Audit, Project_Members, Security_Audit.
 - Portfolio/project: Portfolios, Projects, Project_Calendars, Project_Holidays, Project_Baselines, Baseline_Items, Baseline_Approvals.
 - WBS/scheduling: Modules, Activities, Tasks, Sub_Tasks, Milestones, Dependencies.
 - Progress: Progress_Method_Catalog, Progress_Method_Assignments, Progress_Observations, Progress_Calculation_History.
@@ -190,9 +190,9 @@ A repository source comparison was performed between:
 - the PPCS_TABLE_HEADERS object in SetupDatabase.gs; and
 - the table inventory listed in this workload plan.
 
-**Verified result:** all 44 canonical tables in the physical column register are present in SetupDatabase.gs; there are no missing or extra table keys. The 44 table headers total 446 physical columns. All 44 table names are also represented in the capacity plan's required sizing inventory.
+**Verified result before DEC-043:** 44 tables / 446 columns were reconciled. DEC-043 added Auth_Sessions with nine columns. Current source reconciliation confirms 45 tables / 455 ordered columns in the physical register and SetupDatabase.gs; the sizing inventory includes Auth_Sessions.
 
-This closes the table-name/column-count inventory reconciliation for the current source version. It does not calculate allocated spreadsheet cells or expected data rows. Actual sheet grid dimensions (maximum rows × maximum columns), approved workload volumes, retained history, archive growth, formulas/formatting overhead and attachment storage remain to be measured or supplied. The 446 header cells are not the workbook's full allocated cell count.
+This closes the table-name/column-count inventory reconciliation for the current source version. It does not calculate allocated spreadsheet cells or expected data rows. Actual sheet grid dimensions (maximum rows × maximum columns), approved workload volumes, retained history, archive growth, formulas/formatting overhead and attachment storage remain to be measured or supplied. The 455 header cells are not the workbook's full allocated cell count.
 
 **Current result:** canonical table inventory reconciliation — Complete at source level; row-volume model and allocated-cell estimate — Pending; capacity test — Not run; AC-32 — Pending.
 
@@ -201,11 +201,11 @@ This closes the table-name/column-count inventory reconciliation for the current
 
 The current `SetupDatabase.gs` was compared against the physical database specification and column register.
 
-- All 44 table names and all ordered header arrays match exactly; there are no missing tables, extra tables, missing columns, extra columns or ordering differences.
-- The verified total is 446 physical header columns. Earlier 444-column summary statements in the physical specification/register were stale and are corrected in this review.
+- All 45 table names and all ordered header arrays match exactly; there are no missing tables, extra tables, missing columns, extra columns or ordering differences.
+- The verified total is 455 physical header columns. Earlier 444-column summary statements in the physical specification/register were stale and are corrected in this review.
 - The initializer creates missing worksheets, uses a blank default `Sheet1` for `Users` where available, writes headers only to blank sheets, rejects header mismatches/extra populated columns, freezes row 1, applies column widths and basic header formatting, and preserves unexpected tabs.
 - The initializer does not explicitly set maximum row/column counts, data validation, dropdowns, formulas, filters or protected ranges. It does not provide relational constraints; application logic must enforce those.
-- Because maximum grid dimensions are not explicitly set, the allocated cell count cannot be calculated from the 446 header columns. A future sizing exercise must inspect actual sheet grid dimensions in a synthetic workbook and separately estimate retained data rows.
+- Because maximum grid dimensions are not explicitly set, the allocated cell count cannot be calculated from the 455 header columns. A future sizing exercise must inspect actual sheet grid dimensions in a synthetic workbook and separately estimate retained data rows.
 
 ### Draft workload scenario structure — not approved
 
@@ -217,9 +217,9 @@ The workload model remains deliberately formula-driven until actual operating vo
 - progress observations and calculation snapshots per leaf item per reporting period, plus reporting periods retained;
 - risks, issues, deliverables, reviews, change requests and monthly cost transactions per project;
 - documents, versions per document and document-access events per project per month;
-- concurrent users, average/max attachment size and retention horizon.
+- concurrent users and concurrent active sessions (including multiple devices/browsers per user), average/max attachment size and retention horizon.
 
-The sizing model must multiply these assumptions into table-specific row estimates, add fixed/reference rows and all audit, approval, journal, retry, recovery and archive history, then multiply each table's row count (plus one header row) by its verified column count. Spreadsheet allocated grid cells must be measured separately; Drive attachment bytes must be estimated separately. No user count, project count, workload ceiling or performance promise is approved by this draft.
+The sizing model must multiply these assumptions into table-specific row estimates, add fixed/reference rows and all audit, approval, journal, retry, recovery and archive history, then multiply each table's row count (plus one header row) by its verified column count. Include Auth_Sessions growth per login and retained revoked/expired history; the retention period remains undecided. Spreadsheet allocated grid cells must be measured separately; Drive attachment bytes must be estimated separately. No user count, project count, workload ceiling or performance promise is approved by this draft.
 
 **Status:** source schema/header reconciliation complete; initializer behavior documented; allocated grid sizing, numeric workload assumptions, thresholds and capacity tests remain pending. AC-32 remains Pending and WP-01 remains OPEN.
 
