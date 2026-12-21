@@ -49,3 +49,11 @@ Decisions marked Proposed must not be treated as approved implementation require
 ## WP-01 calendar and scheduling proposals (2026-12-21)
 
 The following proposals are documented in `docs/architecture/PROJECT_CALENDAR_AND_SCHEDULING_DESIGN.md` and are not yet approved: one active project calendar version for new planning; whole working-day duration counted inclusively; date-only schedule fields with project IANA time zone; reject non-working planned dates rather than shift them; support FS/SS/FF/SF dependencies; non-negative whole-working-day lag only; defer negative lead and critical-path calculation; derive parent summary dates from immediate children; require confirmed rescheduling after calendar changes; snapshot calendar and dependency versions in approved baselines. User review is required before these become implementation rules.
+
+
+
+## WP-01 platform feasibility research update (2026-12-21)
+
+Official Google documentation indicates that owner-executed Apps Script web apps may not expose visitor email through Session.getActiveUser().getEmail(), while accessing-user execution runs under the visitor's authority. Google ID tokens require server-side signature, issuer, audience and expiry verification; the stable identity key is sub. The tokeninfo endpoint is documented for debugging. Therefore neither execution mode is accepted yet, and tokeninfo is not approved as a production verification shortcut. A synthetic isolated proof is required. See docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md.
+
+Apps Script quotas are account-dependent and changeable; Sheets API request quotas require backoff; a personal-account up-to-15-GB storage is shared across Drive, Gmail and Photos. These observations do not establish PPCS capacity. User/project/record capacity and available storage remain open pending agreed workload assumptions and synthetic checks. No paid service or quota increase is approved.
