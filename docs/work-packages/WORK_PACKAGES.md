@@ -84,3 +84,8 @@ The schema review identified and corrected duplicate/competing document definiti
 
 
 The schema reconciliation also normalized permissions: the legacy generic Permissions table is superseded by Feature_Catalog, Action_Catalog and Permission_Catalog, which is the single canonical source of Permission_ID values.
+
+
+## Additional schema reconciliation — project controls and governance records
+
+Aligned the main schema inventory with the project-controls field dictionary for risks, issues, deliverables and reviews, change requests, budgets, cost transactions and project reports. Added field-level dictionary definitions for milestones and backup events. These remain logical design records, not implemented tables. AC-30 remains Pending.
