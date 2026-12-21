@@ -105,3 +105,15 @@ Added ProgressConfigurationBatchRules.gs and its synthetic harness. The helper b
 The planner validates the 15-column assignment row, 9-column audit row, actor/resource/correlation identity, COMMITTED event details, dates, timestamps and prior-row key/status/expected-date preconditions. Its 31 synthetic cases passed 31/31 in an isolated JavaScript runtime.
 
 This is a pure planner only. It does not call Google APIs, read a workbook, acquire LockService, guarantee current row mapping or protect against direct spreadsheet Editors. It is not integrated with the staged service. No Google resource, API request, deployment or paid service was used.
+
+
+## Candidate atomic-batch outcome classifier (2026-12-21)
+
+Added ProgressConfigurationBatchRecoveryRules.gs and its synthetic harness. It classifies a candidate final batch as:
+- **ALREADY_COMMITTED** only when the matching PREPARED/COMMITTED events, exact new Active assignment, expected prior closure and no overlapping Active assignment are all visible.
+- **NOT_APPLIED** only when the new assignment and COMMITTED event are absent and the prior assignment remains unchanged. This does not authorize replay.
+- **MANUAL_REVIEW** for all partial, duplicate, malformed, contradictory, mismatched or incomplete evidence.
+
+The classifier does not write, repair or retry. Its 21 synthetic tests passed 21/21 in an isolated JavaScript runtime. Together with the candidate batch planner (31/31) and existing service suite (39/39), the current isolated run total is **91/91**.
+
+This is not Node CLI, Apps Script, Google Sheets or real adapter evidence. No Google API request, workbook, deployment, sharing change, production data or paid service was used.
