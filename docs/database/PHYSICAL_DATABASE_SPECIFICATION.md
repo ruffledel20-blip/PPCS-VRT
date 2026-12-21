@@ -85,7 +85,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 - `Project_Members`: prevent more than one active membership for a given (`Project_ID`, `User_ID`); retain ended/suspended membership history.
 - `Deliverables`: `Deliverable_Code` is unique within a project when supplied.
 
-### Additional constraints to confirm before implementation
+### Additional implementation constraints (business rules confirmed where noted)
 - Dependency duplicate semantics are confirmed by DEC-032: reject an active duplicate directed endpoint pair + relationship type even if Lag_Days differs; a controlled update changes lag. Reverse direction is distinct, but any resulting cycle is rejected. Implementation and concurrency-safe synthetic verification remain pending.
 - Multiple different role templates may overlap at the same scope; their applicable Allows combine, while explicit user Deny, scope specificity and mandatory security restrictions retain precedence. Conflicting direct overrides for the same permission/scope/date are rejected.
 
