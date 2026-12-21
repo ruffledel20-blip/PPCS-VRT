@@ -235,7 +235,7 @@ Google documents that an accessing-user Web App runs under the active user's ide
 
 **Direct-edit risk accepted:** a spreadsheet Editor can view and edit the underlying workbook directly, including data beyond the app's visible project or feature scope. Application-level role restrictions are not a data confidentiality boundary against spreadsheet Editors. The system must disclose this clearly and provide backup, integrity checking and recovery procedures. Application audit history cannot be assumed to capture manual spreadsheet edits.
 
-**Not included:** this decision does not authorize anonymous/unknown link-holders, public link editing, sharing-setting changes to the real workbook, or sharing Drive document folders/files. The exact sharing mechanism and user onboarding remain open.
+**Sharing clarification (DEC-038):** the user intends to set the Sheets database to Anyone with the link — Editor, while distributing only the Web App URL and withholding the spreadsheet URL. Anyone who obtains the Sheet URL can nevertheless edit the workbook directly; this is an accepted database exposure risk, not a security boundary. This does not authorize anonymous Web App access, any real sharing-setting change, or sharing Drive document folders/files.
 
 ### Required non-live evidence
 
@@ -287,3 +287,12 @@ Official references:
 - https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()
 - https://developers.google.com/identity/openid-connect/reference
 - https://developers.google.com/apps-script/guides/web
+
+
+## 16. Anyone-with-link Editor database access (2026-12-21)
+
+The user clarified that the Sheets database is intended to use Anyone with the link — Editor, but the spreadsheet URL will not be intentionally distributed. Only the PPCS Web App URL will be shared with users. The objective is to let external users access the Sheet when the Web App executes as the accessing user, without separately sending the database URL to each user.
+
+The design must state plainly that anyone who obtains the spreadsheet URL and meets Google's access requirements can directly view/edit the workbook. This bypasses Web App permissions, project scope, validation, workflow logic, locks and application audit events. Withholding the URL reduces ordinary exposure but is not a technical access restriction. This is accepted by the user as a database trade-off. It does not extend to Drive document files/folders, which remain separately protected.
+
+The synthetic POC must reproduce the intended sharing mode on a dummy workbook, give external test users only the Web App URL, and verify identity, access, read/write, denied access for a control account, and consent revocation. Do not change the real workbook sharing setting. No deployment or resource creation is authorized merely by this design clarification.
