@@ -294,20 +294,9 @@ Approval events are append-only. Current status is derived from valid events and
 
 Reject self-dependencies and any dependency that creates a circular path.
 
-### Progress_History
+### Progress history supersession
 
-| Field | Type | Required | Rule |
-|---|---|---:|---|
-| Progress_Event_ID | Text ID | Yes | Unique |
-| Entity_Type | Enum | Yes | Module, Activity, Task, Sub_Task |
-| Entity_ID | Text ID | Yes | Must resolve to the stated entity |
-| Previous_Progress | Decimal | Yes | 0 to 100 |
-| New_Progress | Decimal | Yes | 0 to 100 |
-| Changed_By | Text ID | Yes | Verified user |
-| Changed_At | Timestamp | Yes | Server-generated |
-| Note | Text | No | Reason or explanation |
-
-Progress is not an independent manually editable source field when the selected method derives it. The current/display value is populated from validated observations and calculation history.
+The former compact `Progress_History` table is superseded by `Progress_Observations` for source inputs/submissions and `Progress_Calculation_History` for every calculated result and its immutable input/child snapshot. Do not create a third competing progress-history store. The two canonical tables preserve both the user's observation and the exact calculation outcome.
 
 ### Progress ownership and roll-up rules (proposed)
 
