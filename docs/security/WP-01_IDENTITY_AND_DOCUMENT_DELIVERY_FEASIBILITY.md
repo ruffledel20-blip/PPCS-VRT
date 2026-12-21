@@ -1,0 +1,130 @@
+# WP-01 Identity and Document Delivery Feasibility Assessment
+
+**Status:** Research/design assessment — not proven by a proof-of-concept  
+**Date:** 2026-12-21  
+**Branch:** development  
+**Cost rule:** Free services only; no billing activation, paid API, paid quota increase or paid third-party identity service.
+
+## 1. Purpose and decision
+
+This assessment narrows the unresolved identity and document-delivery questions for the proposed Google Apps Script + Sheets + Drive architecture.
+
+**Decision: NOT APPROVED for production or real user data.** Google Identity Services (GIS) can issue Google ID tokens and Google's documented server verification requirements are clear. However, this repository has not yet demonstrated that Apps Script can securely receive, verify, bind and revoke those credentials for external users. Private Drive delivery also remains unproven. Both gates remain mandatory before implementation of real authentication or document access.
+
+## 2. What the official Google documentation establishes
+
+### 2.1 Apps Script execution identity
+
+- An Apps Script web app can execute as its owner or as the user accessing the web app. These modes run under different authorities and change what data the script can access.
+- In an owner-executed web app, `Session.getActiveUser().getEmail()` may return a blank string where identity is not available, including the documented execute-as-me context. `Session.getEffectiveUser()` identifies the owner in this mode, not the visitor.
+- User-executed mode runs under the visitor's authority and requires that visitor to authorize the requested scopes. It does not automatically give the app a safe central owner-controlled data layer.
+- Therefore, neither execution mode can be accepted merely by selecting a deployment setting. The selected mode must pass external identity, least-privilege, central-data isolation and revocation tests.
+
+### 2.2 Google ID token verification
+
+Google's current GIS guidance requires the server to:
+1. Receive the credential securely over HTTPS and use POST, not place an ID token in a URL.
+2. Apply CSRF protection to the login request. Google's GIS web guide describes a double-submit-cookie check comparing the `g_csrf_token` cookie and request-body value.
+3. Verify the JWT signature using Google's published JWK or PEM public keys. Keys rotate; refresh behavior must respect the response `Cache-Control` header.
+4. Validate `aud` against the exact PPCS OAuth client ID, `iss` against Google's accepted issuer values, and `exp` before accepting the token.
+5. Use `sub` as the stable external identity key. Email is a contact attribute, not the permanent identity key.
+6. Apply an explicit account-linking and registration process. A valid Google account is not automatically an authorized PPCS user.
+
+The `tokeninfo` endpoint is documented by Google as a debugging endpoint. It is not accepted here as the production verification mechanism.
+
+### 2.3 Apps Script request/response implications
+
+- Apps Script web apps expose `doGet(e)` and `doPost(e)` request parameters and POST body content through the documented event object. The documented event fields do not provide a general incoming HTTP-header interface. The POC must specifically determine how the required GIS CSRF protection can be enforced; do not assume the cookie header is readable.
+- `google.script.run` is asynchronous. Calls can complete in a different order than they were started, and the API permits up to ten concurrent server calls from an HTML-service page. Authentication and state-changing calls must not depend on assumed call order.
+- `google.script.run` supports primitive values, strings, arrays and plain objects composed of supported values. It does not transport arbitrary binary Blob objects as RPC return values.
+- Apps Script ContentService returns textual `TextOutput`; its web-app response is redirected to a different Google-hosted URL for security reasons. It is not a documented general-purpose binary streaming endpoint.
+
+These documented interfaces make a small, bounded, server-mediated Base64 transfer through an authenticated `google.script.run` response a possible experiment, but not an accepted solution. Payload size, memory, execution time, browser reconstruction, concurrent calls, quotas, cache behavior and revocation must be tested. Do not assume that Base64 delivery scales to large files.
+
+## 3. Candidate identity/session pattern for an isolated POC
+
+This is a test hypothesis, not an approved implementation:
+
+1. Display Google Identity Services sign-in using a dedicated OAuth web client ID for the PPCS test application.
+2. Submit the returned ID token to a server-side Apps Script endpoint using HTTPS POST. Never put it in a query string, URL fragment, browser log, application log or persistent spreadsheet.
+3. Implement and demonstrate CSRF protection. First test whether the standard GIS double-submit-cookie pattern can be enforced using Apps Script's actual request interface. If it cannot, stop and document the limitation; do not silently omit CSRF protection or invent an unreviewed substitute.
+4. Verify the token signature with Google's rotating public keys and validate issuer, audience, expiry and required claims. The verification method must be maintained, independently reviewable and supported in the Apps Script V8 runtime. A decoded JWT payload without signature verification is never authentication.
+5. Resolve the verified `sub` against `User_Identities`. Reject unknown, disabled, suspended, unlinked or revoked accounts. Never auto-link solely because email strings match.
+6. Establish a short-lived, opaque server session with a cryptographically strong random identifier. Store only a safe session reference/hash and minimum state server-side; never expose owner OAuth credentials. Define expiry, logout, rotation, replay prevention and revocation behavior.
+7. On every protected server operation, resolve the session to the user and re-check account status, active project membership, Administrator-configured feature/action permission, scope and record ownership. Do not trust browser-supplied User_ID, role, Project_ID or permission result.
+8. Use a CSRF-protected state-changing request pattern and verify the session cannot be replayed from another account or reused after revocation.
+
+**Important:** This pattern is not approved until the POC demonstrates that session storage, CSRF, token verification, key rotation, expiry, logout, revocation and per-request authorization work in the actual Apps Script deployment environment and remain within existing free quotas.
+
+## 4. Candidate private-document delivery pattern
+
+1. Keep the Drive file and containing folder private to the application owner. Never set 'Anyone with the link' or share the central folder with Clients.
+2. The browser requests a document version using a PPCS document/version ID, not a Drive URL.
+3. The server authenticates the session and re-checks user status, active project membership, feature/action permission, document confidentiality, explicit `Client_Visible` status and version lifecycle on every request.
+4. The server resolves the authoritative Drive file ID from protected metadata only after authorization. A client-supplied Drive file ID is never used as authority.
+5. For the POC, test a small synthetic file delivered as a bounded Base64 string through `google.script.run`; reconstruct it in the browser only after a successful authorization response. Do not expose a reusable Drive URL or owner credential.
+6. Test unauthorized, revoked, expired, replayed, tampered, cross-project and interrupted transfers. Ensure the response reveals no metadata or file bytes when denied.
+7. Measure file sizes, encoded payload growth, Apps Script runtime, memory pressure, RPC failures, concurrency and free quota use. Define a maximum supported file size only after evidence.
+
+**Fallback rule:** If the transfer method is not secure and usable within free limits, document downloads/previews must be deferred or the architecture reconsidered. Do not weaken privacy or use a paid service without explicit user approval.
+
+## 5. Required POC test matrix
+
+| ID | Test | Required result |
+|---|---|---|
+| ID-01 | Valid registered external Google account | Server verifies token and resolves the linked `sub` |
+| ID-02 | Unknown but valid Google account | Denied; no automatic account creation/linking unless a separately approved invitation flow exists |
+| ID-03 | Same email string but different/unlinked subject | No account merge; deny |
+| ID-04 | Invalid signature or unknown signing key | Deny; refresh trusted keys only through the documented rotation mechanism |
+| ID-05 | Wrong audience | Deny |
+| ID-06 | Wrong issuer | Deny |
+| ID-07 | Expired token | Deny |
+| ID-08 | Missing/invalid GIS CSRF evidence | Deny |
+| ID-09 | Token placed in URL or logged | Test fails; remove exposure |
+| ID-10 | Suspended/disabled account | Deny even if a previously valid session is presented |
+| ID-11 | Session expired, logged out or revoked | Deny on next protected request |
+| ID-12 | Session replayed by a second synthetic user | Deny |
+| ID-13 | Browser alters User_ID, role, Project_ID or permission | Server uses authoritative identity/scope and denies unauthorized access |
+| ID-14 | Concurrent asynchronous state-changing calls | No order-dependent privilege or data corruption; operation protocol handles duplicates |
+| DOC-01 | Authorized Client requests explicitly Client-visible file in own project | View-only delivery succeeds |
+| DOC-02 | Client requests internal/non-visible file | Deny without metadata or bytes |
+| DOC-03 | Client guesses another project's Drive file ID | Deny |
+| DOC-04 | Membership or Client visibility is revoked after listing | Subsequent request denied |
+| DOC-05 | Client replays a previous download response/URL | No reusable access path; a new request requires current authorization |
+| DOC-06 | Transfer interrupted or times out | No false success; retry is safe; no cross-user cache leakage |
+| DOC-07 | Small and progressively larger synthetic files | Measured limits and failures documented; no assumed maximum |
+| DOC-08 | Drive folder sharing inspection | File and folder remain private; no broad or public sharing |
+
+## 6. Stop conditions
+
+Stop the POC and do not implement the affected feature if:
+- Token signature verification cannot be performed safely in the selected free runtime.
+- CSRF protection cannot be demonstrated for the actual request flow.
+- Session storage/revocation cannot be made reliable without exposing reusable credentials.
+- External users cannot be distinguished and authorized independently.
+- Owner-only Drive files cannot be served without broad sharing or a reusable public link.
+- File transfer exceeds safe free limits or exposes data during errors, retries or caching.
+- The only viable route requires paid services, billing activation, paid quotas or an unapproved subscription.
+
+Do not weaken identity, authorization, privacy or audit controls to preserve the Apps Script proposal. Present free alternatives and trade-offs for user decision if a gate fails.
+
+## 7. Current decision and status
+
+- Google Identity Services is a candidate sign-in provider, not a proven Apps Script authentication implementation.
+- `Session.getActiveUser().getEmail()` is not an acceptable identity source for owner-executed external-user access.
+- `tokeninfo` is not accepted as production verification.
+- The ID-token signature verification and CSRF handling implementation in Apps Script remain unproven.
+- Short-lived server session design remains a POC hypothesis.
+- Private Drive file delivery through a bounded server-mediated response remains unproven.
+- No synthetic POC has been created or run. No application source code, deployment, production data or paid service has been used.
+- AC-24, AC-25, AC-27 and AC-28 remain Pending. WP-01 remains open. WP-09 remains the final integrated/live testing and acceptance stage.
+
+## 8. Official references reviewed
+
+- Google Identity Services — Verify the Google ID token on your server side: https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+- Google OpenID Connect — ID token validation: https://developers.google.com/identity/openid-connect/openid-connect
+- Apps Script Session class: https://developers.google.com/apps-script/reference/base/session
+- Apps Script Web Apps and execution modes: https://developers.google.com/apps-script/guides/web
+- Apps Script HTML Service communication and legal RPC data types: https://developers.google.com/apps-script/guides/html/communication
+- Apps Script ContentService and TextOutput: https://developers.google.com/apps-script/reference/content/content-service
+- Google tokeninfo endpoint documentation (debugging use): https://developers.google.com/identity/openid-connect/reference
