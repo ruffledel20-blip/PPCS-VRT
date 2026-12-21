@@ -206,6 +206,6 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - User approved a project-scoped dependency uniqueness key: directed predecessor type/ID + directed successor type/ID + Relationship_Type. Lag_Days is excluded; a second matching dependency is rejected even if its lag differs.
 - A lag change updates the existing dependency through a controlled, authorized and audited operation.
 - Reverse direction is a distinct directed edge, but it is rejected if it creates a scheduling cycle. Existing same-project, endpoint eligibility, self-link and ancestor/descendant checks remain.
-- Updated the Decision Log, scheduling design, Data Dictionary, Physical Database Specification, architecture reconciliation register and WP-01 Exit Audit (WP01-D19 / AC-46).
+- Updated the Decision Log, scheduling design, architecture baseline, DATABASE_SCHEMA.md, Data Dictionary, Physical Database Specification, architecture reconciliation register and WP-01 Exit Audit (WP01-D19 / AC-46).
 - Business decision closed. Server-side enforcement, concurrency-safe duplicate/cycle checks and synthetic verification (DEP-07 to DEP-11) remain pending.
 - No application test, live test, Google resource, deployment, production data access, sharing-setting change or paid service was used. WP-01 remains in progress; WP-02 remains gated by the formal WP-01 Exit Audit and acceptance; WP-09 remains final integrated/live testing and acceptance.
