@@ -37,4 +37,4 @@ The staged persistence recovery decision helper is `ProgressConfigurationRecover
 node poc/progress-configuration/ProgressConfigurationRecoveryRules.test.js
 ```
 
-It classifies a fresh, trusted transaction snapshot into a safe next action (record failure, close prior period, activate the Draft row, append commit, or manual review). It does not read/write Sheets, acquire locks or append audit events. The server service must execute its recommendation only after fresh reads under the script lock. Twenty-two synthetic cases passed in an isolated JavaScript runtime; Node CLI, Apps Script and Sheets integration remain untested.
+It classifies a fresh, trusted transaction snapshot into a safe next action (record failure, close prior period, activate the Draft row, append commit, or manual review). It does not read/write Sheets, acquire locks or append audit events. The server service must execute its recommendation only after fresh reads under the script lock. Twenty-three synthetic cases passed in an isolated JavaScript runtime; Node CLI, Apps Script and Sheets integration remain untested.
