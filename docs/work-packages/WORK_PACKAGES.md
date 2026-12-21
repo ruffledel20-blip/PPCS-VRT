@@ -515,3 +515,15 @@ WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 
 **AC-74 evidence boundary:** Duplicate COMMITTED/FAILED states, duplicate terminal events, mismatched resource identities, malformed correlated request details, malformed key-scoped PREPARED details and conflicting key-scoped terminal events now stop for MANUAL_REVIEW. A valid COMMITTED event with a matching PREPARED event remains idempotently recognized; a recovery-required marker may coexist with a persisted COMMITTED event after an ambiguous commit append. The key-scoped reader must surface unclassifiable PREPARED records instead of silently filtering them. The 36 service cases and companion 24/34/23 suites passed in an isolated JavaScript runtime (117/117 total). This is not Node CLI, Apps Script, Sheets, real adapter, locking/concurrency or live test evidence.
 
 WP-01 remains open and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
+
+
+## WP-01 progress configuration repository read contract (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D48 | Require explicit complete/authoritative read envelopes for every repository read consumed by the progress-configuration service | ProgressConfigurationService.gs; persistence contract section 16; service test harness | Complete — source guard and synthetic tests added |
+| AC-75 | Verify that bare-array, incomplete, malformed or unattested repository read responses stop processing before assignment writes; define adapter obligations for complete audit scans and fresh read-backs | Service harness 39 cases; 39/39 passed in isolated JavaScript runtime | Partial — service-boundary synthetic tests passed; actual adapter, stale Sheets behavior, pagination, Apps Script, Node CLI and concurrency remain unverified |
+
+**AC-75 evidence boundary:** The service now requires `{rows, complete, source, readId, readAt}` envelopes for assignments, catalogue, correlated/key-scoped audit history and post-write read-backs. The service rejects bare arrays, incomplete reads and missing/invalid attestation metadata. A read timestamp is not proof of freshness; the real adapter must perform a new uncached authoritative source read and must fail rather than return partial pages. The 39 service tests passed in isolated JavaScript runtime. No real repository adapter or Google resource was used.
+
+WP-01 remains in progress and is not ready for exit. WP-02 remains gated. WP-09 remains reserved for final integrated/live testing, verification and acceptance.
