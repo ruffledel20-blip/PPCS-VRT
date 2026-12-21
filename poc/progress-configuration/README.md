@@ -1,0 +1,15 @@
+# Progress configuration resolver — offline tests
+
+Run from the repository root with Node.js:
+
+```bash
+node poc/progress-configuration/ProgressConfigurationRules.test.js
+```
+
+The test loads the pure resolver from `ProgressConfigurationRules.gs`. It uses synthetic assignment and catalogue rows only. It does not connect to Google, read/write Sheets, authorize users, create configurations, migrate a workbook, deploy the Web App, or access production data.
+
+The resolver expects a trusted server adapter to load the relevant rows and supply a normalized reporting date (`YYYY-MM-DD`) plus the authoritative WBS immediate-child shape. It resolves an exact item override first; otherwise it chooses the Project leaf or roll-up default. Project-level results use the Project roll-up default. Formula versions are pinned by the assignment and looked up using the composite method/version key. Active assignment overlaps, missing configuration, invalid dates, incompatible method categories and unsupported methods fail closed.
+
+The method catalogue's `Is_Active` flag controls whether a method/version may be newly assigned. An already-active assignment may continue to use its pinned catalogue version if that version remains present; deactivating a catalogue entry must not silently rewrite existing history. Assignment status must be Active and the assignment must be effective on the reporting date.
+
+This is isolated synthetic source evidence only. Apps Script runtime, Sheets integration, authorization, locking/concurrency, migration and WP-09 live validation remain untested.
