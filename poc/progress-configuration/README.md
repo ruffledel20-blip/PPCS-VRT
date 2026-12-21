@@ -166,3 +166,18 @@ The side-by-side service review confirms that the existing outer service already
 Integration is still blocked by the physical row-mapping contract: the existing service passes logical rows, while the atomic planner needs exact sheet IDs, header/column mapping and the prior assignment's physical row index. The adapter must prove that the row index belongs to the same authoritative scan that returned the prior record. A caller-supplied row number is not sufficient. Direct spreadsheet Editors can also change rows after preflight because the standard batch does not provide a documented compare-and-swap guard.
 
 The candidate finalizer remains separate; the existing service still uses staged Draft/close/activate/commit writes. No actual Google adapter, workbook, OAuth, deployment, sharing change, production data or paid service was used.
+
+## Physical row-mapping envelope hardening (2026-12-21)
+
+The candidate finalizer no longer trusts a caller-supplied prior row index. The trusted caller supplies the prior logical record and date preconditions only. The finalizer now requires its own complete assignment preflight read to include the exact spreadsheet ID, assignment sheet ID, header row/data start positions, canonical ordered 15-column header list and a one-to-one physicalRows sidecar. Each sidecar entry carries the record ID, zero-based row index and same readId as the parent envelope. The finalizer derives the prior row index from this same read. The audit read must also identify the exact spreadsheet, audit sheet and canonical 9-column audit headers.
+
+The finalizer rejects wrong sheet identity, non-canonical headers, missing/duplicate row mappings, duplicate row indices and mismatched read IDs before batch submission. Two additional tests cover wrong sheet identity and header mismatch. The candidate finalizer suite now passes **17/17**.
+
+Updated combined isolated JavaScript results:
+- Existing staged service: **39/39**
+- Candidate atomic batch planner: **31/31**
+- Candidate atomic outcome classifier: **24/24**
+- Candidate atomic finalizer: **17/17**
+- **Total: 111/111**
+
+The fake repository supplies the new envelope; this is not evidence that a real Google Sheets adapter has correctly mapped records to physical rows. The adapter must build logical rows and physicalRows from the same authoritative sheet scan. Direct spreadsheet Editors can still change or insert rows after preflight; no compare-and-swap guarantee exists. The candidate remains separate from the existing staged service. No Node CLI, Apps Script, Google API request, real adapter, workbook, deployment, production data or paid service was used.
