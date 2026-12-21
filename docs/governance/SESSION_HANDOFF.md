@@ -790,3 +790,17 @@ undefined
 - WP-01 remains open and not ready for exit. WP-02 remains gated. WP-09 remains final integrated/live testing, verification and acceptance.
 
 **Next step:** Continue checking adapter-contract assumptions that could still hide audit history or return stale/incomplete reads. Keep real adapters, Google resource creation and deployment disabled until identity/data-access feasibility is resolved and a zero-cost test is explicitly approved.
+
+
+## 64. Progress configuration repository read completeness (2026-12-21)
+
+- Rechecked the live repository before work. The `development` branch head was `f40ea73daddd5ea9209be6cc7400db158c2d67c3`; branches remained `development` and inactive `main` only. No branch was created or switched.
+- Reviewed the progress-configuration service, 39-case service harness, persistence contract and WP tracking. The service previously accepted bare arrays from repository read methods. An empty/truncated/filtered response could therefore look like a valid empty history; the service had no explicit completeness or read-identity metadata to validate.
+- Added `_ppcsProgressServiceReadRows_()` and applied it to correlated audit, key-scoped audit, assignment, catalogue, recovery and post-write read-back calls. It requires `rows`, `complete=true`, `source='AUTHORITATIVE'`, nonblank `readId` and valid `readAt`; bare arrays and incomplete/unattested envelopes fail closed.
+- Updated the synthetic fake repository to return the explicit envelope. Added three tests for bare-array, explicitly incomplete and missing-attestation responses. The updated service suite passed 39/39 in an isolated JavaScript runtime; this is not a Node CLI, Apps Script, Sheets or actual adapter test.
+- Added persistence contract section 16, WP01-D48 / AC-75, the corresponding WP-01 Exit Audit entry and README evidence.
+- Important limitation: adapter-supplied `complete` and `readAt` values are assertions, not independent proof. The real adapter must bypass caches, scan all pages/rows, include every event type, surface malformed rows and perform new source reads after mutations. The service cannot prove a future adapter's honesty or transactionally consistent Sheets snapshots.
+- No Google resource, workbook, OAuth client, deployment, sharing change, production data or paid service was used. No billing activation.
+- WP-01 remains open and not ready for exit. WP-02 remains gated. WP-09 remains final integrated/live testing, verification and acceptance.
+
+**Next step:** Review the full adapter contract against Google Sheets API limitations and determine whether a truthful complete-read/read-after-write implementation is possible without weakening identity or data isolation. Keep all real adapters and Google resource creation disabled.
