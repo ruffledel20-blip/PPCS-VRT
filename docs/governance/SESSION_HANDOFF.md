@@ -550,3 +550,14 @@ undefined
 - Added WP01-D31 / AC-58. This is source-only evidence, not Apps Script runtime proof. AC-56 and AC-57 remain Pending until an explicitly authorized synthetic run.
 - No Apps Script project, test workbook, synthetic account, deployment, sharing change, production access, paid service or billing activation was created or used.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 47. DEC-038 — database link-editor sharing clarified (2026-12-21)
+
+- Rechecked repository branch before this documentation update: development head e36156e4155e5048475b515b1788d01ae50b1304; branch list development and inactive main. Programme work remains on development only.
+- User clarified that they intend to set the Sheets database to Anyone with the link — Editor, but will distribute only the Web App URL and not intentionally distribute the spreadsheet URL. This is intended to let external users access the Sheet through a Web App executing as the accessing user.
+- Recorded DEC-038. Corrected the earlier DEC-036 scope wording that had excluded anyone-with-link access. A person who obtains the Sheet URL can directly view/edit the workbook and bypass Web App controls; withholding the URL is not a technical access restriction. User accepts this trade-off.
+- Added WP01-D32 / AC-59. The dummy-workbook POC must reproduce Anyone-with-the-link Editor, give external test users only the Web App URL, verify identity and bounded read/write, and test denial for a control account without link permission.
+- Updated DECISION_LOG, platform/identity feasibility, identity/document-delivery feasibility, SECURITY_POC_PLAN, cost register, WP-01 Exit Audit and Work Package Register.
+- No real sharing setting was changed. No Apps Script project, dummy spreadsheet, deployment, production data access, paid service or billing activation was created or used. Firebase and Cloudflare remain unapproved.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
