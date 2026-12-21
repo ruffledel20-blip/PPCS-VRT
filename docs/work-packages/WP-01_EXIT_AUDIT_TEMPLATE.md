@@ -325,3 +325,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 
 
 **AC-49 schema disposition:** The schedule-field difference is not a reason to add columns. The recommended no-schema-change approach is to derive live Task/Sub_Task duration from existing planned dates, calculate Module/Activity summaries from immediate children, and retain calculated duration in the existing Baseline_Items snapshot field. This remains a technical recommendation, not a new business decision. No schema columns were added.
+
+
+## WP-01 WBS sibling sequence helper preparation — DEC-031 implementation evidence (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D23 | Prepare pure DEC-031 create/update sequence validation and complete sibling reorder planning for all four WBS levels | `WbsSequenceRules.gs`; `poc/wbs-sequence/WbsSequenceRules.test.js`; README | Complete — helper and repeatable test source prepared |
+| AC-50 | Reject negative/fractional/string sequence values, same-parent duplicates and malformed existing rows; permit reuse under another parent; plan a complete reorder while preserving IDs and approved baseline snapshots | 30 synthetic cases passed in an isolated JavaScript runtime | Partial — helper behavior synthetically checked; Apps Script/Sheets integration, authorization, lock, safe write/recovery and audit persistence remain unverified |
+
+**AC-50 evidence boundary:** The 30 checks executed against the fetched helper and test source in an isolated JavaScript runtime, not a Node.js process or Apps Script runtime. No Sheets reads/writes or concurrent requests occurred. The helper returns a reorder plan only. Integration must authorize first, load all authoritative siblings, lock and re-read, validate the complete order, apply a safe bounded write/recovery strategy and append audit history. Do not rewrite approved baseline snapshots. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
