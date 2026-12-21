@@ -1117,3 +1117,16 @@ Recorded as WP01-D69 in the matrix, Work Package register and WP-01 Exit Audit t
 **Next work:** define explicit server-owned operation-specific field specifications for Portfolios and Projects, using only approved dictionary rules; add a separate trusted-row foreign-key/scope validator after confirming the repository has no equivalent. Then add synthetic cases and update tracking documents. Do not silently choose unspecified maximum lengths, precision, enums or status transitions.
 
 **Status/cost:** WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance. No Google resource, Apps Script execution, deployment, production data or paid service was used.
+
+
+## 25. WP-01 Portfolio and Project field validation; dictionary reconciliation — 2026-12-21
+
+Continued the repository-wide check on `development`. The 44 physical table sections were compared against both logical data dictionaries after expanding paired logical fields such as `Created_By / Created_At` into their separate physical columns and recognizing the canonical Backup_Events heading. All 44 physical tables have corresponding dictionary field definitions; no field-set mismatch remains. The Backup_Events heading uses a different heading level/label form, not a missing physical table. The existing Progress_Method_Assignments 15-field correction remains intact.
+
+The integrity matrix was corrected where the source dictionary had more precise rules than the initial summary: User_Identities revocation fields are required when revoked; Risks use integer Probability/Impact 1–5 and derived Risk_Score = Probability × Impact; Issues, Deliverables, Deliverable_Reviews, Change_Requests and Project_Reports now reflect their actual documented enum and conditional rules. Unspecified workflow details remain explicitly open.
+
+Added `PortfolioProjectFieldRules.gs` and its 18-case synthetic harness. The source-defined Portfolio and Project field specs cover 4 and 10 fields respectively, exact status enums, and Project Start_Date ≤ Finish_Date. The exact committed helper and harness passed **18/18** cases in isolated JavaScript V8 execution with minimal Node built-in shims. The generic record-shape harness remains **39/39**. Combined: **57/57**. No Apps Script or Google Sheets runtime, Node CLI, adapter, concurrency or live test was performed.
+
+Recorded as WP01-D70 in the matrix, Work Package register and Exit Audit template. No Google resources, deployment, production data or paid service used. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing and acceptance.
+
+**Next work:** define and test authoritative reference validation for Portfolio owner and Project Portfolio/Project Manager relationships, preserving Project_Code uniqueness within Portfolio and ensuring Project Manager membership is active. Keep permission authorization separate from mere membership. Then proceed to user profile and membership lifecycle rules.
