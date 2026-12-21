@@ -279,7 +279,7 @@ No capacity test has run. No Google resource creation, Apps Script execution, de
 
 **Purpose:** Determine whether the simultaneous full-density interpretation of the user-approved per-parent maxima can be treated as a plausible Google Sheets sizing profile. This is arithmetic against the current canonical physical column register, not a benchmark or capacity test.
 
-**Schema basis:** `docs/database/PHYSICAL_COLUMN_REGISTER.md`, current source inventory 45 tables / 455 columns. The relevant physical column counts are Portfolios 4, Projects 10, Modules 6, Activities 6, Tasks 11, Sub_Tasks 11, Milestones 7, Dependencies 9 and Baseline_Items 14.
+**Schema basis:** `docs/database/PHYSICAL_COLUMN_REGISTER.md`, current source inventory 46 tables / 465 columns, including the new 10-column Baseline_Dependencies table. The relevant physical column counts are Portfolios 4, Projects 10, Modules 6, Activities 6, Tasks 11, Sub_Tasks 11, Milestones 7, Dependencies 9 and Baseline_Items 14.
 
 ### Full-density live-record calculation
 
