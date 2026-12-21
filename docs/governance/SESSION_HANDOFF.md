@@ -500,3 +500,13 @@ No application source files have been generated yet. Begin source-code work when
 - Added WP01-D27 / AC-54 to WP-01 Exit Audit and Work Package Register. Decision recording complete; technical feasibility remains partial.
 - No external account/resource, deployment, production access, sharing change, billing activation or paid service used. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 undefined
+
+## 43. Native Apps Script identity and central database access hold (2026-12-21)
+
+- Rechecked the live development branch at session start: 165d7eee337703fb1c4cc266c30ec614c51e929c; branch list remains development and inactive main; no additional branch was created or used.
+- Reused the existing poc/security-identity/ probe and reviewed its README, Code.gs, Index.html and evidence template. The probe is a static shell/request-shape diagnostic only; it has not been deployed or executed and does not authenticate, authorize or access PPCS data.
+- Reviewed current official Google Apps Script Web Apps, Session and authorization documentation. Execute-as-owner preserves access to owner-private data but may not expose an external visitor's email. Execute-as-accessing-user provides the user's execution identity after authorization but does not grant access to the owner's private central database.
+- Rejected shortcuts: trust browser email/role/project values; make the central workbook Editor-accessible to all users; hide the workbook URL; or use an opaque temporary user key as a verified permanent identity.
+- Recorded technical hold DEC-035 and WP01-D28 / AC-55. Native identity plus private central database access is not demonstrated; protected endpoint implementation must pause until the account/access model is resolved.
+- No code, Apps Script project, spreadsheet, OAuth client, deployment, sharing change, external service, production access or paid resource was created or used. No live testing occurred.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. The next decision needed is whether the system may be restricted to a single Google Workspace domain only if a genuinely zero-cost account arrangement is available, or whether the architecture must be reconsidered without weakening data isolation.
