@@ -686,7 +686,7 @@ The following constraints apply to every server-side create, update, archive, re
 These rules are design constraints, not evidence that Google Sheets can safely enforce the required workload. Capacity, concurrent-write behavior and consistency must be validated with synthetic data in the isolated feasibility stage before selecting Sheets as the production store.
 
 
-## 12. Multi-step operation journal (proposed)
+## 13. Multi-step operation journal (proposed)
 
 ### Operation_Journal
 
