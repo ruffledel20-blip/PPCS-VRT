@@ -1059,3 +1059,12 @@ Supabase Free is a secondary comparator (500 MB Postgres, but inactivity pause a
 The capacity plan now includes a second WBS-density sensitivity applying the approved 10 baseline versions per project (50 complete baselines total), in addition to the one-baseline break-even view. Across the same ten directly modelled tables, the illustrative subtotals are 99,892 cells at 10% uniform WBS occupancy, 665,542 at 25%, 8,462,692 at 50%, 41,022,592 at 75%, and 127,223,992 at 100%. At 75%, this ten-table component alone exceeds the 20-million-cell Sheets ceiling. At 50%, the omitted 36 tables, retained histories and allocated blank grids still need to be added before any suitability conclusion.
 
 These factors are not user-approved expected densities or forecasts. The complete workbook remains unquantified. WP01-G04 remains OPEN; no test or resource operation was authorized.
+
+
+## WP-01-G03/G04 Drive document storage stress — 2026-12-21
+
+The current document design stores each immutable revision as a new Drive file. Approved maxima imply 1,000 documents × 15 versions = 15,000 files. At the 15 MB maximum for every version, the conditional upper bound is approximately 225 GB; even one 15 MB current file per document is approximately 15 GB. A standard personal Google Account has up to 15 GB shared across Drive, Gmail and Photos, and actual PPCS headroom is unknown. An average near 1 MB across 15,000 versions would consume the entire nominal allowance before other account usage or backup headroom.
+
+This is a stress bound, not an expected usage forecast. Cloudflare R2's 10 GB-month free allowance does not cover the maximum and overage is billable; it is not approved as a workaround. Detailed calculations and official references are in the platform feasibility assessment section 12 and capacity plan section 28.
+
+Open inputs: average/upper-percentile attachment size, normal retained versions, whether each revision must be a full separate file, actual Drive headroom, and interpretation of the 15 MB limit. Preserve approved maxima until the user decides otherwise. No Drive account/storage measurement or resource operation was performed. WP01-G03/G04 remain OPEN.
