@@ -408,3 +408,33 @@ A further review found two safeguards needed strengthening in the candidate fina
 - A transport/API error must not downgrade a classifier result of MANUAL_REVIEW to INCOMPLETE. Conflicting or partial authoritative state remains MANUAL_REVIEW regardless of whether the batch call also threw.
 
 Two additional fake-repository regression cases cover these conditions. The candidate finalizer suite is now 10/10, while the existing service remains 39/39 and the batch classifier 24/24 in isolated JavaScript execution. This remains fake-repository/source-only evidence.
+
+## 22. Candidate finalizer preflight hardening and integration review
+
+The candidate ProgressConfigurationBatchCommitService.gs now performs a complete pre-batch read of the requested Project's assignment rows and the exact request's correlated audit rows. It requires:
+
+- Both reads to carry the existing complete/authoritative envelope.
+- Every assignment row returned by the Project-scoped read to belong to that Project, and every audit row returned by the correlation-scoped read to carry the exact requested Correlation_ID.
+- Exactly one persisted PROGRESS_CONFIG_WRITE_PREPARED event, whose actor, resource, request descriptor, transaction snapshot and event identity match the caller's prepared snapshot.
+- No pre-existing COMMITTED, FAILED or RECOVERY_REQUIRED event for the request.
+- No existing row with the new Assignment_ID.
+- If replacing, exactly one prior assignment whose complete record still matches the preflight snapshot.
+- No other Active assignment with an overlapping effective period for the same configuration key.
+
+The finalizer stops before submitting the batch when any preflight condition fails. Five new fake-repository regression cases cover missing/duplicate persisted PREPARED events, stale prior snapshots, unexpected active overlap and cross-Project rows. The finalizer suite now passes 15/15 in isolated JavaScript execution.
+
+**Integration review result:** The existing ProgressConfigurationService.gs already owns verified identity/active-account checks, exact server-side PROGRESS + CONFIGURE authorization and target-scope checks, script-lock acquisition, Correlation_ID/request-descriptor idempotency, unresolved-key transaction detection, PREPARED creation, and finally lock release. These must remain in the outer service if the candidate finalizer is integrated. The candidate finalizer is not a replacement for those controls and is still not called by the existing service.
+
+**Remaining adapter contract blockers:**
+
+1. The service currently consumes logical assignment rows. The candidate batch planner requires sheet IDs, exact column mapping and a physical prior-row index. The adapter must derive the row index from the same authoritative source scan that identifies the prior record and prove the mapping corresponds to the current canonical header order.
+2. The finalizer compares the prior record against a fresh preflight read, but its supplied physical row index is not independently proven by the logical row list. The adapter must provide a verifiable record-to-row mapping; a caller-supplied integer alone is insufficient evidence.
+3. The repository methods must perform complete, uncached, project-scoped assignment reads and exact-correlation audit reads. Their complete/source/readId/readAt fields are adapter assertions, not independent proof of freshness or pagination completeness.
+4. The outer service must translate finalizer outcomes deliberately: COMMITTED only after classifier confirmation; INCOMPLETE/ambiguous outcomes preserve the same Correlation_ID and record recovery-required evidence where possible; MANUAL_REVIEW must never be converted to success or retried; lock release must remain in finally.
+5. There must be no fallback to the old staged Draft/close/activate/commit write sequence if the atomic adapter is missing or fails.
+
+The preflight narrows stale-state exposure but does not create compare-and-swap. A direct spreadsheet Editor can still change or insert rows after preflight and before the batch. The accepted Anyone-with-the-link — Editor setting therefore remains an explicit direct-edit interference risk. The candidate batch can provide atomicity for the submitted PPCS batch only; it cannot guarantee isolation from direct spreadsheet Editors.
+
+**Evidence:** Existing service 39/39, candidate batch planner 31/31, candidate batch classifier 24/24 and candidate finalizer 15/15 passed (109/109 total) in isolated JavaScript execution against the repository source and test harnesses. No Node CLI, Apps Script execution, real Sheets API request, actual adapter, LockService, concurrent-edit test, Google resource, deployment, production data or paid service was used.
+
+**Disposition:** Candidate source hardening is complete at the isolated fake-repository level. Integration remains deferred until the physical row-mapping adapter contract is defined and the identity/private-data-access blocker is resolved. Do not enable a real adapter or use production data.
