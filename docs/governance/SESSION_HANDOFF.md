@@ -1596,3 +1596,21 @@ This wording correction avoids implying that DriveApp alone can measure total Dr
 - No Google account/resource, workbook, Drive folder, backup, restore, deployment, production data or billing was accessed or changed. No tests were run; no cost incurred.
 - WP-01 remains OPEN pending remaining gates and the formal Exit Audit/user acceptance. WP-02 remains gated by that accepted Exit Audit. WP-09 remains final integrated/live testing and acceptance.
 - Next: reconcile remaining WP-01 gate evidence and prepare the single bounded formal WP-01 Exit Audit; do not reopen completed evidence without new contradictory information.
+
+
+## 67. Current WP-01 gate reconciliation after DEC-052 and DEC-054 (2026-12-21)
+
+The current live development branch was rechecked. This note supersedes older handoff statements that still show G04 or G05 as open.
+
+- G01: PASS — architecture/schema source-document reconciliation only.
+- G02: PASS — 138/138 isolated synthetic foundational helper cases only.
+- G03: CONDITIONAL — bounded user-run signed-in Google identity/shared-Sheets POC supports feasibility under the accepted link-Editor arrangement; the Restricted rerun failure is not a pass. The user must confirm all intended external Clients can sign in with Google accounts. Production sessions and full permission enforcement transfer to WP-02.
+- G04: PASS — documentary Google-native capacity feasibility/design only under DEC-052. No runtime capacity/concurrency test or supported-volume guarantee.
+- G05: PASS — design/contract and dependency transfer only under DEC-054. Executable manual backup and synthetic restore rehearsal transfer to WP-02 after trusted session/permission foundations; the exact no-cost synthetic test resource still needs separate explicit authorization.
+- G06: PASS — source review and isolated synthetic setup/sharing checks only, not live Apps Script or Drive testing.
+- G07: PASS — decision/dependency ownership and handover recorded.
+- G08: NOT PERFORMED — the single formal WP-01 Exit Audit and user acceptance remain outstanding.
+
+**Next bounded action:** resolve the one explicit G03 user confirmation, then compile and present the formal WP-01 Exit Audit using existing evidence. Do not repeat accepted tests or reopen G04/G05 without new contradictory evidence. WP-01 remains OPEN; WP-02 remains gated by the accepted exit audit; WP-09 remains final integrated/live testing and acceptance.
+
+No application source code, Google resource, workbook, Drive folder, backup, restore, deployment, production data or billing was accessed or changed. No tests were run in this reconciliation. No cost incurred.
