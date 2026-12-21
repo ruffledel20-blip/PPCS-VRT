@@ -157,3 +157,17 @@ No passwords, raw ID tokens, access/refresh tokens, OAuth secrets or private cre
 ## 9. Baseline approval clarification (DEC-029)
 
 Baseline approval is a separately permissioned action, not an automatic consequence of being a Project Lead, Management user or Administrator. The baseline submitter may approve the same submitted version when that same verified user has explicit project-scoped Approve Baseline permission. An independent second approver is not mandatory. The application must validate the Submitted state, project scope, current user status and permission on the server, and append the approval event with actor and timestamp. Other workflows may impose a distinct approver only if that rule is explicitly defined and approved for that workflow.
+
+
+
+### Progress configuration permission
+
+Progress method and weighting changes require a dedicated feature/action permission, separate from ordinary progress View, Edit or Submit permissions:
+
+- `Feature_Catalog.Feature_Code = PROGRESS` (display name: Progress).
+- `Action_Catalog.Action_Code = CONFIGURE` (display name: Configure).
+- `Permission_Catalog` contains exactly one active combination of that Feature_ID and Action_ID. The Permission_ID is the actual generated catalogue row ID and must be resolved from the database, never hard-coded.
+- Grant it only at an authorized scope, normally Project scope, through the existing role-template or direct user permission mechanism. A valid project membership and all mandatory restrictions remain required.
+- The permission controls progress configuration only; it does not grant ordinary access to project records, observations, approvals or reports.
+
+The catalogue pair is a design definition for implementation/verification in WP-02. No live catalogue records have been created.
