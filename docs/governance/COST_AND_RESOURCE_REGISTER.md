@@ -124,3 +124,13 @@ Official references:
 ## 2026-12-21 — DEC-038 database sharing clarification
 
 The user intends to use Google Sheets **Anyone with the link — Editor** for the PPCS database while distributing only the Web App URL, not the spreadsheet URL. This is a Google sharing configuration preference, not a paid resource or billing approval. Do not change the real workbook sharing setting without separate explicit authorization. The POC must use a separate dummy workbook and confirm that no paid service, billing activation or quota purchase is needed. Direct-edit/link-exposure risks are recorded in DEC-038. Drive document sharing remains separate.
+
+
+## 13. DEC-039 — application controls and cost boundary (2026-12-21)
+
+The user confirmed that the Web App is the intended controlled interface: users will make ordinary changes through the application, and server-side permissions will limit the actions they can perform. This clarification does not create a new service or resource and does not authorize deployment or a sharing-setting change.
+
+- Keep the selected design on existing Google Apps Script and Google Sheets capabilities, subject to synthetic proof and current free-account limits.
+- The POC allowlist is source-only until the user separately authorizes creation/deployment of synthetic resources and the free-cost requirements are confirmed.
+- Do not activate billing, add a paid quota, subscribe to a service, or create a resource where cost is uncertain.
+- No production Sheets sharing setting has been changed. The accepted direct-edit risk is recorded in DEC-038/DEC-039.
