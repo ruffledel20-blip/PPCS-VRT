@@ -382,3 +382,6 @@ No application source files have been generated yet. Begin source-code work when
 
 
 **Physical register numbering correction:** Final structural verification found and corrected skipped column number 3 in several project-controls tables. Every table now numbers columns consecutively from 1. No field names or field order changed; all 44 table definitions still match the 444-column physical register.
+
+
+**WP-01 defect disposition update:** Updated the exit-audit defect register: WP01-OPEN-05 is closed at design-decision level by DEC-027; WP01-OPEN-06 is partially resolved by DEC-029, with detailed permissions/workflow safeguards still pending. AC-11 remains Pending until the complete permission matrix and server-side evidence exist.
