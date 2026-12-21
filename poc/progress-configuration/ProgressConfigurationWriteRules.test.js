@@ -83,9 +83,9 @@ test('wrong close target is rejected', () => rejected(run(assignment(), [prior()
 test('retroactive replacement is rejected', () => rejected(run(assignment({ Effective_From: '2025-12-31' }), [prior()], { closeAssignmentId: 'OLD-1' })));
 test('overlap with multiple active rows is rejected', () => rejected(run(assignment(), [prior(), prior({ Assignment_ID: 'OLD-2', Configuration_Version: 2 })], { closeAssignmentId: 'OLD-1' })));
 test('expired active period does not overlap new period', () => accepted(run(assignment(), [prior({ Effective_To: '2026-06-30' })]), 2));
-test('method change requires a reason', () => rejected(run(assignment({ Method_Code: 'QUANTITY' }), [prior()])));
-test('method change with reason is accepted', () => accepted(run(assignment({ Method_Code: 'QUANTITY', Change_Reason: 'Change measurement basis' }), [prior()]), 2));
-test('formula version change requires a reason', () => rejected(run(assignment({ Formula_Version: '1.1' }), [prior()])));
+test('method change requires a reason', () => rejected(run(assignment({ Method_Code: 'QUANTITY' }), [prior()], { closeAssignmentId: 'OLD-1' })));
+test('method change with reason is accepted', () => accepted(run(assignment({ Method_Code: 'QUANTITY', Change_Reason: 'Change measurement basis' }), [prior()], { closeAssignmentId: 'OLD-1' }), 2));
+test('formula version change requires a reason', () => rejected(run(assignment({ Formula_Version: '1.1' }), [prior()], { closeAssignmentId: 'OLD-1' })));
 test('duplicate assignment ID is rejected', () => rejected(run(assignment({ Assignment_ID: 'OLD-1' }), [prior()])));
 test('duplicate existing IDs are rejected', () => rejected(run(assignment(), [prior(), prior()])));
 test('duplicate existing configuration versions for key are rejected', () => rejected(run(assignment(), [prior(), prior({ Assignment_ID: 'OLD-2' })])));
@@ -97,5 +97,5 @@ test('non-overlap can be scheduled without closing prior row', () => {
 test('leaf method cannot be assigned to Project roll-up default', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT' }))));
 test('automatic roll-up requires explicit supported weight basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'AUTOMATIC_WEIGHTED', Weight_Basis: '' }))));
 test('manual weighted roll-up requires Manual basis', () => rejected(run(assignment({ Assignment_Scope: 'ROLLUP_DEFAULT', Method_Code: 'MANUAL_WEIGHTED', Weight_Basis: 'Duration' }))));
-test('Change_Reason not required when method settings are unchanged', () => accepted(run(assignment(), [prior()]), 2) === undefined);
+test('Change_Reason not required when method settings are unchanged', () => accepted(run(assignment(), [prior()], { closeAssignmentId: 'OLD-1' }), 2));
 process.stdout.write('\n' + passed + '/33 progress configuration write tests passed.\n');
