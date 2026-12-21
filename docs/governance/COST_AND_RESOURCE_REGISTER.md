@@ -144,3 +144,11 @@ The database bootstrap source now configures Anyone with the link — Editor on 
 - No production spreadsheet is to be targeted by this initializer. A workbook with a different name is rejected.
 - Google Workspace or Drive policy may prohibit link-editor access; setup must stop and report that restriction rather than bypass it.
 - No spreadsheet, sharing change, Apps Script project or deployment was created/performed in this session. Actual runtime cost/quota and policy behavior remain to be verified before executing setup.
+
+
+## 15. WP-01 database setup marker and offline sharing tests (2026-12-21)
+
+- Source changes add a Drive file-description marker and automated Anyone-with-the-link Editor setup to the named development spreadsheet. These use built-in Google Apps Script/Drive functionality; no external paid service is introduced.
+- A repeatable test harness uses a mocked Drive file and makes no Google calls. Seven isolated synthetic cases passed.
+- No Apps Script project, spreadsheet, sharing permission change, deployment or production access was performed. No billing activation or paid service was used.
+- Actual Google account authorization, Drive policy, Apps Script quotas and runtime behavior must be verified before setup is run. Stop if Google requires billing activation, paid quota or any unclear charge.
