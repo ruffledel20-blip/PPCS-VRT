@@ -38,25 +38,25 @@ The ordered physical column names and dictionary types/required rules for all 44
 | `Project_Baselines` | `Baseline_ID` | Project_ID + Baseline_Version | Project_ID + Baseline_Status + Baseline_Version |
 | `Baseline_Items` | `Baseline_Item_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID; Entity_Type + Entity_ID |
 | `Baseline_Approvals` | `Baseline_Approval_ID` | Primary key only; additional business uniqueness not yet approved | Baseline_ID + Action_At |
-| `Modules` | `Module_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Sequence_No |
-| `Activities` | `Activity_ID` | Primary key only; additional business uniqueness not yet approved | Module_ID + Sequence_No |
+| `Modules` | `Module_ID` | Proposed: Project_ID + Sequence_No among siblings | Project_ID + Sequence_No |
+| `Activities` | `Activity_ID` | Proposed: Module_ID + Sequence_No among siblings | Module_ID + Sequence_No |
 | `Tasks` | `Task_ID` | Primary key only; additional business uniqueness not yet approved | Activity_ID + Status; Owner_User_ID |
 | `Sub_Tasks` | `Sub_Task_ID` | Primary key only; additional business uniqueness not yet approved | Task_ID + Status; Owner_User_ID |
 | `Dependencies` | `Dependency_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + predecessor endpoint; successor endpoint |
 | `Progress_Method_Catalog` | `Method_Code` | Primary key only; additional business uniqueness not yet approved | Method_Category + Is_Active |
-| `Progress_Method_Assignments` | `Assignment_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Target_Type + Target_ID + effective period |
+| `Progress_Method_Assignments` | `Assignment_ID` | No overlapping active periods for same Project_ID + Target_Type + normalized Target_ID | Project_ID + Target_Type + Target_ID + effective period |
 | `Progress_Observations` | `Observation_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Entity_Type + Entity_ID + Reporting_Date |
 | `Progress_Calculation_History` | `Calculation_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Entity_Type + Entity_ID + Reporting_Date |
 | `Feature_Catalog` | `Feature_ID` | Feature_Code | Parent_Feature_ID + Status + Sort_Order |
 | `Action_Catalog` | `Action_ID` | Action_Code | Status + Action_Code |
 | `Permission_Catalog` | `Permission_ID` | Feature_ID + Action_ID | Feature_ID + Action_ID + Status |
-| `User_Roles` | `User_Role_ID` | Primary key only; additional business uniqueness not yet approved | User_ID + Scope_Type + Scope_ID + Status |
-| `User_Permission_Overrides` | `Override_ID` | Primary key only; additional business uniqueness not yet approved | User_ID + Permission_ID + scope |
+| `User_Roles` | `User_Role_ID` | No overlapping active periods for same User_ID + Role_ID + exact scope; different roles may overlap | User_ID + Role_ID + Scope_Type + Scope_ID + effective period |
+| `User_Permission_Overrides` | `Override_ID` | No overlapping active periods for same User_ID + Permission_ID + exact scope, regardless of Effect | User_ID + Permission_ID + Scope_Type + Scope_ID + effective period |
 | `Access_Audit` | `Access_Event_ID` | Primary key only; additional business uniqueness not yet approved | Target_User_ID + Event_At; Actor_User_ID + Event_At |
 | `Project_Documents` | `Document_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Document_Status + Is_Archived; Client_Visible |
 | `Document_Versions` | `Document_Version_ID` | Document_ID + Revision_No | Document_ID + Revision_No + Version_Status |
 | `Document_Access_Events` | `Event_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Document_ID + Event_At; Actor_User_ID + Event_At |
-| `Operation_Journal` | `Operation_ID` | Idempotency key within actor/operation scope; exact composite still open | Idempotency_Key; Project_ID + Status; Recovery_Required |
+| `Operation_Journal` | `Operation_ID` | Actor_User_ID + Operation_Type + Idempotency_Key; Intent_Fingerprint rejects same-key/different-intent retries | Actor_User_ID + Operation_Type + Idempotency_Key; Project_ID + Status; Recovery_Required |
 | `Operation_Events` | `Operation_Event_ID` | Primary key only; additional business uniqueness not yet approved | Operation_ID + Event_At |
 | `Risks` | `Risk_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status + Owner_User_ID |
 | `Issues` | `Issue_ID` | Primary key only; additional business uniqueness not yet approved | Project_ID + Status + Priority + Due_Date |
@@ -86,10 +86,8 @@ The ordered physical column names and dictionary types/required rules for all 44
 
 ### Additional constraints to confirm before implementation
 - Confirm whether WBS sequence numbers must be unique within each parent. The dictionaries require non-negative ordering values but do not explicitly define uniqueness.
-- Finalize the `Operation_Journal` idempotency composite key; current design says actor/operation scope but does not fully define the composite columns.
-- Define overlap prevention and precedence for effective periods in `User_Roles`, `User_Permission_Overrides` and `Progress_Method_Assignments`; the current dictionary rules do not fully define collision handling.
-- Confirm duplicate dependency prevention and whether reverse-direction duplicates are equivalent for each relationship type. Keep cycle and self-link rejection separate from duplicate-edge policy.
-- Define conflict resolution when multiple active role assignments contribute permissions at the same scope.
+- Confirm/accept the proposed duplicate dependency rule: reject an active duplicate directed endpoint pair + relationship type even if Lag_Days differs; a controlled update changes lag. Reverse direction is not treated as equivalent, but any resulting cycle is rejected.
+- Multiple different role templates may overlap at the same scope; their applicable Allows combine, while explicit user Deny, scope specificity and mandatory security restrictions retain precedence. Conflicting direct overrides for the same permission/scope/date are rejected.
 
 ## 4. Relationship and deletion policy
 
@@ -132,6 +130,7 @@ The ordered physical column names and dictionary types/required rules for all 44
 ## 7. Outstanding decisions and implementation blockers
 
 - Complete exact specifications for composite/polymorphic fields not yet fully typed in the dictionaries.
+- Confirm acceptance of proposed sibling Sequence_No uniqueness and dependency duplicate semantics.
 - Confirm the operation journal idempotency composite key and retention period.
 - Confirm archive/restore and retention rules by entity, including when permanent destruction is necessary.
 - Define measurable Sheets quota, size, concurrency, lock-wait and recovery pass/fail gates using synthetic workload.
@@ -141,6 +140,6 @@ The ordered physical column names and dictionary types/required rules for all 44
 
 ## 8. Status and limitations
 
-The `Project_Code` uniqueness scope is resolved by DEC-030: enforce (`Portfolio_ID`, `Project_Code`) and permit reuse in different portfolios. WBS sequence uniqueness, dependency duplicate semantics, permission/method effective-period collisions and idempotency scope remain open.
+The `Project_Code` uniqueness scope is resolved by DEC-030: enforce (`Portfolio_ID`, `Project_Code`) and permit reuse in different portfolios. Effective-period overlap rules and operation idempotency scope are now specified in the core dictionary. Proposed sibling Sequence_No uniqueness and dependency duplicate semantics remain subject to review; retention periods remain open.
 
 This is a first physical mapping specification, not a final migration script, a created Google Sheets workbook, a deployed app or a passed security/capacity test. The dictionaries remain authoritative for detailed field types and rules. Proposed or unresolved rules remain pending. WP-01 cannot exit until formal exit criteria and user acceptance are met.
