@@ -1242,3 +1242,9 @@ Current WP-01 blockers remain unchanged and bounded:
 - G08 exit audit: not performed. Do not close WP-01 or start WP-02 until mandatory gates are evidenced/dispositioned and the user accepts a PASS exit audit.
 
 No production resources or data were accessed, no Google resource was created, no deployment or live test was performed, and no paid service or billing activation was used. Only the single development branch was modified.
+
+## 35. DEC-045 — PPCS Web-App-only Client document access — 2026-12-21
+
+The user confirmed that Clients must access documents only through the PPCS Web App. Direct Google Drive links and direct Drive Viewer permissions are prohibited. Source files/folders remain private. Each document request must be reauthorized server-side against current session/account status, project scope/membership, feature/action permission, Client visibility and version lifecycle. The server mediates delivery without exposing reusable Drive URLs or owner credentials. Client access remains view-only; revoked access blocks subsequent requests.
+
+This is a binding product/security constraint, not proven feasibility. WP-01 G03 must assess private server-mediated delivery within existing free capabilities; direct Drive sharing is not a fallback. Operational implementation belongs WP-02 after WP-01 exit. If no secure zero-cost solution is demonstrated, defer document access or return the architecture for a user decision. No Google resource, ACL, deployment, production data or live test was changed. WP-01 remains OPEN; WP-02 gated; WP-09 final.
