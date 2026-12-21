@@ -1188,3 +1188,16 @@ No product requirements were deleted; work and evidence were reassigned to their
 
 
 **WP-01 validator boundary clarification:** executable validation in WP-01 is limited to the shared generic record-shape helper and foundational Portfolio/Project and Users/Project_Members candidate checks. The remaining 44-table inventory is a schema/relationship reference, not a requirement to build 44 validators or complete database services before WP-01 closes. Operational validation and workflows transfer to WP-02 through WP-08 according to DEC-042.
+
+
+## 30. WP-01 remaining gate prerequisites — 2026-12-21
+
+The approved DEC-042 scope is now normalized in the Work Package register and Exit Audit. WP-01 executable validation is limited to the shared record-shape helper plus Portfolio/Project and Users/Project_Members candidate integrity. Do not build validators/services for all 44 tables.
+
+**Remaining genuine WP-01 gates:**
+1. Identity/data-access feasibility: the native Apps Script identity and private Drive delivery candidates remain unproven. Existing POC source is ready for a bounded synthetic run, but no Apps Script project, OAuth client, dummy spreadsheet, Drive test resource or deployment exists. Explicit user authorization is required before creating these resources. Stop if any step requires billing, paid quota or unclear cost.
+2. Capacity/concurrency: official limits and test plan are documented, but low/expected/peak workload values and numeric pass thresholds are TBD. Do not invent these values; request user input when capacity sizing is the next action.
+3. Backup/recovery: design exists but no backup/restore has run. Storage headroom, retention and recovery objectives remain open; any test must use synthetic resources only.
+4. Setup runtime verification: source-level preview/sharing/schema checks exist, but Apps Script runtime setup remains untested and requires separately authorized synthetic resources.
+
+No further broad validator audit is required. WP-01 remains OPEN; WP-02 is gated; WP-09 remains the final integrated/live testing and acceptance stage.

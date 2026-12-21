@@ -1103,3 +1103,19 @@ The schema definitions for these features remain WP-01 foundation artifacts. The
 All completed WP01-Dxx reviews and existing synthetic tests remain reusable. Do not repeat a completed test unless the tested source changes, a required criterion fails, or new material evidence invalidates its result. The current-scope gates above replace the accumulated historical list as the closure checklist. One planned completion review and one formal exit audit apply; failed criteria receive targeted correction/recheck only.
 
 **Current status:** WP-01 remains OPEN. This re-baseline narrows its closure obligations but does not waive the unresolved identity/data-access, capacity/concurrency, backup/recovery or foundational schema gates. WP-02 remains gated; WP-09 remains final.
+
+
+## Current WP-01 gate evidence and blockers — 2026-12-21
+
+| Gate | Current result | Outstanding evidence / dependency |
+|---|---|---|
+| WP01-G01 Architecture/schema | Partial — source/document reconciliation substantially completed; 44 tables and 446 columns previously matched. | Only a specific newly identified mismatch may trigger targeted correction. |
+| WP01-G02 Foundational data integrity | Partial — generic shape, Portfolio/Project and Users/Project_Members pure candidates are present. Latest tranche: 39/39 isolated synthetic cases. | Do not expand to all 44 table validators; later-WP operational validators are transferred. |
+| WP01-G03 Identity/data access | Not passed. | Native identity POC and Drive file-delivery feasibility have not been executed. Requires explicit authorization for isolated synthetic Google resources and a confirmed no-cost setup path. |
+| WP01-G04 Capacity/concurrency | Not passed. | Workload assumptions and numeric thresholds remain TBD; no capacity test has run. User workload input/approval is required. |
+| WP01-G05 Backup/recovery | Not passed. | No backup or test restore has run; storage headroom and retention/recovery policy remain open. |
+| WP01-G06 Setup/zero-cost boundary | Partial. | Source and offline tests exist; Apps Script runtime verification remains pending and requires isolated resources. |
+| WP01-G07 Decisions/handover | Partial. | DEC-042 scope transfers are documented; remaining user/platform dependencies must be assigned and dispositioned. |
+| WP01-G08 Formal exit | Not performed. | One final audit only after current-scope gates have evidence/disposition and user acceptance. |
+
+No gate is passed solely because a document or POC source file exists. No Google test resource or deployment is authorized by this status table.
