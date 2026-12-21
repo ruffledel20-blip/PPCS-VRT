@@ -607,3 +607,16 @@ Cloudflare R2's published Standard free tier is 10 GB-month, 1 million Class A o
 The full issue and official references are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 12. Required inputs are typical/upper-percentile file size, retained version count in normal use, whether each revision requires a separate full file, actual Drive free headroom and interpretation of the 15 MB cap. Do not change the approved version retention or maximum attachment size without the user's decision. No account/storage resource was inspected or changed.
 
 **Gate:** Drive document storage feasibility remains OPEN and must be included in WP01-G03/G04 zero-cost architecture disposition.
+
+
+## WP-01 consolidated capacity and storage input request — pending user response (2026-12-21)
+
+The approved figures are maximum planning limits, not normal-use density. To finish a bounded expected-workload model without inventing averages, request one consolidated user response covering:
+1. WBS expected/peak occupancy by nested level; proposed starting profile: 25% expected, 50% peak, 100% stress.
+2. Weekly progress-observation coverage for changed Tasks and Sub_Tasks; proposed expected planning factor: 10% of active items updated in a reporting week, with no automatic unchanged observations.
+3. Normal retained document versions and average file size; proposed sizing assumption: 3 versions/document at 2 MB average, while preserving the approved ceilings of 15 versions and 15 MB/version.
+4. Actual available Google Account storage headroom (Drive/Gmail/Photos combined); cannot be inferred from the nominal 15 GB allowance. Proposed PPCS allocation: no more than 70% of measured free headroom, reserving the remainder for account use, backups and safety.
+5. Daily activity/operation volume; proposed initial planning assumption: 10 daily active users, 5 logical operations per active user per workday, and 2 Operation_Events per operation, while retaining approved 5-year retention for the named tables.
+6. Permission to continue **design-only** comparison of Cloudflare Workers Free + D1 as the first alternative; this does not authorize account setup, resources, deployment, tests, billing or migration.
+
+These proposed values are sizing assumptions only and become binding only if the user accepts them. The approved maxima, retention, 20 concurrent-user assumption and zero-cost boundary remain unchanged.
