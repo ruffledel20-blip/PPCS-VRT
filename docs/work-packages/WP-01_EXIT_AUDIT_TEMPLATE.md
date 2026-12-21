@@ -1248,3 +1248,10 @@ The open dependency and ownership disposition register in docs/work-packages/WOR
 - WP-09: final integrated/live testing and acceptance only.
 
 **Gate disposition:** WP01-G07 PASS for ownership and handover completeness. This does not mean unresolved G03/G04/G05 user dependencies are resolved; those gates remain open until their specific evidence/approval is supplied.
+
+
+## WP-01 Exit Audit evidence update — exact capacity-stop boundary (2026-12-21)
+
+The Google-native capacity design now specifies the precise boundary: the existing 70/80/90/95% notification bands are unchanged; 100% or the applicable hard limit is CAPACITY STOP. A preflight rejects before the first mutation if current usage is at the hard limit or projected post-operation usage would reach/exceed it. For Sheets, projected allocated grid cells are calculated across every worksheet. Measurable-resource recovery requires a fresh correct-context measurement below 95% and sufficient headroom for the next operation; opaque quotas require evidence the actual quota condition has cleared.
+
+This is a documentary design clarification only. No code implementation, live measurement, Google resource, runtime test, deployment or production change occurred. WP01-G04 remains OPEN pending user review/acceptance and subsequent evidence. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
