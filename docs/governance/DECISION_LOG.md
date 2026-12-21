@@ -353,3 +353,22 @@ Consequences and boundaries:
 Required evidence: update the synthetic POC to test the dummy workbook with Anyone with the link — Editor; test from two distinct external Google accounts that have only the Web App URL and do not receive the spreadsheet URL; test that a user without the workbook link permission is denied; verify the effective-user identity and bounded read/write; and document the direct-edit consequence. Do not change the real PPCS spreadsheet's sharing setting as part of this work.
 
 This clarification supersedes the earlier DEC-036 wording that anyone-with-link access was not approved. It records the user's intended access model, not evidence that it works in Apps Script. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## DEC-039 — Web App is the controlled application interface (2026-12-21)
+
+**Status: Confirmed user clarification / design direction.**
+
+The user confirmed that the selected database-sharing arrangement works for them because users are expected to make changes through the PPCS Web App, where the application limits users to the features and actions they are permitted to perform. The user does not intend ordinary users to work directly in the Google Sheets database.
+
+This clarifies the intended operating model under DEC-038:
+
+- The Web App is the normal and controlled interface for PPCS users.
+- Every protected server-side operation must independently identify the accessing Google account and enforce the user's active account status, assigned feature/action permissions, project membership, record scope and workflow state.
+- Hiding or disabling a button in the browser is not sufficient. A user must not be able to bypass a restriction by calling a server function directly or changing browser-supplied values.
+- The database's Anyone with the link — Editor permission is separate from PPCS application permissions. A person who obtains the spreadsheet URL can still edit the workbook directly and bypass the Web App. The user accepts this residual risk as part of the chosen arrangement.
+- The POC must therefore distinguish Google file access from application authorization. A control account must be denied by a server-side POC allowlist, not expected to be denied by the general link-sharing permission.
+- The POC allowlist is only a synthetic demonstration. Production PPCS must use the approved server-side user, role, feature/action, project membership and scope records; it must not use browser-supplied identity or permission claims.
+- Drive document folders/files remain separately protected. No real sharing setting, deployment, production data access, billing activation or paid service is authorized by this clarification.
+
+This decision does not claim that the native identity/shared-database arrangement has passed runtime testing. AC-56, AC-57, AC-59 and the new application-authorization check remain subject to synthetic evidence. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
