@@ -99,3 +99,8 @@ Added a field-level relationship and integrity section covering the full Project
 ## WP-01 platform capacity and concurrency review
 
 Updated official platform limits and design implications in the Cost and Resource Register and Platform and External Identity Feasibility Assessment. Google Sheets' current 20-million-cell ceiling is treated as a hard stop, not a capacity target. Sheets API request quotas, payload guidance, request timeout, Apps Script execution/concurrency limits and LockService behavior are recorded. The candidate design now requires batching, server-side pagination, private data sheets, short locks and journaled/idempotent multi-sheet operations with recovery handling. Added AC-32. AC-32 remains Pending until expected workload is agreed and isolated synthetic load/interrupted-write evidence exists. Identity and document-delivery feasibility also remain open; WP-01 is not ready to exit.
+
+
+## WP-01 synthetic workload and capacity test plan
+
+Added docs/architecture/WP-01_SYNTHETIC_WORKLOAD_AND_CAPACITY_TEST_PLAN.md. It specifies the low/expected/peak workload inputs, row/cell estimation method, canonical table inventory, isolated synthetic test stages, measurement requirements, stop conditions and platform decision rules. No workload values or performance thresholds have been assumed. No synthetic environment has been created and no tests have run. AC-32 remains Pending; WP-01 remains open.
