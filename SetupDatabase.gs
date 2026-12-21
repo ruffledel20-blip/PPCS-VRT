@@ -681,6 +681,10 @@ function verifyDatabaseSchema() {
 
   const spreadsheet = _openPpcsDatabase_(databaseId);
   const report = _inspectPpcsDatabase_(spreadsheet);
+  const sharing = _inspectPpcsDatabaseSharing_(spreadsheet);
+  report.sharingAccess = sharing.sharingAccess;
+  report.sharingPermission = sharing.sharingPermission;
+  report.sharingMatchesTarget = sharing.sharingMatchesTarget;
   report.spreadsheetName = spreadsheet.getName();
   report.spreadsheetUrl = spreadsheet.getUrl();
   report.schemaVersion = PropertiesService.getScriptProperties()
