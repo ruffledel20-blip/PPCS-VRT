@@ -22,6 +22,8 @@ const PPCS_SCHEMA_VERSION = '0.1.0-draft';
 const PPCS_DATABASE_ID_PROPERTY = 'PPCS_DATABASE_ID';
 const PPCS_SCHEMA_VERSION_PROPERTY = 'PPCS_SCHEMA_VERSION';
 const PPCS_DATABASE_TITLE = 'PPCS Database - Development';
+const PPCS_DATABASE_DESCRIPTION_MARKER =
+  'PPCS-VRT:DEVELOPMENT-DATABASE:SETUP-OWNED:V1';
 const PPCS_DATABASE_SHARING_ACCESS = 'ANYONE_WITH_LINK';
 const PPCS_DATABASE_SHARING_PERMISSION = 'EDIT';
 
@@ -632,7 +634,20 @@ function setupDatabase() {
     spreadsheet = SpreadsheetApp.create(PPCS_DATABASE_TITLE);
     databaseId = spreadsheet.getId();
 
-    // Save the ID immediately so an interrupted setup can be resumed safely.
+    // Mark the newly created file before storing its ID. This prevents a
+    // same-named but unrelated workbook from being accepted on a later run.
+    try {
+      DriveApp.getFileById(databaseId)
+        .setDescription(PPCS_DATABASE_DESCRIPTION_MARKER);
+    } catch (error) {
+      throw new Error(
+        'The development spreadsheet was created, but its PPCS setup marker ' +
+        'could not be saved. No sharing permission or worksheet setup was changed. ' +
+        'Spreadsheet ID: ' + databaseId + '. Technical detail: ' + error.message
+      );
+    }
+
+    // Save the ID so an interrupted setup can be resumed safely.
     properties.setProperty(PPCS_DATABASE_ID_PROPERTY, databaseId);
     properties.setProperty(PPCS_SCHEMA_VERSION_PROPERTY, PPCS_SCHEMA_VERSION);
   }
@@ -723,16 +738,36 @@ function _openPpcsDatabase_(databaseId) {
  * @return {Object}
  * @private
  */
-function _inspectPpcsDatabaseSharing_(spreadsheet) {
+function _assertPpcsDevelopmentDatabase_(spreadsheet) {
   if (spreadsheet.getName() !== PPCS_DATABASE_TITLE) {
     throw new Error(
-      'Sharing configuration refused: expected the development workbook named "' +
+      'Database operation refused: expected the development workbook named "' +
       PPCS_DATABASE_TITLE + '" but found "' + spreadsheet.getName() +
       '". No sharing permission was changed.'
     );
   }
 
   const file = DriveApp.getFileById(spreadsheet.getId());
+  if (file.getDescription() !== PPCS_DATABASE_DESCRIPTION_MARKER) {
+    throw new Error(
+      'Database operation refused: the workbook does not contain the PPCS ' +
+      'development setup marker. This initializer will not manage an unrelated ' +
+      'or production spreadsheet. No sharing permission was changed.'
+    );
+  }
+
+  return file;
+}
+
+/**
+ * Reads the current sharing configuration without changing it.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @return {Object}
+ * @private
+ */
+function _inspectPpcsDatabaseSharing_(spreadsheet) {
+  const file = _assertPpcsDevelopmentDatabase_(spreadsheet);
   const access = file.getSharingAccess();
   const permission = file.getSharingPermission();
   const sharingMatchesTarget =
@@ -759,7 +794,7 @@ function _inspectPpcsDatabaseSharing_(spreadsheet) {
  */
 function _ensurePpcsDatabaseSharing_(spreadsheet) {
   const before = _inspectPpcsDatabaseSharing_(spreadsheet);
-  const file = DriveApp.getFileById(spreadsheet.getId());
+  const file = _assertPpcsDevelopmentDatabase_(spreadsheet);
   let sharingChanged = false;
 
   if (!before.sharingMatchesTarget) {
