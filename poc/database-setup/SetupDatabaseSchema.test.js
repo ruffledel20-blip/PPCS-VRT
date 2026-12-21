@@ -10,6 +10,10 @@ const register = fs.readFileSync(
   path.join(root, 'docs/database/PHYSICAL_COLUMN_REGISTER.md'),
   'utf8'
 );
+const dictionary = fs.readFileSync(
+  path.join(root, 'docs/database/DATA_DICTIONARY.md'),
+  'utf8'
+);
 
 const setupHeaders = new Function(source + '\nreturn PPCS_TABLE_HEADERS;')();
 
@@ -96,6 +100,24 @@ assert.deepStrictEqual(
   setupHeaders.Progress_Method_Catalog,
   ['Method_Code', 'Method_Name', 'Method_Category', 'Formula_Version', 'Required_Inputs', 'Description', 'Is_Active'],
   'Progress method catalogue must retain the formula version as part of its composite key'
+);
+
+const assignmentSection = dictionary.match(
+  /### Progress_Method_Assignments\\s+([\\s\\S]*?)(?=\\n### |\\n## )/
+);
+assert.ok(assignmentSection, 'Canonical dictionary must define Progress_Method_Assignments');
+const dictionaryAssignmentFields = [...assignmentSection[1].matchAll(/^\\|\\s*([^|]+?)\\s*\\|/gm)]
+  .map((match) => match[1].trim())
+  .filter((field) => field !== 'Field' && field !== '---');
+assert.deepStrictEqual(
+  dictionaryAssignmentFields,
+  setupHeaders.Progress_Method_Assignments,
+  'Canonical assignment dictionary fields/order must match the physical initializer'
+);
+assert.ok(
+  assignmentSection[1].includes('Assignment_Scope') &&
+  assignmentSection[1].includes('Formula_Version'),
+  'Assignment scope and formula version must remain documented'
 );
 
 process.stdout.write(
