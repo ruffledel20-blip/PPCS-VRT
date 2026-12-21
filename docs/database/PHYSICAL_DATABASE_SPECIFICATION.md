@@ -11,7 +11,7 @@
 3. Primary IDs are server-generated immutable text values. Never use row number, sheet position, formula output or mutable business labels as primary keys.
 4. Google Sheets does not enforce foreign keys, unique constraints or transactions. All integrity checks are application-enforced and must be tested before production.
 5. Do not physically delete identity, approval, audit, progress, baseline, document-version, backup or operation-event history. Parent archive must not cascade-delete children/history.
-6. Sorting, hidden tabs, protected ranges and obscurity are not authorization boundaries. Users must not receive direct access to the central database workbook under the secure design.
+6. Sorting, hidden tabs, protected ranges and obscurity are not authorization boundaries. The user's confirmed interim design permits the Sheets database to use Anyone with the link — Editor while ordinary users are directed to the Web App and are not intentionally given the spreadsheet URL. This is a deliberate direct-edit risk acceptance, not a secure/private-database boundary: anyone who obtains the spreadsheet URL may edit the workbook outside PPCS and bypass application permissions, validation, workflow rules and audit events. The Web App must still enforce all application permissions server-side. Drive document files/folders remain separately protected.
 7. Sheets has no relational indexes. Lookup paths below are query patterns, not native indexes. Avoid repeated unbounded full-sheet scans and measure actual performance.
 8. Store timestamps in UTC, dates as `YYYY-MM-DD`, currencies as ISO 4217 codes and percentages as numeric values 0–100.
 9. Use controlled schema versions and migrations. Header mismatch must stop writes rather than silently guess.
@@ -145,3 +145,12 @@ This is a first physical mapping specification, not a final migration script, a 
 
 
 DEC-032 dependency uniqueness: within each project, directed predecessor type/ID + successor type/ID + Relationship_Type is unique regardless of Lag_Days. Lag changes update the existing record; reverse direction is distinct but cycle-producing edges are rejected. Application enforcement and synthetic verification remain pending.
+
+
+## 10. Database sharing and application-control boundary
+
+The database bootstrap source configures the named PPCS development workbook as Anyone with the link — Editor. This Google Drive permission is independent of the Web App entry-point setting and PPCS application permissions. Google documents that link holders can access without signing in; a holder of the spreadsheet URL can therefore bypass the Web App and edit the workbook directly. The user has accepted this residual risk under DEC-038/DEC-039. Do not describe the database as private from link holders or claim that Web App controls restrict direct spreadsheet editing.
+
+The production Web App must still obtain the accessing user's identity from a trusted server-side context and enforce active account status, Administrator-assigned feature/action permissions, project membership, record scope and workflow state on every protected operation. Hiding buttons in the browser is not authorization. Drive document delivery remains a separate access-control path and must not inherit the database's link-editor permission.
+
+The sharing automation is implemented in SetupDatabase.gs for the development database only. Actual Drive sharing behavior, Workspace restrictions and the native identity/shared-workbook access path remain subject to isolated synthetic verification. No production sharing change is authorized by this specification.
