@@ -1,0 +1,38 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+vm.runInThisContext(fs.readFileSync(__dirname+'/../../ScheduleRules.gs','utf8'),{filename:'ScheduleRules.gs'});
+const c={Calendar_ID:'C1',Project_ID:'P1',Calendar_Version:1,Working_Weekdays:[1,2,3,4,5],Holidays:['2026-12-28'],Effective_From:'2026-01-01',Effective_To:''};
+let passed=0;function test(n,f){try{f();passed++;console.log('PASS '+n);}catch(e){console.error('FAIL '+n+': '+e.message);process.exitCode=1;}}
+function ok(r){assert.strictEqual(r.valid,true,r.message||r.code);}function bad(r,code){assert.strictEqual(r.valid,false);if(code)assert.strictEqual(r.code,code);}
+const s=(a,b,d)=>({Project_ID:'P1',Planned_Start:a,Planned_Finish:b,Planned_Duration:d});
+test('inclusive five-day duration',()=>{let r=PPCS_validateSchedule_(s('2026-12-21',null,5),c);ok(r);assert.strictEqual(r.Planned_Finish,'2026-12-25');});
+test('one day begins and finishes same day',()=>{let r=PPCS_validateSchedule_(s('2026-12-25',null,1),c);ok(r);assert.strictEqual(r.Planned_Finish,'2026-12-25');});
+test('weekend skipped',()=>{let r=PPCS_validateSchedule_(s('2026-12-25',null,2),c);ok(r);assert.strictEqual(r.Planned_Finish,'2026-12-29');});
+test('holiday skipped',()=>{let r=PPCS_validateSchedule_(s('2026-12-24',null,2),c);ok(r);assert.strictEqual(r.Planned_Finish,'2026-12-25');});
+test('nonworking start rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-26',null,1),c),'START_NOT_WORKING_DAY'));
+test('nonworking finish rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-24','2026-12-28',null),c),'FINISH_NOT_WORKING_DAY'));
+test('duration derived from inclusive dates',()=>{let r=PPCS_validateSchedule_(s('2026-12-21','2026-12-25',null),c);ok(r);assert.strictEqual(r.Planned_Duration,5);});
+test('start derived from finish and duration',()=>{let r=PPCS_validateSchedule_(s(null,'2026-12-25',3),c);ok(r);assert.strictEqual(r.Planned_Start,'2026-12-23');});
+test('all supplied values agree',()=>ok(PPCS_validateSchedule_(s('2026-12-21','2026-12-25',5),c)));
+test('all supplied values conflict',()=>bad(PPCS_validateSchedule_(s('2026-12-21','2026-12-24',5),c),'SCHEDULE_VALUES_CONFLICT'));
+test('one input rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-21',null,null),c),'SCHEDULE_INPUT_REQUIRED'));
+test('zero duration rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-21',null,0),c),'INVALID_DURATION'));
+test('fractional duration rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-21',null,1.5),c),'INVALID_DURATION'));
+test('impossible date rejected',()=>bad(PPCS_validateSchedule_(s('2026-02-30',null,1),c),'INVALID_START_DATE'));
+test('effective period start enforced',()=>bad(PPCS_validateSchedule_(s('2025-12-31',null,1),c),'CALENDAR_VERSION_OUT_OF_PERIOD'));
+test('effective period end enforced',()=>bad(PPCS_validateSchedule_(s('2026-12-24',null,2),{...c,Effective_To:'2026-12-24'}),'CALENDAR_VERSION_OUT_OF_PERIOD'));
+test('FS lag zero allows same day',()=>{let r=PPCS_assessDependencyScheduleImpact_({Relationship_Type:'FS',Lag_Days:0},s('2026-12-21','2026-12-25'),s('2026-12-25','2026-12-29'),c);ok(r);assert.strictEqual(r.compliant,true);});
+test('FS lag one skips weekend and holiday',()=>{let r=PPCS_assessDependencyScheduleImpact_({Relationship_Type:'FS',Lag_Days:1},s('2026-12-24','2026-12-25'),s('2026-12-29','2026-12-30'),c);ok(r);assert.strictEqual(r.Required_Successor_Date,'2026-12-29');});
+test('SS checks successor start',()=>{let r=PPCS_assessDependencyScheduleImpact_({Relationship_Type:'SS',Lag_Days:0},s('2026-12-22','2026-12-24'),s('2026-12-22','2026-12-23'),c);ok(r);assert.strictEqual(r.compliant,true);});
+test('FF checks successor finish',()=>{let r=PPCS_assessDependencyScheduleImpact_({Relationship_Type:'FF',Lag_Days:1},s('2026-12-22','2026-12-24'),s('2026-12-23','2026-12-25'),c);ok(r);assert.strictEqual(r.Required_Successor_Date,'2026-12-25');});
+test('SF checks successor finish against predecessor start',()=>{let r=PPCS_assessDependencyScheduleImpact_({Relationship_Type:'SF',Lag_Days:0},s('2026-12-22','2026-12-24'),s('2026-12-21','2026-12-22'),c);ok(r);assert.strictEqual(r.compliant,true);});
+test('dependency conflict does not move dates',()=>{let r=PPCS_assessDependencyScheduleImpact_({Relationship_Type:'FS',Lag_Days:1},s('2026-12-22','2026-12-24'),s('2026-12-24','2026-12-25'),c);ok(r);assert.strictEqual(r.compliant,false);assert.strictEqual(r.Actual_Successor_Date,'2026-12-24');});
+test('negative lag rejected',()=>bad(PPCS_assessDependencyScheduleImpact_({Relationship_Type:'FS',Lag_Days:-1},s('2026-12-21','2026-12-22'),s('2026-12-22','2026-12-23'),c),'INVALID_LAG'));
+test('parent uses overall child span',()=>{let r=PPCS_deriveParentSchedule_([s('2026-12-21','2026-12-25'),s('2026-12-23','2026-12-29')],c);ok(r);assert.strictEqual(r.Planned_Duration,6);});
+test('parent refuses invalid child',()=>bad(PPCS_deriveParentSchedule_([s('2026-12-21',null,2),{Project_ID:'P1',Planned_Start:'2026-12-23'}],c),'CHILD_SCHEDULE_INVALID'));
+test('cross-project schedule rejected',()=>bad(PPCS_validateSchedule_({...s('2026-12-21',null,1),Project_ID:'P2'},c),'PROJECT_SCOPE_MISMATCH'));
+test('empty working week rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-21',null,1),{...c,Working_Weekdays:[]}),'INVALID_WORKING_WEEK'));
+test('duplicate weekday rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-21',null,1),{...c,Working_Weekdays:[1,1]}),'INVALID_WORKING_WEEK'));
+test('malformed holiday rejected',()=>bad(PPCS_validateSchedule_(s('2026-12-21',null,1),{...c,Holidays:['bad']}),'INVALID_HOLIDAY_DATE'));
+test('calendar version retained in result',()=>{let r=PPCS_validateSchedule_(s('2026-12-21',null,1),c);ok(r);assert.strictEqual(r.Calendar_ID,'C1');assert.strictEqual(r.Calendar_Version,1);});
+console.log(passed+'/29 synthetic schedule cases passed.');if(passed!==29)process.exitCode=1;
