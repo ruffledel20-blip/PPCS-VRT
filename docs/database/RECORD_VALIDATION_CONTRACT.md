@@ -95,3 +95,18 @@ Added `PortfolioProjectFieldRules.gs` with server-owned field specifications sou
 No maximum text lengths or numeric precision were invented. Optional values should be omitted when absent; the schema does not silently convert blank strings. These functions validate field shape and the documented date-pair rule only. They do not yet check active Portfolio owners, Project Portfolio existence, Project_Code uniqueness, active Project Manager membership, manager permission, or operation-specific create/update ID rules.
 
 The additional synthetic harness `poc/record-validation/PortfolioProjectFieldRules.test.js` passed 18/18 cases in an isolated JavaScript V8 runtime with minimal Node built-in shims. Combined with the generic 39-case harness, the current pure validation layer has 57/57 synthetic cases passing. No Apps Script or Google Sheets runtime test has been performed.
+
+
+## 9. Portfolio and Project reference/composition layer
+
+Added `PortfolioProjectReferenceRules.gs` and `PortfolioProjectValidationRules.gs`:
+
+- Portfolio candidate: composes field shape, an active Users-row reference for Owner_User_ID, duplicate existing Portfolio_ID checks, and create/update ID immutability.
+- Project candidate: composes field shape/date order, the existing Project-to-Portfolio and Project_Code uniqueness helper, create/update Project_ID checks, and an active Project Manager user with exactly one active membership in the same Project.
+- Existing Project validation now fails closed for missing/unknown Portfolio_ID, blank Project_Code and duplicate existing Project_Code values within one Portfolio. Same code in different portfolios remains valid.
+
+For updates, `currentPortfolioId` / `currentProjectId` must be derived from the server's authoritative target record. Do not accept them as proof supplied by the browser. The authoritative Portfolio, Project, Users and Project_Members arrays must be loaded by the server and re-read under the eventual service lock.
+
+A successful Project Manager membership check is **not** an action permission. The result explicitly signals that a separate permission check is still required. Neither composed candidate validator authenticates/authorizes the actor, establishes organization scope, locks, writes, or audits.
+
+**Synthetic evidence:** reference harness 19/19, composed candidate harness 23/23, and ProjectRules harness 24/24. Together with the earlier generic (39) and table-field (18) harnesses, current pure validation evidence is 123/123 isolated V8 cases. This is not Apps Script/Sheets integration or live concurrency proof.
