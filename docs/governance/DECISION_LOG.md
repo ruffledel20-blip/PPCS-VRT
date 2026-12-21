@@ -133,3 +133,17 @@ No workload values or numeric performance thresholds were invented. User workloa
 ## WP-01 multi-step operation journal design (2026-12-21)
 
 Added Operation_Journal and append-only Operation_Events to DATABASE_SCHEMA.md and DATA_DICTIONARY.md. The design defines server-verified actor/scope, idempotency keys, allowlisted operation/step codes, controlled status transitions, timestamps, schema version, affected internal record references, safe diagnostic codes and recovery flags. It prohibits secrets, tokens, full request bodies and document content in the journal. A journal makes partial operations detectable and recoverable; it does not make separate Sheets requests transactional. Recovery must be idempotent and must not overwrite newer unrelated changes. Added AC-33; it remains Pending until isolated synthetic interruption/retry/recovery tests pass. The workload plan now includes journal rows/events in sizing and test coverage.
+
+
+## WP-01 external identity and document delivery feasibility review (2026-12-21)
+
+Created `docs/security/WP-01_IDENTITY_AND_DOCUMENT_DELIVERY_FEASIBILITY.md` after reviewing current official Google documentation for GIS ID-token verification, Apps Script Session, web-app execution modes, HTML-service RPC and ContentService.
+
+Key design findings:
+- Google requires server-side ID-token signature verification with rotating public keys, exact audience, issuer and expiry validation; `sub` is the stable account key. The tokeninfo endpoint is for debugging, not accepted as the production verifier.
+- GIS web sign-in documents double-submit-cookie CSRF validation. Apps Script's documented web-app event fields expose request parameters and POST body but do not document a general incoming-header interface. The POC must establish how CSRF is securely enforced; do not assume cookie access or omit protection.
+- Owner-executed Apps Script may not expose the visitor email through Session; the effective user is the owner. User-executed mode runs under visitor authority and does not automatically grant safe central data access.
+- ContentService serves text. A bounded Base64 response via authenticated `google.script.run` is a small-file experiment only; it is not yet proven safe or scalable. RPC calls are asynchronous and binary Blob values are not supported as direct return values.
+- A short-lived server-side session and bounded private-file delivery are POC hypotheses only. Each operation must re-check user status, membership and permission.
+
+No authentication mode, session design or document delivery method is approved. AC-24, AC-25, AC-27 and AC-28 remain Pending. No POC, deployment, production data access or paid service was used.
