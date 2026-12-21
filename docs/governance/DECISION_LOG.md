@@ -43,7 +43,7 @@
 - Project lifecycle, portfolio closure/reassignment safeguards and archive/restore rules.
 - Expected user, project, WBS, history, transaction and document volumes for capacity sizing.
 - Backup/recovery objectives and entity-specific retention/permanent-destruction policy.
-- Implement and synthetically verify the confirmed DEC-031 WBS sibling Sequence_No rule and DEC-032 dependency duplicate/cycle rules; business decisions are closed.
+- Implement and synthetically verify the confirmed DEC-031 WBS sibling Sequence_No rule and integrate DEC-032 dependency validation with authorization, concurrency-safe writes and audit history. The pure DEC-032 validator has 21/21 offline synthetic cases passing; full application enforcement remains pending.
 - Remaining field length/precision, snapshot-size, polymorphic-reference and implementation-level validation details.
 
 Decisions marked Proposed must not be treated as approved implementation requirements until validated and accepted. Decisions confirmed by DEC-027, DEC-028, DEC-029 and DEC-030 are closed at business-rule level and must not reappear as open decisions.
