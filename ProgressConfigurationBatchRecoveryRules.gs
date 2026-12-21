@@ -51,10 +51,10 @@ function _ppcsBatchRecoveryDatesOverlap_(a, b) {
   var aEnd = a && a.Effective_To ? a.Effective_To : '9999-12-31';
   var bEnd = b && b.Effective_To ? b.Effective_To : '9999-12-31';
   if (typeof aStart !== 'string' || typeof bStart !== 'string' ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(aStart) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(bStart) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(aEnd) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(bEnd)) return null;
+      !/^\d{4}-\d{2}-\d{2}$/.test(aStart) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(bStart) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(aEnd) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(bEnd)) return null;
   return aStart <= bEnd && bStart <= aEnd;
 }
 
