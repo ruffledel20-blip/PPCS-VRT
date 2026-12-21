@@ -561,3 +561,14 @@ This is a correction to the planning population, not a change to the product rul
 Under simultaneous full density, the directly modelled WBS-related tables contain 1,685,511 data rows across Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies. This is four fewer rows than the prior five-Portfolio scenario. The corresponding cell subtotal is 18,516,468 including one header row per table, before the other 37 tables, blank grid allocations and retained history. The conditional complete 10-version baseline snapshot scenario is unchanged because Portfolio rows are not part of the stated snapshot population.
 
 Do not silently reduce any approved WBS maxima or other history requirements. Continue distinguishing this extreme bound from realistic expected density. No capacity test, Google resource creation, deployment, production data access/change, paid service or billing activation is authorized. WP-01/G04 remains OPEN; WP-01 remains OPEN pending its formal accepted exit audit.
+
+
+## DEC-049 — reduced active-project planning assumption (2026-12-21)
+
+The user further narrowed the WP-01 workload model to **1 Portfolio containing 5 active Projects organization-wide**, replacing DEC-048's 10-project planning assumption and DEC-047's original 5-Portfolio / 10-project assumptions for current capacity modelling. The product rule remains exactly one Portfolio per Project.
+
+The approved per-parent WBS maxima remain unchanged: 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task. All other DEC-047 workload, user, concurrency, progress-history, baseline-version, document, transaction, backup and recovery assumptions remain unchanged.
+
+Source-only full-density recalculation across Portfolios, Projects, Modules, Activities, Tasks, Sub_Tasks, Milestones and Dependencies: **842,756 data rows and 9,258,268 cells including one header row per table**. This excludes the other 37 tables, blank grid allocations and retained history. The conditional complete 10-version baseline snapshot scenario becomes **8,422,550 Baseline_Items rows and 117,915,711 cells including its header**, assuming every retained baseline captures every entity at full WBS density. This remains an extreme conditional stress case, not a forecast or test result, and still exceeds the 20-million-cell Sheets ceiling.
+
+DEC-049 supersedes only the current portfolio/project planning counts. It does not reduce the per-parent WBS maxima or any other approved history/retention requirements. Do not silently reduce those requirements or infer platform capacity. G04/WP-01 remain OPEN; WP-02 remains gated pending formal user-accepted WP-01 Exit Audit; WP-09 remains final integrated/live testing and acceptance. No capacity test, Google resource creation, backup/restore, deployment, production data access/change, paid service or billing activation occurred. Only the existing development branch is used.
