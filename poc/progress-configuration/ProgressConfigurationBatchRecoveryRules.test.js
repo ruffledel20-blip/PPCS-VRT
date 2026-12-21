@@ -187,5 +187,22 @@ testCase('input records are not mutated', function() {
   }));
   assert(JSON.stringify({ a: a, p: p, e: e }) === before);
 });
+testCase('committed batch with another overlapping Active assignment is manual review', function() {
+  var p = priorAssignment(); p.Effective_To = '2026-12-31';
+  var r = classifyPpcsProgressConfigurationBatchOutcome(input({
+    assignmentsRead: envelope([p, newAssignment()], 'A'),
+    auditRead: envelope([preparedEvent(), committedEvent()], 'E')
+  }));
+  assert(r.action === 'MANUAL_REVIEW');
+});
+testCase('committed batch with unexpected prior-row field change is manual review', function() {
+  var p = priorAssignment(); p.Effective_To = '2026-06-30'; p.Method_Code = 'QUANTITY';
+  var r = classifyPpcsProgressConfigurationBatchOutcome(input({
+    assignmentsRead: envelope([p, newAssignment()], 'A'),
+    auditRead: envelope([preparedEvent(), committedEvent()], 'E')
+  }));
+  assert(r.action === 'MANUAL_REVIEW');
+});
+
 if (failed) throw new Error(JSON.stringify({ passed: passed, failed: failed, failures: failures }));
 ({ passed: passed, failed: failed });
