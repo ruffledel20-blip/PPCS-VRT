@@ -1312,3 +1312,14 @@ This is a current-status reconciliation, not the formal WP-01 Exit Audit and not
 **Audit preparation rule:** do not reopen completed G01/G02/G04/G05/G06/G07 evidence absent new contradictory material information. Resolve or explicitly disposition G03, compile the one formal audit with all evidence limitations, unresolved defects/risks and WP-02 carry-forwards, then submit it for the user's acceptance. WP-01 remains OPEN and WP-02 remains gated until that acceptance. WP-09 remains final integrated/live testing, verification and acceptance.
 
 No application source code, Google resource, workbook, Drive access, backup, restore, deployment, production data, billing or paid service was used for this reconciliation. No tests were run.
+
+
+## WP-01 Exit Audit evidence update — DEC-055 Client identity requirement (2026-12-22)
+
+**User-confirmed product requirement:** external Clients may authenticate through either PPCS-managed username/password or a verified Google account identity. The Administrator identifies the registered sign-in identity and assigns the Client role and permissions to the corresponding PPCS User_ID. Authentication alone does not grant Client role or access.
+
+**WP01-G03 disposition: OPEN — technical feasibility reassessment required.** The existing native POC supports only its tested signed-in Google-account path. It does not prove username/password-only Web App entry or the database execution model for users without Google accounts. Before G03 can pass, document whether Apps Script deployment access and server-side Sheets access can safely support both required methods under the fixed zero-cost stack. If either path is infeasible, return the precise no-go and options to the user; do not silently drop a method or introduce another platform.
+
+Username/password credentials require a vetted unique-salt, deliberately expensive password-hashing/KDF design, plus reset, throttling/lockout, session expiry, logout, revocation and audit controls. Plaintext, reversible storage and fast unsalted hashes are prohibited. This is a design prerequisite, not implementation evidence.
+
+This requirement resolves the prior mistaken assumption that every external Client must be able to sign in with Google. It does not close G03, prove either method is production-ready, or pass the overall WP-01 Exit Audit. WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. No code, Google resource, deployment, production data or paid service was used.
