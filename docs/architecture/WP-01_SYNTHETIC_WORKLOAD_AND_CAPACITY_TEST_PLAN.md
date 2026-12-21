@@ -595,7 +595,7 @@ The existing document design creates a new Drive file for each immutable revisio
 
 A standard personal Google Account has up to 15 GB shared across Drive, Gmail and Google Photos, not dedicated to PPCS. Actual free headroom is unknown. At 15,000 retained version files, an average of approximately 1 MB/version consumes the entire nominal 15 GB before existing account usage, backup copies and safe headroom. This is a conditional maximum-file-size stress case, not an expected usage forecast.
 
-Cloudflare R2's published Standard free tier is 10 GB-month, 1 million Class A operations and 10 million Class B operations; overage is billed. It is not a viable solution for the 225 GB maximum and is not approved for use under the no-charge boundary unless a hard no-billing safeguard is proven and separately authorized.
+The earlier Cloudflare R2 comparison is historical research only and is withdrawn under DEC-052. No external storage provider may be used or further evaluated. If existing Google Drive capacity is insufficient, stop the affected operation and notify the Administrator; do not migrate files or activate billing.
 
 The full issue and official references are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md section 12. Required inputs are typical/upper-percentile file size, retained version count in normal use, whether each revision requires a separate full file, actual Drive free headroom and interpretation of the 15 MB cap. Do not change the approved version retention or maximum attachment size without the user's decision. No account/storage resource was inspected or changed.
 
