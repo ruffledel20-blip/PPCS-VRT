@@ -598,3 +598,12 @@ undefined
 - Updated WP-01 Exit Audit with WP01-D34 / AC-61 and clarified AC-44. No Google resource was created, no actual sharing permission changed, no deployment or production data access occurred, and no paid service/billing activation was used.
 - Official Google Apps Script Drive documentation confirms the methods and scopes used. Anyone-with-the-link access can be prohibited by Google Workspace administrators and may be available without sign-in to a person who has the link.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 51. WP-01 physical schema register consistency check (2026-12-21)
+
+- Added a repeatable offline test at poc/database-setup/SetupDatabaseSchema.test.js. It compares SetupDatabase.gs table/header definitions to docs/database/PHYSICAL_COLUMN_REGISTER.md and checks ordered headers, duplicate names and sequential column numbering.
+- Direct comparison of the current repository sources passed: 44 tables, 444 columns, zero mismatches. The test file and README syntax were reviewed; the documented Node CLI command has not yet been run locally.
+- Added WP01-D35 / AC-62 to the WP-01 Exit Audit and updated WORK_PACKAGES. This is source-level consistency evidence only, not a live Google Sheets test or WP exit approval.
+- No Google resources, sharing settings, deployments, production data, paid services or billing activation were used.
+- WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
