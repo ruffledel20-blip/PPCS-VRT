@@ -158,3 +158,18 @@ The database bootstrap source now configures Anyone with the link — Editor on 
 
 - Added an offline test that compares SetupDatabase.gs against the canonical physical column register. It uses local source files only and makes no Google API calls.
 - The direct source comparison passed for 44 tables and 444 ordered columns. No spreadsheet, Apps Script project, deployment, sharing change or paid resource was created or used.
+
+
+## 17. Zero-cost backend alternatives — research screening (2026-12-21)
+
+The WP-01 platform assessment screened Cloudflare Workers Free + D1, Supabase Free/PostgreSQL and Firebase Spark/Firestore using current official published limits.
+
+| Candidate | Published free allowance relevant to PPCS | Material limitation | Current disposition |
+|---|---|---|---|
+| Cloudflare Workers Free + D1 | 100,000 Worker requests/day; 10 ms CPU/request; D1 500 MB/database, 5 GB/account, 5m rows read/day, 100k rows written/day; static assets free/unlimited | Daily D1 limits fail closed until reset; 10 ms CPU budget; manual export needed for 12-week backups | First research candidate only; not selected/proven |
+| Supabase Free | 500 MB Postgres/project; 50k MAU; 5 GB egress; 1 GB file storage | Free project may pause after 7 days of low activity; no automatic backups; Pro starts at $25/month | Secondary comparator only |
+| Firebase Spark + Firestore | 1 GiB; 50k reads/day; 20k writes/day; 20k deletes/day; 10 GiB outbound/month | NoSQL data model; over-quota service shuts off for rest of month; Cloud Functions unavailable on Spark; billing link upgrades to Blaze | Secondary comparator only |
+
+The Cloudflare candidate is worth a bounded architecture comparison because it offers a server-side Worker and relational SQLite D1 batches, but its free CPU/storage/row quotas may constrain PPCS. D1's 7-day Time Travel window does not replace the approved 12-week manual backup-copy retention; independent SQL export and restore verification would be needed. The Workers Paid plan starts at $5/month and is expressly prohibited for this programme.
+
+No platform has been selected. Do not create accounts/resources, link billing, deploy, transfer data or run a test without separate explicit authorization and a confirmed $0 path. Official source URLs and detailed limitations are recorded in docs/security/WP-01_PLATFORM_AND_IDENTITY_FEASIBILITY.md, section 11.
