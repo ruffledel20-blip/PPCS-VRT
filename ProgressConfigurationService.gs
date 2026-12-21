@@ -108,6 +108,22 @@ function _ppcsProgressServiceAudit_(ports, context) {
   };
 }
 
+
+function _ppcsProgressServiceAssignmentMatches_(actual, expected) {
+  if (!actual || !expected) return false;
+  var fields = ['Assignment_ID', 'Project_ID', 'Target_Type', 'Target_ID',
+    'Assignment_Scope', 'Method_Code', 'Formula_Version', 'Weight_Basis',
+    'Effective_From', 'Effective_To', 'Configuration_Version', 'Configured_By',
+    'Configured_At', 'Change_Reason', 'Status'];
+  for (var i = 0; i < fields.length; i++) {
+    var key = fields[i];
+    var actualValue = actual[key] === null || actual[key] === undefined ? '' : actual[key];
+    var expectedValue = expected[key] === null || expected[key] === undefined ? '' : expected[key];
+    if (actualValue !== expectedValue) return false;
+  }
+  return true;
+}
+
 function _ppcsProgressServiceSameKey_(a, b) {
   return a.Project_ID === b.Project_ID &&
     a.Target_Type === b.Target_Type &&
@@ -310,7 +326,7 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
     ports.repository.appendAssignment(draft);
     var afterInsert = ports.repository.readAssignments(normalized.Project_ID);
     var draftRows = afterInsert.filter(function(row) { return row && row.Assignment_ID === assignmentId; });
-    if (draftRows.length !== 1 || JSON.stringify(draftRows[0]) !== JSON.stringify(draft)) {
+    if (draftRows.length !== 1 || !_ppcsProgressServiceAssignmentMatches_(draftRows[0], draft)) {
       throw new Error('The staged Draft assignment did not verify exactly.');
     }
 
@@ -334,7 +350,7 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
     ports.repository.updateAssignment(assignmentId, { Status: 'Active' }, { Status: 'Draft' });
     var finalRows = ports.repository.readAssignments(normalized.Project_ID);
     var activeRows = finalRows.filter(function(row) { return row && row.Assignment_ID === assignmentId; });
-    if (activeRows.length !== 1 || JSON.stringify(activeRows[0]) !== JSON.stringify(finalRow)) {
+    if (activeRows.length !== 1 || !_ppcsProgressServiceAssignmentMatches_(activeRows[0], finalRow)) {
       throw new Error('The new Active assignment did not verify exactly.');
     }
     if (_ppcsProgressServiceHasOverlap_(finalRows.filter(function(row) {
