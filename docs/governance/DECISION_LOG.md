@@ -29,6 +29,7 @@
 | DEC-022 | Manual backup and recovery initiation | Confirmed | User initiates backup and restore; restoration first goes to a separate test location. Production restore requires explicit authorization. |
 | DEC-023 | Support selectable progress calculation methods | Confirmed | Required methods include duration-based, quantity-based, manual percentage, manually weighted and automatically weighted progress. Methods may vary by project/work item; formulas, applicability and history are documented in the progress framework. |
 | DEC-024 | Administrator configures each user's feature access and actions | Confirmed | Administrator assigns visible features/tabs and separate actions per user, using role templates plus scoped user-level Allow/Deny overrides. Server-side enforcement and audit are mandatory. |
+| DEC-025 | Preferred Web App and database sharing arrangement | Preference recorded; security approval pending | Web App accessible to anyone with its link; user is willing to set Sheets to Anyone with the link — Editor without intentionally distributing the spreadsheet URL. Direct-edit bypass risk remains unresolved; no settings changed. |
 
 ## Open decisions
 
