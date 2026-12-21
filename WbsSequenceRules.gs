@@ -46,10 +46,10 @@ function PPCS_validateWbsSequence_(entityType, candidate, existingRows) {
         Math.floor(row.Sequence_No) !== row.Sequence_No || row.Sequence_No < 0) {
       return PPCS_wbsSequenceFailure_('INVALID_EXISTING_SEQUENCE', 'An existing sibling has an invalid Sequence_No; reconcile it before proceeding.');
     }
-    if (existingId === id) continue;
     var key = String(row.Sequence_No);
     if (seenSeq[key]) return PPCS_wbsSequenceFailure_('EXISTING_SIBLING_DUPLICATE', 'Existing sibling data already contains duplicate Sequence_No values.');
     seenSeq[key] = true;
+    if (existingId === id) continue;
     if (row.Sequence_No === seq) return PPCS_wbsSequenceFailure_('SIBLING_SEQUENCE_CONFLICT', 'Another record under this same parent already uses this Sequence_No.');
   }
   return {
