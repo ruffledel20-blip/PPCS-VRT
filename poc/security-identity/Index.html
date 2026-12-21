@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PPCS Security Feasibility Probe</title>
+    <style>
+      body { font: 16px Arial, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; color: #222; }
+      .notice { border: 1px solid #b7791f; padding: 12px; border-radius: 6px; background: #fffaf0; }
+      button { padding: 10px 14px; margin-top: 12px; cursor: pointer; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f4f4; padding: 12px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>PPCS Security Feasibility Probe</h1>
+    <div class="notice">
+      <strong>Synthetic-only diagnostic.</strong>
+      This page does not sign users in, authorize access, or connect to PPCS data.
+      Never paste a password, token, cookie, email address, or secret here.
+    </div>
+    <p id="status">Checking only whether this page can contact its Apps Script function…</p>
+    <button type="button" onclick="checkServer()">Check server communication</button>
+    <pre id="result">No result yet.</pre>
+
+    <script>
+      function show(value) {
+        document.getElementById('result').textContent =
+          JSON.stringify(value, null, 2);
+      }
+
+      function checkServer() {
+        document.getElementById('status').textContent = 'Checking…';
+        google.script.run
+          .withSuccessHandler(function (result) {
+            document.getElementById('status').textContent =
+              'Server function responded. This is not an authentication test.';
+            show(result);
+          })
+          .withFailureHandler(function () {
+            document.getElementById('status').textContent =
+              'Server function failed. Record the error from the Apps Script test environment; do not paste secrets.';
+            show({ status: 'server-call-failed' });
+          })
+          .getProbeInfo();
+      }
+
+      checkServer();
+    </script>
+  </body>
+</html>
