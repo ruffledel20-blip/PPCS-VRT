@@ -56,6 +56,17 @@ const PPCS_TABLE_HEADERS = {
     "Revoked_At",
     "Revoked_By"
   ],
+  "Auth_Sessions": [
+    "Session_ID",
+    "User_ID",
+    "Token_Hash",
+    "Created_At",
+    "Expires_At",
+    "Last_Seen_At",
+    "Revoked_At",
+    "Revocation_Reason",
+    "Status"
+  ],
   "User_Status_History": [
     "Status_Event_ID",
     "User_ID",
