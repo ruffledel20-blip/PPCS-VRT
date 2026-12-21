@@ -412,3 +412,40 @@ The physical column register and `SetupDatabase.gs` have been updated together. 
 ## DEC-041 dictionary reconciliation follow-up (2026-12-21)
 
 The core `DATA_DICTIONARY.md` Progress_Method_Assignments definition is aligned to the existing 15-column physical register and SetupDatabase.gs. Added the previously omitted `Assignment_Scope` and `Formula_Version` descriptions and scope-aware integrity rules. This is a documentation correction only; it does not add columns or alter DEC-041.
+
+## DEC-042 — Approve fixed Work Package scope and closure governance (2026-12-21)
+
+**Status: Confirmed by user.**
+
+The user approved the programme-wide Work Package scope and closure framework. This decision applies to WP-01 through WP-09 and is binding for future planning, implementation, reviews and handovers.
+
+### Scope baseline
+
+- Every WP must have a defined purpose, in-scope deliverables, explicit exclusions, dependencies and measurable acceptance criteria.
+- The scope boundaries recorded in `docs/work-packages/WORK_PACKAGES.md` are the controlling baseline.
+- Once a WP scope baseline is approved, new features or work are not automatically added. A proposed change must record its reason, benefit, impact on cost/schedule/dependencies/other WPs, and approval before inclusion.
+- Work that belongs to a later WP is transferred to that WP. Optional enhancements are placed in a backlog and do not block closure.
+- Do not repeat completed reviews, audits or validations without new material evidence or a specific failed acceptance criterion.
+
+### Closure standard
+
+A WP may close only when:
+1. all mandatory in-scope deliverables are complete;
+2. every mandatory acceptance criterion is met with traceable evidence;
+3. the WP's required non-live tests/reviews pass (final integrated/live testing remains WP-09);
+4. no unresolved critical/high-severity defect prevents the WP from fulfilling its purpose;
+5. lower-severity accepted issues, risks and deferred items have an owner, disposition and destination;
+6. dependencies, handover and the formal exit audit are complete; and
+7. the user accepts the exit audit and authorizes progression.
+
+A WP does not need to be free of every possible improvement. An issue can be carried forward only when its impact is understood, it does not invalidate a mandatory acceptance criterion, and its ownership and destination are recorded.
+
+### Audit and reopening controls
+
+- Each WP receives one planned completion review and one formal exit audit.
+- A failed criterion triggers only the targeted correction and evidence recheck; it does not justify restarting the entire audit.
+- Conditional status does not close a WP. Only PASS closes it. Any exception or waiver requires explicit recorded approval.
+- A closed WP stays closed. Reopening requires new material evidence of a critical defect, security issue, failed accepted requirement, or an approved scope change. Reopen only the affected deliverable/criterion and record the reason.
+- WP-01 through WP-08 must pass their exit gates before WP-09 begins. WP-09 remains reserved for final integrated testing, live validation, verification and user acceptance.
+
+This decision does not close WP-01, start WP-02, approve new features, authorize production changes, authorize live testing before WP-09, or permit any paid service. The existing zero-cost, single-`development`-branch and production-authorization controls remain binding.
