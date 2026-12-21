@@ -157,7 +157,7 @@ function planPpcsProgressConfigurationFinalBatch(input) {
   try { safeDetails = JSON.parse(event.Safe_Details); }
   catch (ignore) { return _ppcsProgressBatchFailure_('The COMMITTED audit details are not valid JSON.'); }
   var savedTransaction = safeDetails && safeDetails.Transaction;
-  if (!safeDetails || safeDetails.State !== 'COMMITTED' || !savedTransaction ||
+  if (!safeDetails || safeDetails.Stage !== 'COMMITTED' || !savedTransaction ||
       savedTransaction.Correlation_ID !== input.correlationId ||
       savedTransaction.Actor_User_ID !== input.actorUserId ||
       !savedTransaction.New_Assignment ||
