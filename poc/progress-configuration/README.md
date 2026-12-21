@@ -54,3 +54,6 @@ The service contains no Apps Script, Sheets, Drive, OAuth or other Google adapte
 
 
 **Audit-schema correction:** `Security_Audit.Result` accepts only `Success`, `Denied` or `Failed`. Recovery-required events use `Failed`; the event type identifies the recovery state. The service now rejects any other result value. The regression harness includes this rule and has 18 synthetic cases; the Node CLI and Apps Script/Sheets runtime remain untested.
+
+
+**Audit append failure tests:** The harness now includes controlled failure cases for commit-event append and recovery-required-event append. These are regression cases only until executed; the Node CLI and Apps Script/Sheets runtime remain untested.
