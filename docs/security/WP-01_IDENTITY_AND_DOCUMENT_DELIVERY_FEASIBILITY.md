@@ -296,3 +296,19 @@ The user clarified that the Sheets database is intended to use Anyone with the l
 The design must state plainly that anyone who obtains the spreadsheet URL and meets Google's access requirements can directly view/edit the workbook. This bypasses Web App permissions, project scope, validation, workflow logic, locks and application audit events. Withholding the URL reduces ordinary exposure but is not a technical access restriction. This is accepted by the user as a database trade-off. It does not extend to Drive document files/folders, which remain separately protected.
 
 The synthetic POC must reproduce the intended sharing mode on a dummy workbook, give external test users only the Web App URL, and verify identity, access, read/write, denied access for a control account, and consent revocation. Do not change the real workbook sharing setting. No deployment or resource creation is authorized merely by this design clarification.
+
+
+## 17. Application authorization remains enforced inside PPCS (DEC-039, 2026-12-21)
+
+The user confirmed that the link-editable Sheets arrangement is acceptable because normal PPCS users will use the Web App and the Web App will limit the actions they can perform.
+
+This does not make the Web App a security boundary for someone who obtains the spreadsheet URL. Google link-sharing permission and PPCS application permission are separate:
+
+- The Web App must identify the accessing account and check current account status and permissions on the server for every protected read or write.
+- The server must resolve feature/action permission, project membership, record scope and workflow state from trusted database records.
+- Browser-side button visibility is only a usability feature. Server functions must reject unauthorized direct calls, modified parameters and attempts to access another user's/project's records.
+- The POC's synthetic allowlist is only a simple demonstration of this server-side gate. It does not replace the production Administrator-configured permission model.
+- Direct spreadsheet access remains possible for someone who obtains the Sheet URL; this is the user's accepted residual risk under DEC-038/DEC-039.
+- Drive document files/folders remain separately protected and must be served only after independent project/document authorization.
+
+The POC test now denies control account C at the application layer, rather than expecting the general anyone-with-link permission to deny that account at the file layer. No real sharing setting, production deployment, production data access or paid service is authorized. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
