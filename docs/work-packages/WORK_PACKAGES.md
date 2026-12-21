@@ -298,3 +298,16 @@ User approved a unique non-negative `Sequence_No` among siblings at every WBS le
 - Recorded technical hold DEC-035 and WP01-D28 / AC-55. Native identity plus private central database access is not demonstrated; protected endpoint implementation must pause until the account/access model is resolved.
 - No code, Apps Script project, spreadsheet, OAuth client, deployment, sharing change, external service, production access or paid resource was created or used. No live testing occurred.
 - WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance. The next decision needed is whether the system may be restricted to a single Google Workspace domain only if a genuinely zero-cost account arrangement is available, or whether the architecture must be reconsidered without weakening data isolation.
+
+
+
+## 44. DEC-036 — shared database Editor access and native Google execution candidate (2026-12-21)
+
+- Rechecked the live repository branch before editing: development head eb63c41c7d3ac029d872ce3438991e564b20f9cd; branch list remains development and inactive main. No other branch is used.
+- User explicitly accepted that all intended PPCS users may have direct Editor access to the shared Sheets database. Recorded DEC-036 and revised the prior private-database assumption in DEC-035.
+- The revised candidate is an Apps Script Web App executing as the accessing user. Each intended user authorizes required Google scopes and accesses the shared workbook using their own Google account. Official Google documentation supports this execution model, Session identity context, and SpreadsheetApp.openById access subject to the user's file permission.
+- Documented the accepted direct-edit consequences: Editors can view/change the workbook directly and bypass Web App permissions, validation, workflow rules, locks and application audit events. The database is not private from its Editors.
+- Added WP01-D29 / AC-56. The identity/database-access pattern is a candidate only; synthetic proof with a dummy workbook and synthetic accounts remains required.
+- This decision does not authorize anonymous/unknown link-holders, real sharing-setting changes, public link editing, Drive document sharing, deployment or production access. The sharing method remains to be finalized.
+- Firebase Authentication remains unapproved; Cloudflare and other external identity verifiers remain excluded. No paid service, billing activation, Apps Script project, spreadsheet, OAuth client, deployment or live test was created.
+- Updated DECISION_LOG, platform/identity feasibility, identity/document-delivery feasibility, SECURITY_POC_PLAN, cost register, WP-01 Exit Audit and this Work Package Register. WP-01 remains in progress; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
