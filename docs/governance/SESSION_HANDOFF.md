@@ -965,11 +965,12 @@ undefined
 - Reverified the development branch at session start: head e1fc129281e04c5d6fc7ecdd8860314b346a0d9a; branch list remains development and inactive main only.
 - Reviewed the atomic finalizer, outcome classifier, integrated service and existing synthetic tests. Found that post-batch outcome classification checked only the generic complete/authoritative envelope, not the trusted spreadsheet ID, expected sheet ID, canonical headers or assignment physical-row mapping.
 - Hardened ProgressConfigurationBatchCommitService.gs: post-batch assignment and audit reads must pass the same exact physical-table envelope checks as preflight. Assignment read-back must also provide a one-to-one mapping between logical assignment IDs and physical rows tied to that read's readId.
-- Added two regression tests: post-batch assignment read from the wrong sheet, and post-batch audit read with non-canonical headers. Both return INCOMPLETE, add a best-effort recovery marker and never replay the batch.
-- Executed the actual repository batch planner, outcome classifier, finalizer and finalizer test harness in an isolated JavaScript runtime: 20/20 finalizer cases passed.
+- Added four regression tests: post-batch assignment read from the wrong sheet, post-batch audit read with non-canonical headers, and reused preflight read IDs for either table. All return INCOMPLETE and never replay the batch.
+- Required post-batch assignment and audit read IDs to differ from their corresponding preflight IDs. Updated the integrated-service fake repository to issue unique IDs per read call; row-count-derived IDs did not meet the read-identity contract.
+- Executed the actual repository batch planner, outcome classifier, finalizer and finalizer test harness in an isolated JavaScript runtime: 22/22 finalizer cases passed.
 - This remains fake-repository evidence. It does not establish that a future adapter truthfully reads the configured workbook, proves freshness or obtains transactionally consistent snapshots. Direct spreadsheet Editors remain outside LockService and may still interfere after preflight.
 - No Node CLI, Apps Script runtime, real Sheets API, actual adapter, LockService, concurrency test, Google resource, workbook, OAuth client, deployment, sharing change, production data or paid service was used.
-- Added WP01-D60 / AC-86 and updated the persistence contract, POC README, Work Package register and WP-01 exit audit template.
+- Added WP01-D60 / AC-86 and updated the persistence contract, POC README, Work Package register and WP-01 exit audit template. Reran the four related suites: service 55/55, planner 31/31, classifier 24/24 and finalizer 22/22 (**132/132** combined).
 - WP-01 remains OPEN and not ready for exit; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Continue the WP-01 identity/data-access feasibility review and the real-adapter contract only at the design/source level. Do not create a Google resource or connect a real adapter until the external-user identity and central-data access blocker is resolved and the zero-cost synthetic test is explicitly authorized.
