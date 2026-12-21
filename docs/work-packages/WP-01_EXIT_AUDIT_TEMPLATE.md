@@ -335,3 +335,13 @@ WP01-D14 and AC-41 are documentary outputs only. They do not pass the identity, 
 | AC-50 | Reject negative/fractional/string sequence values, same-parent duplicates and malformed existing rows; permit reuse under another parent; plan a complete reorder while preserving IDs and approved baseline snapshots | 31 synthetic cases passed in an isolated JavaScript runtime | Partial — helper behavior synthetically checked; Apps Script/Sheets integration, authorization, lock, safe write/recovery and audit persistence remain unverified |
 
 **AC-50 evidence boundary:** The 31 checks executed against the fetched helper and test source in an isolated JavaScript runtime, not a Node.js process or Apps Script runtime. No Sheets reads/writes or concurrent requests occurred. The helper returns a reorder plan only. Integration must authorize first, load all authoritative siblings, lock and re-read, validate the complete order, apply a safe bounded write/recovery strategy and append audit history. Do not rewrite approved baseline snapshots. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 Project-to-Portfolio integrity helper preparation — DEC-027 / DEC-030 (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D24 | Prepare pure Project-to-Portfolio and portfolio-scoped Project_Code validation | `ProjectRules.gs`; `poc/project-portfolio/ProjectRules.test.js`; README | Complete — helper and repeatable test source prepared |
+| AC-51 | Require exactly one existing Portfolio per Project; reject duplicate Project_Code in the same Portfolio; permit reuse across different Portfolios; validate destination code uniqueness on reassignment | 20 synthetic cases passed in an isolated JavaScript runtime | Partial — helper behavior synthetically checked; organization-scope adapter, Apps Script/Sheets integration, authorization, locking, write/recovery and audit persistence remain unverified |
+
+**AC-51 evidence boundary:** 20 checks ran against the fetched helper and test source in an isolated JavaScript runtime, not Node.js or Apps Script. No Sheets reads/writes, organization isolation or concurrent requests were tested. The helper validates the single Portfolio_ID candidate and supplied Portfolio list; the trusted adapter must provide only the authoritative same-organization Portfolio set, authorize, re-read under a lock, persist and audit. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
