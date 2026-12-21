@@ -762,3 +762,8 @@ These rules are design constraints, not evidence that Google Sheets can safely e
 - `Projects.Portfolio_ID` is mandatory and references exactly one Portfolio in the same organization. No null or multi-portfolio assignment is permitted in the initial design.
 - Calendar versions store inclusive `Effective_From` and `Effective_To`. `Effective_To` may be blank only for the current open-ended version. Effective periods for one project must not overlap; each schedule/baseline retains the exact calendar version used.
 - Baseline approval does not require a different person from the submitter. `Baseline_Approvals` must retain each event's actor; the submitter may also approve only when the same user has explicit project-scoped Approve Baseline permission and the baseline is in Submitted state. Role title alone does not grant this action.
+
+
+### DEC-033 schedule-helper implementation boundary
+
+The pure `ScheduleRules.gs` helper accepts `Planned_Duration` as an in-memory calculation input/output. This does **not** add a `Planned_Duration` column to Tasks or Sub_Tasks. The current dictionaries still store their planned start/finish dates only; Modules and Activities do not currently store planned date fields. Any persistence change must be reconciled against the physical column register and approved first. The helper's normalized `Working_Weekdays` array is an adapter representation of `Project_Calendars.Working_Days`, not a new database column.
