@@ -16,10 +16,10 @@ function testCase(name, fn) {
   try {
     fn();
     passed++;
-    process.stdout.write('PASS ' + name + '\\n');
+    process.stdout.write('PASS ' + name + '\n');
   } catch (error) {
     failed++;
-    process.stderr.write('FAIL ' + name + ': ' + error.message + '\\n');
+    process.stderr.write('FAIL ' + name + ': ' + error.message + '\n');
   }
 }
 function valid(record, schema) {
@@ -149,5 +149,5 @@ testCase('rejects unknown rule properties instead of silently ignoring them', ()
   assert.strictEqual(result.code, 'INVALID_SCHEMA');
 });
 
-process.stdout.write('\\n' + passed + '/' + (passed + failed) + ' record-shape tests passed.\\n');
+process.stdout.write('\n' + passed + '/' + (passed + failed) + ' record-shape tests passed.\\n');
 if (failed) process.exitCode = 1;
