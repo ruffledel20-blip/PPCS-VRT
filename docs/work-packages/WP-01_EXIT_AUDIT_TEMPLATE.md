@@ -440,3 +440,13 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 | AC-61 | Verify that the helper sets Anyone with the link — Editor, is idempotent, inspects without writing, rejects a different title or missing setup marker, reports Drive policy failures, and rejects a result that does not match the requested permission | Seven isolated synthetic cases using a mocked DriveApp file; all 7/7 passed | Partial — helper behavior passed in an isolated JavaScript runtime; Node CLI and Apps Script runtime not yet executed |
 
 **AC-61 evidence boundary:** The test uses a mocked Drive file and does not contact Google or change a real permission. The description marker plus exact workbook title is an accidental-wrong-file guard, not a security boundary or cryptographic proof of ownership. A file owner may alter file metadata. The authoritative workbook ID remains in the setup script's private Script Properties. Actual Drive policy, OAuth authorization, Apps Script runtime and Web App access remain unverified. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## WP-01 database initializer schema/register consistency check (2026-12-21)
+
+| ID | Deliverable / criterion | Evidence | Status |
+|---|---|---|---|
+| WP01-D35 | Add a repeatable offline check that SetupDatabase.gs contains exactly the canonical physical table names and ordered headers | poc/database-setup/SetupDatabaseSchema.test.js; poc/database-setup/README.md | Complete — test source prepared |
+| AC-62 | Verify all table names, ordered headers, duplicate-header absence, sequential column order and the expected 44-table / 444-column totals against PHYSICAL_COLUMN_REGISTER.md | Direct comparison of the current SetupDatabase.gs object and physical register; 44 tables, 444 columns, zero mismatches | Partial — comparison passed in an isolated JavaScript runtime; Node CLI and Apps Script runtime not yet executed |
+
+**AC-62 evidence boundary:** This check compares source and Markdown content only. It does not create a spreadsheet, verify live headers, test Google Sheets behavior, enforce relational constraints or validate migrations. Any future physical-column change must update the canonical register and initializer together, then rerun this test. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
