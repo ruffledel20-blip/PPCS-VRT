@@ -887,3 +887,15 @@ undefined
 - WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
 
 **Next step:** Review candidate finalizer against the full existing service contract and close any missing safeguards before integrating it. Keep all Google adapters disabled until external-user identity/private-data-access feasibility is resolved and a free test is explicitly authorized.
+
+
+
+## 70. Atomic finalizer snapshot and outcome hardening (2026-12-21)
+
+- Added a full prepared-transaction equality check: candidate finalizer now requires the complete assignment row and prior-period fields to match the persisted PREPARED snapshot. Same assignment ID/key alone is insufficient.
+- Corrected outcome precedence: a batch transport error cannot downgrade a MANUAL_REVIEW result when complete authoritative read-back reveals conflicting/partial state.
+- Added two fake-repository regressions. Reran the relevant suites: existing service 39/39; batch outcome classifier 24/24; candidate finalizer fake repository 10/10. Isolated JavaScript execution only.
+- The candidate finalizer remains separate and is not wired into ProgressConfigurationService.gs. Existing service remains staged. No actual Google adapter, spreadsheet, OAuth, deployment, sharing change, production data or paid service used.
+- WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live testing.
+
+**Next step:** Inspect the finalizer and current staged service side-by-side for any remaining differences in idempotency, audit details, error recording and lock release before deciding whether a source-only service refactor is safe.
