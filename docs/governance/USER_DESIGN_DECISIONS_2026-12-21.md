@@ -101,3 +101,10 @@ Backup policy: weekly manual initiation, 12-week retention, RPO 7 days, RTO 2 bu
 These are planning assumptions, not proven technical limits or performance guarantees. The compounded WBS maximum is an extreme upper-bound stress case and must be distinguished from realistic expected workload. The approved 10 active projects supersedes DEC-046's earlier up-to-9 value. Dual classification does not necessarily mean two separate PPCS accounts.
 
 Weekly manual backup does not guarantee a backup exists every seven days; missed backups can breach the 7-day RPO. Confirm actual free Drive storage headroom before any backup/restore activity. No storage purchase, paid service, resource creation, capacity test, backup/restore execution, deployment or production change is authorized.
+
+
+## 10. Corrected portfolio workload assumption (DEC-048)
+
+The user clarified that the 10 active Projects are planned within **1 Portfolio**, replacing the earlier 5-Portfolio assumption in DEC-047 for capacity modelling. Retain the existing product rule that every Project belongs to exactly one Portfolio. All other workload assumptions remain unchanged: 20 Modules per Project, 20 Activities per Module, 20 Tasks per Activity and 20 Sub-Tasks per Task, plus all other DEC-047 user counts, history, document, backup and recovery values. These are planning maxima only, not tested capacity limits or performance guarantees.
+
+The revised full-density subtotal across the eight directly modelled tables is 1,685,511 data rows and 18,516,468 cells including one header row per table. This excludes the other 37 tables and retained history. The complete-baseline snapshot stress calculation is unchanged. No capacity test or resource operation is authorized.
