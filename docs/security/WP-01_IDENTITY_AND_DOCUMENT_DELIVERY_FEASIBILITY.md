@@ -333,7 +333,7 @@ Official references:
 - https://developers.google.com/apps-script/reference/drive/file
 - https://developers.google.com/workspace/drive/api/guides/manage-sharing
 
-## 19. Web-App-only Client document access — DEC-045 (2026-12-21)
+## 19. PPCS-authorized external document links — DEC-045 (2026-12-21)
 
 **Status: Confirmed by user; binding product/security requirement.**
 
@@ -341,9 +341,9 @@ PPCS may display an external repository/document link to a Client only after ser
 
 This does not make the destination public or anonymous and does not automatically grant/broaden external repository permissions. The destination may require its own authentication or file-level permission. PPCS link visibility does not itself revoke access already granted by the destination. The earlier section 18 description of direct per-file Viewer sharing as a rejected product alternative is superseded only to the extent it categorically disallowed a Client opening an authorized external link; it is not blanket approval to change Google Drive ACLs or share folders. Destination access and revocation behavior must be assessed before implementation.
 
-Keep source files/folders private. The browser requests a PPCS document/version identifier, never a Drive URL or client-supplied Drive file ID as authority. Before every view/download request, the server authenticates the current session and rechecks account status, project membership/scope, feature/action permission, document visibility/classification and version lifecycle. The server resolves the authoritative Drive file ID from protected metadata only after authorization and mediates the content response within the Web App. Do not expose reusable Drive URLs, owner credentials or privileged Drive identifiers. Revoked access blocks subsequent requests. Client access remains view-only.
+PPCS must authorize each specific external document link before displaying it to a Client. The authorization check must use the current account/session status, project membership/scope, feature/action permission, Client visibility and document/version state. Once PPCS has authorized and displayed the link, the Client may open it directly; PPCS does not have to stream the file. The external destination may require separate sign-in or file-level permission. PPCS link visibility does not itself revoke access already granted by the destination. Do not expose unrelated links, credentials or privileged repository identifiers.
 
-This decision does not prove Apps Script can securely deliver private Drive content to external users. Execution-authority and response-transfer constraints remain unresolved. Any solution must be demonstrated within existing free capabilities. If none works securely, defer document access or return the architecture for a user decision; do not switch to direct Drive sharing or a paid service. No resource, ACL, deployment, production data or live test was used. WP-01 remains OPEN; WP-02 gated; WP-09 final.
+This decision does not prove that the complete identity and external-link authorization model is technically feasible in Apps Script. Identity verification, central data access and destination-side access behavior remain subject to the bounded zero-cost feasibility assessment. Do not make links public, automatically broaden repository ACLs or use a paid service. No resource, ACL, deployment, production data or live test was used. WP-01 remains OPEN; WP-02 gated; WP-09 final.
 
 
 ## DEC-045 correction — external link access (2026-12-21)
