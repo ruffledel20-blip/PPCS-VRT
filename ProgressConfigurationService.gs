@@ -97,6 +97,10 @@ function _ppcsProgressServiceDescriptor_(normalized) {
 }
 
 function _ppcsProgressServiceAudit_(ports, context) {
+  var allowedResults = ['Success', 'Denied', 'Failed'];
+  if (!context || allowedResults.indexOf(context.result) < 0) {
+    throw new Error('Security_Audit.Result must be Success, Denied or Failed.');
+  }
   return {
     Event_ID: ports.ids.newEventId(),
     Actor_User_ID: context.actorUserId,
@@ -459,7 +463,7 @@ function executePpcsProgressConfiguration(request, suppliedPorts) {
           actorUserId: identity.actorUserId,
           eventType: 'PROGRESS_CONFIG_WRITE_RECOVERY_REQUIRED',
           assignmentId: assignmentId,
-          result: 'ManualReview',
+          result: 'Failed',
           correlationId: request.Correlation_ID,
           safeDetails: _ppcsProgressServiceAuditDetails_(descriptor, transaction, 'RECOVERY_REQUIRED')
         }));
