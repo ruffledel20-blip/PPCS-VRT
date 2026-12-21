@@ -231,4 +231,4 @@ Atomic finalizer read-back hardening:
 - A wrong sheet identity or header map returns INCOMPLETE, records a best-effort recovery marker and never replays the batch.
 - New regression cases: wrong assignment sheet identity after batch and non-canonical audit headers after batch.
 
-Latest isolated JavaScript result for this suite: **20/20**. This validates the source against a fake repository only; it does not prove a real adapter or Google runtime.
+Latest isolated JavaScript result for this suite: **22/22**. The fake integrated-service repository was also corrected to issue a unique read ID for every read call, rather than deriving it from row count. This validates the source against a fake repository only; it does not prove a real adapter or Google runtime.
