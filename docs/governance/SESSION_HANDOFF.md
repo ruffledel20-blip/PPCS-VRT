@@ -1469,3 +1469,14 @@ The proposed expected-density/alternative-platform questionnaire is withdrawn. A
 - Updated the capacity-stop design, capacity plan, backup/recovery design, WP-01 Exit Audit, Work Packages register, Decision Log and Cost/Resource Register.
 - **WP01-G05 remains OPEN:** no backup or restore rehearsal has run; actual total owner storage headroom is unknown; no synthetic restore spreadsheet has been authorized. No account storage was measured, no API enabled, no backup created, no deployment/production change, no billing or paid service used.
 - WP-01 remains OPEN; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 58. WP-01-G06 database setup and zero-cost source gate (2026-12-21)
+
+- Reviewed the canonical SetupDatabase.gs, README, architecture baseline, physical register, data dictionary, setup test scripts and identity POC runbook.
+- Corrected the stale source comment (44 to 46 expected worksheets) and README (46 tables / 465 columns).
+- Updated the architecture baseline for DEC-038/039 link-Editor sharing, the tested ANYONE (signed-in Google users) / USER_ACCESSING configuration and DEC-045 external link authorization. Updated the synthetic identity runbook with the actual user-run results; revocation remains unproven and belongs WP-02.
+- Executed the exact SetupDatabaseSchema.test.js contents in an isolated JavaScript V8 harness using in-memory repository file contents: PASS — 46 tables / 465 ordered headers match the physical register, and dictionary assertions pass.
+- Executed the exact SetupDatabaseSharing.test.js contents in the same harness with mocked DriveApp methods: 7/7 PASS. This is not Node CLI, Apps Script runtime, or real Google Drive sharing evidence.
+- **WP01-G06 is PASS** for source-review and isolated synthetic test scope. No real spreadsheet, Drive resource, deployment, production sharing change, billing activation or paid service was used.
+- WP01-G03 is recommended PASS for bounded feasibility based on the user-run identity/shared-Sheets POC. WP01-G04 requires design acceptance and implementation/evidence; WP01-G05 remains open because no backup/restore rehearsal or total owner storage measurement exists. WP-01 remains OPEN; WP-02 gated; WP-09 final integrated/live acceptance.
