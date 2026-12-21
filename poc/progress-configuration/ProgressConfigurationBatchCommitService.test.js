@@ -49,11 +49,11 @@ function preparedEvent(tx) {
 function input(overrides) {
   var tx = transaction();
   return Object.assign({
-    assignmentSheetId: 10, auditSheetId: 11, actorUserId: 'U1',
+    spreadsheetId: 'DB-DEV', assignmentSheetId: 10, auditSheetId: 11, actorUserId: 'U1',
     correlationId: 'REQ-ATOMIC-1', requestDescriptor: 'descriptor-1',
     transaction: tx, preparedEvent: preparedEvent(tx),
     priorMapping: {
-      rowIndex: 1, record: oldAssignment(),
+      record: oldAssignment(),
       expectedEffectiveTo: '', newEffectiveTo: '2026-06-30'
     }
   }, overrides || {});
@@ -114,9 +114,19 @@ function fakeRepository(options) {
         var prior = state.assignments.filter(function(x) { return x.Assignment_ID === 'ASG-OLD'; })[0];
         if (prior) prior.Effective_To = '2026-06-29';
       }
-      return { rows: state.assignments.map(function(x) { return Object.assign({}, x); }),
-        complete: true, source: 'AUTHORITATIVE', readId: 'AR-' + state.reads,
-        readAt: '2026-12-21T10:00:03.000Z' };
+      var readId = 'AR-' + state.reads;
+      var rows = state.assignments.map(function(x) { return Object.assign({}, x); });
+      return {
+        rows: rows,
+        complete: true, source: 'AUTHORITATIVE', readId: readId,
+        readAt: '2026-12-21T10:00:03.000Z',
+        spreadsheetId: 'DB-DEV', sheetId: 10,
+        headerRowIndex: 0, dataStartRowIndex: 1,
+        headers: PPCS_PROGRESS_BATCH_ASSIGNMENT_HEADERS_.slice(),
+        physicalRows: options.invalidPhysicalMapping ? [] : rows.map(function(x, index) {
+          return { recordId: x.Assignment_ID, rowIndex: index + 1, readId: readId };
+        })
+      };
     },
     readAuditEvents: function(correlationId) {
       state.reads++;
@@ -124,7 +134,9 @@ function fakeRepository(options) {
       return { rows: state.audit.filter(function(x) { return x.Correlation_ID === correlationId; })
         .map(function(x) { return Object.assign({}, x); }),
         complete: true, source: 'AUTHORITATIVE', readId: 'ER-' + state.reads,
-        readAt: '2026-12-21T10:00:04.000Z' };
+        readAt: '2026-12-21T10:00:04.000Z',
+        spreadsheetId: 'DB-DEV', sheetId: 11, headerRowIndex: 0,
+        headers: PPCS_PROGRESS_BATCH_AUDIT_HEADERS_.slice() };
     },
     appendAuditEvent: function(event) {
       state.recoveryAppends++;
@@ -207,11 +219,11 @@ testCase('unexpected direct-editor prior-row change requires manual review', fun
   assert(r.status === 'MANUAL_REVIEW', 'unexpected prior row value must not commit');
   assert(f.state.batchCalls === 1, 'no retry or repair');
 });
-testCase('invalid prior row mapping is rejected before batch', function() {
-  var f = fakeRepository();
-  var bad = input({ priorMapping: Object.assign({}, input().priorMapping, { rowIndex: 0 }) });
-  var r = executePpcsProgressConfigurationAtomicCommit(bad, ports(f));
-  assert(r.status === 'REJECTED' && f.state.batchCalls === 0, 'invalid physical row mapping must stop');
+testCase('incomplete physical row mapping is rejected before batch', function() {
+  var f = fakeRepository({ invalidPhysicalMapping: true });
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE' || r.status === 'MANUAL_REVIEW', 'invalid physical row mapping must stop');
+  assert(f.state.batchCalls === 0, 'invalid physical row mapping must not be submitted');
 });
 
 
@@ -257,6 +269,33 @@ testCase('assignment read containing another project is rejected', function() {
   var f = fakeRepository({ assignments: [foreign] });
   var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
   assert(r.status === 'MANUAL_REVIEW', 'project-scoped read must not include another project');
+  assert(f.state.batchCalls === 0, 'no batch may run');
+});
+
+
+testCase('wrong assignment sheet identity is rejected before batch', function() {
+  var f = fakeRepository();
+  var original = f.repository.readAssignments;
+  f.repository.readAssignments = function(projectId) {
+    var read = original(projectId);
+    read.sheetId = 99;
+    return read;
+  };
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE', 'unexpected sheet identity must stop');
+  assert(f.state.batchCalls === 0, 'no batch may run');
+});
+
+testCase('non-canonical assignment headers are rejected before batch', function() {
+  var f = fakeRepository();
+  var original = f.repository.readAssignments;
+  f.repository.readAssignments = function(projectId) {
+    var read = original(projectId);
+    read.headers[0] = 'Wrong_Header';
+    return read;
+  };
+  var r = executePpcsProgressConfigurationAtomicCommit(input(), ports(f));
+  assert(r.status === 'INCOMPLETE', 'wrong header map must stop');
   assert(f.state.batchCalls === 0, 'no batch may run');
 });
 
