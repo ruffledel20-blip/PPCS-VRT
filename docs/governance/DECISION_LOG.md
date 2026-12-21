@@ -449,3 +449,20 @@ A WP does not need to be free of every possible improvement. An issue can be car
 - WP-01 through WP-08 must pass their exit gates before WP-09 begins. WP-09 remains reserved for final integrated testing, live validation, verification and user acceptance.
 
 This decision does not close WP-01, start WP-02, approve new features, authorize production changes, authorize live testing before WP-09, or permit any paid service. The existing zero-cost, single-`development`-branch and production-authorization controls remain binding.
+
+
+## DEC-043 — Permit concurrent user sessions and define session revocation (2026-12-21)
+
+**Status: Confirmed by user.**
+
+PPCS permits a user to remain signed in through multiple devices and browsers simultaneously. Each successful login creates a separate application session and its own server-generated session record/token.
+
+- Logging out revokes only the current session.
+- An Administrator with explicit session-management permission may revoke one session or all sessions belonging to a user.
+- Suspending or disabling a user invalidates all active sessions; every protected request must also check current account status.
+- Each session has an absolute eight-hour lifetime initially. No sliding extension or idle timeout is introduced by this decision.
+- Store only a SHA-256 hash of the high-entropy opaque application session token in Auth_Sessions; never store raw session tokens, Google identity tokens, OAuth access tokens or passwords.
+- Every protected request validates the token hash, session status, expiry and current user status, then performs current feature/action/scope authorization. A session is not itself an authorization grant.
+- Session history is retained. Last_Seen_At updates must be throttled to avoid a database write on every request; the exact interval is an implementation detail for WP-02.
+
+The canonical schema adds Auth_Sessions with nine fields. The physical initializer and schema consistency test must remain aligned. Session authentication, lifecycle services, UI and permission enforcement belong to WP-02; this decision does not authorize production deployment, live testing before WP-09, Google resource creation or paid services. WP-01 remains OPEN until its own mandatory gates and user-accepted exit audit are complete.
