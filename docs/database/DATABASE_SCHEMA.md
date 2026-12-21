@@ -291,3 +291,15 @@ The backup manifest is stored with the private backup package, not solely in the
 ## 16. Cross-table integrity and relationship controls (proposed)
 
 The detailed relationship and field-level validation rules are defined in Section 11 of `docs/database/DATA_DICTIONARY.md`. The implementation must enforce those rules server-side, including parent-chain project consistency, active membership before project-scoped role assignment, scope/type validation for polymorphic IDs, same-project dependency endpoints, immutable baseline/calendar/document/progress history, currency consistency and no cascade deletion of audit/history records. Google Sheets does not provide relational foreign-key constraints; the application must explicitly validate every referenced record and reject missing, ambiguous, cross-project or wrong-type references. LockService alone does not provide multi-sheet transaction atomicity. Capacity, consistency and concurrency remain unproven until isolated synthetic feasibility checks.
+
+
+## 17. Multi-step operation journal (proposed)
+
+| Table | Key fields | Purpose |
+|---|---|---|
+| Operation_Journal | Operation_ID, Idempotency_Key, Operation_Type, Actor_User_ID, Project_ID, Status, Started_At, Updated_At, Completed_At, Attempt_Count, Schema_Version, Error_Code, Recovery_Required | One record for each logical multi-record/multi-sheet business operation; supports duplicate prevention, status inspection and recovery |
+| Operation_Events | Operation_Event_ID, Operation_ID, Step_Code, Event_Type, Event_At, Outcome, Affected_Record_References, Error_Code, Notes | Append-only record of each operation step and recovery action |
+
+Operation_Journal is the current status record; Operation_Events is the immutable event trail. Do not store passwords, tokens, credentials, full request bodies or sensitive document content in either table. Idempotency_Key must be unique within the defined actor/operation scope. A retry with the same key and same operation intent returns the recorded result or recovery state; a different intent using the same key is rejected. A completed operation must not be applied again.
+
+Proposed states: Prepared, Applied, Failed, Recovery_Required, Recovered, and Abandoned. Only controlled server-side transitions are permitted. A failure after any write must leave a detectable state. The operation is not reported as successful until all required steps are verified. Recovery must be idempotent, auditable and limited to the affected operation; it must not silently roll back unrelated or newer user changes. The final transition matrix and compensation behavior require design review before implementation.
