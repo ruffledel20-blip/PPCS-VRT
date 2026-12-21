@@ -245,3 +245,9 @@ The execution setting is separate:
 Neither access choice grants PPCS record permissions. The application must authenticate the visitor using a verified mechanism and authorize every protected operation server-side. In particular, do not use the Apps Script owner's effective identity as the visitor's identity, and do not assume `Session.getActiveUser().getEmail()` is available in an owner-executed external-user web app.
 
 **Open design point:** The user's "anyone with the link" preference does not yet establish whether the desired Web App entry gate is any logged-in Google user or anonymous visitors too. Preserve both as options for isolated feasibility assessment; do not select or deploy one by assumption. Any proof must use synthetic resources and existing free capacity only. No production deployment or sharing change is authorized.
+
+## Initial scheduling conventions — DEC-033 (2026-12-21)
+
+The initial scheduling design is governed by DEC-033: inclusive whole-working-day durations; rejection of planned dates on non-working days without automatic shifting; one active Project calendar version for new planning; FS/SS/FF/SF dependencies with zero or positive whole-working-day lag; dependency changes never silently move successor dates and require an authorized explicit rescheduling confirmation after impact is shown; parent dates derived from immediate children with duration as the overall working-day span; and critical-path calculations deferred until the basic scheduling engine is implemented and verified.
+
+This is a confirmed business-design baseline, not evidence of working software. The application must enforce these rules server-side, retain calendar-version references and audit authorized rescheduling. Schedule-engine implementation and verification remain open; WP-09 remains the final integrated/live testing and acceptance stage.
