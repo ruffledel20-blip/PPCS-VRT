@@ -461,3 +461,6 @@ The physical row index remains vulnerable to direct-editor row insertion/deletio
 **Evidence:** Candidate finalizer suite now passes 17/17 after adding wrong-sheet-identity and non-canonical-header rejection cases. Existing service 39/39, batch planner 31/31 and batch classifier 24/24 also pass: 111/111 combined in isolated JavaScript execution. The fake repository supplies the envelope fields; no real adapter or spreadsheet has verified them. No Node CLI, Apps Script, Sheets API, LockService, concurrency or live test was performed.
 
 **Disposition:** The source-level physical mapping contract is now defined and enforced at the candidate finalizer boundary. A real adapter remains unimplemented and prohibited pending identity/private-data-access resolution and explicit zero-cost synthetic test authorization. The finalizer remains separate from the existing staged service.
+
+ 
+**Section 23 regression correction:** The physical mapping validator now also rejects duplicate logical Assignment_ID values and requires a one-to-one set match between logical row IDs and physical mapping IDs. A further fake-repository regression was added. The finalizer suite is now 18/18; combined relevant isolated JavaScript suites are 39/39 service + 31/31 planner + 24/24 classifier + 18/18 finalizer = **112/112**. This remains fake-repository evidence only.
