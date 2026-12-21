@@ -152,3 +152,19 @@ The user approved unique `Sequence_No` among siblings at all four WBS levels. En
 The user approved the directed dependency uniqueness and cycle policy. Enforce one dependency per Project + directed predecessor type/ID + directed successor type/ID + Relationship_Type, irrespective of Lag_Days. Lag changes are updates to the existing dependency. Reverse direction is a distinct edge but must be rejected if it closes a cycle. The same-project, endpoint eligibility, self-link and ancestor/descendant validations remain applicable. Concurrent create/update operations must not bypass uniqueness or cycle checks.
 
 The business decision is closed. `DependencyRules.gs` provides a pure validation helper; 21 synthetic cases passed in an isolated JavaScript runtime. This is not an Apps Script runtime or Sheets integration test. Concurrency-safe read/validate/write, authorization, audit persistence and full application enforcement remain pending.
+
+## 12. DEC-033 — Scheduling convention reconciliation (2026-12-21)
+
+The user approved the initial scheduling rules. The canonical scheduling design now requires:
+
+- whole working-day planned duration with inclusive start/finish dates;
+- rejection of planned start/finish dates on non-working days, with no silent shifting;
+- one active Project calendar version for new planning at a time, while preserving historical versions and references;
+- FS, SS, FF and SF dependency relationships with zero or positive whole-working-day lag only;
+- no automatic successor-date movement when a dependency is added or changed; show impact and require explicit authorized rescheduling confirmation;
+- parent start/finish dates derived from immediate children, with parent duration equal to the overall working-day span rather than the sum of child durations; and
+- critical-path calculations deferred until the basic scheduling engine is implemented and verified.
+
+This closes the initial scheduling business-decision questions only. The database and application must retain calendar-version identity for schedule calculations and baselines, support auditable rescheduling decisions, and avoid rewriting historical snapshots. Any fields needed for proposed-date impact previews and rescheduling audit events must be reconciled against the existing schema before implementation; do not add duplicate fields without a schema review.
+
+**Remaining evidence:** server-side schedule calculations, calendar/date validation, dependency constraint impact preview, explicit rescheduling authorization/audit, parent roll-up and synthetic verification are not yet proven. No live or integrated test was performed. WP-01 remains in progress.
