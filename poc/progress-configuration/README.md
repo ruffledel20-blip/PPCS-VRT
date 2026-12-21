@@ -51,3 +51,6 @@ node poc/progress-configuration/ProgressConfigurationService.test.js
 The harness uses an in-memory fake repository and fake lock. It checks staged creation and replacement, configuration version increments, idempotent retries, actor/request mismatch rejection, identity/account/permission/lock denial, unresolved same-key transaction blocking, recovery classification and partial failure handling. Seventeen synthetic cases passed in an isolated JavaScript runtime during the current session. The Node CLI has not yet been run.
 
 The service contains no Apps Script, Sheets, Drive, OAuth or other Google adapters. Identity and authorization must be supplied by trusted server adapters and fail closed when absent. The service classifies interrupted transactions but does not automatically repair them. It must not be connected to real data or used to enable protected writes until external-user identity/data-access feasibility is resolved and a zero-cost test is explicitly approved.
+
+
+**Audit-schema correction:** `Security_Audit.Result` accepts only `Success`, `Denied` or `Failed`. Recovery-required events use `Failed`; the event type identifies the recovery state. The service now rejects any other result value. The regression harness includes this rule and has 18 synthetic cases; the Node CLI and Apps Script/Sheets runtime remain untested.
