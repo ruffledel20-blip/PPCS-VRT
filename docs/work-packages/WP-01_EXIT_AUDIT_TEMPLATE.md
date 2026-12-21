@@ -805,3 +805,15 @@ AC-55 boundary: This is a documented feasibility finding, not a live test. The s
 - No approved free test workbook or Apps Script runtime test has been created.
 
 **Exit decision:** WP-01 remains **OPEN**. No advancement to WP-02. WP-09 remains final integrated/live testing, verification and acceptance. No Google resources, production data, sharing settings, deployment or paid services were used.
+
+
+
+## WP-01 Exit Audit — D55 / AC-81 atomic finalizer hardening (2026-12-21)
+
+**Evidence:** Candidate finalizer now compares the complete assignment snapshot and prior-period fields in the supplied transaction against the persisted PREPARED event. It rejects changed transaction values before any batch call. If the batch call throws but authoritative read-back shows partial or conflicting state, the result remains MANUAL_REVIEW rather than being downgraded to INCOMPLETE.
+
+**Tests:** Added two fake-repository regressions for changed prepared transaction values and conflicting prior-row state after a thrown batch call. Latest isolated JavaScript results: service 39/39, batch outcome classifier 24/24, candidate finalizer 10/10.
+
+**Acceptance status:** Partial. Fake repository only; no actual Google adapter, API, Apps Script, LockService or concurrency test. Candidate finalizer is not integrated into the existing staged service.
+
+**Exit decision:** WP-01 remains OPEN. No advancement to WP-02. WP-09 remains final integrated/live testing and acceptance.
