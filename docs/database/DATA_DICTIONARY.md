@@ -165,6 +165,22 @@ An activated or baseline-referenced version is immutable. Changes create a new v
 
 Calendar versions used by approved baselines must be retained. Do not edit a historical calendar version in place; create a new version for future planning.
 
+### Milestones
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Milestone_ID | Text ID | Yes | Unique, immutable |
+| Project_ID | Text ID | Yes | Must reference one project |
+| Milestone_Name | Text | Yes | Non-empty |
+| Baseline_Date | Date | No | Frozen approved baseline milestone date; do not overwrite approved baseline snapshots |
+| Forecast_Date | Date | No | Current forecast date |
+| Actual_Date | Date | No | Actual achievement date; record only when achieved |
+| Status | Enum | Yes | Proposed initial values: Not Started, Forecast, Achieved, Cancelled; final workflow remains subject to approval |
+
+A milestone has zero duration. Its baseline date is retained through the approved Baseline_Items snapshot. Dependency links may reference milestones. Milestone completion must not be inferred solely from the forecast date.
+
+
+
 ### Project_Baselines
 
 | Field | Type | Required | Rule |
@@ -633,3 +649,21 @@ See `docs/security/WP-01_DOCUMENT_ACCESS_ISOLATION_DESIGN.md` for operation-by-o
 | Error_Code | Text | No | Non-sensitive failure code |
 
 The backup manifest must also be stored alongside the private backup package. Do not store file contents, credentials, tokens or public URLs in this table. A package is not a verified recovery point until its copy and integrity checks have actually succeeded.
+
+### Backup_Events
+
+| Field | Type | Required | Rule |
+|---|---|---:|---|
+| Backup_Event_ID | Text ID | Yes | Unique event record |
+| Backup_ID | Text ID | Conditional | Required when an operation creates or refers to a backup package |
+| Operation | Enum | Yes | Backup, Verify, Restore_To_Test, Production_Restore |
+| Source_Reference | Text | Yes | Internal source reference; never expose owner credentials |
+| Destination_Reference | Text | Conditional | Required when a destination is used |
+| Initiated_By | Text ID | Yes | Server-verified active user |
+| Started_At | Timestamp | Yes | Server-generated |
+| Completed_At | Timestamp | No | Server-generated when finished |
+| Status | Enum | Yes | Pending, Running, Succeeded, Failed, Verification_Failed |
+| Verification_Summary | Text | No | Record the checks performed and their outcome |
+| Error_Code | Text | No | Safe non-secret failure classification |
+
+A successful copy operation is not a valid recovery point until verification succeeds. Production_Restore is blocked unless the user separately authorizes that specific production operation immediately beforehand. Backup and restore are manually initiated; no automatic retention/deletion is implied.
