@@ -617,3 +617,16 @@ undefined
 - Added `poc/progress/ProgressRules.test.js` and README. Twenty-eight synthetic cases were executed against the helper in an isolated JavaScript runtime; 28/28 passed. The test harness syntax and helper syntax parsed. The Node CLI harness has not been executed and there is no Apps Script/Sheets integration evidence.
 - Updated PROGRESS_CALCULATION_FRAMEWORK.md and WP-01 Exit Audit (WP01-D36 / AC-63). The proposed initial workflow policy remains unapproved; the helper does not implement authorization, observations/review, calendar date arithmetic, configuration resolution, persistence, locks, snapshots or audit events.
 - No Google resource, actual sharing change, deployment, production data access, paid service or billing activation occurred. WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+
+## 53. Progress configuration resolution design review (2026-12-21)
+
+- Rechecked the live repository before work: `development` head was `dc900aefb5c27ce9555df09dd00957410c891b0e`; branch list remained `development` and inactive `main` only. No other branch was created or used.
+- Reviewed `ProgressRules.gs`, the progress framework, logical database schema and physical column register. Confirmed that all four progress tables already exist; no duplicate progress tables are needed.
+- Identified a schema gap: the current `Progress_Method_Assignments` cannot hold separate Project defaults for leaf methods and parent roll-up methods, and does not pin the selected formula version. The catalogue's current unique Method_Code definition also cannot retain multiple formula versions for one method family.
+- Documented a proposal to add `Assignment_Scope` (LEAF_DEFAULT, ROLLUP_DEFAULT, ENTITY_OVERRIDE) and `Formula_Version` to assignments; use (`Method_Code`, `Formula_Version`) as the catalogue key; version assignments within the exact target/scope; and reject overlapping active effective periods. Item overrides apply only to the exact item.
+- Added WP01-D37 / AC-64 to the WP-01 Exit Audit. Updated the progress framework, logical schema and Work Package register. The proposal remains unapproved; no physical register or SetupDatabase change was made.
+- No progress configuration resolver was written because the physical assignment shape does not yet support deterministic resolution. No Google resource, Apps Script project, sharing change, deployment, production data access, paid service or billing activation occurred.
+- WP-01 remains open; WP-02 remains gated; WP-09 remains final integrated/live testing and acceptance.
+
+**Next step:** Obtain acceptance or correction of the proposed Assignment_Scope and Formula_Version fields. If accepted, update the physical register and SetupDatabase schema together, run the schema consistency checks, then implement and synthetically test the configuration resolver before integrating it with the server service.
