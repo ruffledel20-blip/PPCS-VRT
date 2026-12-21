@@ -45,6 +45,24 @@ function _ppcsBatchRecoveryAssignmentMatches_(actual, expected) {
   return true;
 }
 
+function _ppcsBatchRecoveryDatesOverlap_(a, b) {
+  var aStart = a && a.Effective_From;
+  var bStart = b && b.Effective_From;
+  var aEnd = a && a.Effective_To ? a.Effective_To : '9999-12-31';
+  var bEnd = b && b.Effective_To ? b.Effective_To : '9999-12-31';
+  if (typeof aStart !== 'string' || typeof bStart !== 'string' ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(aStart) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(bStart) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(aEnd) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(bEnd)) return null;
+  return aStart <= bEnd && bStart <= aEnd;
+}
+
+function _ppcsBatchRecoveryPriorMatches_(actual, expected, effectiveTo) {
+  var adjusted = Object.assign({}, expected, { Effective_To: effectiveTo });
+  return _ppcsBatchRecoveryAssignmentMatches_(actual, adjusted);
+}
+
 function _ppcsBatchRecoverySameKey_(a, b) {
   return !!a && !!b && a.Project_ID === b.Project_ID &&
     a.Target_Type === b.Target_Type &&
@@ -156,6 +174,7 @@ function classifyPpcsProgressConfigurationBatchOutcome(input) {
     if (!prior.record || typeof prior.record.Assignment_ID !== 'string' ||
         prior.record.Assignment_ID === tx.newAssignment.Assignment_ID ||
         !_ppcsBatchRecoverySameKey_(prior.record, tx.newAssignment) ||
+        prior.record.Status !== 'Active' ||
         typeof prior.expectedEffectiveTo !== 'string' ||
         typeof prior.newEffectiveTo !== 'string') {
       return _ppcsBatchRecoveryManual_('The prior assignment descriptor is invalid.');
@@ -168,9 +187,23 @@ function classifyPpcsProgressConfigurationBatchOutcome(input) {
     }
   }
 
+  var activeOverlaps = assignmentRows.filter(function(row) {
+    if (!row || row.Assignment_ID === tx.newAssignment.Assignment_ID ||
+        row.Status !== 'Active' || !_ppcsBatchRecoverySameKey_(row, tx.newAssignment)) return false;
+    return true;
+  });
+  for (var overlapIndex = 0; overlapIndex < activeOverlaps.length; overlapIndex++) {
+    var overlaps = _ppcsBatchRecoveryDatesOverlap_(activeOverlaps[overlapIndex], tx.newAssignment);
+    if (overlaps === null) {
+      return _ppcsBatchRecoveryManual_('An active assignment has invalid effective dates.');
+    }
+    if (overlaps) {
+      return _ppcsBatchRecoveryManual_('Another Active assignment overlaps the proposed configuration period.');
+    }
+  }
+
   if (newPresent) {
-    if (prior && (priorRows[0].Status !== 'Active' ||
-        priorRows[0].Effective_To !== prior.newEffectiveTo)) {
+    if (prior && !_ppcsBatchRecoveryPriorMatches_(priorRows[0], prior.record, prior.newEffectiveTo)) {
       return _ppcsBatchRecoveryManual_('The new assignment exists but the prior assignment is not closed exactly as expected.');
     }
     if (committed.length !== 1) {
@@ -188,8 +221,7 @@ function classifyPpcsProgressConfigurationBatchOutcome(input) {
   if (committed.length) {
     return _ppcsBatchRecoveryManual_('A COMMITTED event exists but the new assignment is absent.');
   }
-  if (prior && (priorRows[0].Status !== prior.record.Status ||
-      priorRows[0].Effective_To !== prior.expectedEffectiveTo)) {
+  if (prior && !_ppcsBatchRecoveryPriorMatches_(priorRows[0], prior.record, prior.expectedEffectiveTo)) {
     return _ppcsBatchRecoveryManual_('The new assignment is absent but the prior assignment changed unexpectedly.');
   }
   return {
