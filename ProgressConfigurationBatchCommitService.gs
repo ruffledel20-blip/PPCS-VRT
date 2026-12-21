@@ -245,7 +245,7 @@ function _ppcsAtomicCommitPreflight_(input, repository) {
  * {
  *   assignmentSheetId, auditSheetId, actorUserId, correlationId,
  *   requestDescriptor, transaction, preparedEvent,
- *   priorMapping?: {rowIndex, record, expectedEffectiveTo, newEffectiveTo}
+ *   priorMapping?: {record, expectedEffectiveTo, newEffectiveTo}; physical row index is derived from the authoritative read
  * }
  *
  * ports:
