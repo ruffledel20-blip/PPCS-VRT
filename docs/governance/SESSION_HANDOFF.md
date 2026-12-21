@@ -991,3 +991,19 @@ undefined
 5. Continue the WP-01 identity/document/capacity gates. Do not start WP-02 before the formal WP-01 Exit Audit is documented and accepted. Keep WP-09 for final integrated/live validation and acceptance.
 
 **Cost and safety:** Zero additional cost; no billing activation; no paid service; no production data; no deployment; no Google resource or sharing change without explicit authorization. No WP-01 acceptance criterion is passed by this source review.
+
+## 15. Repository-wide continuation and native identity source hardening — 2026-12-21
+
+**Fresh repository check:** The `development` branch was rechecked before work. Initial head was `c70f7d6127fa8b6567306a6b9422ca912ba6e964`; the recursive tree contained 87 entries and was not truncated. Branches remain `development` (active) and `main` (inactive); no open pull requests were found. The three-file documentation update from the preceding session was present. No duplicate implementation was created.
+
+**Repository-wide findings:** The existing `poc/security-identity/` is only a static shell/request-shape diagnostic. The existing `poc/native-identity-shared-database/` is the relevant identity candidate and already includes `Code.gs`, `Index.html`, a manifest and evidence template. It is a source-only POC; no real Apps Script runtime test has been run. The supplied external `Security.gs` was reviewed as a reference only. Its useful concepts were documented; its email-keyed identity, fixed role ceilings, custom password system, browser-provided token/tokeninfo approach and global mutable dispatcher were not copied.
+
+**Source changes made on development:**
+- `poc/native-identity-shared-database/Code.gs`: identity confirmation now fails closed unless issuer, future expiry, subject presence, exact configured audience, verified email, effective-user email match and (when available) active-user email match all pass. The expected audience is read from Script Property `PPCS_POC_EXPECTED_ID_TOKEN_AUDIENCE`; missing configuration is a failure. Raw token, subject, email and audience are not returned. The POC still decodes the runtime-issued token payload and does not independently verify its JWT signature; it never accepts a browser-supplied token.
+- `poc/native-identity-shared-database/README.md`: documents expected-audience configuration and its safety requirements; corrected test sequence numbering.
+- `docs/security/SECURITY_POC_PLAN.md`: records the hardening and remaining limitations.
+- `docs/work-packages/WORK_PACKAGES.md`: records the source-level WP-01 status.
+
+**Validation boundary:** Source review only. No Apps Script execution, synthetic A/B/C account test, spreadsheet read/write, independent signature verification, deployment, OAuth client creation, resource creation, sharing change, production access or paid service was performed. Expected audience must be obtained from the exact project's OAuth configuration, never guessed; if that requires billing or a paid resource, stop and ask. The stable subject fingerprint is exposed only in this synthetic POC for account comparison and allowlist setup; it is not a production credential.
+
+**WP-01 status:** OPEN. Identity runtime proof, workbook access, external document isolation, capacity/concurrency and backup/recovery evidence remain pending. WP-02 remains gated. WP-09 remains reserved for final integrated/live validation and acceptance. Continue source-only checks and design until the user explicitly authorizes any separate free synthetic Google setup/deployment.
